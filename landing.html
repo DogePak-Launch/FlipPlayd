@@ -4,12 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="FlipPlayd is a new home for player-made play. Discover original worlds, build with FlipPlayd Studio, customize your character and play together.">
-  <meta name="theme-color" content="#070918">
+  <meta name="theme-color" content="#070b22">
   <title>FlipPlayd — Your World. Your Games. Your Adventure.</title>
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="FlipPlayd">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preload" href="assets/fonts/bricolage-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="landing.css?v=20261221c">
+  <link rel="stylesheet" href="landing.css?v=20261221d">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -81,7 +88,7 @@
       </nav>
 
       <div class="header-actions">
-        <button class="btn btn-toy btn-nav header-download" type="button" data-download-app><img class="btn-app-icon" src="assets/icons/app-icon.svg" alt="" width="22" height="22"> Download app</button>
+        <button class="btn btn-toy btn-nav header-download" type="button" data-download-app data-installed-label="Installed"><img class="btn-app-icon" src="assets/icons/app-icon.svg" alt="" width="22" height="22"> <span class="dl-label">Download app</span></button>
         <button class="login-btn" type="button" data-auth="login">Log In</button>
         <button class="btn btn-volt btn-nav" type="button" data-auth="signup">Sign Up <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button>
         <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
@@ -102,7 +109,7 @@
         <a class="mobile-link" href="#community"><span>04</span> Community <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
         <a class="mobile-link" href="index.html#/home"><span>05</span> Open App <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
       </nav>
-      <button class="btn btn-toy mobile-download" type="button" data-download-app><img class="btn-app-icon" src="assets/icons/app-icon.svg" alt="" width="24" height="24"> Download the app</button>
+      <button class="btn btn-toy mobile-download" type="button" data-download-app data-installed-label="Installed"><img class="btn-app-icon" src="assets/icons/app-icon.svg" alt="" width="24" height="24"> <span class="dl-label">Download the app</span></button>
       <div class="mobile-menu-actions">
         <button class="btn btn-ghost" type="button" data-auth="login">Log In</button>
         <button class="btn btn-volt" type="button" data-auth="signup">Sign Up <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button>
@@ -121,7 +128,7 @@
           <p class="hero-desc">Discover games made by players, build your own worlds in Studio, and play with friends.</p>
           <div class="hero-actions">
             <a class="btn btn-volt btn-lg" href="index.html#/home">Open the app</a>
-            <button class="btn btn-toy btn-lg" type="button" data-download-app><img class="btn-app-icon" src="assets/icons/app-icon.svg" alt="" width="28" height="28"> Download the app</button>
+            <button class="btn btn-toy btn-lg" type="button" data-download-app data-installed-label="Installed"><img class="btn-app-icon" src="assets/icons/app-icon.svg" alt="" width="28" height="28"> <span class="dl-label">Download the app</span></button>
             <a class="btn btn-outline btn-lg" href="index.html#/studio">Start creating</a>
           </div>
         </div>
@@ -810,11 +817,11 @@
             <div class="download-app-call">
               <img class="download-app-icon" src="assets/icons/app-icon.svg" alt="" width="84" height="84" loading="lazy">
               <div>
-                <p>FlipPlayd apps are in development for browser, desktop, tablet and phone. None are available to download yet.</p>
-                <span class="download-status"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> All apps are in development · No downloads are live yet</span>
+                <p>FlipPlayd can be installed straight from your browser. Add it to your home screen or desktop and keep playing offline. Separate Windows, iPad, iPhone and Chromebook apps are still in development.</p>
+                <span class="download-status"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Free install · Works offline · No app store needed</span>
               </div>
             </div>
-            <button class="btn btn-toy btn-lg download-app-btn" type="button" data-download-app><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download the app <span class="btn-demo-tag">Demo</span></button>
+            <button class="btn btn-toy btn-lg download-app-btn" type="button" data-download-app data-installed-label="Installed"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> <span class="dl-label">Download the app</span></button>
           </div>
         </div>
 
@@ -822,10 +829,10 @@
           <article class="platform-card platform-browser" data-reveal>
             <div class="platform-card-head">
               <span class="platform-icon" aria-hidden="true"><svg><use href="#i-browser"/></svg></span>
-              <span class="soon-badge"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> Coming Soon</span>
+              <span class="soon-badge is-live"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Available now</span>
             </div>
             <h3>Play in Browser</h3>
-            <p>No installs, no waiting. Open FlipPlayd in your browser and jump straight into the action.</p>
+            <p>Open FlipPlayd in any modern browser. Install it from the browser menu to add it to your home screen or desktop and play offline.</p>
             <div class="browser-mock" aria-hidden="true">
               <div class="browser-bar">
                 <span class="browser-dots"><i></i><i></i><i></i></span>
@@ -847,7 +854,7 @@
                 </div>
               </div>
             </div>
-            <button class="btn btn-coming btn-wide" type="button" disabled aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg> Play in Browser <span aria-hidden="true">·</span> Coming Soon</button>
+            <a class="btn btn-volt btn-wide platform-live-btn" href="index.html#/home">Open FlipPlayd <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
           </article>
 
           <article class="platform-card p-windows" data-reveal style="--reveal-delay:60ms">
@@ -893,7 +900,7 @@
           <article class="platform-note-card" data-reveal style="--reveal-delay:220ms">
             <span class="platform-note-icon" aria-hidden="true"><svg class="icon"><use href="#i-spark"/></svg></span>
             <h3>One home for every screen.</h3>
-            <p>Your worlds, characters and friends will follow you across devices. Release dates will be announced here when they are ready.</p>
+            <p>Install FlipPlayd on each device you use. Your favorites, drafts and demo saves stay in that browser, and the app opens offline.</p>
             <a class="btn btn-ink btn-wide" href="#games">Explore featured games <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
           </article>
         </div>
@@ -936,7 +943,7 @@
       <div class="footer-wordmark" aria-hidden="true">FlipPlayd<span>.</span></div>
       <div class="footer-bottom">
         <p>© 2026 FlipPlayd. All rights reserved.</p>
-        <p>Preview site. Games, FlipPlayd Studio, accounts and apps are planned features, not live services yet.</p>
+        <p>Preview site. Games, FlipPlayd Studio, accounts and store apps are planned features. The web app can be installed and works offline.</p>
       </div>
     </div>
   </footer>
@@ -952,6 +959,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="js/pwa.js"></script>
   <script src="js/landing.js"></script>
 </body>
 </html>

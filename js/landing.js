@@ -84,7 +84,7 @@
       title: 'Play, create and connect — all in one place.',
       body: [
         'FlipPlayd is an original user-generated gaming platform in development. The idea is simple: make it easy to discover great games, build your own worlds, and play with friends.',
-        'This site is the first public look at FlipPlayd. It introduces the planned platform, our visual world and a set of concept games. FlipPlayd Studio, the desktop and mobile apps, and player accounts are features we are building — not services you can use today.'
+        'This site is the first public look at FlipPlayd. It introduces the planned platform, our visual world and a set of concept games. The FlipPlayd web app can be installed from this site today. FlipPlayd Studio, store apps and player accounts are features we are building — not services you can use yet.'
       ],
       note: '<strong>Pre-launch showcase.</strong> Game titles and player counts are demonstration entries and may change.'
     },
@@ -92,14 +92,14 @@
       eyebrow: 'SUPPORT',
       title: 'Support opens with the first release.',
       body: [
-        'FlipPlayd does not offer live accounts, downloads or gameplay yet, so there is no support desk running at this time. Here is what you can expect from this preview site:'
+        'FlipPlayd does not offer live accounts or online gameplay yet, and no support desk is running at this time. Here is what you can expect from this preview site:'
       ],
       list: [
         '<strong>Trailer and sound:</strong> the official trailer is stored inside this site and plays offline.',
         '<strong>Favorites:</strong> saved only in this browser on this device.',
-        '<strong>Coming soon:</strong> accounts, FlipPlayd Studio and all apps are clearly marked as unavailable.'
+        '<strong>Install the app:</strong> FlipPlayd can be installed from your browser and works offline. FlipPlayd Studio and store apps are still in development.'
       ],
-      note: 'Support contact details will be published here before accounts or apps go live.'
+      note: 'Support contact details will be published here before accounts go live.'
     },
     privacy: {
       eyebrow: 'PRIVACY',
@@ -122,8 +122,8 @@
       ],
       list: [
         'Game titles, artwork, player counts and descriptions are demonstration entries, not live products.',
-        'FlipPlayd Studio, player accounts and all listed apps (Windows, iPad, iPhone, Chromebook and browser) are planned features marked Coming Soon.',
-        'No purchases, downloads or online services are offered through this site.',
+        'FlipPlayd Studio and player accounts are planned features marked Coming Soon. The FlipPlayd web app can be installed from this site; separate Windows, iPad, iPhone and Chromebook apps are still in development.',
+        'No purchases or online services are offered through this site. Installing the web app stores its files in your browser so it can open offline.',
         'FlipPlayd names, logos and original artwork belong to FlipPlayd and may not be reused without permission.'
       ],
       note: 'Details may change as FlipPlayd develops.'
@@ -683,31 +683,53 @@
     openAuthModal(btn.dataset.auth);
   }));
 
-  function openDownloadModal() {
+  function openInstallHelpModal(options) {
+    const installed = Boolean(options && options.installed);
+    const pwa = window.FlipPlaydPWA;
+    const info = (pwa && typeof pwa.instructions === 'function') ? pwa.instructions() : {
+      label: 'your device',
+      steps: ['Open your browser menu and choose Install app or Add to Home screen.'],
+      note: 'Install works best in Chrome, Edge or Safari.'
+    };
+    const steps = info.steps.map((step) => `<li>${step}</li>`).join('');
     openModal(`
       <div class="modal-download-visual" aria-hidden="true"><img src="assets/icons/app-icon.svg" alt="" width="84" height="84"></div>
-      <p class="modal-eyebrow">DOWNLOAD THE APP · DEMO</p>
-      <h2 class="modal-title" id="modal-title">The app is not ready to download yet.</h2>
-      <p class="modal-text">This download button is a demo for now. No app file has been released, so your browser will not download anything. FlipPlayd apps for phone, tablet and computer are still in development.</p>
-      <ul class="modal-list">
-        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Play right now</strong> — open the FlipPlayd web app in your browser.</span></li>
-        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Apps on the way</strong> — Windows, iPhone, iPad and Chromebook apps are planned.</span></li>
-        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Release news</strong> — download links will appear on this page when the apps are ready.</span></li>
-      </ul>
+      <p class="modal-eyebrow">${installed ? 'FLIPPLAYD APP · INSTALLED' : 'INSTALL THE APP'}</p>
+      <h2 class="modal-title" id="modal-title">${installed ? 'FlipPlayd is already installed.' : 'Add FlipPlayd to your device.'}</h2>
+      <p class="modal-text">${installed
+        ? 'Open FlipPlayd from your home screen, desktop or app list. It opens like an app and works offline.'
+        : `Your browser did not open the install prompt. Follow these steps to install FlipPlayd on <strong>${info.label}</strong>:`}</p>
+      ${installed ? '' : `<ol class="modal-steps">${steps}</ol>`}
       <div class="modal-note">
         <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
-        <span><strong>No download started.</strong> The FlipPlayd app is a planned release. There is no install file yet.</span>
+        <span>${installed
+          ? '<strong>Works offline.</strong> Your demo favorites, drafts and settings stay in this browser.'
+          : `<strong>Good to know.</strong> ${info.note}`}</span>
       </div>
       <div class="modal-actions">
-        <a class="btn btn-volt" href="index.html#/home">Open the web app <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
-        <button class="btn btn-ghost" type="button" data-action="goto" data-target="download">See launch platforms</button>
+        <a class="btn btn-volt" href="index.html#/home">Open FlipPlayd <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+        <button class="btn btn-ghost" type="button" data-close-modal>Back to the page</button>
       </div>
     `);
   }
-  $$('[data-download-app]').forEach((btn) => btn.addEventListener('click', () => {
+
+  async function handleDownloadClick() {
     if (document.body.classList.contains('menu-open')) setMenu(false);
-    openDownloadModal();
-  }));
+    const pwa = window.FlipPlaydPWA;
+    if (!pwa) { openInstallHelpModal(); return; }
+    if (pwa.state().installed) { openInstallHelpModal({ installed: true }); return; }
+    const result = await pwa.prompt();
+    if (result.outcome === 'accepted') {
+      showToast('FlipPlayd is installed. Open it from your home screen, desktop or app list.');
+      return;
+    }
+    if (result.outcome === 'dismissed') {
+      showToast('Install cancelled. You can install FlipPlayd at any time.');
+      return;
+    }
+    openInstallHelpModal();
+  }
+  $$('[data-download-app]').forEach((btn) => btn.addEventListener('click', handleDownloadClick));
 
   function openStudioModal() {
     openModal(`

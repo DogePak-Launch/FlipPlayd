@@ -3026,3 +3026,49 @@ body {
   .download-app-call { flex-direction: column; gap: 12px; }
   .download-app-btn { width: 100%; }
 }
+
+/* ==========================================================================
+   App install flow: labels, step list and the live browser card
+   ========================================================================== */
+.btn.is-installed { filter: saturate(0.92); }
+.soon-badge.is-live {
+  background: rgba(185, 255, 75, 0.16);
+  border-color: rgba(185, 255, 75, 0.5);
+  color: #d7ff96;
+}
+.platform-card .platform-live-btn { margin-top: auto; }
+
+.modal-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: install-step;
+}
+.modal-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  color: var(--text-soft);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  counter-increment: install-step;
+}
+.modal-steps li::before {
+  content: counter(install-step);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #4d92ff, #1547e0);
+  border: 1.5px solid #081238;
+  box-shadow: 0 2px 0 #0a2370;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+}

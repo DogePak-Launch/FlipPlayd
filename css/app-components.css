@@ -907,3 +907,40 @@ body {
   .download-modal-hero { flex-direction: column; align-items: flex-start; }
   .download-modal-hero img { width: 72px; height: 72px; border-radius: 20px; }
 }
+
+/* App install flow */
+.btn.is-installed { filter: saturate(0.92); }
+.install-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: install-step;
+}
+.install-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  color: var(--soft);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  counter-increment: install-step;
+}
+.install-steps li::before {
+  content: counter(install-step);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #4d92ff, #1547e0);
+  border: 1.5px solid #081238;
+  box-shadow: 0 2px 0 #0a2370;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+}

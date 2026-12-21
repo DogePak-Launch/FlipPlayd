@@ -184,8 +184,8 @@ const INFO = {
       <p class="info-lead">This website is a pre-launch product preview for FlipPlayd. By using it you agree that all content is provided for information and demonstration.</p>
       <ul class="plain-list">
         <li>Experiences, creators, counts, prices, events and analytics are demonstration entries, not live products.</li>
-        <li>FlipPlayd Studio, player accounts, multiplayer, payments and all apps are planned features.</li>
-        <li>No purchases, downloads or online services are offered through this site.</li>
+        <li>FlipPlayd Studio, player accounts, multiplayer, payments and store apps are planned features. The FlipPlayd web app can be installed from the launch page and works offline.</li>
+        <li>No purchases or online services are offered through this site. Installing the web app stores its files in your browser so it can open offline.</li>
         <li>FlipPlayd names, logos and original artwork belong to FlipPlayd and may not be reused without permission.</li>
         <li>Please keep any text you post in demo chats, groups, reviews or reports friendly and appropriate.</li>
       </ul>
@@ -216,27 +216,33 @@ export function openBackendModal() {
   return openInfoModal('data');
 }
 
-export function openDownloadModal() {
+export function openInstallHelpModal(options = {}) {
+  const pwa = window.FlipPlaydPWA;
+  const installed = options.installed != null ? Boolean(options.installed) : Boolean(pwa && pwa.state().installed);
+  const info = (pwa && typeof pwa.instructions === 'function') ? pwa.instructions() : {
+    label: 'your device',
+    steps: ['Open your browser menu and choose Install app or Add to Home screen.'],
+    note: 'Install works best in Chrome, Edge or Safari.',
+  };
+  const steps = info.steps.map((step) => `<li>${esc(step)}</li>`).join('');
   return openModal({
-    eyebrow: 'DOWNLOAD THE APP · DEMO',
-    title: 'The app is not ready to download yet.',
+    eyebrow: installed ? 'FLIPPLAYD APP · INSTALLED' : 'INSTALL THE APP',
+    title: installed ? 'FlipPlayd is already installed.' : 'Add FlipPlayd to your device.',
     size: 'md',
     className: 'modal-info modal-download',
     html: `
       <div class="download-modal-hero">
         <img src="assets/icons/app-icon.svg" alt="FlipPlayd app icon" width="88" height="88">
-        <div><strong>FlipPlayd for phone, tablet and computer</strong><span>Planned release · In development</span></div>
+        <div><strong>FlipPlayd for phone, tablet and computer</strong><span>${installed ? 'Installed app · Works offline' : 'Free install · Works offline'}</span></div>
       </div>
-      <p class="info-lead">This download button is a demo for now. No app file has been released, so nothing will be downloaded. FlipPlayd apps are still in development.</p>
-      <ul class="check-list">
-        <li><strong>Play right now:</strong> the web app in this browser works today.</li>
-        <li><strong>Apps on the way:</strong> Windows, iPhone, iPad and Chromebook apps are planned.</li>
-        <li><strong>Release news:</strong> download links will appear on the landing page when the apps are ready.</li>
-      </ul>
-      <div class="inline-note">${icon('info')}<div><strong>No download started.</strong> The FlipPlayd app is a planned release. There is no install file yet.</div></div>
+      <p class="info-lead">${installed
+        ? 'Open FlipPlayd from your home screen, desktop or app list. It opens like an app and works offline.'
+        : `Your browser did not open the install prompt. Follow these steps to install FlipPlayd on ${esc(info.label)}:`}</p>
+      ${installed ? '' : `<ol class="install-steps">${steps}</ol>`}
+      <div class="inline-note">${icon('info')}<div><strong>${installed ? 'Works offline.' : 'Good to know.'}</strong> ${installed ? 'Your demo favorites, drafts and settings stay in this browser.' : esc(info.note)}</div></div>
       <div class="modal-actions">
-        <button class="btn btn-primary" type="button" data-autofocus data-modal-close>Keep playing</button>
-        <a class="btn btn-ghost" href="landing.html#download">See launch platforms ${icon('external')}</a>
+        <button class="btn btn-primary" type="button" data-autofocus data-modal-close>${installed ? 'Keep playing' : 'Got it'}</button>
+        ${installed ? '' : `<a class="btn btn-ghost" href="landing.html#download">Open the launch page ${icon('external')}</a>`}
       </div>`,
   });
 }

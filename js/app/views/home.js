@@ -59,12 +59,12 @@ export function homeView() {
     <section class="home-app" aria-labelledby="home-app-title">
       <img class="home-app-icon" src="assets/icons/app-icon.svg" alt="" width="72" height="72" loading="lazy">
       <div class="home-app-copy">
-        <p class="home-app-kicker">FlipPlayd app · In development ${demoTag()}</p>
+        <p class="home-app-kicker">FlipPlayd app · Free install</p>
         <h2 id="home-app-title">Take FlipPlayd with you.</h2>
-        <p>Phone, tablet and computer apps are on the way. Play in your browser today.</p>
+        <p>Add FlipPlayd to your home screen or desktop. It opens like an app and works offline.</p>
       </div>
       <div class="home-app-actions">
-        <button class="btn btn-app-download btn-lg" type="button" data-action="download-app">${icon('download')} <span>Download the app</span></button>
+        <button class="btn btn-app-download btn-lg" type="button" data-action="download-app" data-installed-label="Installed">${icon('download')} <span class="dl-label">Download the app</span></button>
       </div>
     </section>
 

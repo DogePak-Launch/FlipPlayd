@@ -32,6 +32,23 @@ async function copyText(text, successMessage) {
   }
 }
 
+async function handleDownloadApp() {
+  const pwa = window.FlipPlaydPWA;
+  if (!pwa) { modals.openInstallHelpModal(); return; }
+  if (pwa.state().installed) { modals.openInstallHelpModal({ installed: true }); return; }
+  const result = await pwa.prompt();
+  if (result.outcome === 'accepted') {
+    toast('FlipPlayd is installed. Open it from your home screen, desktop or app list.', { icon: 'download' });
+    if (typeof pwa.syncButtons === 'function') pwa.syncButtons();
+    return;
+  }
+  if (result.outcome === 'dismissed') {
+    toast('Install cancelled. You can install FlipPlayd at any time.');
+    return;
+  }
+  modals.openInstallHelpModal();
+}
+
 export async function handleAction(action, el, event) {
   const id = el.dataset.id || '';
   const state = store.state;
@@ -89,7 +106,7 @@ export async function handleAction(action, el, event) {
       break;
     }
     case 'download-app': {
-      modals.openDownloadModal();
+      await handleDownloadApp();
       break;
     }
     case 'open-coins': {
