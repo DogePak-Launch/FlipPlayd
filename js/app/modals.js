@@ -216,6 +216,31 @@ export function openBackendModal() {
   return openInfoModal('data');
 }
 
+export function openDownloadModal() {
+  return openModal({
+    eyebrow: 'DOWNLOAD THE APP · DEMO',
+    title: 'The app is not ready to download yet.',
+    size: 'md',
+    className: 'modal-info modal-download',
+    html: `
+      <div class="download-modal-hero">
+        <img src="assets/icons/app-icon.svg" alt="FlipPlayd app icon" width="88" height="88">
+        <div><strong>FlipPlayd for phone, tablet and computer</strong><span>Planned release · In development</span></div>
+      </div>
+      <p class="info-lead">This download button is a demo for now. No app file has been released, so nothing will be downloaded. FlipPlayd apps are still in development.</p>
+      <ul class="check-list">
+        <li><strong>Play right now:</strong> the web app in this browser works today.</li>
+        <li><strong>Apps on the way:</strong> Windows, iPhone, iPad and Chromebook apps are planned.</li>
+        <li><strong>Release news:</strong> download links will appear on the landing page when the apps are ready.</li>
+      </ul>
+      <div class="inline-note">${icon('info')}<div><strong>No download started.</strong> The FlipPlayd app is a planned release. There is no install file yet.</div></div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="button" data-autofocus data-modal-close>Keep playing</button>
+        <a class="btn btn-ghost" href="landing.html#download">See launch platforms ${icon('external')}</a>
+      </div>`,
+  });
+}
+
 /* ------------------------------------------------------------------ Flip Coins */
 
 export function openCoinsModal() {

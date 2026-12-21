@@ -88,6 +88,10 @@ export async function handleAction(action, el, event) {
       modals.openInfoModal(el.dataset.topic || 'about');
       break;
     }
+    case 'download-app': {
+      modals.openDownloadModal();
+      break;
+    }
     case 'open-coins': {
       modals.openCoinsModal();
       break;

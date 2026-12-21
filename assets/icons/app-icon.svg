@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="fp-tile"><rect x="48" y="48" width="416" height="416" rx="106"/></clipPath>
+    <linearGradient id="fp-blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f9bff"/>
+      <stop offset=".5" stop-color="#1558f5"/>
+      <stop offset="1" stop-color="#0d34d6"/>
+    </linearGradient>
+    <linearGradient id="fp-orange" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffb02e"/>
+      <stop offset="1" stop-color="#ff7a00"/>
+    </linearGradient>
+    <linearGradient id="fp-pad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".55" stop-color="#f3f6ff"/>
+      <stop offset="1" stop-color="#d5e0ff"/>
+    </linearGradient>
+    <linearGradient id="fp-dpad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f7bff"/>
+      <stop offset="1" stop-color="#0a3be0"/>
+    </linearGradient>
+    <linearGradient id="fp-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9ff8ff"/>
+      <stop offset=".5" stop-color="#2bd9ff"/>
+      <stop offset="1" stop-color="#129cf5"/>
+    </linearGradient>
+    <radialGradient id="fp-purple" cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#a06bff"/>
+      <stop offset="1" stop-color="#5a25e6"/>
+    </radialGradient>
+    <radialGradient id="fp-cyan" cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#7fd8ff"/>
+      <stop offset="1" stop-color="#0f6dff"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#fp-tile)">
+    <rect x="48" y="48" width="416" height="416" fill="url(#fp-blue)"/>
+    <path d="M48 48 H318 C236 128 140 214 48 292 Z" fill="url(#fp-orange)"/>
+    <path d="M48 300 C170 220 300 140 464 76 V126 C330 190 210 260 48 352 Z" fill="#4aa2ff" opacity=".35"/>
+    <path d="M260 464 C316 372 392 296 464 250 V300 C400 344 342 398 300 464 Z" fill="#6a4dff" opacity=".38"/>
+    <ellipse cx="210" cy="96" rx="170" ry="54" fill="#ffffff" opacity=".16"/>
+  </g>
+  <ellipse cx="256" cy="300" rx="188" ry="58" transform="rotate(-20 256 300)" fill="none" stroke="url(#fp-ring)" stroke-width="15" opacity=".55"/>
+  <g transform="rotate(-38 256 256)">
+    <rect x="138" y="146" width="232" height="232" rx="58" fill="#0a2db8" opacity=".65"/>
+    <rect x="132" y="130" width="232" height="232" rx="58" fill="url(#fp-pad)"/>
+    <rect x="132" y="130" width="232" height="232" rx="58" fill="none" stroke="#ffffff" stroke-width="4" opacity=".85"/>
+    <rect x="205" y="176" width="36" height="118" rx="16" fill="url(#fp-dpad)"/>
+    <rect x="164" y="217" width="118" height="36" rx="16" fill="url(#fp-dpad)"/>
+    <rect x="213" y="184" width="8" height="102" rx="4" fill="#ffffff" opacity=".22"/>
+    <rect x="172" y="225" width="102" height="8" rx="4" fill="#ffffff" opacity=".22"/>
+    <circle cx="306" cy="298" r="28" fill="url(#fp-purple)"/>
+    <circle cx="306" cy="298" r="28" fill="none" stroke="#3a12b0" stroke-width="4" opacity=".5"/>
+    <circle cx="298" cy="288" r="8" fill="#ffffff" opacity=".35"/>
+    <circle cx="336" cy="240" r="24" fill="url(#fp-cyan)"/>
+    <circle cx="336" cy="240" r="24" fill="none" stroke="#0a45c0" stroke-width="4" opacity=".45"/>
+    <circle cx="329" cy="232" r="6.5" fill="#ffffff" opacity=".4"/>
+  </g>
+  <ellipse cx="256" cy="300" rx="188" ry="58" transform="rotate(-20 256 300)" fill="none" stroke="url(#fp-ring)" stroke-width="16" stroke-linecap="round" stroke-dasharray="540 2000"/>
+  <ellipse cx="256" cy="300" rx="188" ry="58" transform="rotate(-20 256 300)" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-dasharray="180 2000" opacity=".55"/>
+</svg>

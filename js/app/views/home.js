@@ -56,6 +56,18 @@ export function homeView() {
   <div class="page page--home">
     ${featuredHTML(s)}
 
+    <section class="home-app" aria-labelledby="home-app-title">
+      <img class="home-app-icon" src="assets/icons/app-icon.svg" alt="" width="72" height="72" loading="lazy">
+      <div class="home-app-copy">
+        <p class="home-app-kicker">FlipPlayd app · In development ${demoTag()}</p>
+        <h2 id="home-app-title">Take FlipPlayd with you.</h2>
+        <p>Phone, tablet and computer apps are on the way. Play in your browser today.</p>
+      </div>
+      <div class="home-app-actions">
+        <button class="btn btn-app-download btn-lg" type="button" data-action="download-app">${icon('download')} <span>Download the app</span></button>
+      </div>
+    </section>
+
     ${continueGames.length ? `
     <section class="home-section">
       ${sectionHead('Keep playing', { subtitle: 'Demo saves stored in this browser.', href: '#/continue', linkLabel: 'All saved games' })}

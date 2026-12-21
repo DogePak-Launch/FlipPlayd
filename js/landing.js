@@ -683,6 +683,32 @@
     openAuthModal(btn.dataset.auth);
   }));
 
+  function openDownloadModal() {
+    openModal(`
+      <div class="modal-download-visual" aria-hidden="true"><img src="assets/icons/app-icon.svg" alt="" width="84" height="84"></div>
+      <p class="modal-eyebrow">DOWNLOAD THE APP · DEMO</p>
+      <h2 class="modal-title" id="modal-title">The app is not ready to download yet.</h2>
+      <p class="modal-text">This download button is a demo for now. No app file has been released, so your browser will not download anything. FlipPlayd apps for phone, tablet and computer are still in development.</p>
+      <ul class="modal-list">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Play right now</strong> — open the FlipPlayd web app in your browser.</span></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Apps on the way</strong> — Windows, iPhone, iPad and Chromebook apps are planned.</span></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Release news</strong> — download links will appear on this page when the apps are ready.</span></li>
+      </ul>
+      <div class="modal-note">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+        <span><strong>No download started.</strong> The FlipPlayd app is a planned release. There is no install file yet.</span>
+      </div>
+      <div class="modal-actions">
+        <a class="btn btn-volt" href="index.html#/home">Open the web app <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+        <button class="btn btn-ghost" type="button" data-action="goto" data-target="download">See launch platforms</button>
+      </div>
+    `);
+  }
+  $$('[data-download-app]').forEach((btn) => btn.addEventListener('click', () => {
+    if (document.body.classList.contains('menu-open')) setMenu(false);
+    openDownloadModal();
+  }));
+
   function openStudioModal() {
     openModal(`
       <div class="modal-auth-visual" aria-hidden="true"><svg><use href="#logo-mark"/></svg></div>
