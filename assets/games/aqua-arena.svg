@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#072a63"/><stop offset=".5" stop-color="#0b8fd1"/><stop offset="1" stop-color="#6fe6ff"/></linearGradient>
+<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fd8ff"/><stop offset="1" stop-color="#0a4f9e"/></linearGradient>
+<linearGradient id="slide" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb84d"/><stop offset="1" stop-color="#ff5fa2"/></linearGradient>
+<linearGradient id="deck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4e0"/><stop offset="1" stop-color="#ffd166"/></linearGradient>
+<radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff7d6"/><stop offset=".6" stop-color="#ffe08a"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient></defs>
+
+<rect width="600" height="400" fill="url(#sky)"/>
+<circle cx="492" cy="86" r="96" fill="url(#sun)"/><circle cx="492" cy="86" r="34" fill="#fff7d6"/>
+<g fill="#fff" opacity=".8"><ellipse cx="96" cy="72" rx="46" ry="18"/><ellipse cx="126" cy="62" rx="34" ry="22"/><ellipse cx="66" cy="66" rx="28" ry="16"/><rect x="56" y="72" width="96" height="18" rx="9"/></g>
+<g fill="#fff" opacity=".6"><ellipse cx="330" cy="106" rx="38" ry="14"/><ellipse cx="354" cy="98" rx="26" ry="17"/><rect x="296" y="106" width="76" height="14" rx="7"/></g>
+<!-- splash + water -->
+<path d="M0 300 Q60 278 120 300 T240 300 T360 300 T480 300 T600 300 V400 H0Z" fill="url(#water)"/>
+<path d="M0 336 Q75 316 150 336 T300 336 T450 336 T600 336 V400 H0Z" fill="#0a6fc4" opacity=".7"/>
+<g fill="none" stroke="#b9f7ff" stroke-width="4" opacity=".6" stroke-linecap="round"><path d="M40 360 q20 -12 40 0"/><path d="M470 372 q22 -12 44 0"/><path d="M220 380 q18 -10 36 0"/></g>
+<!-- floating deck -->
+<g transform="translate(300 268)">
+<ellipse cx="0" cy="66" rx="196" ry="26" fill="#042a5c" opacity=".4"/>
+<rect x="-196" y="30" width="392" height="34" rx="17" fill="url(#deck)"/>
+<g fill="#ff7a3d"><rect x="-160" y="42" width="18" height="10" rx="5"/><rect x="-120" y="42" width="18" height="10" rx="5"/><rect x="-80" y="42" width="18" height="10" rx="5"/><rect x="-40" y="42" width="18" height="10" rx="5"/><rect x="0" y="42" width="18" height="10" rx="5"/><rect x="40" y="42" width="18" height="10" rx="5"/><rect x="80" y="42" width="18" height="10" rx="5"/><rect x="120" y="42" width="18" height="10" rx="5"/><rect x="160" y="42" width="18" height="10" rx="5"/></g>
+<g fill="#2fd8ff"><circle cx="-178" cy="64" r="12"/><circle cx="178" cy="64" r="12"/></g>
+</g>
+<!-- slide tower -->
+<g transform="translate(150 96)">
+<rect x="-6" y="20" width="14" height="176" rx="6" fill="#0a2a66"/><rect x="66" y="76" width="14" height="120" rx="6" fill="#0a2a66"/>
+<path d="M-10 34 L120 34 L128 58 L-20 58Z" fill="#ffb84d"/>
+<path d="M-22 48 H82 V76 H-22Z" fill="#ff7a3d" opacity=".9"/>
+<path d="M84 54 Q210 70 188 138 Q176 176 120 162 L120 132 Q156 142 156 120 Q158 92 84 84Z" fill="url(#slide)"/>
+<path d="M120 132 Q156 142 156 120" fill="none" stroke="#fff4e0" stroke-width="6" opacity=".6"/>
+<path d="M-10 16 V-22" stroke="#ffd166" stroke-width="4"/><path d="M-10 -22 l38 10 -38 12Z" fill="#2fd8ff"/>
+<g stroke="#ffd166" stroke-width="4" opacity=".9"><path d="M-6 78 H80 M-6 104 H80 M-6 130 H80 M-6 156 H80"/></g>
+</g>
+<!-- splash rings -->
+<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"><path d="M138 292 q-14 -28 2 -48"/><path d="M154 296 q22 -26 8 -54"/><path d="M170 292 q16 -20 28 -26"/></g>
+<g fill="#b9f7ff"><circle cx="132" cy="234" r="6"/><circle cx="160" cy="222" r="5"/><circle cx="196" cy="252" r="5"/><circle cx="122" cy="252" r="4"/></g>
+<!-- floating rings + beach ball -->
+<g transform="translate(404 208)"><ring/></g>
+<g transform="translate(424 214)"><ellipse cx="0" cy="0" rx="46" ry="14" fill="none" stroke="#ff5fa2" stroke-width="12"/><ellipse cx="0" cy="-4" rx="46" ry="14" fill="none" stroke="#ffb8d9" stroke-width="4"/></g>
+<g transform="translate(508 178)"><circle r="34" fill="#fff4e0"/><path d="M0 -34 A34 34 0 0 1 29 17 Q8 4 0 -34Z" fill="#ff7a3d"/><path d="M0 -34 A34 34 0 0 0 -29 17 Q-8 4 0 -34Z" fill="#2fd8ff"/><path d="M-29 17 A34 34 0 0 0 29 17 Q0 30 -29 17Z" fill="#b9ff4b"/><circle cx="0" cy="0" r="7" fill="#fff4e0"/></g>
+<!-- buoys -->
+<g><ellipse cx="360" cy="352" rx="30" ry="12" fill="#ff7a3d"/><rect x="346" y="330" width="28" height="24" rx="8" fill="#ff5fa2"/><circle cx="360" cy="326" r="8" fill="#ffe08a"/></g>
+<g><ellipse cx="70" cy="332" rx="24" ry="10" fill="#b9ff4b"/><rect x="58" y="312" width="24" height="22" rx="8" fill="#2fd8ff"/></g>
+<g fill="#fff" opacity=".8"><circle cx="300" cy="170" r="5"/><circle cx="322" cy="150" r="3.5"/><circle cx="286" cy="142" r="3"/><circle cx="548" cy="250" r="4"/></g>
+</svg>

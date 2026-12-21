@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070f3a"/><stop offset=".6" stop-color="#1a3aa8"/><stop offset="1" stop-color="#2a6be0"/></linearGradient>
+<linearGradient id="court" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb84d"/><stop offset="1" stop-color="#ff7a3d"/></linearGradient>
+<radialGradient id="spot" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#b9f7ff" stop-opacity=".65"/><stop offset="1" stop-color="#b9f7ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="ball" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffb84d"/><stop offset="1" stop-color="#e2531f"/></radialGradient></defs>
+
+<rect width="600" height="400" fill="url(#bg)"/>
+<path d="M60 0 H230 L160 330 H0Z" fill="url(#spot)"/><path d="M370 0 H540 L600 330 H440Z" fill="url(#spot)"/>
+<g opacity=".25" stroke="#2fd8ff" stroke-width="2" fill="none"><circle cx="300" cy="210" r="150"/><circle cx="300" cy="210" r="110"/><path d="M150 210 H450 M300 60 V360"/></g>
+<!-- scoreboard blocks -->
+<g transform="translate(34 32)"><rect width="128" height="52" rx="12" fill="#070b20" stroke="#2fd8ff" stroke-width="4"/><rect x="14" y="14" width="40" height="24" rx="5" fill="#b9ff4b"/><rect x="74" y="14" width="40" height="24" rx="5" fill="#ff7a3d"/><circle cx="64" cy="26" r="6" fill="none" stroke="#fff" stroke-width="3"/></g>
+<!-- stands dots -->
+<g fill="#2fd8ff" opacity=".7"><rect x="18" y="140" width="12" height="12" rx="3"/><rect x="40" y="150" width="12" height="12" rx="3" fill="#b9ff4b"/><rect x="62" y="142" width="12" height="12" rx="3" fill="#ff5fa2"/><rect x="526" y="120" width="12" height="12" rx="3"/><rect x="548" y="132" width="12" height="12" rx="3" fill="#ffb84d"/><rect x="570" y="122" width="12" height="12" rx="3" fill="#b9ff4b"/></g>
+<!-- court -->
+<path d="M0 286 L600 286 L600 400 L0 400Z" fill="url(#court)"/>
+<path d="M0 286 L600 286 L600 302 L0 302Z" fill="#ffd166"/>
+<g fill="none" stroke="#fff4e0" stroke-width="5" opacity=".85">
+<path d="M226 400 Q300 318 374 400"/><path d="M92 286 V400 M508 286 V400"/><path d="M0 352 H92 M508 352 H600"/><path d="M40 286 A64 60 0 0 0 168 286"/><path d="M432 286 A64 60 0 0 1 560 286"/>
+</g>
+<!-- hoop -->
+<g transform="translate(494 148)">
+<rect x="-14" y="-44" width="28" height="150" rx="10" fill="#0a1234"/><rect x="-78" y="-70" width="128" height="88" rx="10" fill="#eaf2ff" stroke="#0a1234" stroke-width="6"/>
+<rect x="-44" y="-38" width="60" height="42" rx="5" fill="none" stroke="#ff7a3d" stroke-width="5"/>
+<rect x="-68" y="18" width="82" height="10" rx="5" fill="#ff7a3d"/>
+<g stroke="#eaf2ff" stroke-width="2.5" opacity=".9"><path d="M-66 28 L-58 82 M-48 28 L-40 82 M-30 28 L-22 82 M-12 28 L-4 82 M6 28 L14 82"/><path d="M-72 42 H22 M-68 58 H18 M-64 74 H14"/></g>
+<path d="M-70 26 q44 64 88 0" fill="none" stroke="#ff5fa2" stroke-width="6"/>
+</g>
+<!-- players silhouettes -->
+<g transform="translate(250 300)">
+<path d="M-26 70 q-8 -44 16 -58 l-6 -22 q12 -10 24 0 l-6 22 q28 14 22 58Z" fill="#0a1234"/>
+<circle cx="-2" cy="-24" r="17" fill="#0a1234"/>
+<path d="M-22 6 q-28 -24 -34 -54" stroke="#0a1234" stroke-width="14" stroke-linecap="round" fill="none"/>
+<path d="M18 8 q28 -20 30 -52" stroke="#0a1234" stroke-width="14" stroke-linecap="round" fill="none"/>
+<circle cx="-58" cy="-50" r="11" fill="#ff5fa2"/>
+<path d="M-10 70 L-16 104 M12 70 L18 104" stroke="#0a1234" stroke-width="14" stroke-linecap="round"/>
+</g>
+<!-- giant ball -->
+<g transform="translate(112 306)">
+<ellipse cx="0" cy="62" rx="58" ry="12" fill="#5a2c10" opacity=".35"/>
+<circle r="62" fill="url(#ball)"/>
+<g fill="none" stroke="#5a2c10" stroke-width="5"><path d="M0 -62 V62 M-62 0 H62"/><path d="M-44 -44 Q0 -8 44 -44"/><path d="M-44 44 Q0 8 44 44"/><path d="M-62 0 q30 -24 0 -44 M62 0 q-30 24 0 44"/></g>
+<circle cx="-22" cy="-26" r="10" fill="#fff" opacity=".3"/>
+</g>
+<g fill="#ffe08a"><path d="M430 108 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5Z"/><path d="M320 96 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z"/><path d="M566 214 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z"/></g>
+</svg>

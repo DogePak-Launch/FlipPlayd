@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#240b46"/><stop offset=".55" stop-color="#a3247f"/><stop offset="1" stop-color="#ff7ab8"/></linearGradient>
+<linearGradient id="runway" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd6ec"/><stop offset="1" stop-color="#ff8ac4"/></linearGradient>
+<linearGradient id="dress" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9ff4b"/><stop offset=".6" stop-color="#2fd8ff"/><stop offset="1" stop-color="#7c6cff"/></linearGradient>
+<radialGradient id="spot" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#fff7d6" stop-opacity=".75"/><stop offset="1" stop-color="#fff7d6" stop-opacity="0"/></radialGradient>
+<linearGradient id="curtain" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b1560"/><stop offset=".5" stop-color="#c22a8e"/><stop offset="1" stop-color="#6b1560"/></linearGradient></defs>
+
+<rect width="600" height="400" fill="url(#bg)"/>
+<g opacity=".35" fill="#ff8ac4"><circle cx="0" cy="0" r="2"/><circle cx="97" cy="53" r="3"/><circle cx="194" cy="106" r="4"/><circle cx="291" cy="159" r="2"/><circle cx="388" cy="212" r="3"/><circle cx="485" cy="5" r="4"/><circle cx="582" cy="58" r="2"/><circle cx="79" cy="111" r="3"/><circle cx="176" cy="164" r="4"/><circle cx="273" cy="217" r="2"/><circle cx="370" cy="10" r="3"/><circle cx="467" cy="63" r="4"/><circle cx="564" cy="116" r="2"/><circle cx="61" cy="169" r="3"/><circle cx="158" cy="222" r="4"/><circle cx="255" cy="15" r="2"/><circle cx="352" cy="68" r="3"/><circle cx="449" cy="121" r="4"/><circle cx="546" cy="174" r="2"/><circle cx="43" cy="227" r="3"/><circle cx="140" cy="20" r="4"/><circle cx="237" cy="73" r="2"/></g>
+<!-- curtains -->
+<g fill="url(#curtain)"><path d="M0 0 H120 Q96 100 122 170 Q90 260 130 330 Q70 350 64 400 H0Z"/><path d="M600 0 H480 Q504 100 478 170 Q510 260 470 330 Q530 350 536 400 H600Z"/></g>
+<g fill="none" stroke="#ff8ac4" stroke-width="4" opacity=".5"><path d="M36 0 Q30 120 52 220 Q30 320 40 400"/><path d="M84 0 Q74 130 94 240 Q76 330 86 400"/><path d="M564 0 Q570 120 548 220 Q570 320 560 400"/><path d="M516 0 Q526 130 506 240 Q524 330 514 400"/></g>
+<path d="M100 0 H500 V40 Q300 82 100 40Z" fill="#ff5fa2"/><path d="M100 40 Q300 82 500 40" fill="none" stroke="#ffd166" stroke-width="6"/>
+<!-- spotlights -->
+<path d="M190 30 L110 380 H290Z" fill="url(#spot)"/><path d="M410 30 L310 380 H490Z" fill="url(#spot)"/>
+<!-- runway -->
+<path d="M214 268 L386 268 L600 400 L0 400Z" fill="url(#runway)"/>
+<path d="M214 268 L386 268 L400 278 L200 278Z" fill="#fff4e0" opacity=".7"/>
+<g stroke="#fff" stroke-width="4" opacity=".55"><path d="M282 268 L140 400 M318 268 L460 400"/></g>
+<!-- mannequin / dress form -->
+<g transform="translate(300 232)">
+<ellipse cx="0" cy="130" rx="86" ry="18" fill="#7c1f68" opacity=".35"/>
+<path d="M-10 130 L-4 84 H4 L10 130Z" fill="#ffd166"/><ellipse cx="0" cy="132" rx="38" ry="10" fill="#ffd166"/>
+<!-- dress -->
+<path d="M-34 -62 q34 18 68 0 l18 36 q-18 14 -22 30 q40 50 46 104 q-44 24 -88 0 q6 -54 46 -104 q-4 -16 -22 -30Z" fill="url(#dress)"/>
+<path d="M-46 -26 q20 14 42 2 M46 -26 q-20 14 -42 2" fill="none" stroke="#fff4e0" stroke-width="6" opacity=".65" stroke-linecap="round"/>
+<path d="M-18 22 q18 8 36 0 M-30 78 q30 16 60 0" fill="none" stroke="#fff4e0" stroke-width="5" opacity=".5" stroke-linecap="round"/>
+<circle cx="0" cy="-46" r="20" fill="#ffe6c9"/>
+<path d="M-22 -44 q2 -28 22 -28 q20 0 22 28 q-10 -12 -22 -12 q-12 0 -22 12Z" fill="#ffd166"/>
+<path d="M-20 -54 h40" stroke="#ff5fa2" stroke-width="5" stroke-linecap="round"/>
+<path d="M-20 -24 q-28 4 -40 28 M20 -24 q28 4 40 28" stroke="#ffe6c9" stroke-width="10" stroke-linecap="round" fill="none"/>
+</g>
+<!-- clothes rack -->
+<g transform="translate(72 190)"><path d="M-34 -20 H30 Q40 -20 40 -4 V118" fill="none" stroke="#ffd166" stroke-width="6" stroke-linecap="round"/><path d="M-34 -20 V118" stroke="#ffd166" stroke-width="6" stroke-linecap="round"/>
+<g><path d="M-22 -18 l24 -22 24 22" fill="none" stroke="#fff4e0" stroke-width="4" stroke-linecap="round"/><rect x="-16" y="-16" width="32" height="52" rx="8" fill="#ff7a3d"/></g>
+<g transform="translate(26 0)"><path d="M-10 -18 l20 -20 20 20" fill="none" stroke="#fff4e0" stroke-width="4" stroke-linecap="round"/><rect x="-4" y="-16" width="30" height="48" rx="8" fill="#2fd8ff"/></g>
+</g>
+<!-- hearts + sparkles -->
+<g fill="#ffe08a"><path d="M446 206 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5Z"/><path d="M160 92 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z"/><path d="M524 104 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z"/></g>
+<g fill="#fff4e0"><path d="M462 300 q10 -14 18 0 q8 -14 18 0 q-8 14 -18 22 q-10 -8 -18 -22Z"/><path d="M84 310 q8 -10 14 0 q6 -10 14 0 q-6 10 -14 16 q-8 -6 -14 -16Z" fill="#ff5fa2"/></g>
+</svg>

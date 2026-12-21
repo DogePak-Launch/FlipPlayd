@@ -1,0 +1,172 @@
+// FlipPlayd — local demonstration state. Everything here stays in this browser.
+
+import {
+  INITIAL_FRIENDS, INITIAL_REQUESTS, INITIAL_NOTIFICATIONS, INITIAL_THREADS, INITIAL_PARTY, INITIAL_GROUP_POSTS,
+} from './data/social.js';
+import { ITEMS, INITIAL_AVATAR, INITIAL_OUTFITS } from './data/avatar.js';
+import { INITIAL_PROJECTS } from './data/creator.js';
+
+const STORAGE_KEY = 'flipplayd:site:v1';
+const STATE_VERSION = 1;
+
+export function uid(prefix = 'id') {
+  const rand = Math.random().toString(36).slice(2, 8);
+  return `${prefix}-${Date.now().toString(36)}-${rand}`;
+}
+
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+export function createDefaultState() {
+  return {
+    version: STATE_VERSION,
+    user: {
+      displayName: 'PixelPilot',
+      handle: 'pixelpilot',
+      bio: 'Preview explorer, part-time builder and full-time snack collector. Looking for friends to try co-op mysteries with.',
+      status: 'Building sky islands and chasing high scores.',
+      country: 'United Kingdom',
+      ageBand: 'Teen (13–17)',
+      joined: '2026-03-14',
+    },
+    coins: 1250,
+    favorites: ['tower-rush', 'mystery-mansion', 'starlight-farm'],
+    library: [
+      { gameId: 'adventure-islands', progress: 42, lastPlayed: '2026-12-20T18:20:00Z' },
+      { gameId: 'speed-legends', progress: 68, lastPlayed: '2026-12-19T20:05:00Z' },
+      { gameId: 'city-life', progress: 25, lastPlayed: '2026-12-17T16:30:00Z' },
+    ],
+    friends: clone(INITIAL_FRIENDS),
+    requests: clone(INITIAL_REQUESTS),
+    blocked: [],
+    party: clone(INITIAL_PARTY),
+    groupsJoined: ['g1', 'g3'],
+    groupPosts: {},
+    likedPosts: [],
+    customGroups: [],
+    eventsInterested: ['e1'],
+    eventsReminders: ['e2'],
+    notifications: clone(INITIAL_NOTIFICATIONS),
+    threads: clone(INITIAL_THREADS),
+    reviews: {},
+    reviewHelpful: {},
+    avatar: clone(INITIAL_AVATAR),
+    owned: ITEMS.filter((item) => item.defaultOwned).map((item) => item.id),
+    outfits: clone(INITIAL_OUTFITS),
+    follows: ['c1', 'c3'],
+    collectionsSaved: ['cozy-afternoons'],
+    projects: clone(INITIAL_PROJECTS),
+    tutorialsDone: [],
+    savedAssets: [],
+    assetListings: [],
+    joinedChallenges: ['ch-2'],
+    challengeEntries: [],
+    settings: {
+      showOnline: true,
+      showActivity: true,
+      allowRequests: 'friends-of-friends',
+      allowMessages: 'friends',
+      allowInvites: 'friends',
+      matureFilter: true,
+      eventReminders: true,
+      creatorUpdates: true,
+      groupActivity: false,
+      reduceMotion: false,
+    },
+    sidebarCollapsed: false,
+    searchHistory: [],
+    rotationSeed: 0,
+  };
+}
+
+function loadState() {
+  const base = createDefaultState();
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return base;
+    const parsed = JSON.parse(raw);
+    if (!parsed || parsed.version !== STATE_VERSION) return base;
+    const merged = { ...base, ...parsed };
+    merged.settings = { ...base.settings, ...(parsed.settings || {}) };
+    merged.user = { ...base.user, ...(parsed.user || {}) };
+    merged.avatar = { ...base.avatar, ...(parsed.avatar || {}) };
+    return merged;
+  } catch (err) {
+    return base;
+  }
+}
+
+let state = loadState();
+const listeners = new Set();
+let storageOk = true;
+
+function persist() {
+  if (!storageOk) return;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (err) {
+    storageOk = false;
+  }
+}
+
+export const store = {
+  get state() { return state; },
+  get storageOk() { return storageOk; },
+  update(mutator, options = {}) {
+    mutator(state);
+    persist();
+    if (!options.silent) listeners.forEach((fn) => fn(state));
+  },
+  persist,
+  subscribe(fn) {
+    listeners.add(fn);
+    return () => listeners.delete(fn);
+  },
+  reset() {
+    state = createDefaultState();
+    persist();
+    listeners.forEach((fn) => fn(state));
+  },
+  exportSnapshot() {
+    return clone(state);
+  },
+};
+
+// Derived helpers
+export function unreadNotifications(s = state) {
+  return s.notifications.filter((n) => !n.read).length;
+}
+
+export function unreadMessages(s = state) {
+  return Object.values(s.threads).reduce((sum, t) => sum + (t.unread || 0), 0);
+}
+
+export function incomingRequests(s = state) {
+  return s.requests.filter((r) => r.direction === 'incoming');
+}
+
+export function isFavorite(s, gameId) {
+  return s.favorites.includes(gameId);
+}
+
+export function libraryEntry(s, gameId) {
+  return s.library.find((entry) => entry.gameId === gameId) || null;
+}
+
+export function isOwned(s, itemId) {
+  return s.owned.includes(itemId);
+}
+
+export function hasJoinedChallenge(s, challengeId) {
+  return s.joinedChallenges.includes(challengeId) || s.challengeEntries.some((e) => e.challengeId === challengeId);
+}
+
+export function unreadThread(s, userId) {
+  return (s.threads[userId] && s.threads[userId].unread) || 0;
+}
+
+export function applyThemeFlags(s = state) {
+  const root = document.documentElement;
+  root.classList.toggle('reduce-motion', Boolean(s.settings.reduceMotion));
+}

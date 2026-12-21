@@ -288,3 +288,34 @@ A whole universe is waiting.
 🐕 An independent DogePak project.
 
 ⭐ Star this repository to follow FlipPlayd’s development and future launch announcements!
+
+⸻
+
+🖥️ THE WEBSITE IN THIS REPOSITORY
+
+This repository contains the FlipPlayd website: a static, browser-based platform preview built with plain HTML, CSS and JavaScript ES modules. It has no build step, no package dependencies and no backend.
+
+**What is included**
+
+- `index.html` — the website app: home, discovery, game pages, library, favorites, profiles, social pages, creator dashboard, analytics, challenges, Studio entry, avatar editor, inventory, Marketplace and settings.
+- `landing.html` — the original FlipPlayd launch page, kept with its own `landing.css` and `js/landing.js`.
+- `css/app-*.css` and `js/app/` — design tokens, shell, components, page styles, views, data, router and actions.
+- `assets/` — original FlipPlayd art, characters, fonts and icons.
+
+**Demo data**
+
+All games, creators, player counts, ratings, reviews, posts, notifications, chats, events and analytics are demonstration data. They are saved in the browser under the `localStorage` key `flipplayd:site:v1`. Nothing is sent to a server. Real multiplayer, accounts, payments and messaging are not connected. Buttons that would need a backend show a short explanation of what is required.
+
+**Run locally**
+
+Serve the folder with any static file server and open `index.html`:
+
+```bash
+python3 -m http.server 3000
+```
+
+Then open `http://localhost:3000/` for the app, or `http://localhost:3000/landing.html` for the launch page.
+
+**Deploy to Netlify**
+
+The repository includes `netlify.toml`. Import the repository in Netlify, or drag the folder into Netlify Drop. Publish directory: `.`. Build command: none. No environment variables are required.

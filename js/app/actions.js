@@ -1,0 +1,635 @@
+// FlipPlayd — global click actions. Uses one delegated handler for every view.
+
+import { store, uid, applyThemeFlags } from './store.js';
+import { navigate, refresh, getCurrent } from './router.js';
+import { toast } from './toast.js';
+import { getGame, getPerson, esc, fmtInt } from './ui.js';
+import { icon } from './icons.js';
+import { ITEM_MAP, BUNDLES } from './data/avatar.js';
+import { GAMES, GAME_MAP, COLLECTION_MAP } from './data/games.js';
+import { GROUP_MAP, EVENT_MAP } from './data/social.js';
+import { STUDIO_ASSET_MAP, TEMPLATE_MAP } from './data/creator.js';
+import * as modals from './modals.js';
+
+function rerender(opts = {}) {
+  refresh({ scroll: false, preserveFocus: opts.preserveFocus !== false });
+}
+
+function findGroup(id) {
+  return store.state.customGroups.find((g) => g.id === id) || GROUP_MAP[id] || null;
+}
+
+async function copyText(text, successMessage) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      toast(successMessage);
+    } else {
+      throw new Error('Clipboard API unavailable');
+    }
+  } catch (err) {
+    modals.openCopyFallback(text);
+  }
+}
+
+export async function handleAction(action, el, event) {
+  const id = el.dataset.id || '';
+  const state = store.state;
+
+  switch (action) {
+    /* ---------------------------------------------------------- Discovery */
+    case 'toggle-favorite': {
+      const game = GAME_MAP[id];
+      if (!game) return;
+      let added = false;
+      store.update((s) => {
+        if (s.favorites.includes(id)) s.favorites = s.favorites.filter((x) => x !== id);
+        else { s.favorites.push(id); added = true; }
+      });
+      toast(added ? `${game.title} added to favorites.` : `${game.title} removed from favorites.`, { icon: added ? 'heart-fill' : 'heart' });
+      const current = getCurrent();
+      if (current && current.name === 'favorites') {
+        rerender();
+        break;
+      }
+      // Update every matching favorite control in place so scroll position and filters stay intact.
+      document.querySelectorAll('[data-action="toggle-favorite"]').forEach((btn) => {
+        if (btn.dataset.id !== id) return;
+        btn.classList.toggle('is-active', added);
+        btn.classList.toggle('is-fav', added);
+        btn.setAttribute('aria-pressed', String(added));
+        const svg = btn.querySelector('svg');
+        if (svg) svg.outerHTML = icon(added ? 'heart-fill' : 'heart');
+        const favText = btn.querySelector('.fav-text');
+        if (favText) favText.textContent = added ? (btn.classList.contains('btn-hero-ghost') ? 'In favorites' : 'Saved to favorites') : 'Add to favorites';
+        if (btn.classList.contains('gcard-fav')) btn.setAttribute('aria-label', `${added ? 'Remove' : 'Add'} ${game.title} ${added ? 'from' : 'to'} favorites`);
+        btn.setAttribute('title', added ? 'Remove from favorites' : 'Add to favorites');
+      });
+      break;
+    }
+    case 'surprise-me': {
+      const pool = GAMES;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      toast(`Surprise pick: ${pick.title}. Explore something new!`, { icon: 'sparkles' });
+      navigate(`/game/${pick.id}`);
+      break;
+    }
+    case 'shuffle-rotation': {
+      store.update((s) => { s.rotationSeed = (s.rotationSeed || 0) + 1; });
+      toast('Discovery Rotation reshuffled. Fresh demo picks are now in the rotation.', { icon: 'shuffle' });
+      rerender();
+      break;
+    }
+    case 'play-game': {
+      modals.openLauncherModal(id);
+      break;
+    }
+    case 'open-info': {
+      modals.openInfoModal(el.dataset.topic || 'about');
+      break;
+    }
+    case 'open-coins': {
+      modals.openCoinsModal();
+      break;
+    }
+    case 'open-search': {
+      modals.openSearchModal();
+      break;
+    }
+    case 'open-profile-edit': {
+      modals.openProfileEditModal();
+      break;
+    }
+    case 'open-report': {
+      modals.openReportModal(el.dataset.context || 'this page');
+      break;
+    }
+    case 'share-page': {
+      await copyText(window.location.href, 'Page link copied to clipboard.');
+      break;
+    }
+    case 'copy-text': {
+      await copyText(el.dataset.text || window.location.href, el.dataset.message || 'Copied to clipboard.');
+      break;
+    }
+
+    /* ---------------------------------------------------------- Friends & requests */
+    case 'add-friend': {
+      const person = getPerson(id, state);
+      if (!person || state.friends.includes(id)) return;
+      const incoming = state.requests.find((r) => r.userId === id && r.direction === 'incoming');
+      store.update((s) => {
+        if (incoming) {
+          s.requests = s.requests.filter((r) => r.id !== incoming.id);
+          if (!s.friends.includes(id)) s.friends.push(id);
+        } else if (!s.requests.some((r) => r.userId === id && r.direction === 'outgoing')) {
+          s.requests.push({ id: uid('r'), userId: id, direction: 'outgoing', at: new Date().toISOString() });
+        }
+      });
+      toast(incoming ? `You and ${person.name} are now friends (demo).` : `Friend request sent to ${person.name} (demo).`, { icon: 'user-plus' });
+      rerender();
+      break;
+    }
+    case 'accept-request': {
+      const req = state.requests.find((r) => r.id === id);
+      if (!req) return;
+      const person = getPerson(req.userId, state);
+      store.update((s) => {
+        s.requests = s.requests.filter((r) => r.id !== id);
+        if (!s.friends.includes(req.userId)) s.friends.push(req.userId);
+      });
+      toast(`You and ${person.name} are now friends (demo).`, { icon: 'user-check' });
+      rerender();
+      break;
+    }
+    case 'decline-request': {
+      const req = state.requests.find((r) => r.id === id);
+      if (!req) return;
+      store.update((s) => { s.requests = s.requests.filter((r) => r.id !== id); });
+      toast('Friend request declined.', { icon: 'x' });
+      rerender();
+      break;
+    }
+    case 'cancel-request': {
+      store.update((s) => { s.requests = s.requests.filter((r) => r.id !== id); });
+      toast('Friend request cancelled.', { icon: 'x' });
+      rerender();
+      break;
+    }
+    case 'remove-friend': {
+      const person = getPerson(id, state);
+      modals.confirmDialog({
+        eyebrow: 'FRIENDS', title: `Remove ${person.name}?`,
+        message: 'They will be removed from your friends list and any party invite will be cancelled. You can send a new request later.',
+        confirmLabel: 'Remove friend', iconName: 'user-x', danger: true,
+        onConfirm: () => {
+          store.update((s) => {
+            s.friends = s.friends.filter((f) => f !== id);
+            if (s.party) {
+              s.party.memberIds = s.party.memberIds.filter((m) => m !== id);
+              s.party.invitedIds = s.party.invitedIds.filter((m) => m !== id);
+            }
+          });
+          toast(`${person.name} removed from friends.`);
+          rerender({ preserveFocus: false });
+        },
+      });
+      break;
+    }
+    case 'block-user': {
+      const person = getPerson(id, state);
+      modals.confirmDialog({
+        eyebrow: 'SAFETY', title: `Block ${person.name}?`,
+        message: 'Blocking removes them from your friends list and cancels party invites. In this demo, the block list stays in this browser.',
+        confirmLabel: 'Block player', iconName: 'shield', danger: true,
+        onConfirm: () => {
+          store.update((s) => {
+            if (!s.blocked.includes(id)) s.blocked.push(id);
+            s.friends = s.friends.filter((f) => f !== id);
+            s.requests = s.requests.filter((r) => r.userId !== id);
+            if (s.party) {
+              s.party.memberIds = s.party.memberIds.filter((m) => m !== id);
+              s.party.invitedIds = s.party.invitedIds.filter((m) => m !== id);
+            }
+          });
+          toast(`${person.name} has been blocked in this demo.`, { icon: 'shield' });
+          rerender({ preserveFocus: false });
+        },
+      });
+      break;
+    }
+    case 'unblock-user': {
+      store.update((s) => { s.blocked = s.blocked.filter((b) => b !== id); });
+      toast('Player unblocked.');
+      rerender();
+      break;
+    }
+
+    /* ---------------------------------------------------------- Party */
+    case 'start-party': {
+      const now = new Date().toISOString();
+      store.update((s) => {
+        s.party = {
+          id: uid('party'), name: `${s.user.displayName}'s Party`, hostId: 'me', gameId: 'tower-rush',
+          memberIds: ['me'], invitedIds: [], privacy: 'friends', createdAt: now,
+          messages: [{ id: uid('pm'), from: 'system', text: 'Party created. Invite friends to join. This demo party is stored in your browser only.', at: now }],
+        };
+      });
+      toast('Party started. Only friends can be invited by default.', { icon: 'users' });
+      rerender({ preserveFocus: false });
+      break;
+    }
+    case 'invite-party': {
+      if (!state.party) { toast('Start a party first.', { type: 'info' }); return; }
+      const person = getPerson(id, state);
+      if (state.party.memberIds.includes(id)) { toast(`${person.name} is already in the party.`, { type: 'info' }); return; }
+      if (state.party.invitedIds.includes(id)) { toast(`${person.name} already has an invite.`, { type: 'info' }); return; }
+      store.update((s) => { s.party.invitedIds.push(id); });
+      toast(`Invited ${person.name} to your party (demo).`, { icon: 'send' });
+      rerender();
+      break;
+    }
+    case 'cancel-party-invite': {
+      store.update((s) => { if (s.party) s.party.invitedIds = s.party.invitedIds.filter((i) => i !== id); });
+      toast('Party invite cancelled.');
+      rerender();
+      break;
+    }
+    case 'remove-party-member': {
+      const person = getPerson(id, state);
+      store.update((s) => { if (s.party) s.party.memberIds = s.party.memberIds.filter((m) => m !== id); });
+      toast(`${person.name} removed from the party.`);
+      rerender();
+      break;
+    }
+    case 'suggest-party-game': {
+      if (!state.party) return;
+      const pool = ['tower-rush', 'aqua-arena', 'byte-brawl', 'mystery-mansion', 'speed-legends', 'build-explore', 'skyforge-saga', 'hoop-heroes', 'cozy-cafe', 'deep-sea-odyssey'].filter((g) => g !== state.party.gameId);
+      const previous = state.party.gameId;
+      const next = pool[Math.floor(Math.random() * pool.length)];
+      store.update((s) => { s.party.gameId = next; });
+      toast(`Party game changed from ${GAME_MAP[previous] ? GAME_MAP[previous].title : 'the queue'} to ${GAME_MAP[next].title} (demo).`, { icon: 'shuffle' });
+      rerender();
+      break;
+    }
+    case 'leave-party': {
+      modals.confirmDialog({
+        eyebrow: 'PARTY', title: 'Leave this party?',
+        message: 'You will leave the party and return to the party start screen. The demo group chat for this party will be removed from this browser.',
+        confirmLabel: 'Leave party', danger: true, iconName: 'users',
+        onConfirm: () => {
+          store.update((s) => { s.party = null; });
+          toast('You left the party.');
+          rerender({ preserveFocus: false });
+        },
+      });
+      break;
+    }
+
+    /* ---------------------------------------------------------- Notifications & events */
+    case 'notification-open': {
+      const note = state.notifications.find((n) => n.id === id);
+      if (!note) return;
+      store.update((s) => { const n = s.notifications.find((x) => x.id === id); if (n) n.read = true; });
+      if (note.link) navigate(note.link);
+      else rerender();
+      break;
+    }
+    case 'mark-all-read': {
+      store.update((s) => { s.notifications.forEach((n) => { n.read = true; }); });
+      toast('All notifications marked as read.');
+      rerender();
+      break;
+    }
+    case 'toggle-interest': {
+      const ev = EVENT_MAP[id];
+      if (!ev) return;
+      const was = state.eventsInterested.includes(id);
+      store.update((s) => {
+        s.eventsInterested = was ? s.eventsInterested.filter((x) => x !== id) : [...s.eventsInterested, id];
+      });
+      toast(was ? `Removed interest from ${ev.title}.` : `Marked interested in ${ev.title} (demo).`, { icon: 'star' });
+      rerender();
+      break;
+    }
+    case 'toggle-reminder': {
+      const ev = EVENT_MAP[id];
+      if (!ev) return;
+      const was = state.eventsReminders.includes(id);
+      store.update((s) => {
+        s.eventsReminders = was ? s.eventsReminders.filter((x) => x !== id) : [...s.eventsReminders, id];
+      });
+      toast(was ? 'Event reminder removed.' : 'Reminder saved on this device. Push and email delivery are not connected yet.', { icon: was ? 'bell' : 'bell' });
+      rerender();
+      break;
+    }
+
+    /* ---------------------------------------------------------- Groups */
+    case 'join-group': {
+      const group = findGroup(id);
+      if (!group) return;
+      store.update((s) => { if (!s.groupsJoined.includes(id)) s.groupsJoined.push(id); });
+      toast(`You joined ${group.name} (demo).`, { icon: 'users' });
+      rerender();
+      break;
+    }
+    case 'leave-group': {
+      const group = findGroup(id);
+      if (!group) return;
+      modals.confirmDialog({
+        eyebrow: 'GROUPS', title: `Leave ${group.name}?`,
+        message: 'You will stop seeing this group in your joined list. You can join again later.',
+        confirmLabel: 'Leave group', danger: true, iconName: 'users',
+        onConfirm: () => {
+          store.update((s) => { s.groupsJoined = s.groupsJoined.filter((g) => g !== id); });
+          toast(`You left ${group.name}.`);
+          rerender({ preserveFocus: false });
+        },
+      });
+      break;
+    }
+    case 'like-post': {
+      store.update((s) => {
+        s.likedPosts = s.likedPosts.includes(id) ? s.likedPosts.filter((p) => p !== id) : [...s.likedPosts, id];
+      });
+      rerender();
+      break;
+    }
+    case 'create-group': {
+      modals.openGroupCreateModal();
+      break;
+    }
+    case 'follow-creator': {
+      const person = getPerson(id, state);
+      const was = state.follows.includes(id);
+      store.update((s) => { s.follows = was ? s.follows.filter((c) => c !== id) : [...s.follows, id]; });
+      toast(was ? `Unfollowed ${person.name}.` : `Following ${person.name} (demo).`, { icon: was ? 'user-x' : 'user-check' });
+      rerender();
+      break;
+    }
+    case 'save-collection': {
+      const col = COLLECTION_MAP[id];
+      if (!col) return;
+      const was = state.collectionsSaved.includes(id);
+      store.update((s) => { s.collectionsSaved = was ? s.collectionsSaved.filter((c) => c !== id) : [...s.collectionsSaved, id]; });
+      toast(was ? `Removed “${col.title}” from saved collections.` : `Saved “${col.title}” to your collections.`, { icon: was ? 'bookmark' : 'bookmark-fill' });
+      rerender();
+      break;
+    }
+
+    /* ---------------------------------------------------------- Library */
+    case 'remove-library': {
+      const game = GAME_MAP[id];
+      if (!game) return;
+      store.update((s) => { s.library = s.library.filter((e) => e.gameId !== id); });
+      toast(`${game.title} removed from My Library.`);
+      rerender({ preserveFocus: false });
+      break;
+    }
+
+    /* ---------------------------------------------------------- Avatar & outfits */
+    case 'select-avatar-base': {
+      if (!state.avatar) return;
+      store.update((s) => { s.avatar.base = id; });
+      rerender({ preserveFocus: false });
+      break;
+    }
+    case 'select-avatar-color': {
+      store.update((s) => { s.avatar.color = id; });
+      rerender({ preserveFocus: false });
+      break;
+    }
+    case 'equip-item': {
+      const item = ITEM_MAP[id];
+      if (!item) return;
+      if (!state.owned.includes(id)) { toast('You do not own this item yet. Find it in the Marketplace.', { type: 'info', icon: 'lock' }); return; }
+      store.update((s) => { s.avatar[item.slot] = id; });
+      toast(`${item.name} equipped.`, { icon: 'check' });
+      rerender({ preserveFocus: false });
+      break;
+    }
+    case 'unequip-item': {
+      const item = ITEM_MAP[id];
+      if (!item) return;
+      if (item.slot !== 'accessory') return;
+      store.update((s) => { s.avatar.accessory = null; });
+      toast(`${item.name} removed.`, { icon: 'x' });
+      rerender({ preserveFocus: false });
+      break;
+    }
+    case 'apply-outfit': {
+      const outfit = state.outfits.find((o) => o.id === id);
+      if (!outfit) return;
+      store.update((s) => {
+        s.avatar = { base: outfit.base, color: outfit.color, clothing: outfit.clothing, accessory: outfit.accessory, animation: outfit.animation, emote: outfit.emote };
+      });
+      toast(`Outfit “${outfit.name}” applied.`);
+      rerender({ preserveFocus: false });
+      break;
+    }
+    case 'delete-outfit': {
+      const outfit = state.outfits.find((o) => o.id === id);
+      if (!outfit) return;
+      store.update((s) => { s.outfits = s.outfits.filter((o) => o.id !== id); });
+      toast(`Outfit “${outfit.name}” deleted.`);
+      rerender();
+      break;
+    }
+    case 'open-save-outfit': {
+      const count = state.outfits.length;
+      const modal = modals.openModal({
+        eyebrow: 'SAVED OUTFITS', title: 'Save this look', size: 'sm',
+        html: `
+          <form class="form-stack" id="outfit-form" novalidate>
+            <div class="field-group">
+              <label class="field-label" for="outfit-name">Outfit name</label>
+              <input class="input" id="outfit-name" name="name" type="text" maxlength="28" value="Look ${count + 1}" required data-autofocus>
+            </div>
+            <p class="form-error" id="outfit-error" role="alert" hidden></p>
+            <div class="inline-note">${icon('info')}<div>Your current base, colour, clothing, accessory, animation and emote are saved together.</div></div>
+            <div class="modal-actions">
+              <button class="btn btn-primary" type="submit">${icon('bookmark')} Save outfit</button>
+              <button class="btn btn-ghost" type="button" data-modal-close>Cancel</button>
+            </div>
+          </form>`,
+        onMount: (body) => {
+          const form = body.querySelector('#outfit-form');
+          const err = body.querySelector('#outfit-error');
+          form.addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            const name = String(new FormData(form).get('name') || '').trim();
+            if (name.length < 2) { err.textContent = 'Give your outfit a name of at least 2 characters.'; err.hidden = false; return; }
+            if (store.state.outfits.length >= 8) { err.textContent = 'You can save up to 8 outfits in this demo. Delete one to make room.'; err.hidden = false; return; }
+            store.update((s) => {
+              s.outfits.unshift({ id: uid('outfit'), name, ...s.avatar });
+            });
+            modals.closeModal({ restoreFocus: false });
+            toast(`Outfit “${name}” saved.`);
+            rerender({ preserveFocus: false });
+          });
+        },
+      });
+      return modal;
+    }
+
+    /* ---------------------------------------------------------- Marketplace */
+    case 'buy-item': {
+      const item = ITEM_MAP[id];
+      if (!item) return;
+      if (state.owned.includes(id)) { toast(`${item.name} is already in your inventory.`, { type: 'info' }); return; }
+      if (state.coins < item.price) { modals.openInsufficientCoinsModal(item.price - state.coins, state.coins); return; }
+      store.update((s) => { s.coins -= item.price; s.owned.push(id); });
+      toast(`Purchased ${item.name} for ${fmtInt(item.price)} demo Flip Coins.`);
+      rerender({ preserveFocus: false });
+      break;
+    }
+    case 'buy-bundle': {
+      const bundle = BUNDLES.find((b) => b.id === id);
+      if (!bundle) return;
+      const missing = bundle.items.filter((itemId) => !state.owned.includes(itemId));
+      if (!missing.length) { toast('You already own everything in this bundle.', { type: 'info' }); return; }
+      if (state.coins < bundle.price) { modals.openInsufficientCoinsModal(bundle.price - state.coins, state.coins); return; }
+      store.update((s) => { s.coins -= bundle.price; missing.forEach((itemId) => s.owned.push(itemId)); });
+      toast(`Purchased ${bundle.name} for ${fmtInt(bundle.price)} demo Flip Coins.`);
+      rerender({ preserveFocus: false });
+      break;
+    }
+    case 'get-asset': {
+      const asset = STUDIO_ASSET_MAP[id];
+      if (!asset) return;
+      if (state.savedAssets.includes(id)) { toast(`${asset.name} is already in your demo asset library.`, { type: 'info' }); return; }
+      if (asset.price > 0 && state.coins < asset.price) { modals.openInsufficientCoinsModal(asset.price - state.coins, state.coins); return; }
+      store.update((s) => {
+        if (asset.price > 0) s.coins -= asset.price;
+        s.savedAssets.push(id);
+      });
+      toast(asset.price > 0 ? `${asset.name} acquired for ${fmtInt(asset.price)} demo Flip Coins.` : `${asset.name} saved to your demo asset library.`, { icon: 'box' });
+      rerender({ preserveFocus: false });
+      break;
+    }
+    case 'open-asset-listing': {
+      modals.openAssetListingModal();
+      break;
+    }
+
+    /* ---------------------------------------------------------- Creator projects */
+    case 'new-project': {
+      modals.openNewProjectModal(el.dataset.template || '');
+      break;
+    }
+    case 'open-projects-picker': {
+      modals.openOpenProjectModal();
+      break;
+    }
+    case 'open-project': {
+      modals.openEditorUnavailableModal(id);
+      break;
+    }
+    case 'edit-project': {
+      modals.openEditProjectModal(id);
+      break;
+    }
+    case 'publish-project': {
+      modals.openPublishModal(id);
+      break;
+    }
+    case 'update-project': {
+      modals.openUpdateModal(id);
+      break;
+    }
+    case 'delete-project': {
+      const project = state.projects.find((p) => p.id === id);
+      if (!project) return;
+      modals.confirmDialog({
+        eyebrow: 'PROJECT MANAGEMENT', title: `Delete “${project.title}”?`,
+        message: 'This removes the demo project from your local workspace, including its updates and analytics preview. This cannot be undone.',
+        confirmLabel: 'Delete project', danger: true, iconName: 'trash',
+        onConfirm: () => {
+          store.update((s) => {
+            s.projects = s.projects.filter((p) => p.id !== id);
+            s.challengeEntries = s.challengeEntries.filter((e) => e.projectId !== id);
+          });
+          toast(`“${project.title}” deleted from your demo workspace.`);
+          rerender({ preserveFocus: false });
+        },
+      });
+      break;
+    }
+    case 'open-tutorial': {
+      modals.openTutorialModal(id);
+      break;
+    }
+
+    /* ---------------------------------------------------------- Challenges */
+    case 'join-challenge': {
+      const title = el.dataset.title || 'the challenge';
+      store.update((s) => { if (!s.joinedChallenges.includes(id)) s.joinedChallenges.push(id); });
+      toast(`You joined ${title}. Register a draft project when you are ready (demo).`, { icon: 'trophy' });
+      rerender();
+      break;
+    }
+    case 'leave-challenge': {
+      modals.confirmDialog({
+        eyebrow: 'CREATOR CHALLENGES', title: 'Leave this challenge?',
+        message: 'Your joined status and any registered project entry will be removed from this demo workspace.',
+        confirmLabel: 'Leave challenge', danger: true, iconName: 'trophy',
+        onConfirm: () => {
+          store.update((s) => {
+            s.joinedChallenges = s.joinedChallenges.filter((c) => c !== id);
+            s.challengeEntries = s.challengeEntries.filter((e) => e.challengeId !== id);
+          });
+          toast('You left the challenge.');
+          rerender({ preserveFocus: false });
+        },
+      });
+      break;
+    }
+    case 'submit-challenge': {
+      const select = document.getElementById(`challenge-project-${id}`);
+      const projectId = select ? select.value : '';
+      const project = store.state.projects.find((p) => p.id === projectId);
+      if (!project) { toast('Create a draft project first, then register it here.', { type: 'info', icon: 'info' }); return; }
+      store.update((s) => {
+        if (!s.joinedChallenges.includes(id)) s.joinedChallenges.push(id);
+        s.challengeEntries = s.challengeEntries.filter((e) => e.challengeId !== id);
+        s.challengeEntries.push({ challengeId: id, projectId, at: new Date().toISOString() });
+      });
+      toast(`“${project.title}” registered for the challenge (demo entry).`, { icon: 'trophy' });
+      rerender();
+      break;
+    }
+    case 'open-challenge': {
+      modals.openChallengeModal(id);
+      break;
+    }
+
+    /* ---------------------------------------------------------- Settings & misc */
+    case 'reset-demo': {
+      modals.confirmDialog({
+        eyebrow: 'RESET DEMO DATA', title: 'Reset everything in this browser?',
+        message: 'Favorites, library progress, avatar items, outfits, messages, groups, projects and settings will return to their starting demo state.',
+        confirmLabel: 'Reset demo data', danger: true, iconName: 'refresh',
+        onConfirm: () => {
+          store.reset();
+          applyThemeFlags(store.state);
+          toast('Demo data reset to its starting state.', { icon: 'refresh' });
+          navigate('/home');
+        },
+      });
+      break;
+    }
+    case 'open-new-message': {
+      modals.openNewMessageModal();
+      break;
+    }
+    case 'helpful-review': {
+      store.update((s) => {
+        if (s.reviewHelpful[id]) delete s.reviewHelpful[id];
+        else s.reviewHelpful[id] = true;
+      });
+      rerender();
+      break;
+    }
+    case 'delete-review': {
+      const game = GAME_MAP[id];
+      if (!state.reviews[id]) { toast('You have not written a review for this game.', { type: 'info' }); return; }
+      modals.confirmDialog({
+        eyebrow: 'YOUR REVIEW', title: 'Delete your review?',
+        message: `${game ? `Your demo review for ${game.title}` : 'Your demo review'} will be removed. You can write a new one later.`,
+        confirmLabel: 'Delete review', danger: true, iconName: 'trash',
+        onConfirm: () => {
+          store.update((s) => { delete s.reviews[id]; });
+          toast('Your review was deleted.');
+          rerender({ preserveFocus: false });
+        },
+      });
+      break;
+    }
+    case 'account-info': {
+      modals.openInfoModal('data');
+      break;
+    }
+    default:
+      break;
+  }
+}
