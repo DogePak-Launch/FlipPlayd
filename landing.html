@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
   <link rel="preload" href="assets/fonts/bricolage-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="landing.css">
+  <link rel="stylesheet" href="landing.css?v=20261221b">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -110,39 +110,28 @@
 
   <main id="main">
     <!-- ============================== HERO ============================== -->
-    <section class="hero" id="home" aria-label="Official FlipPlayd platform trailer">
-      <div class="hero-frame is-muted is-playing" id="hero-frame">
+    <section class="hero" id="home" aria-label="FlipPlayd overview">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="hero-kicker">FlipPlayd · Pre-season 2026</p>
+          <h1 class="hero-title">Your world.<br>Your games.<br><span class="hero-line-accent">Your adventure.</span></h1>
+          <p class="hero-desc">Discover games made by players, build your own worlds in Studio, and play with friends.</p>
+          <div class="hero-actions">
+            <a class="btn btn-volt btn-lg" href="index.html#/home">Open the app</a>
+            <a class="btn btn-outline btn-lg" href="index.html#/studio">Start creating</a>
+          </div>
+        </div>
+        <div class="hero-media">
+          <div class="hero-frame is-muted is-playing" id="hero-frame">
         <video class="hero-video" id="hero-video" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="assets/images/hero-poster.webp" aria-label="FlipPlayd official platform trailer: block-style characters explore a colorful 3D world, race, build and celebrate together.">
           <source src="assets/videos/flipplayd-trailer.mp4" type="video/mp4">
           Your browser does not support HTML video. <a href="assets/videos/flipplayd-trailer.mp4">Open the trailer file</a>.
         </video>
         <div class="hero-scrim" aria-hidden="true"></div>
 
-        <div class="hero-top">
-          <div class="trailer-badge">
-            <span class="trailer-badge-mark"><svg aria-hidden="true"><use href="#logo-mark"/></svg></span>
-            <span class="trailer-badge-text"><strong>OFFICIAL</strong> PLATFORM TRAILER</span>
-          </div>
-          <span class="trailer-meta" aria-hidden="true"><i></i> PRE-SEASON 2026</span>
-        </div>
-
         <button class="hero-bigplay" id="hero-bigplay" type="button" aria-label="Play trailer">
           <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>
         </button>
-
-        <div class="hero-content">
-          <p class="hero-kicker"><span class="kicker-dot" aria-hidden="true"></span> A NEW HOME FOR PLAY</p>
-          <h1 class="hero-title">
-            <span class="hero-line">YOUR WORLD.</span>
-            <span class="hero-line">YOUR GAMES.</span>
-            <span class="hero-line hero-line-accent">YOUR ADVENTURE.</span>
-          </h1>
-          <p class="hero-desc">Discover incredible experiences, create your own worlds, and play with friends on FlipPlayd.</p>
-          <div class="hero-actions">
-            <a class="btn btn-volt btn-lg" href="index.html#/home">Open the app <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></a>
-            <a class="btn btn-ghost btn-lg" href="index.html#/studio">Start Creating <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg></a>
-          </div>
-        </div>
 
         <div class="hero-controls" aria-label="Trailer controls">
           <button class="hero-ctrl" id="video-toggle" type="button" aria-label="Pause trailer" title="Pause trailer">
@@ -159,47 +148,23 @@
             <span class="hero-progress-thumb" aria-hidden="true"></span>
           </div>
           <span class="hero-time" id="video-time" aria-hidden="true">0:00 / 0:38</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
-
-    <!-- Brand ticker -->
-    <div class="ticker" aria-hidden="true">
-      <div class="ticker-track">
-        <div class="ticker-group">
-          <span>PLAY</span><svg><use href="#i-spark"/></svg>
-          <span>CREATE</span><svg><use href="#i-spark"/></svg>
-          <span>CONNECT</span><svg><use href="#i-spark"/></svg>
-          <span>CUSTOMIZE</span><svg><use href="#i-spark"/></svg>
-          <span>PLAY</span><svg><use href="#i-spark"/></svg>
-          <span>CREATE</span><svg><use href="#i-spark"/></svg>
-          <span>CONNECT</span><svg><use href="#i-spark"/></svg>
-          <span>CUSTOMIZE</span><svg><use href="#i-spark"/></svg>
-        </div>
-        <div class="ticker-group">
-          <span>PLAY</span><svg><use href="#i-spark"/></svg>
-          <span>CREATE</span><svg><use href="#i-spark"/></svg>
-          <span>CONNECT</span><svg><use href="#i-spark"/></svg>
-          <span>CUSTOMIZE</span><svg><use href="#i-spark"/></svg>
-          <span>PLAY</span><svg><use href="#i-spark"/></svg>
-          <span>CREATE</span><svg><use href="#i-spark"/></svg>
-          <span>CONNECT</span><svg><use href="#i-spark"/></svg>
-          <span>CUSTOMIZE</span><svg><use href="#i-spark"/></svg>
-        </div>
-      </div>
-    </div>
 
     <!-- ============================== FEATURED GAMES ============================== -->
     <section class="section games" id="games">
       <div class="container">
         <div class="section-head games-head" data-reveal>
           <div class="section-head-main">
-            <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> FEATURED GAMES</p>
-            <h2 class="section-title">FIND YOUR NEXT <span class="text-lime">OBSESSION.</span></h2>
+            <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> Featured games</p>
+            <h2 class="section-title">Pick a world to try.</h2>
           </div>
           <div class="section-aside">
-            <p>From sky-high obstacle runs to cozy city blocks — explore six original worlds waiting for you on FlipPlayd.</p>
-            <a class="text-link" href="#discover">Why FlipPlayd? <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"/></svg></a>
+            <p>Six original worlds from the FlipPlayd concept. Open any card for a short preview.</p>
+            <a class="text-link" href="#discover">How FlipPlayd works <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"/></svg></a>
           </div>
         </div>
 
@@ -347,11 +312,11 @@
       <div class="container">
         <div class="section-head section-head-light" data-reveal>
           <div class="section-head-main">
-            <p class="eyebrow eyebrow-dark"><span class="eyebrow-mark" aria-hidden="true"></span> DISCOVER THE PLATFORM</p>
-            <h2 class="section-title">ONE PLACE. <span class="text-outline-dark">ENDLESS WAYS</span> TO PLAY.</h2>
+            <p class="eyebrow eyebrow-dark"><span class="eyebrow-mark" aria-hidden="true"></span> Why FlipPlayd</p>
+            <h2 class="section-title">One place to play, build, and meet friends.</h2>
           </div>
           <div class="section-aside">
-            <p>FlipPlayd brings discovery, creation and community into one playful home. Four simple ideas power everything we are building.</p>
+            <p>Four things make up FlipPlayd: play, create, connect and customize.</p>
           </div>
         </div>
 
@@ -379,9 +344,9 @@
             <div class="feature-body">
               <div class="feature-title-row">
                 <span class="feature-icon" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
-                <h3>PLAY</h3>
+                <h3>Play</h3>
               </div>
-              <p>Explore thousands of unique gaming experiences.</p>
+              <p>Find games to jump into, on any device.</p>
               <span class="feature-tags">Instant play · Any device</span>
               <a class="feature-link" href="#games">Find a world <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
             </div>
@@ -421,10 +386,10 @@
             <div class="feature-body">
               <div class="feature-title-row">
                 <span class="feature-icon" aria-hidden="true"><svg><use href="#i-cube"/></svg></span>
-                <h3>CREATE</h3>
+                <h3>Create</h3>
               </div>
               <p>Build your own games and interactive worlds.</p>
-              <span class="feature-tags">3D editor · No-code logic</span>
+              <span class="feature-tags">3D editor · No code needed</span>
               <a class="feature-link" href="#create">Peek at Studio <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
             </div>
           </article>
@@ -464,7 +429,7 @@
             <div class="feature-body">
               <div class="feature-title-row">
                 <span class="feature-icon" aria-hidden="true"><svg><use href="#i-friends"/></svg></span>
-                <h3>CONNECT</h3>
+                <h3>Connect</h3>
               </div>
               <p>Meet friends and play together.</p>
               <span class="feature-tags">Parties · Co-op · Friends</span>
@@ -511,7 +476,7 @@
             <div class="feature-body">
               <div class="feature-title-row">
                 <span class="feature-icon" aria-hidden="true"><svg><use href="#i-spark"/></svg></span>
-                <h3>CUSTOMIZE</h3>
+                <h3>Customize</h3>
               </div>
               <p>Make your character truly yours.</p>
               <span class="feature-tags">Outfits · Accessories · Colors</span>
@@ -529,11 +494,11 @@
       <div class="container">
         <div class="studio-head" data-reveal>
           <div class="studio-head-copy">
-            <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> FLIPPLAYD STUDIO <span class="status-pill">PLANNED FEATURE</span></p>
-            <h2 class="section-title section-title-xl">YOUR IMAGINATION <span class="text-lime">HAS NO LIMITS.</span></h2>
+            <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> FlipPlayd Studio <span class="status-pill">In development</span></p>
+            <h2 class="section-title section-title-xl">Build your own <span class="text-lime">worlds.</span></h2>
           </div>
           <div class="studio-head-aside">
-            <p>Build incredible 3D experiences using powerful creation tools designed for everyone.</p>
+            <p>The Studio editor is in development. Try the preview below to see how building will work.</p>
             <div class="studio-actions">
               <button class="btn btn-volt btn-lg" type="button" id="studio-open-btn">Explore Studio <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button>
               <span class="studio-note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg> Preview only · FlipPlayd Studio is in development</span>
@@ -658,13 +623,13 @@
       <div class="container">
         <div class="char-head" data-reveal>
           <div>
-            <p class="eyebrow eyebrow-dark"><span class="eyebrow-mark" aria-hidden="true"></span> CHARACTER CUSTOMIZATION</p>
-            <h2 class="section-title">MAKE IT <span class="marker-lime">YOURS.</span></h2>
+            <p class="eyebrow eyebrow-dark"><span class="eyebrow-mark" aria-hidden="true"></span> Characters</p>
+            <h2 class="section-title">Make it <span class="marker-lime">yours.</span></h2>
           </div>
           <div class="char-aside">
-            <p>Fresh fits, bold accessories and colors that speak for you. Meet four original block-style characters — then pick a vibe to see who is rocking it.</p>
-            <div class="vibe-picker" role="group" aria-label="Pick a character vibe">
-              <span class="vibe-label">Pick a vibe</span>
+            <p>Four original block-style characters, each with a different style. Pick one to see their look.</p>
+            <div class="vibe-picker" role="group" aria-label="Pick a character style">
+              <span class="vibe-label">Style</span>
               <button class="vibe-chip is-active" type="button" data-char="nova" aria-pressed="true">Street</button>
               <button class="vibe-chip" type="button" data-char="milo" aria-pressed="false">Maker</button>
               <button class="vibe-chip" type="button" data-char="kiko" aria-pressed="false">Speed</button>
@@ -743,10 +708,10 @@
         <div class="section-head community-head" data-reveal>
           <div class="section-head-main">
             <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> COMMUNITY</p>
-            <h2 class="section-title">GREAT GAMES ARE <span class="text-lime">BETTER TOGETHER.</span></h2>
+            <h2 class="section-title">Play with <span class="text-lime">friends.</span></h2>
           </div>
           <div class="section-aside">
-            <p>Friends, rivalries, co-op chaos and the next world you cannot stop talking about. FlipPlayd is built to be shared.</p>
+            <p>Parties, groups, co-op and friendly rivalries. FlipPlayd is built to be played together.</p>
           </div>
         </div>
 
@@ -756,8 +721,8 @@
             <div class="bento-shade" aria-hidden="true"></div>
             <div class="bento-content">
               <span class="bento-label"><svg class="icon" aria-hidden="true"><use href="#i-friends"/></svg> FRIENDS</span>
-              <h3>Better with your crew.</h3>
-              <p>Add friends, jump into a party, and turn a quick round into a night to remember.</p>
+              <h3>Better with friends.</h3>
+              <p>Add friends, start a party and play a few rounds.</p>
             </div>
           </article>
 
@@ -790,15 +755,15 @@
                 <path d="M320 40 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z" fill="#0A0C18" opacity=".55"/>
               </svg>
             </div>
-            <h3>Team up. Face off. Repeat.</h3>
-            <p>Lobbies made for laughter, rivalries and last-second comebacks.</p>
+            <h3>Team up or face off.</h3>
+            <p>Lobbies for squads, co-op and last-second comebacks.</p>
             <span class="bento-tags"><i>Squads</i><i>Co-op</i><i>Versus</i></span>
           </article>
 
           <article class="bento-tile bento-creations" data-reveal style="--reveal-delay:140ms">
             <span class="bento-label bento-label-dark"><svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg> COMMUNITY CREATIONS</span>
-            <h3>Play it. Remix it. Make it yours.</h3>
-            <p>Discover worlds built by players and put your own spin on them.</p>
+            <h3>Remix and make it yours.</h3>
+            <p>Play worlds built by players and put your own spin on them.</p>
             <div class="creation-tags" aria-hidden="true">
               <span>Neon Garden</span><span>Sky Bazaar</span><span>Pixel Pantry</span><span>Cloud Raceway</span>
             </div>
@@ -807,9 +772,9 @@
           <article class="bento-tile bento-discover" data-reveal style="--reveal-delay:190ms">
             <div class="bento-discover-copy">
               <span class="bento-label bento-label-dark"><svg class="icon" aria-hidden="true"><use href="#i-compass"/></svg> GAME DISCOVERY</span>
-              <h3>A new favorite is one click away.</h3>
-              <p>Let FlipPlayd surprise you with a world you have not tried yet.</p>
-              <button class="btn btn-ink btn-sm" type="button" id="surprise-btn"><svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg> Surprise me</button>
+              <h3>Find something new.</h3>
+              <p>Let FlipPlayd pick a world you have not tried.</p>
+              <button class="btn btn-ink btn-sm" type="button" id="surprise-btn"><svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg> Show me a game</button>
             </div>
             <div class="bento-compass" aria-hidden="true">
               <svg viewBox="0 0 200 200">
@@ -834,11 +799,11 @@
       <div class="container">
         <div class="download-head" data-reveal>
           <div class="section-head-main">
-            <p class="eyebrow eyebrow-ink"><span class="eyebrow-mark" aria-hidden="true"></span> FLIPPLAYD ON EVERY SCREEN</p>
-            <h2 class="section-title">GREAT PLAY. <span class="text-outline-ink">ANYWHERE YOU ARE.</span></h2>
+            <p class="eyebrow eyebrow-ink"><span class="eyebrow-mark" aria-hidden="true"></span> Apps</p>
+            <h2 class="section-title">Play on any screen.</h2>
           </div>
           <div class="download-aside">
-            <p>FlipPlayd apps are on the way for desktop, tablet, phone and browser. Pick your screen — every platform below is clearly marked <strong>Coming Soon</strong> until launch day.</p>
+            <p>FlipPlayd apps are in development for browser, desktop, tablet and phone. None are available to download yet.</p>
             <span class="download-status"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> All apps are in development · No downloads are live yet</span>
           </div>
         </div>
@@ -935,7 +900,7 @@
             <svg class="brand-mark" aria-hidden="true"><use href="#logo-mark"/></svg>
             <span class="brand-word" aria-hidden="true">Flip<span>Playd</span></span>
           </a>
-          <p>Worlds to play. Tools to build. Friends to share them with. FlipPlayd is a new home for player-made play.</p>
+          <p>A new home for player-made games. Play, build and share worlds with friends.</p>
           <a class="footer-top-link" href="#home">Back to top <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg></a>
         </div>
         <nav class="footer-col" aria-label="Platform">
@@ -961,7 +926,7 @@
       <div class="footer-wordmark" aria-hidden="true">FlipPlayd<span>.</span></div>
       <div class="footer-bottom">
         <p>© 2026 FlipPlayd. All rights reserved.</p>
-        <p>Pre-launch concept. Games, FlipPlayd Studio, accounts and apps shown are planned features, not live services.</p>
+        <p>Preview site. Games, FlipPlayd Studio, accounts and apps are planned features, not live services yet.</p>
       </div>
     </div>
   </footer>
