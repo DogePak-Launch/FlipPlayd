@@ -9,6 +9,7 @@ import { GAMES, GAME_MAP } from '../data/games.js';
 import { store, addRecent } from '../store.js';
 import { navigate } from '../router.js';
 import { openLauncherModal } from '../modals.js';
+import { moreLikeThisHTML } from './more-like-this.js';
 
 /* Fallback art for games that only have a small SVG badge: a home-page crop from
    the same category, used behind the badge. Built once, the first time it is needed. */
@@ -278,6 +279,7 @@ export function gameView(ctx) {
         </div>
         <p class="gd-note" data-gd-note>${inLibrary ? 'This game is in your library and Continue Playing list.' : 'Play opens the demo launcher. It saves this game to your library. No live game starts.'}</p>
       </div>
+      ${moreLikeThisHTML(game, state.favorites)}
     </section>
 
     <div class="gd-layout">
