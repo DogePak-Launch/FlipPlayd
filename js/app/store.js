@@ -8,6 +8,40 @@ import { INITIAL_PROJECTS } from './data/creator.js';
 
 const STORAGE_KEY = 'flipplayd:site:v1';
 const STATE_VERSION = 1;
+/* Recently played games: a small list of game ids under its own key. Newest first, no duplicates. */
+export const RECENT_KEY = 'flipplayd:recent:v1';
+export const RECENT_MAX = 10;
+
+function loadRecent() {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(RECENT_KEY) || '[]');
+    if (!Array.isArray(parsed)) return [];
+    return [...new Set(parsed.filter((id) => typeof id === 'string' && id))].slice(0, RECENT_MAX);
+  } catch (err) { return []; }
+}
+
+let recent = loadRecent();
+
+function saveRecent() {
+  try { window.localStorage.setItem(RECENT_KEY, JSON.stringify(recent)); } catch (err) { /* storage unavailable */ }
+}
+
+/* The last games the player started, newest first. */
+export function getRecent() { return recent.slice(); }
+
+/* Put a game at the front of the list. A game played again moves to the front; the list keeps 10. */
+export function addRecent(gameId) {
+  if (!gameId || typeof gameId !== 'string') return;
+  /* Read the list again so two open tabs do not overwrite each other. */
+  recent = [gameId, ...loadRecent().filter((id) => id !== gameId)].slice(0, RECENT_MAX);
+  saveRecent();
+}
+
+/* Clear the play history only. Favorites and other saved data stay. */
+export function clearRecent() {
+  recent = [];
+  try { window.localStorage.removeItem(RECENT_KEY); } catch (err) { /* ignore */ }
+}
 
 export function uid(prefix = 'id') {
   const rand = Math.random().toString(36).slice(2, 8);

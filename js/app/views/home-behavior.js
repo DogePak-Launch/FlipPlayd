@@ -17,13 +17,14 @@ export function initHome(root) {
   const querySlot = root.querySelector('[data-nh-query]');
   const sections = Array.from(root.querySelectorAll('.nh-section'));
   const favSection = root.querySelector('[data-nh-favorites]');
+  const recentSection = root.querySelector('[data-nh-recent]');
 
   const applyFilter = () => {
     const q = normalize(input ? input.value : '');
     let shown = 0;
     sections.forEach((section) => {
       /* While a search is typed, the Favorites row steps aside and the results show in the rows below. */
-      if (section === favSection && q) { section.hidden = true; return; }
+      if ((section === favSection || section === recentSection) && q) { section.hidden = true; return; }
       let any = false;
       section.querySelectorAll('.nh-card').forEach((card) => {
         const hay = normalize(card.textContent);

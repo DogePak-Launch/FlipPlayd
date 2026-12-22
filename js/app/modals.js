@@ -1,7 +1,7 @@
 // FlipPlayd — dialogs and interactive flows. Every backend-dependent action is labelled as a demo.
 
 import { icon, logoMark, esc, getGame, getCreator, getPerson, avatarHTML, compact, fmtInt, DEVICE_META } from './ui.js';
-import { store, uid } from './store.js';
+import { store, uid, addRecent } from './store.js';
 import { navigate, refresh, buildPath } from './router.js';
 import { toast } from './toast.js';
 import { TEMPLATES, TEMPLATE_MAP, CHALLENGE_MAP, TUTORIAL_MAP, STUDIO_ASSET_MAP } from './data/creator.js';
@@ -481,6 +481,8 @@ export function openLauncherModal(gameId) {
             draft.library.unshift({ gameId: game.id, progress: 8, lastPlayed: new Date().toISOString() });
           }
         });
+        /* The demo is now "played": put this game first in the Recently played list. */
+        addRecent(game.id);
         refresh({ scroll: false, preserveFocus: false });
         if (modal && active === modal) modal.setContent(resultHTML());
       }, 950);

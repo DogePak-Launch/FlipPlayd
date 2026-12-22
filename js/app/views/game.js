@@ -6,7 +6,7 @@
 
 import { icon, esc, getGame, getCreator, getPerson, compact, genreOf, fmtInt } from '../ui.js';
 import { GAMES, GAME_MAP } from '../data/games.js';
-import { store } from '../store.js';
+import { store, addRecent } from '../store.js';
 import { navigate } from '../router.js';
 import { openLauncherModal } from '../modals.js';
 
@@ -356,6 +356,10 @@ export function gameView(ctx) {
         navigate(`/category/${game.genre}`, { replace: true });
       };
       if (back) back.addEventListener('click', onBack);
+      /* The Play button starts the demo launcher for this game: record it in the Recently played list. */
+      const playBtn = scope.querySelector('.gd-play');
+      const onPlay = () => addRecent(game.id);
+      if (playBtn) playBtn.addEventListener('click', onPlay);
 
       /* Shared play links: ?play=<id> (from a Home card button) and ?open=<key> (from any other
          Play button). They open the demo launcher for this game and clean the address bar. */
@@ -381,6 +385,7 @@ export function gameView(ctx) {
 
       return () => {
         if (back) back.removeEventListener('click', onBack);
+        if (playBtn) playBtn.removeEventListener('click', onPlay);
         setOpenFoot(false);
       };
     },

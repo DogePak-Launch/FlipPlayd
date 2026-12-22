@@ -6,7 +6,8 @@ import {
 } from '../ui.js';
 import { GAMES, GAME_MAP, HIDDEN_GEM_IDS, ORIGINAL_IDS } from '../data/games.js';
 import { ACHIEVEMENTS, CREATORS, USERS } from '../data/social.js';
-import { store } from '../store.js';
+import { store, clearRecent, getRecent } from '../store.js';
+import { toast } from '../toast.js';
 import { creatorCardHTML, verifiedMark, projectCardHTML } from '../components.js';
 
 function journeyAchievements(user, state, isMe) {
@@ -123,6 +124,7 @@ export function profileView(ctx) {
   const favoriteGames = favoriteIds.map((gid) => GAME_MAP[gid]).filter(Boolean);
   const activity = demoRecentActivity(isMe, user, state);
   const timeline = journeyTimeline(isMe, user, state);
+  const recentGames = isMe ? getRecent().map((gid) => GAME_MAP[gid]).filter(Boolean) : [];
   const myFriendsList = isMe ? state.friends.map((fid) => getPerson(fid, state)).filter(Boolean) : USERS.filter((u) => u.id !== id).slice(0, 4).map((u) => getPerson(u.id, state));
 
   let actionsHTML = '';
@@ -130,7 +132,8 @@ export function profileView(ctx) {
     actionsHTML = `
       <button class="btn btn-primary" type="button" data-action="open-profile-edit">${icon('edit')} Edit profile</button>
       <a class="btn btn-ghost" href="#/avatar">${icon('user')} Avatar editor</a>
-      <a class="btn btn-ghost" href="#/creators/me">${icon('sparkles')} Creator profile</a>`;
+      <a class="btn btn-ghost" href="#/creators/me">${icon('sparkles')} Creator profile</a>
+      <button class="btn btn-ghost" type="button" id="profile-clear-history" data-clear-history${getRecent().length ? '' : ' disabled aria-disabled="true"'} title="${getRecent().length ? 'Clear your Recently played list. Favorites stay saved.' : 'No play history yet.'}">${icon('trash')} Clear history</button>`;
   } else if (friend) {
     actionsHTML = `
       <a class="btn btn-primary" href="#/messages/${esc(id)}">${icon('message')} Message</a>
@@ -222,6 +225,13 @@ export function profileView(ctx) {
     ? `<div class="mini-games">${favoriteGames.slice(0, 4).map((g) => `<a class="mini-game" href="#/game/${esc(g.id)}"><img src="${esc(g.image)}" alt="" loading="lazy"><span><strong>${esc(g.title)}</strong><small>${icon('star-fill')} ${g.rating != null ? g.rating.toFixed(1) : 'New'} · ${esc((g.tags || [])[0] || '')}</small></span></a>`).join('')}</div>`
     : `<div class="mini-empty">${icon('heart')} <span>No favorite experiences yet. Tap a heart on any game card.</span></div>`}
             </section>
+            ${isMe ? `<section class="panel profile-panel" aria-labelledby="profile-recent-title">
+              <div class="panel-title-row"><h2 id="profile-recent-title">${icon('clock')} Recently played</h2>${recentGames.length ? '<span class="demo-tag">Last 10 games · saved in this browser</span>' : ''}</div>
+              <div data-profile-recent>${recentGames.length
+    ? `<div class="mini-games">${recentGames.map((g) => `<a class="mini-game" href="#/game/${esc(g.id)}"><img src="${esc(g.image)}" alt="" loading="lazy"><span><strong>${esc(g.title)}</strong><small>${icon('gamepad')} ${esc(g.genreLabel || g.genre)} · ${compact(g.players)} playing</small></span></a>`).join('')}</div>`
+    : recentEmptyHTML('never')}</div>
+              <p class="section-fineprint">${icon('info')} Clear history removes only this list. Your favorites stay saved.</p>
+            </section>` : ''}
             <section class="panel profile-panel">
               <h2>${icon('clock')} Recent activity</h2>
               ${activityListHTML(activity)}
@@ -294,7 +304,60 @@ export function profileView(ctx) {
       </div>
     </div>
   </div>`;
-  return { title: `${user.name} (@${user.handle})`, html };
+  return { title: `${user.name} (@${user.handle})`, html, mount: isMe ? mountClearHistory : undefined };
+}
+
+/* Friendly empty message for the Recently played list on your own profile. No page reload is needed. */
+function recentEmptyHTML(mode = 'never') {
+  return `<div class="mini-empty">${icon('clock')} <span>${mode === 'after' ? 'History cleared. Start a game and it shows up here again.' : 'No games played yet. Start a game and it shows up here.'}</span> <a class="nh-fav-empty-link nh-fav-empty-link--ghost" href="#/discover">Discover games ${icon('arrow-right')}</a></div>`;
+}
+
+/* "Clear history" on your own profile: a short confirm step, then the play history (not favorites) is cleared. */
+function mountClearHistory(root) {
+  const btn = root.querySelector('[data-clear-history]');
+  if (!btn) return undefined;
+  const scope = root.querySelector('.page--profile') || root;
+  const label = btn.innerHTML;
+  const title = btn.getAttribute('title');
+  let step = 0;
+  let timer = null;
+  const reset = () => {
+    step = 0;
+    window.clearTimeout(timer);
+    btn.classList.remove('is-confirming');
+    btn.innerHTML = label;
+    btn.setAttribute('aria-label', 'Clear history');
+    btn.title = title;
+  };
+  const onCancel = (event) => { if (step && event.target !== btn) reset(); };
+  const onClick = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!step) {
+      step = 1;
+      btn.classList.add('is-confirming');
+      btn.innerHTML = `${icon('check')} Confirm clear`;
+      btn.setAttribute('aria-label', 'Confirm: clear play history. Your favorites stay.');
+      btn.title = 'Click again to clear history. Favorites stay saved.';
+      timer = window.setTimeout(() => reset(), 6000);
+      return;
+    }
+    reset();
+    clearRecent();
+    btn.disabled = true;
+    btn.setAttribute('aria-disabled', 'true');
+    btn.title = 'No play history yet.';
+    const list = scope.querySelector('[data-profile-recent]');
+    if (list) list.innerHTML = recentEmptyHTML('after');
+    toast('Play history cleared. Your favorites are still saved.', { icon: 'trash' });
+  };
+  btn.addEventListener('click', onClick);
+  document.addEventListener('click', onCancel, true);
+  return () => {
+    btn.removeEventListener('click', onClick);
+    document.removeEventListener('click', onCancel, true);
+    window.clearTimeout(timer);
+  };
 }
 
 /* ------------------------------------------------------------------ Creator profile */

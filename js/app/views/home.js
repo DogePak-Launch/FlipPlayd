@@ -6,7 +6,7 @@
 import { icon, esc, getUser, getPerson, fmtInt, compact, genreOf } from '../ui.js';
 import { GAMES, GAME_MAP } from '../data/games.js';
 import { INITIAL_FRIENDS, EVENTS } from '../data/social.js';
-import { store } from '../store.js';
+import { store, getRecent } from '../store.js';
 import { initHome } from './home-behavior.js';
 
 const ART = 'assets/images/home-ui/';
@@ -169,11 +169,12 @@ function recommendedCard(item, idx) {
 
 /* Favorites row: one card for each game the player saved in this browser. */
 export { favoriteCard };
-function favoriteCard(game) {
+function favoriteCard(game, variant = 'favorite') {
   const genre = genreOf(game.genre);
   const art = GENRE_ART[game.genre] || GENRE_ART.adventure;
+  const recent = variant === 'recent';
   return `
-    <article class="nh-card nh-card--favorite" data-game-card="${esc(game.id)}">
+    <article class="nh-card nh-card--favorite${recent ? ' nh-card--recent' : ''}" data-game-card="${esc(game.id)}">
       <div class="nh-art-button nh-art-wrap nh-art-wrap--badge" style="--gd-accent:${esc(game.accent)}">
         <a class="nh-art-link" href="#/game/${esc(game.id)}" aria-label="Open ${esc(game.title)}">
           <span class="nh-art"><img class="nh-art-back" src="${ART}${art[0]}.webp" alt="" width="228" height="139" loading="lazy" decoding="async"><img class="nh-art-mark" src="${esc(game.image)}" alt="${esc(game.title)} key art" width="228" height="139" loading="lazy" decoding="async"></span>
@@ -200,6 +201,30 @@ function favoritesSection(favorites) {
   return `
         <section class="nh-section nh-section--favorites" data-nh-favorites aria-labelledby="nh-favorites-title">
           <div class="nh-head"><h2 id="nh-favorites-title">Favorites${games.length ? ` <span class="nh-count">${games.length}</span>` : ''}</h2><a class="nh-see-all" href="#/favorites">See all ${icon('chevron-right')}</a></div>
+          ${body}
+        </section>`;
+}
+
+/* Recently played row: the last 10 games the player started, newest first. Same card as Favorites. */
+function recentCard(game) {
+  return favoriteCard(game, 'recent');
+}
+
+function recentSection(ids) {
+  const games = (ids || []).map((gid) => GAME_MAP[gid]).filter(Boolean);
+  const body = games.length
+    ? `<div class="nh-grid nh-grid--favorites nh-grid--recent">${games.map(recentCard).join('')}</div>`
+    : `<div class="nh-fav-empty nh-recent-empty">
+        <span class="nh-fav-empty-icon nh-recent-empty-icon" aria-hidden="true">${icon('clock')}</span>
+        <div>
+          <strong>Nothing played yet</strong>
+          <p>Start a game and it shows up here. Your last 10 games are saved in this browser.</p>
+        </div>
+        <a class="nh-fav-empty-link" href="#/discover">Discover games ${icon('arrow-right')}</a>
+      </div>`;
+  return `
+        <section class="nh-section nh-section--recent" data-nh-recent aria-labelledby="nh-recent-title">
+          <div class="nh-head"><h2 id="nh-recent-title">Recently played${games.length ? ` <span class="nh-count">${games.length}</span>` : ''}</h2><a class="nh-see-all" href="#/profile/me">Your profile ${icon('chevron-right')}</a></div>
           ${body}
         </section>`;
 }
@@ -274,6 +299,8 @@ export function homeView() {
         </a>
 
         ${favoritesSection(s.favorites || [])}
+
+        ${recentSection(getRecent())}
 
         <section class="nh-section">
           ${heading('Featured Event Games', '#/events')}
