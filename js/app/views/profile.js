@@ -11,6 +11,7 @@ import { toast } from '../toast.js';
 import { creatorCardHTML, verifiedMark, projectCardHTML } from '../components.js';
 import { ratedSectionHTML } from './game-rating.js';
 import { reviewedSectionHTML } from './game-review.js';
+import { profileAchievementsHTML } from './profile-achievements.js';
 
 function journeyAchievements(user, state, isMe) {
   if (isMe) {
@@ -200,6 +201,7 @@ export function profileView(ctx) {
         <div><span class="profile-stat-icon">${icon('trophy')}</span><strong>${earnedCount} achievements</strong><small>Player Journey badges</small></div>
       </div>
     </section>
+    ${isMe ? profileAchievementsHTML(state) : ''}
 
     <div data-tab-scope>
       <div class="tabs" role="tablist" aria-label="Profile sections" data-tabs="profile">
