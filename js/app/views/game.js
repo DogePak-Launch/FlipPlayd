@@ -276,7 +276,11 @@ export function gameView(ctx) {
           <button class="gd-play" type="button" data-action="play-game" data-id="${esc(game.id)}">${icon('play')}<span>Play</span><small>${inLibrary ? 'Demo launcher · in your library' : 'Start the demo'}</small></button>
           ${favButtonHTML(game, fav, 'gd-fav--hero')}
           <button class="gd-share" type="button" data-action="gd-share" data-url="${esc(shareUrl(game.id))}">${icon('share')}<span>Share</span></button>
+          <button class="gd-copy" type="button" data-gd-copy>${icon('link')}<span data-gd-copy-label>Copy link</span></button>
+          ${typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+    ? `<button class="gd-share" type="button" data-gd-web-share>${icon('share')}<span>Share</span></button>` : ''}
         </div>
+        <div class="gd-copy-fallback" data-gd-copy-fallback hidden><label for="gd-copy-input-${esc(game.id)}">Copy the link by hand:</label><input id="gd-copy-input-${esc(game.id)}" type="text" readonly value="${esc(shareUrl(game.id))}" data-gd-copy-input></div>
         <p class="gd-note" data-gd-note>${inLibrary ? 'This game is in your library and Continue Playing list.' : 'Play opens the demo launcher. It saves this game to your library. No live game starts.'}</p>
       </div>
       ${moreLikeThisHTML(game, state.favorites)}
@@ -363,6 +367,43 @@ export function gameView(ctx) {
       const onPlay = () => addRecent(game.id);
       if (playBtn) playBtn.addEventListener('click', onPlay);
 
+      /* Copy link: copies the full address of this game page. The label shows "Link copied" for 2 seconds. */
+      const copyBtn = scope.querySelector('[data-gd-copy]');
+      const copyLabel = scope.querySelector('[data-gd-copy-label]');
+      const copyBox = scope.querySelector('[data-gd-copy-fallback]');
+      const copyInput = scope.querySelector('[data-gd-copy-input]');
+      const webShareBtn = scope.querySelector('[data-gd-web-share]');
+      const gameLink = () => `${window.location.href.split('#')[0]}#/game/${game.id}`;
+      let copyTimer = null;
+      const onCopy = async () => {
+        const url = gameLink();
+        let ok = false;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try { await navigator.clipboard.writeText(url); ok = true; } catch (err) { ok = false; }
+        }
+        if (!ok && copyInput) {
+          copyInput.value = url;
+          try { copyBox.hidden = false; copyInput.focus({ preventScroll: true }); copyInput.select(); copyInput.setSelectionRange(0, url.length); } catch (err) { /* ignore */ }
+          try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+          if (ok && copyBtn) try { copyBtn.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+        }
+        if (ok) {
+          if (copyBox) { copyBox.hidden = true; if (copyInput) copyInput.value = ''; }
+          if (copyLabel) copyLabel.textContent = 'Link copied';
+          window.clearTimeout(copyTimer);
+          copyTimer = window.setTimeout(() => { if (copyLabel) copyLabel.textContent = 'Copy link'; }, 2000);
+        } else if (copyBox) {
+          /* Automatic copy is blocked: show the link text, selected, so the player can copy it by hand. */
+          copyBox.hidden = false;
+          try { copyInput.focus({ preventScroll: true }); copyInput.select(); copyInput.setSelectionRange(0, url.length); } catch (err) { /* ignore */ }
+        }
+      };
+      const onWebShare = async () => {
+        try { await navigator.share({ title: game.title, text: `${game.title} on FlipPlayd`, url: gameLink() }); } catch (err) { /* the player closed the share sheet */ }
+      };
+      if (copyBtn) copyBtn.addEventListener('click', onCopy);
+      if (webShareBtn) webShareBtn.addEventListener('click', onWebShare);
+
       /* Shared play links: ?play=<id> (from a Home card button) and ?open=<key> (from any other
          Play button). They open the demo launcher for this game and clean the address bar. */
       const query = ctx.query || {};
@@ -388,6 +429,9 @@ export function gameView(ctx) {
       return () => {
         if (back) back.removeEventListener('click', onBack);
         if (playBtn) playBtn.removeEventListener('click', onPlay);
+        if (copyBtn) copyBtn.removeEventListener('click', onCopy);
+        if (webShareBtn) webShareBtn.removeEventListener('click', onWebShare);
+        window.clearTimeout(copyTimer);
         setOpenFoot(false);
       };
     },
