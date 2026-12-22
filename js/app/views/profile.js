@@ -9,6 +9,7 @@ import { ACHIEVEMENTS, CREATORS, USERS } from '../data/social.js';
 import { store, clearRecent, getRecent } from '../store.js';
 import { toast } from '../toast.js';
 import { creatorCardHTML, verifiedMark, projectCardHTML } from '../components.js';
+import { ratedSectionHTML } from './game-rating.js';
 
 function journeyAchievements(user, state, isMe) {
   if (isMe) {
@@ -232,6 +233,7 @@ export function profileView(ctx) {
     : recentEmptyHTML('never')}</div>
               <p class="section-fineprint">${icon('info')} Clear history removes only this list. Your favorites stay saved.</p>
             </section>` : ''}
+            ${isMe ? ratedSectionHTML() : ''}
             <section class="panel profile-panel">
               <h2>${icon('clock')} Recent activity</h2>
               ${activityListHTML(activity)}

@@ -3368,3 +3368,50 @@ body.gd-open-foot .site-footer { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .srch-sug-item { transition-duration: 0.01ms !important; }
 }
+
+/* ==========================================================================
+   FlipPlayd — "Your rating" card on the game page, and "Games you rated"
+   on your profile. Mint filled stars, light outline for empty stars.
+   ========================================================================== */
+.gd-rate {
+  display: flex; flex-direction: column; gap: 8px; min-width: 0; margin-top: 4px; padding: 12px 14px;
+  border: 1px solid var(--gd-line); border-radius: 12px; background: var(--gd-fill);
+}
+.gd-rate-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; min-height: 22px; }
+.gd-rate-title { display: flex; align-items: center; gap: 6px; margin: 0; font-family: var(--font-body); font-size: 13.5px; font-weight: 800; color: var(--gd-ink); }
+.gd-rate-title .icon { width: 15px; height: 15px; color: var(--gd-mint); fill: var(--gd-mint); stroke: none; }
+.gd-rate-thanks { margin: 0; color: var(--gd-mint-dark); font-size: 12.5px; font-weight: 800; }
+.gd-rate-thanks[hidden] { display: none; }
+.gd-rate-stars { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.page--game-detail.gd-page .gd-rate-star {
+  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0;
+  border: 1px solid var(--gd-line); border-radius: 12px; background: var(--gd-paper); color: #b3c3bd !important;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.page--game-detail.gd-page .gd-rate-star .icon { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.gd-rate-star:hover { border-color: var(--gd-mint); background: var(--gd-mint-soft); transform: translateY(-1px); }
+.page--game-detail.gd-page .gd-rate-star.is-on { border-color: #bfe9d8; background: var(--gd-mint-soft); color: var(--gd-mint) !important; }
+.page--game-detail.gd-page .gd-rate-star.is-on .icon { fill: currentColor; stroke: none; }
+.gd-rate-status { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; min-height: 30px; margin: 0; color: var(--gd-muted); font-size: 12.5px; font-weight: 600; }
+.gd-rate-saved { display: inline-flex; align-items: center; gap: 6px; color: var(--gd-ink); font-weight: 800; }
+.gd-rate-saved .icon { width: 14px; height: 14px; color: var(--gd-mint); fill: var(--gd-mint); stroke: none; }
+.page--game-detail.gd-page .gd-rate-remove {
+  min-height: 30px; padding: 0 8px; border: 0; border-radius: 9px; background: transparent;
+  color: var(--gd-mint-dark) !important; font-size: 12.5px; font-weight: 800; text-decoration: underline; text-underline-offset: 2px;
+}
+.gd-rate-remove:hover { background: var(--gd-mint-soft); }
+
+/* Profile: one row per rated game with cover, name and star count. */
+.mini-rated-stars { gap: 2px !important; flex-wrap: wrap; color: var(--soft); }
+.mini-rated-stars .mini-rated-star { display: inline-flex; }
+.mini-rated-stars .mini-rated-star .icon { width: 12px; height: 12px; color: #b3c3bd; fill: none; stroke: currentColor; }
+.mini-rated-stars .mini-rated-star.is-on .icon { color: var(--green); fill: var(--green); stroke: none; }
+.mini-rated-text { margin-left: 4px; color: var(--muted); font-size: 0.7rem; }
+
+@media (max-width: 760px) {
+  .gd-rate { padding: 10px 12px; }
+  .page--game-detail.gd-page .gd-rate-star { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gd-rate-star { transition-duration: 0.01ms !important; }
+}

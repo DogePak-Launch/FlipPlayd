@@ -10,6 +10,7 @@ import { store, addRecent } from '../store.js';
 import { navigate } from '../router.js';
 import { openLauncherModal } from '../modals.js';
 import { moreLikeThisHTML } from './more-like-this.js';
+import { ratingCardHTML, mountRatingCard } from './game-rating.js';
 
 /* Fallback art for games that only have a small SVG badge: a home-page crop from
    the same category, used behind the badge. Built once, the first time it is needed. */
@@ -282,6 +283,7 @@ export function gameView(ctx) {
         </div>
         <div class="gd-copy-fallback" data-gd-copy-fallback hidden><label for="gd-copy-input-${esc(game.id)}">Copy the link by hand:</label><input id="gd-copy-input-${esc(game.id)}" type="text" readonly value="${esc(shareUrl(game.id))}" data-gd-copy-input></div>
         <p class="gd-note" data-gd-note>${inLibrary ? 'This game is in your library and Continue Playing list.' : 'Play opens the demo launcher. It saves this game to your library. No live game starts.'}</p>
+        ${ratingCardHTML(game)}
       </div>
       ${moreLikeThisHTML(game, state.favorites)}
     </section>
@@ -366,6 +368,8 @@ export function gameView(ctx) {
       const playBtn = scope.querySelector('.gd-play');
       const onPlay = () => addRecent(game.id);
       if (playBtn) playBtn.addEventListener('click', onPlay);
+      /* Your rating: stars saved in this browser for this game. */
+      const stopRating = mountRatingCard(scope, game);
 
       /* Copy link: copies the full address of this game page. The label shows "Link copied" for 2 seconds. */
       const copyBtn = scope.querySelector('[data-gd-copy]');
@@ -432,6 +436,7 @@ export function gameView(ctx) {
         if (copyBtn) copyBtn.removeEventListener('click', onCopy);
         if (webShareBtn) webShareBtn.removeEventListener('click', onWebShare);
         window.clearTimeout(copyTimer);
+        stopRating();
         setOpenFoot(false);
       };
     },

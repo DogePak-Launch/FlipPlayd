@@ -85,6 +85,7 @@ export function createDefaultState() {
     threads: clone(INITIAL_THREADS),
     reviews: {},
     reviewHelpful: {},
+    ratings: {},
     avatar: clone(INITIAL_AVATAR),
     owned: ITEMS.filter((item) => item.defaultOwned).map((item) => item.id),
     outfits: clone(INITIAL_OUTFITS),
