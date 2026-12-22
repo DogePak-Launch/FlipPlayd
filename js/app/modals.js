@@ -212,6 +212,22 @@ export function openInfoModal(topic = 'about') {
   return openModal({ eyebrow: info.eyebrow, title: info.title, size: 'lg', html: info.html, className: 'modal-info' });
 }
 
+/* New-UI home: featured event cards open a short dialog that leads to the Events page. */
+export function openHomeEventModal(event) {
+  if (!event) return openInfoModal('events');
+  return openModal({
+    eyebrow: 'FEATURED EVENT · DEMO',
+    title: event.title,
+    size: 'md',
+    className: 'modal-info modal-home-event',
+    html: `
+      <div class="info-hero"><img src="${esc(event.image)}" alt="${esc(event.title)} artwork" loading="lazy"></div>
+      <p class="info-lead">${esc(event.tagline || '')}</p>
+      <p>${esc(event.timeLabel || '')}${event.attendees ? ` · ${event.attendees.length ? 'Friends are going' : ''}` : ''}</p>
+      <p><a class="btn btn-primary" href="#/events" data-modal-close>Open Events</a></p>`,
+  });
+}
+
 export function openBackendModal() {
   return openInfoModal('data');
 }

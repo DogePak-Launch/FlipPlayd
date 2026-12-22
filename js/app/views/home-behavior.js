@@ -1,0 +1,97 @@
+// FlipPlayd — home page behaviour for the new-UI layout.
+// Runs after .nh-page is rendered: the search box filters the three rows, the
+// side list marks the current section and closes on narrow screens.
+
+function normalize(value) {
+  return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+export function initHome(root) {
+  /* The router passes the .view wrapper; the home root sits one level inside. */
+  const scope = root && root.matches && root.matches('[data-nh]') ? root : (root && root.querySelector ? root.querySelector('[data-nh]') : null);
+  if (!scope) return null;
+  root = scope;
+  const input = root.querySelector('[data-nh-search]');
+  const clear = root.querySelector('[data-nh-clear]');
+  const empty = root.querySelector('[data-nh-empty]');
+  const querySlot = root.querySelector('[data-nh-query]');
+  const sections = Array.from(root.querySelectorAll('.nh-section'));
+
+  const applyFilter = () => {
+    const q = normalize(input ? input.value : '');
+    let shown = 0;
+    sections.forEach((section) => {
+      let any = false;
+      section.querySelectorAll('.nh-card').forEach((card) => {
+        const hay = normalize(card.textContent);
+        const match = !q || hay.includes(q);
+        card.hidden = !match;
+        if (match) any = true;
+      });
+      section.hidden = !any;
+      if (any) shown += 1;
+    });
+    if (clear) clear.hidden = !q;
+    if (empty) empty.hidden = !q || shown > 0;
+    if (querySlot) querySlot.textContent = input ? input.value.trim() : '';
+  };
+
+  const onInput = () => applyFilter();
+  const onClear = () => {
+    if (!input) return;
+    input.value = '';
+    applyFilter();
+    input.focus();
+  };
+  if (input) input.addEventListener('input', onInput);
+  if (clear) clear.addEventListener('click', onClear);
+  /* The app's top search also listens on document for `/` etc. Do not let typing
+     here trigger the global shortcuts or the top search suggestion box. */
+  const stop = (event) => event.stopPropagation();
+  if (input) {
+    input.addEventListener('keydown', stop);
+    input.addEventListener('keyup', stop);
+  }
+
+  const side = root.querySelector('#nh-side');
+  const sideLinks = Array.from(root.querySelectorAll('[data-nh-side]'));
+  const onSideClick = (event) => {
+    const link = event.target.closest('[data-nh-side]');
+    if (!link) return;
+    sideLinks.forEach((l) => l.classList.toggle('is-current', l === link));
+    root.classList.remove('nh-side-open');
+    const btn = root.querySelector('[data-action="nh-sidebar"]');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    if (link.getAttribute('href') === '#/home' && side) side.scrollIntoView({ block: 'nearest' });
+  };
+  if (side) side.addEventListener('click', onSideClick);
+
+  const toggle = root.querySelector('[data-action="nh-sidebar"]');
+  const onToggle = () => {
+    const open = !root.classList.contains('nh-side-open');
+    root.classList.toggle('nh-side-open', open);
+    if (toggle) toggle.setAttribute('aria-expanded', String(open));
+  };
+  if (toggle) toggle.addEventListener('click', onToggle);
+
+  const onKey = (event) => {
+    if (event.key === 'Escape') {
+      if (root.classList.contains('nh-side-open')) {
+        root.classList.remove('nh-side-open');
+        if (toggle) toggle.setAttribute('aria-expanded', 'false');
+      } else if (input && document.activeElement === input && input.value) {
+        input.value = '';
+        applyFilter();
+      }
+    }
+  };
+  root.addEventListener('keydown', onKey);
+
+  return () => {
+    if (input) input.removeEventListener('input', onInput);
+    if (clear) clear.removeEventListener('click', onClear);
+    if (side) side.removeEventListener('click', onSideClick);
+    if (toggle) toggle.removeEventListener('click', onToggle);
+    root.removeEventListener('keydown', onKey);
+  };
+}

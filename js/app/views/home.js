@@ -1,106 +1,251 @@
 // FlipPlayd — homepage view.
+// Layout from the new-UI zip (pixel-perfect-ui-replica): light dashboard shell with a
+// topbar, side navigation, profile strip and three game rows. The games and art come
+// from that design; the profile, friends and counts are live demo data from the store.
 
-import {
-  icon, esc, getGame, getCreator, railHTML, sectionHead, compact, demoTag,
-} from '../ui.js';
+import { icon, esc, getUser, getPerson, fmtInt, compact } from '../ui.js';
 import { GAMES, GAME_MAP } from '../data/games.js';
+import { INITIAL_FRIENDS, EVENTS } from '../data/social.js';
+import { initHome } from './home-behavior.js';
 
-const FEATURED_ID = 'skyforge-saga';
+const ART = 'assets/images/home-ui/';
 
-function recommendedGames(state) {
-  const favGenres = new Set(state.favorites.map((id) => GAME_MAP[id] && GAME_MAP[id].genre).filter(Boolean));
-  const favCreators = new Set(state.favorites.map((id) => GAME_MAP[id] && GAME_MAP[id].creatorId).filter(Boolean));
-  return GAMES.map((game) => {
-    let score = (game.rating || 0) + Math.log10((game.players || 1) + 1) * 0.3;
-    if (favGenres.has(game.genre)) score += 5;
-    if (favCreators.has(game.creatorId)) score += 4;
-    if (game.hiddenGem) score += 1.4;
-    if (game.isNew) score += 1.1;
-    return { game, score };
-  }).sort((a, b) => b.score - a.score).slice(0, 7).map((entry) => entry.game);
+const FEATURED = [
+  { title: 'Mega Obby Challenge', detail: 'Race, jump, and reach the finish!', art: 'featured-obby', icon: 'trophy', event: 'e1' },
+  { title: 'Dream Home Decor', detail: 'Build, decorate, and show your style!', art: 'featured-home', icon: 'home', event: 'e1' },
+  { title: 'Roleplay Town', detail: 'Work, explore, make friends!', art: 'featured-town', icon: 'users', event: 'e1' },
+  { title: 'Pet Adventure', detail: 'Collect, care, and explore together!', art: 'featured-pet', icon: 'paw', event: 'e2' },
+  { title: 'Speed Racers', detail: 'Race with friends, earn rewards!', art: 'featured-racers', icon: 'flame', event: 'e2' },
+  { title: 'Social Hangout', detail: 'Chat, play, and chill together!', art: 'featured-hangout', icon: 'heart', event: 'e2' },
+];
+
+const BATTLES = [
+  { title: 'Rainbow Obby Run', art: 'pvp-rainbow' },
+  { title: 'Build & Defend', art: 'pvp-defend' },
+  { title: 'Sky Islands Race', art: 'pvp-sky' },
+  { title: 'Hide and Seek', art: 'pvp-hide' },
+  { title: 'Parkour Legends', art: 'pvp-parkour' },
+  { title: 'Team Builders', art: 'pvp-builders' },
+];
+
+const RECOMMENDED = [
+  { title: 'Island Life', art: 'rec-island', icon: 'paw' },
+  { title: 'Pet Farm', art: 'rec-farm', icon: 'paw' },
+  { title: 'City Roleplay', art: 'rec-city', icon: 'users' },
+  { title: 'Garden Tycoon', art: 'rec-garden', icon: 'trophy' },
+  { title: 'Fashion Plaza', art: 'rec-fashion', icon: 'shirt' },
+  { title: 'Space Hangout', art: 'rec-space', icon: 'rocket' },
+];
+
+const SIDE_ITEMS = [
+  { label: 'Home', icon: 'home', href: '#/home', nav: 'home' },
+  { label: 'Discover', icon: 'search', href: '#/discover', nav: 'discover popular categories category collections collection' },
+  { label: 'Popular', icon: 'flame', href: '#/popular', nav: 'popular' },
+  { label: 'Categories', icon: 'grid', href: '#/categories', nav: 'categories category' },
+  { label: 'My Library', icon: 'bookmark', href: '#/library', nav: 'library' },
+  { label: 'Favorites', icon: 'heart', href: '#/favorites', nav: 'favorites' },
+  { label: 'Messages', icon: 'mail', href: '#/messages', nav: 'messages' },
+  { label: 'Combat Games', icon: 'gamepad', href: '#/discover', nav: '' },
+  { label: 'Groups', icon: 'users', href: '#/groups', nav: 'groups group' },
+  { label: 'Events', icon: 'calendar', href: '#/events', nav: 'events event' },
+  { label: 'Avatar & Character', icon: 'shirt', href: '#/avatar', nav: 'avatar' },
+  { label: 'Playtime Stats', icon: 'clock', href: '#/creator/analytics', nav: 'analytics' },
+];
+
+/* Top links that exist as app pages. "Community" opens the community page; the other
+   two are the nearest real pages so no link is a dead end. */
+const TOP_LINKS = [
+  { label: 'Home', href: '#/home' },
+  { label: 'Discover', href: '#/discover' },
+  { label: 'Games', href: '#/games' },
+  { label: 'Marketplace', href: '#/marketplace' },
+  { label: 'Community', href: '#/community' },
+  { label: 'Create', href: '#/creator' },
+];
+
+function matchGame(title) {
+  const t = title.toLowerCase();
+  const words = t.split(/[^a-z]+/).filter((w) => w.length > 2);
+  let best = null;
+  let bestScore = 0;
+  GAMES.forEach((game) => {
+    const hay = `${game.title} ${game.genre} ${(game.tags || []).join(' ')} ${game.tagline}`.toLowerCase();
+    let score = 0;
+    words.forEach((w) => { if (hay.includes(w)) score += 1; });
+    if (score > bestScore) { bestScore = score; best = game; }
+  });
+  return bestScore > 0 ? best : null;
 }
 
-function featuredHTML(state) {
-  const game = getGame(FEATURED_ID) || GAMES[0];
-  if (!game) return '';
-  const creator = getCreator(game.creatorId, state);
-  const art = game.heroImage || game.banner || game.image;
-  const rating = game.rating != null ? `${game.rating.toFixed(1)} rating` : 'Not rated yet';
+function eventById(id) {
+  return EVENTS.find((e) => e.id === id) || EVENTS[0];
+}
+
+/* Event countdown shown on each featured card (the zip shows an "Ends …" pill). */
+function timeLeft(iso) {
+  const diff = new Date(iso).getTime() - Date.now();
+  if (diff <= 0) return 'Live now';
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  if (days >= 1) return `Ends in ${days}d`;
+  return `Ends in ${Math.max(1, hours)}h`;
+}
+
+function featuredCard(item, idx) {
+  const game = matchGame(item.title);
+  const event = eventById(item.event);
+  const target = game ? `#/game/${game.id}` : `#/events/${event.id}`;
+  const action = game
+    ? `data-action="play-game" data-id="${esc(game.id)}"`
+    : `data-action="nh-open-event" data-id="${esc(event.id)}"`;
   return `
-  <section class="home-hero" aria-labelledby="home-hero-title">
-    <div class="home-hero-copy">
-      <p class="home-hero-kicker">Featured game ${demoTag()}</p>
-      <h1 id="home-hero-title">${esc(game.title)}</h1>
-      <p class="home-hero-desc">${esc(game.heroCopy || game.tagline)}</p>
-      <p class="home-hero-byline">By <a href="#/creators/${esc(game.creatorId)}">${esc(creator ? creator.name : 'FlipPlayd Creator')}</a> · ${compact(game.players)} playing in this demo · ${esc(rating)}</p>
-      <div class="hero-actions">
-        <button class="btn btn-primary btn-lg" type="button" data-action="play-game" data-id="${esc(game.id)}">${icon('play')} <span>Play demo</span></button>
-        <a class="btn btn-ghost btn-lg" href="#/game/${esc(game.id)}">Game page ${icon('arrow-right')}</a>
-      </div>
-    </div>
-    <a class="home-hero-art" href="#/game/${esc(game.id)}" aria-label="Open ${esc(game.title)}">
-      <img src="${esc(art)}" alt="${esc(game.title)} key art" fetchpriority="high" decoding="async">
-    </a>
-  </section>`;
+    <article class="nh-card nh-card--featured" style="--i:${idx}">
+      <button class="nh-art-button" type="button" data-action="nh-open" data-event="${esc(event.id)}" data-href="${game ? `#/game/${esc(game.id)}` : ''}" aria-label="Open ${esc(item.title)}">
+        <span class="nh-art"><img src="${ART}${item.art}.webp" alt="${esc(item.title)} artwork" width="228" height="139" loading="lazy" decoding="async"></span>
+        <span class="nh-pill nh-pill--${['mint', 'violet', 'orange', 'cyan', 'pink', 'amber'][idx % 6]}">${icon('gift')}${esc(timeLeft(event.end))}</span>
+      </button>
+      <a class="nh-card-link" href="${target}">
+        <h3>${icon(item.icon)}<span>${esc(item.title)}</span></h3>
+      </a>
+      <p class="nh-card-detail">${esc(item.detail)}</p>
+      <button class="nh-join" type="button" ${action}>Join Event ${icon('arrow-right')}</button>
+    </article>`;
+}
+
+function battleCard(item, idx) {
+  const game = matchGame(item.title);
+  const target = game ? `#/game/${game.id}` : '#/popular';
+  const action = game ? `data-action="play-game" data-id="${esc(game.id)}"` : '';
+  const players = game ? `${compact(game.players)} playing` : 'Demo match';
+  return `
+    <article class="nh-card nh-card--battle" style="--i:${idx}">
+      <a class="nh-art-button" href="${target}" aria-label="Join ${esc(item.title)}">
+        <span class="nh-art"><img src="${ART}${item.art}.webp" alt="${esc(item.title)} artwork" width="212" height="90" loading="lazy" decoding="async"></span>
+      </a>
+      <a class="nh-card-link" href="${target}"><h3>${icon('flame')}<span>${esc(item.title)}</span></h3></a>
+      <p class="nh-card-detail">PvP · ${esc(players)}</p>
+      ${action
+        ? `<button class="nh-join" type="button" ${action}>Join Match ${icon('arrow-right')}</button>`
+        : `<a class="nh-join" href="${target}">Join Match ${icon('arrow-right')}</a>`}
+    </article>`;
+}
+
+function recommendedCard(item, idx) {
+  const game = matchGame(item.title);
+  const target = game ? `#/game/${game.id}` : '#/discover';
+  const players = game ? `${compact(game.players)} playing` : 'Demo pick';
+  return `
+    <article class="nh-card nh-card--recommended" style="--i:${idx}">
+      <a class="nh-art-button" href="${target}" aria-label="Open ${esc(item.title)}">
+        <span class="nh-art"><img src="${ART}${item.art}.webp" alt="${esc(item.title)} artwork" width="220" height="85" loading="lazy" decoding="async"></span>
+      </a>
+      <a class="nh-card-link" href="${target}"><h3>${icon(item.icon)}<span>${esc(item.title)}</span></h3></a>
+      <p class="nh-card-detail">${esc(players)}</p>
+    </article>`;
+}
+
+function heading(title, href, linkLabel = 'See all') {
+  return `<div class="nh-head"><h2>${esc(title)}</h2><a class="nh-see-all" href="${href}">${esc(linkLabel)} ${icon('chevron-right')}</a></div>`;
+}
+
+function initials(name) {
+  const parts = String(name || '?').replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean);
+  return ((parts[0] || '?')[0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+}
+
+function avatar(person, cls = '') {
+  const style = `--av-accent:${esc(person.accent || '#16b889')}`;
+  const img = person.avatarSrc ? `<img src="${esc(person.avatarSrc)}" alt="" loading="lazy" decoding="async">` : esc(person.initials || initials(person.name));
+  return `<span class="nh-avatar ${cls}" style="${style}" aria-hidden="true">${img}</span>`;
+}
+
+function searchEmptyHTML() {
+  return `
+    <div class="nh-no-results" data-nh-empty hidden>
+      <strong>No games match “<span data-nh-query></span>”</strong>
+      <span>Try “obby”, “racing”, “roleplay” or browse all games.</span>
+    </div>`;
 }
 
 export function homeView() {
   const s = arguments[0] ? arguments[0].state : null;
-  const continueEntries = s.library.slice().sort((a, b) => new Date(b.lastPlayed) - new Date(a.lastPlayed)).filter((e) => GAME_MAP[e.gameId]);
-  const continueGames = continueEntries.map((e) => GAME_MAP[e.gameId]);
-  const recommended = recommendedGames(s);
-  const popular = GAMES.slice().sort((a, b) => b.players - a.players).slice(0, 8);
-  const recent = GAMES.slice().sort((a, b) => new Date(b.releaseDate) - new Date(a.releaseDate)).slice(0, 8);
+  const me = getUser('me', s);
+  const onlineFriends = INITIAL_FRIENDS.map((id) => getPerson(id, s)).filter((p) => p && p.online);
+  const playingNow = GAMES.slice().sort((a, b) => b.players - a.players);
 
   const html = `
-  <div class="page page--home">
-    ${featuredHTML(s)}
-
-    <section class="home-app" aria-labelledby="home-app-title">
-      <img class="home-app-icon" src="assets/icons/app-icon.svg" alt="" width="72" height="72" loading="lazy">
-      <div class="home-app-copy">
-        <p class="home-app-kicker">FlipPlayd app · Free install</p>
-        <h2 id="home-app-title">Take FlipPlayd with you.</h2>
-        <p>Add FlipPlayd to your home screen or desktop. It opens like an app and works offline.</p>
+  <div class="page page--home nh-page" data-nh>
+    <div class="nh-head-row">
+      <div class="nh-title">
+        <button class="nh-menu-btn" type="button" data-action="nh-sidebar" aria-label="Open navigation" aria-expanded="false" aria-controls="nh-side">${icon('menu')}</button>
+        <span class="nh-title-brand"><span class="nh-title-icon"><img src="assets/icons/icon-192.png" alt="" width="30" height="30"></span><span>FlipPlayd</span></span>
+        <nav class="nh-top-links" aria-label="Home sections">
+          ${TOP_LINKS.map((l, i) => `<a class="nh-top-link${i === 0 ? ' is-current' : ''}" href="${l.href}">${esc(l.label)}</a>`).join('')}
+        </nav>
       </div>
-      <div class="home-app-actions">
-        <button class="btn btn-app-download btn-lg" type="button" data-action="download-app" data-installed-label="Installed">${icon('download')} <span class="dl-label">Download the app</span></button>
+      <label class="nh-search">
+        <input type="search" data-nh-search placeholder="Search games, people, or tags..." aria-label="Search the home games" autocomplete="off">
+        ${icon('search')}
+        <button class="nh-clear" type="button" data-nh-clear aria-label="Clear search" hidden>${icon('x')}</button>
+      </label>
+      <div class="nh-tools">
+        <a class="nh-bell" href="#/notifications" aria-label="Notifications">${icon('bell')}<i>3</i></a>
+        <a class="nh-players" href="#/popular" title="Demo figure: the sum of demo player counts on this site. Not live data.">${icon('users')}<span><strong>${fmtInt(playingNow.reduce((sum, g) => sum + (g.players || 0), 0))}</strong><small>PLAYING · DEMO</small></span></a>
+        <a class="nh-avatar-btn" href="#/profile/me" aria-label="Open profile">${avatar(me, 'nh-avatar--lg')}</a>
       </div>
-    </section>
+    </div>
 
-    ${continueGames.length ? `
-    <section class="home-section">
-      ${sectionHead('Keep playing', { subtitle: 'Demo saves stored in this browser.', href: '#/continue', linkLabel: 'All saved games' })}
-      ${railHTML('rail-continue', 'Keep playing', continueGames, s, { card: { showProgress: true } })}
-    </section>` : ''}
+    <div class="nh-body">
+      <aside class="nh-side" id="nh-side" aria-label="Home navigation">
+        <nav>
+          ${SIDE_ITEMS.map((it, i) => `<a class="nh-side-link${i === 0 ? ' is-current' : ''}" href="${it.href}" data-nh-side>${icon(it.icon)}<span>${esc(it.label)}</span></a>`).join('')}
+        </nav>
+        <div class="nh-slogan" aria-hidden="true"><span>PLAY</span><span>CONNECT</span><span>BELONG</span></div>
+      </aside>
 
-    <section class="home-section">
-      ${sectionHead('Picked for you', { subtitle: 'Based on the games you have favorited.', href: '#/discover', linkLabel: 'Open Discover' })}
-      ${railHTML('rail-recommended', 'Picked for you', recommended, s)}
-    </section>
+      <div class="nh-main">
+        <a class="nh-strip" href="#/profile/me" aria-label="Your profile and friends">
+          ${avatar(me, 'nh-avatar--xl')}
+          <span class="nh-strip-copy">
+            <span class="nh-strip-name"><strong>${esc(me ? me.name : 'You')}</strong><span>Builder · Explorer · Friend</span></span>
+            <span class="nh-strip-bio">${esc(me && me.bio ? me.bio : 'Loves creating, playing, and meeting new friends!')}</span>
+          </span>
+          ${icon('chevron-right')}
+        </a>
 
-    <section class="home-section">
-      ${sectionHead('Popular now', { subtitle: 'The busiest demo games today.', href: '#/popular', linkLabel: 'See all' })}
-      ${railHTML('rail-popular', 'Popular now', popular, s)}
-    </section>
+        <section class="nh-section">
+          ${heading('Featured Event Games', '#/events')}
+          <div class="nh-grid nh-grid--featured">
+            ${FEATURED.map((it, i) => featuredCard(it, i)).join('')}
+          </div>
+        </section>
 
-    <section class="home-section">
-      ${sectionHead('New releases', { subtitle: 'The latest additions to the demo catalog.', href: '#/games', linkLabel: 'All games' })}
-      ${railHTML('rail-recent', 'New releases', recent, s)}
-    </section>
+        <section class="nh-section">
+          ${heading('Popular PvP Battles', '#/popular')}
+          <div class="nh-grid nh-grid--battles">
+            ${BATTLES.map((it, i) => battleCard(it, i)).join('')}
+          </div>
+        </section>
 
-    <section class="home-studio" aria-labelledby="home-studio-title">
-      <div class="home-studio-copy">
-        <p class="home-studio-kicker">FlipPlayd Studio · In development</p>
-        <h2 id="home-studio-title">Build your own worlds.</h2>
-        <p>Start a project, save drafts and follow tutorials now. The 3D editor and publishing tools arrive later in development.</p>
+        <section class="nh-section">
+          ${heading('Recommended for You', '#/discover')}
+          <div class="nh-grid nh-grid--recommended">
+            ${RECOMMENDED.map((it, i) => recommendedCard(it, i)).join('')}
+          </div>
+        </section>
+
+        ${searchEmptyHTML()}
+
+        <div class="nh-foot">
+          <span>FlipPlayd · Play together. Create anything.</span>
+          <span>
+            <button type="button" data-action="open-info" data-topic="safety">Safety</button>
+            <button type="button" data-action="open-info" data-topic="terms">Community guidelines</button>
+          </span>
+        </div>
       </div>
-      <div class="home-studio-actions">
-        <a class="btn btn-primary btn-lg" href="#/studio">${icon('wand')} Open Studio</a>
-        <button class="btn btn-ghost btn-lg" type="button" data-action="new-project">${icon('plus')} New project</button>
-      </div>
-    </section>
+    </div>
   </div>`;
 
-  return { title: 'Home', html };
+  return { title: 'Home', html, mount: initHome };
 }

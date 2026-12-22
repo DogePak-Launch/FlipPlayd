@@ -8,6 +8,10 @@ import { icon } from './icons.js';
 import { ITEM_MAP, BUNDLES } from './data/avatar.js';
 import { GAMES, GAME_MAP, COLLECTION_MAP } from './data/games.js';
 import { GROUP_MAP, EVENT_MAP } from './data/social.js';
+
+function eventById(id) {
+  return EVENT_MAP[id] || null;
+}
 import { STUDIO_ASSET_MAP, TEMPLATE_MAP } from './data/creator.js';
 import * as modals from './modals.js';
 
@@ -103,6 +107,18 @@ export async function handleAction(action, el, event) {
     }
     case 'open-info': {
       modals.openInfoModal(el.dataset.topic || 'about');
+      break;
+    }
+    /* New-UI home: art tile opens the game launcher or a short event dialog. */
+    case 'nh-open': {
+      const href = el.dataset.href || '';
+      const gameId = href.indexOf('#/game/') === 0 ? href.slice(7) : '';
+      if (gameId && GAME_MAP[gameId]) modals.openLauncherModal(gameId);
+      else modals.openHomeEventModal(eventById(el.dataset.event));
+      break;
+    }
+    case 'nh-open-event': {
+      modals.openHomeEventModal(eventById(id));
       break;
     }
     case 'download-app': {

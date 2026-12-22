@@ -2,19 +2,19 @@
    Caches the site shell so the landing page and the web app open offline.
    Only FlipPlayd's own cache is touched. Videos are never cached. */
 
-const CACHE_NAME = 'flipplayd-offline-v1';
+const CACHE_NAME = 'flipplayd-offline-v2';
 
 const STATIC_FILES = [
   'index.html',
   'landing.html',
   'manifest.webmanifest',
 
-  'landing.css?v=20261221d',
+  'landing.css?v=20261221e',
 
-  'css/app-base.css?v=20261221d',
-  'css/app-shell.css?v=20261221d',
-  'css/app-components.css?v=20261221d',
-  'css/app-pages.css?v=20261221d',
+  'css/app-base.css?v=20261221e',
+  'css/app-shell.css?v=20261221e',
+  'css/app-components.css?v=20261221e',
+  'css/app-pages.css?v=20261221e',
 
   'js/pwa.js',
   'js/landing.js',
@@ -40,6 +40,25 @@ const STATIC_FILES = [
   'js/app/views/discover.js',
   'js/app/views/game.js',
   'js/app/views/home.js',
+  'js/app/views/home-behavior.js',
+  'assets/images/home-ui/featured-hangout.webp',
+  'assets/images/home-ui/featured-home.webp',
+  'assets/images/home-ui/featured-obby.webp',
+  'assets/images/home-ui/featured-pet.webp',
+  'assets/images/home-ui/featured-racers.webp',
+  'assets/images/home-ui/featured-town.webp',
+  'assets/images/home-ui/pvp-builders.webp',
+  'assets/images/home-ui/pvp-defend.webp',
+  'assets/images/home-ui/pvp-hide.webp',
+  'assets/images/home-ui/pvp-parkour.webp',
+  'assets/images/home-ui/pvp-rainbow.webp',
+  'assets/images/home-ui/pvp-sky.webp',
+  'assets/images/home-ui/rec-city.webp',
+  'assets/images/home-ui/rec-farm.webp',
+  'assets/images/home-ui/rec-fashion.webp',
+  'assets/images/home-ui/rec-garden.webp',
+  'assets/images/home-ui/rec-island.webp',
+  'assets/images/home-ui/rec-space.webp',
   'js/app/views/library.js',
   'js/app/views/notfound.js',
   'js/app/views/profile.js',
@@ -51,6 +70,7 @@ const STATIC_FILES = [
   'assets/fonts/manrope-normal.woff2',
 
   'assets/icons/favicon.svg',
+  'assets/icons/favicon-app-32.png',
   'assets/icons/logo-mark.svg',
   'assets/icons/app-icon.svg',
   'assets/icons/app-icon-maskable.svg',
