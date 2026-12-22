@@ -105,7 +105,7 @@ export function ratingCardHTML(game, current = ratingFor(game && game.id)) {
             <p class="gd-rate-thanks" data-rate-thanks role="status" aria-live="polite" hidden></p>
           </div>
           <div class="gd-rate-stars" role="group" aria-label="Rate ${esc(game.title)} from 1 to ${RATING_STARS} stars" data-rate-stars>${starsHTML(game, current)}</div>
-          ${statusHTML(current)}
+          <p class="gd-rate-status" data-rate-status role="status" aria-live="polite">${statusHTML(current)}</p>
         </section>`;
 }
 

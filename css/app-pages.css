@@ -3415,3 +3415,66 @@ body.gd-open-foot .site-footer { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .gd-rate-star { transition-duration: 0.01ms !important; }
 }
+
+/* ==========================================================================
+   FlipPlayd — "Your review" card on the game page, and "Your reviews"
+   on your profile. Mint buttons, rounded white inputs, same card style.
+   ========================================================================== */
+.gd-rev {
+  display: flex; flex-direction: column; gap: 8px; min-width: 0; margin-top: 4px; padding: 12px 14px;
+  border: 1px solid var(--gd-line); border-radius: 12px; background: var(--gd-fill);
+}
+.gd-rev[hidden], .gd-rev [hidden] { display: none !important; }
+.gd-rev-title { display: flex; align-items: center; gap: 6px; margin: 0; font-family: var(--font-body); font-size: 13.5px; font-weight: 800; color: var(--gd-ink); }
+.gd-rev-title .icon { width: 15px; height: 15px; color: var(--gd-mint-dark); }
+.gd-rev-saved { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 10px 12px; border: 1px solid #bfe9d8; border-radius: 12px; background: var(--gd-paper); }
+.gd-rev-label { display: inline-flex; align-items: center; gap: 5px; margin: 0; color: var(--gd-mint-dark); font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.gd-rev-label .icon { width: 13px; height: 13px; }
+.gd-rev-text { margin: 0; color: var(--gd-ink); font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.gd-rev-meta { margin: 0; color: var(--gd-muted); font-size: 12px; font-weight: 600; }
+.gd-rev-form { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.page--game-detail.gd-page .gd-rev-input {
+  display: block; width: 100%; min-width: 0; min-height: 84px; padding: 10px 12px; resize: vertical;
+  border: 1px solid var(--gd-line); border-radius: 12px; background: var(--gd-paper); color: var(--gd-ink);
+  font: inherit; font-size: 14px; line-height: 1.45;
+}
+.page--game-detail.gd-page .gd-rev-input::placeholder { color: #8a9a95; }
+.page--game-detail.gd-page .gd-rev-input:focus { outline: none; border-color: var(--gd-mint); box-shadow: 0 0 0 3px rgba(22, 184, 137, 0.2); }
+.gd-rev-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; }
+.gd-rev-count { color: var(--gd-muted); font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gd-rev-btns { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.page--game-detail.gd-page .gd-rev-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 38px; padding: 0 12px;
+  border: 1px solid var(--gd-line); border-radius: 10px; background: var(--gd-paper); color: var(--gd-ink) !important;
+  font-family: var(--font-body); font-size: 12.5px; font-weight: 800; cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.page--game-detail.gd-page .gd-rev-btn .icon { width: 14px; height: 14px; }
+.page--game-detail.gd-page .gd-rev-btn:hover { border-color: var(--gd-mint); background: var(--gd-mint-soft); color: var(--gd-mint-dark) !important; }
+.page--game-detail.gd-page .gd-rev-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.page--game-detail.gd-page .gd-rev-btn:focus-visible { outline: 2px solid var(--gd-mint); outline-offset: 2px; }
+.page--game-detail.gd-page .gd-rev-btn--main { border-color: var(--gd-mint); background: var(--gd-mint); color: #fff !important; }
+.page--game-detail.gd-page .gd-rev-btn--main:hover:not(:disabled) { border-color: var(--gd-mint-dark); background: var(--gd-mint-dark); color: #fff !important; }
+.page--game-detail.gd-page .gd-rev-btn--main:disabled { border-color: #b7e3d3; background: #b7e3d3; color: #fff !important; }
+.page--game-detail.gd-page .gd-rev-btn--danger, .page--game-detail.gd-page .gd-rev-btn--danger-solid { color: #b42318 !important; border-color: #f1c4bf; }
+.page--game-detail.gd-page .gd-rev-btn--danger:hover { background: #fdf0ee; border-color: #e39a92; color: #b42318 !important; }
+.page--game-detail.gd-page .gd-rev-btn--danger-solid { background: #d92d20; border-color: #d92d20; color: #fff !important; }
+.page--game-detail.gd-page .gd-rev-btn--danger-solid:hover { background: #b42318; border-color: #b42318; color: #fff !important; }
+.gd-rev-confirm { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; padding: 10px 12px; border: 1px solid #f1c4bf; border-radius: 12px; background: #fff7f6; }
+.gd-rev-confirm p { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--gd-ink); font-size: 13px; font-weight: 800; }
+.gd-rev-confirm p .icon { width: 15px; height: 15px; color: #b42318; }
+.gd-rev-msg { margin: 0; min-height: 16px; color: var(--gd-muted); font-size: 12.5px; font-weight: 700; }
+.gd-rev-msg:empty { display: none; }
+.gd-rev-msg.is-ok { color: var(--gd-mint-dark); }
+.gd-rev-msg.is-error { color: #b42318; }
+
+/* Profile: one row per reviewed game with cover, name, short text and a link. */
+.mini-review-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; color: var(--muted); font-size: 0.75rem; line-height: 1.4; }
+
+@media (max-width: 760px) {
+  .gd-rev { padding: 10px 12px; }
+  .page--game-detail.gd-page .gd-rev-btn { min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gd-rev-btn { transition-duration: 0.01ms !important; }
+}

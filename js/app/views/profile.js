@@ -10,6 +10,7 @@ import { store, clearRecent, getRecent } from '../store.js';
 import { toast } from '../toast.js';
 import { creatorCardHTML, verifiedMark, projectCardHTML } from '../components.js';
 import { ratedSectionHTML } from './game-rating.js';
+import { reviewedSectionHTML } from './game-review.js';
 
 function journeyAchievements(user, state, isMe) {
   if (isMe) {
@@ -43,9 +44,10 @@ function demoRecentActivity(isMe, user, state) {
       const g = GAME_MAP[entry.gameId];
       if (g) list.push({ icon: 'play', text: `Opened ${g.title} in the demo launcher`, meta: `${entry.progress}% demo progress · ${timeAgo(entry.lastPlayed)}`, color: '#b9ff4b' });
     });
-    Object.entries(state.reviews).slice(0, 2).forEach(([gid, review]) => {
+    if (state.reviews && typeof state.reviews === 'object') Object.entries(state.reviews).slice(0, 2).forEach(([gid, review]) => {
       const g = GAME_MAP[gid];
-      if (g) list.push({ icon: 'star', text: `Reviewed ${g.title} with ${review.rating} star${review.rating > 1 ? 's' : ''}`, meta: `${timeAgo(review.at)} · demo review`, color: '#ffb84d' });
+      const rating = review && Number.isFinite(Number(review.rating)) && Number(review.rating) > 0 ? `${review.rating} star${review.rating > 1 ? 's' : ''}` : 'a written review';
+      if (g && review && typeof review === 'object') list.push({ icon: 'star', text: `Reviewed ${g.title} with ${rating}`, meta: `${timeAgo(review.at)} · demo review`, color: '#ffb84d' });
     });
     if (!list.length) return [];
     return list.slice(0, 5);
@@ -234,6 +236,7 @@ export function profileView(ctx) {
               <p class="section-fineprint">${icon('info')} Clear history removes only this list. Your favorites stay saved.</p>
             </section>` : ''}
             ${isMe ? ratedSectionHTML() : ''}
+            ${isMe ? reviewedSectionHTML() : ''}
             <section class="panel profile-panel">
               <h2>${icon('clock')} Recent activity</h2>
               ${activityListHTML(activity)}

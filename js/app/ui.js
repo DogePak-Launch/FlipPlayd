@@ -309,7 +309,8 @@ export function getReviews(game, state) {
       at: shiftDays(game.updated, 3 + i * 5 + (base % 4)), helpful: 4 + ((base + i * 17) % 38), seeded: true,
     };
   });
-  const mine = state.reviews[game.id] || null;
+  const saved = state && state.reviews && state.reviews[game.id];
+  const mine = saved && typeof saved === 'object' ? saved : null;
   return { seeded, mine };
 }
 
