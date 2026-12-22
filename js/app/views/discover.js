@@ -11,6 +11,7 @@ import { TRENDING, searchAll } from '../search.js';
 import { store } from '../store.js';
 import { buildPath } from '../router.js';
 import { creatorCardHTML, collectionCardHTML } from '../components.js';
+import { usedCategories, discoverBarHTML, mountDiscover } from './discover-filters.js';
 
 const SORTS = {
   popular: (a, b) => b.players - a.players,
@@ -51,117 +52,6 @@ export function catalogSkeleton(count = 6) {
     <div class="skeleton-card"><div class="skeleton skeleton-media"></div><div class="skeleton-card-body"><div class="skeleton skeleton-line" style="width:62%"></div><div class="skeleton skeleton-line" style="width:38%"></div><div class="skeleton skeleton-line" style="width:78%"></div></div></div>`).join('')}</div>`;
 }
 
-function catalogToolbarHTML(genres, state) {
-  return `
-  <div class="catalog-toolbar">
-    <div class="catalog-search">
-      <span class="catalog-search-icon">${icon('search')}</span>
-      <input class="input" id="catalog-search" type="search" placeholder="Search titles, creators, genres or tags…" aria-label="Search experiences" autocomplete="off" data-focus-key="catalog-search">
-    </div>
-    <label class="catalog-sort">
-      <span class="sr-only">Sort experiences</span>
-      ${icon('sort')}
-      <select class="input input-select" id="catalog-sort" aria-label="Sort experiences">
-        ${SORT_LABELS.map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}
-      </select>
-    </label>
-  </div>
-  <div class="genre-chips" role="group" aria-label="Filter by category" id="catalog-genres">
-    <button class="chip is-active" type="button" data-cat-genre="all" aria-pressed="true">${icon('grid')} All <span>${GAMES.length}</span></button>
-    ${genres.map((g) => `<button class="chip" type="button" data-cat-genre="${esc(g.slug)}" aria-pressed="false"><i class="chip-dot" style="background:${esc(g.color)}"></i>${esc(g.label)} <span>${GAMES.filter((game) => game.genre === g.slug).length}</span></button>`).join('')}
-  </div>
-  <p class="catalog-count" id="catalog-count" role="status" aria-live="polite"></p>
-  <div id="catalog-grid" class="catalog-grid-wrap">${gameGrid(filterCatalog(state, {}), state)}</div>`;
-}
-
-function mountCatalog(root, ctx, initial = {}) {
-  const state = store.state;
-  const gridEl = root.querySelector('#catalog-grid');
-  const countEl = root.querySelector('#catalog-count');
-  const searchEl = root.querySelector('#catalog-search');
-  const sortEl = root.querySelector('#catalog-sort');
-  const chips = Array.from(root.querySelectorAll('[data-cat-genre]'));
-  if (!gridEl || !countEl || !searchEl || !sortEl) return;
-  let activeGenre = initial.genre || 'all';
-  let sort = initial.sort || 'popular';
-  let query = initial.query || '';
-  let timer = null;
-  let token = 0;
-  if (!GENRE_MAP[activeGenre]) activeGenre = 'all';
-  if (!SORTS[sort]) sort = 'popular';
-  searchEl.value = query;
-  sortEl.value = sort;
-  const reduced = () => document.documentElement.classList.contains('reduce-motion');
-
-  function syncUrl() {
-    const qs = new URLSearchParams();
-    if (activeGenre !== 'all') qs.set('genre', activeGenre);
-    if (sort !== 'popular') qs.set('sort', sort);
-    if (query.trim()) qs.set('q', query.trim());
-    const suffix = qs.toString() ? `?${qs.toString()}` : '';
-    try { window.history.replaceState(null, '', `#${ctx.path}${suffix}`); } catch (err) { /* ignore */ }
-  }
-
-  function syncChips() {
-    chips.forEach((chip) => {
-      const on = chip.dataset.catGenre === activeGenre;
-      chip.classList.toggle('is-active', on);
-      chip.setAttribute('aria-pressed', String(on));
-    });
-  }
-
-  function render(animate = true) {
-    const list = filterCatalog(store.state, { genre: activeGenre, sort, query });
-    syncChips();
-    sortEl.value = sort;
-    countEl.textContent = `${list.length} of ${GAMES.length} experiences${activeGenre !== 'all' ? ` in ${GENRE_MAP[activeGenre].label}` : ''} · demo catalog`;
-    if (!list.length) {
-      gridEl.innerHTML = emptyState({
-        iconName: 'search', title: 'No experiences match those filters',
-        desc: 'Try another category, clear the search box, or explore the whole catalog.',
-        actions: '<button class="btn btn-primary" type="button" data-cat-reset>Clear all filters</button><a class="btn btn-ghost" href="#/discover">Open Discover</a>',
-      });
-      return;
-    }
-    gridEl.innerHTML = `<div class="game-grid">${list.map((game) => gameCard(game, store.state)).join('')}</div>`;
-    if (animate && !reduced()) {
-      gridEl.classList.remove('is-refreshing');
-      // Force a restart of the CSS entrance animation.
-      void gridEl.offsetWidth;
-      gridEl.classList.add('is-refreshing');
-    }
-    syncUrl();
-  }
-
-  chips.forEach((chip) => chip.addEventListener('click', () => {
-    activeGenre = chip.dataset.catGenre || 'all';
-    render();
-  }));
-  sortEl.addEventListener('change', () => {
-    sort = sortEl.value;
-    render();
-  });
-  searchEl.addEventListener('input', () => {
-    query = searchEl.value;
-    window.clearTimeout(timer);
-    const my = ++token;
-    if (query.trim()) gridEl.innerHTML = catalogSkeleton(6);
-    timer = window.setTimeout(() => {
-      if (my !== token) return;
-      render();
-    }, 170);
-  });
-  gridEl.addEventListener('click', (event) => {
-    if (!event.target.closest('[data-cat-reset]')) return;
-    activeGenre = 'all'; sort = 'popular'; query = '';
-    searchEl.value = ''; sortEl.value = 'popular';
-    render(false);
-    searchEl.focus();
-  });
-  syncChips();
-  if (initial.genre || initial.sort || initial.query) syncUrl();
-}
-
 /* ------------------------------------------------------------------ Discover */
 
 function dayOfYear(date = new Date()) {
@@ -184,14 +74,28 @@ export function discoverView(ctx) {
   const seed = state.rotationSeed || 0;
   const picks = rotationGames(seed);
   const gems = HIDDEN_GEM_IDS.map((id) => GAME_MAP[id]).filter(Boolean);
+  const cats = usedCategories();
   const html = `
-  <div class="page page--discover">
+  <div class="page page--discover dsc-page">
     ${pageHead({
     eyebrow: 'DISCOVER',
     title: 'Find something unforgettable.',
     desc: 'Fresh picks, underrated worlds and a daily rotation that gives every experience a turn in the spotlight. Every listing is demonstration data until the live catalog connects.',
-    actions: `<button class="btn btn-ghost" type="button" data-action="shuffle-rotation">${icon('shuffle')} Shuffle rotation</button><button class="btn btn-primary" type="button" data-action="surprise-me">${icon('sparkles')} Surprise me</button>`,
+    actions: `<button class="btn btn-ghost" type="button" data-dsc-copy-link aria-label="Copy filters link" title="Copy a link that opens Discover with the filters in use now"><span data-icon>${icon('link')}</span><span class="dsc-copy-label">Copy filters link</span></button><button class="btn btn-primary" type="button" data-action="surprise-me">${icon('sparkles')} Surprise me</button>`,
   })}
+
+    <section class="home-section dsc-section" id="discover-games" aria-labelledby="discover-games-title">
+      <div class="dsc-sec-head">
+        <span class="dsc-sec-icon" aria-hidden="true">${icon('compass')}</span>
+        <div>
+          <h2 id="discover-games-title">Explore all games</h2>
+          <p>Pick a category, sort the list, or search by game name or category.</p>
+        </div>
+      </div>
+      <div class="dsc-bar-wrap">${discoverBarHTML(cats, { initial: ctx.query })}</div>
+      <div id="catalog-grid" class="dsc-grid-wrap"></div>
+    </section>
+
 
     <section class="rotation-panel" aria-labelledby="rotation-title">
       <div class="rotation-glow" aria-hidden="true"></div>
@@ -205,6 +109,7 @@ export function discoverView(ctx) {
           <span>${icon('sparkles')} 4 rotating picks</span>
           <span>${icon('clock')} Refreshes daily</span>
           <span>${icon('heart')} Fair exposure for new creators</span>
+          <button class="btn btn-ghost btn-sm rotation-shuffle" type="button" data-action="shuffle-rotation">${icon('shuffle')} Shuffle rotation</button>
         </div>
       </div>
       <div class="rotation-grid">
@@ -226,11 +131,6 @@ export function discoverView(ctx) {
       </div>
     </section>
 
-    <section class="home-section" aria-labelledby="discover-all-title">
-      ${sectionHead('Explore all experiences', { iconName: 'compass', color: '#2fd8ff', subtitle: 'Filter by category, sort the list or search for a mood.' })}
-      ${catalogToolbarHTML(GENRES, state)}
-    </section>
-
     <section class="home-section" aria-label="Featured collections">
       ${sectionHead('Featured Collections', { iconName: 'layers', color: '#a78bfa', subtitle: 'Curated starting points for whatever you are in the mood for.', href: '#/collections', linkLabel: 'All collections' })}
       <div class="collection-grid">${COLLECTIONS.slice(0, 3).map((c) => collectionCardHTML(c, state)).join('')}</div>
@@ -240,9 +140,7 @@ export function discoverView(ctx) {
   return {
     title: 'Discover', html,
     mount(root) {
-      mountCatalog(root, ctx, {
-        genre: ctx.query.genre || 'all', sort: ctx.query.sort || 'popular', query: ctx.query.q || '',
-      });
+      return mountDiscover(root, ctx);
     },
   };
 }
@@ -259,17 +157,18 @@ export function catalogView(ctx) {
     desc: `${GAMES.length} original worlds across ${GENRES.length} categories, from quick arcade rounds to slow cosy afternoons. Filter, sort and find your next favorite.`,
     actions: `<a class="btn btn-ghost" href="#/studio">${icon('wand')} Build your own</a><button class="btn btn-primary" type="button" data-action="surprise-me">${icon('shuffle')} Surprise me</button>`,
   })}
-    <div class="catalog-toolbar-wrap">
-      ${catalogToolbarHTML(GENRES, state)}
-    </div>
+    <div class="catalog-toolbar-wrap dsc-bar-wrap--catalog">${discoverBarHTML(GENRES.map((g) => ({ ...g, count: GAMES.filter((game) => game.genre === g.slug).length })), { catalog: true, initial: ctx.query })}</div>
+    <div id="catalog-grid" class="catalog-grid-wrap"></div>
     <div class="inline-note">${icon('info')}<div><strong>Demo catalog.</strong> These ${GAMES.length} experiences, their creators, ratings and player counts are sample entries. Live playable builds will appear here when the game catalog and runtime are connected.</div></div>
   </div>`;
 
   return {
     title: 'Games', html,
     mount(root) {
-      mountCatalog(root, ctx, {
-        genre: ctx.query.genre || 'all', sort: ctx.query.sort || 'popular', query: ctx.query.q || '',
+      return mountDiscover(root, ctx, {
+        catalog: true,
+        card: (game, st) => gameCard(game, st),
+        filter: (p) => filterCatalog(store.state, { genre: p.cat, sort: p.sort, query: p.q }),
       });
     },
   };

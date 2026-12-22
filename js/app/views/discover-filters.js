@@ -1,0 +1,395 @@
+// FlipPlayd — Discover filters: category chips, sort control, games search and the result grid.
+// The chosen category, sort and search live in the link: #/discover?cat=racing&sort=played&q=car
+
+import { icon, esc, compact } from '../ui.js';
+import { GAMES, GENRES, GENRE_MAP } from '../data/games.js';
+import { store } from '../store.js';
+import { toast } from '../toast.js';
+
+const SORTS = {
+  played: (a, b) => (b.players || 0) - (a.players || 0) || a.title.localeCompare(b.title),
+  newest: (a, b) => String(b.releaseDate || '').localeCompare(String(a.releaseDate || '')) || (b.players || 0) - (a.players || 0),
+  az: (a, b) => a.title.localeCompare(b.title, 'en', { sensitivity: 'base' }),
+};
+
+/* The three sort options on Discover. */
+export const DISCOVER_SORTS = [
+  ['played', 'Most played'],
+  ['newest', 'Newest'],
+  ['az', 'A to Z'],
+];
+
+/* The Games catalog keeps its darker cards and its longer sort list. */
+const CATALOG_SORT_OPTIONS = [
+  ['popular', 'Most popular'], ['rating', 'Top rated'], ['newest', 'Newest first'], ['gems', 'Hidden gems first'], ['name', 'Name A–Z'],
+];
+
+/* Short link values that are also accepted, for example sort=popular or sort=a-z. */
+const SORT_ALIASES = {
+  played: 'played', popular: 'played', play: 'played', most: 'played',
+  newest: 'newest', new: 'newest', recent: 'newest',
+  az: 'az', 'a-z': 'az', name: 'az', alpha: 'az',
+};
+
+function normalize(value) {
+  return String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+/* Only the categories that games really have, in the site's category order. */
+export function usedCategories() {
+  return GENRES.map((genre) => ({ ...genre, count: GAMES.filter((game) => game.genre === genre.slug).length })).filter((genre) => genre.count > 0);
+}
+
+/* The games search looks at the name and the category of each game. */
+function titleWords(title) {
+  /* "Dragon's Keep" is also found with "dragons". */
+  return normalize(title).replace(/['’]/g, '');
+}
+
+function matchesQuery(game, query) {
+  const terms = normalize(query).split(/\s+/).filter(Boolean);
+  if (!terms.length) return true;
+  const genre = GENRE_MAP[game.genre];
+  const words = normalize([titleWords(game.title), genre ? genre.label : game.genre].join(' '));
+  const joined = words.replace(/\s+/g, '');
+  return terms.every((term) => words.includes(term) || joined.includes(term));
+}
+
+/* Returns the games that match the category and the search, in the chosen sort order. */
+export function filterDiscover(games, params = {}) {
+  const cat = GENRE_MAP[params.cat] ? params.cat : 'all';
+  const sort = SORTS[params.sort] ? params.sort : 'played';
+  const q = params.q || '';
+  return games
+    .filter((game) => (cat === 'all' || game.genre === cat) && matchesQuery(game, q))
+    .sort(SORTS[sort]);
+}
+
+/* Read the filter from a link query. Unknown values fall back to the defaults. */
+export function readDiscoverParams(query = {}, { catalog = false } = {}) {
+  const rawCat = String((catalog ? (query.genre || query.cat) : (query.cat || query.genre)) || 'all').trim().toLowerCase();
+  const cat = GENRE_MAP[rawCat] ? rawCat : 'all';
+  const rawSort = String(query.sort || '').trim().toLowerCase();
+  const sort = catalog ? (CATALOG_SORTS[rawSort] ? rawSort : 'popular') : (SORT_ALIASES[rawSort] || (SORTS[rawSort] ? rawSort : 'played'));
+  const q = String(query.q || '').trim().slice(0, 80);
+  return { cat, sort, q };
+}
+const CATALOG_SORTS = { popular: 1, rating: 1, newest: 1, gems: 1, name: 1 };
+
+/* The link for a filter, without the default values. */
+export function discoverHash(params = {}, { catalog = false } = {}) {
+  const cat = GENRE_MAP[params.cat] ? params.cat : 'all';
+  const sort = catalog ? (CATALOG_SORTS[params.sort] ? params.sort : 'popular') : (SORTS[params.sort] ? params.sort : 'played');
+  const qs = new URLSearchParams();
+  if (cat !== 'all') qs.set(catalog ? 'genre' : 'cat', cat);
+  if (sort !== (catalog ? 'popular' : 'played')) qs.set('sort', sort);
+  const q = String(params.q || '').trim();
+  if (q) qs.set('q', q);
+  const suffix = qs.toString();
+  return suffix ? `#/discover?${suffix}` : '#/discover';
+}
+
+function searchBoxHTML() {
+  return `
+    <div class="dsc-search" role="search">
+      <span class="dsc-search-icon" aria-hidden="true">${icon('search')}</span>
+      <input class="dsc-search-input" id="catalog-search" type="search" placeholder="Search games by name or category…" aria-label="Search games by name or category" autocomplete="off" spellcheck="false" enterkeyhint="search" data-focus-key="catalog-search">
+      <button class="dsc-search-clear" type="button" data-dsc-clear-q aria-label="Clear the search" hidden>${icon('x')}</button>
+    </div>`;
+}
+
+/* The filter bar: search box, sort control, category chips and the result count. */
+export function discoverBarHTML(cats = usedCategories(), { catalog = false, initial = {} } = {}) {
+  const sortOptions = catalog ? CATALOG_SORT_OPTIONS : DISCOVER_SORTS;
+  const start = readDiscoverParams(initial, { catalog });
+  return `
+  <div class="dsc-bar" data-dsc-bar>
+    <div class="dsc-row dsc-row--top">
+      ${searchBoxHTML()}
+      <div class="dsc-row dsc-row--sort">
+      <div class="dsc-sort">
+        <span class="dsc-sort-icon" aria-hidden="true">${icon('sort')}</span>
+        <label class="dsc-sort-label" for="catalog-sort">Sort by</label>
+        <span class="dsc-select">
+          <select class="dsc-select-input" id="catalog-sort" aria-label="Sort games">
+            ${sortOptions.map(([value, label]) => `<option value="${value}">${esc(label)}</option>`).join('')}
+          </select>
+          <span class="dsc-select-caret" aria-hidden="true">${icon('chevron-down')}</span>
+        </span>
+      </div>
+      </div>
+    </div>
+    <div class="dsc-chips" role="group" aria-label="Filter by category" id="catalog-genres">
+      <button class="dsc-chip${start.cat === 'all' ? ' is-active' : ''}" type="button" data-dsc-cat="all" aria-pressed="${start.cat === 'all'}">${icon('grid')}<span class="dsc-chip-label">All</span><span class="dsc-chip-count">${GAMES.length}</span></button>
+      ${cats.map((g) => `<button class="dsc-chip${start.cat === g.slug ? ' is-active' : ''}" type="button" data-dsc-cat="${esc(g.slug)}" aria-pressed="${start.cat === g.slug}"><i class="dsc-chip-dot" style="background:${esc(g.color)}"></i><span class="dsc-chip-label">${esc(g.label)}</span><span class="dsc-chip-count">${g.count}</span></button>`).join('')}
+    </div>
+    <div class="dsc-foot">
+      <p class="dsc-count" id="catalog-count" role="status" aria-live="polite"></p>
+      <button class="dsc-clear-all" type="button" data-dsc-clear-all hidden>${icon('x')} Clear filters</button>
+    </div>
+  </div>
+  <noscript><p class="dsc-count">Turn on JavaScript to filter and sort games.</p></noscript>`;
+}
+
+/* One card in the mint-and-white Discover grid. It links to the game page and has a heart. */
+function discoverCard(game, state) {
+  const genre = GENRE_MAP[game.genre] || { label: '', color: '#16b889' };
+  const fav = (state.favorites || []).includes(game.id);
+  return `
+    <article class="dsc-card">
+      <div class="dsc-art" style="--dsc-cat:${esc(genre.color)}">
+        <a class="dsc-art-link" href="#/game/${esc(game.id)}" tabindex="-1" aria-hidden="true">
+          <img src="${esc(game.image)}" alt="" width="600" height="400" loading="lazy" decoding="async">
+        </a>
+        <span class="dsc-art-tag" aria-hidden="true">${esc(genre.label)}</span>
+        ${game.isNew ? '<span class="dsc-art-new" aria-hidden="true">New</span>' : ''}
+        <button class="dsc-fav${fav ? ' is-active' : ''}" type="button" data-action="toggle-favorite" data-id="${esc(game.id)}" data-focus-key="dsc-fav-${esc(game.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Remove' : 'Add'} ${esc(game.title)} ${fav ? 'from' : 'to'} favorites" title="${fav ? 'Remove from favorites' : 'Add to favorites'}">${icon(fav ? 'heart-fill' : 'heart')}</button>
+      </div>
+      <h3 class="dsc-name"><a href="#/game/${esc(game.id)}">${esc(game.title)}</a></h3>
+      <p class="dsc-meta"><span>${esc(genre.label)}</span><span class="dsc-meta-dot" aria-hidden="true"></span><span>${compact(game.players)} playing</span></p>
+    </article>`;
+}
+
+function emptyHTML(params) {
+  const genre = params.cat !== 'all' && GENRE_MAP[params.cat] ? GENRE_MAP[params.cat] : null;
+  const q = params.q.trim();
+  /* The message names the filter that hid the games: the search word first, then the category. */
+  let title = 'No games match your filters';
+  let desc = `Pick another sort option, or clear the filters to see all ${GAMES.length} games.`;
+  if (q) {
+    title = `No games match “${q}”`;
+    desc = genre
+      ? `No ${genre.label} game has “${q}” in its name or category. Try another word, or clear the filters to see all ${GAMES.length} games.`
+      : `No game has “${q}” in its name or category. Check the spelling, or clear the filters to see all ${GAMES.length} games.`;
+  } else if (genre) {
+    title = `No ${genre.label} games right now`;
+    desc = 'Pick another category chip, or clear the filters to see every game.';
+  }
+  return `
+    <div class="dsc-empty">
+      <span class="dsc-empty-icon" aria-hidden="true">${icon('search')}</span>
+      <h2>${esc(title)}</h2>
+      <p>${esc(desc)}</p>
+      <button class="dsc-btn dsc-btn--mint" type="button" data-dsc-clear-all>${icon('refresh')} Clear filters</button>
+    </div>`;
+}
+
+/* Connect the filter bar to the grid. Returns a cleanup function for the router.
+   opts.catalog: the Games page (dark cards, extra sort options). opts.card: card builder. */
+export function mountDiscover(root, ctx, opts = {}) {
+  const catalog = opts.catalog === true;
+  const card = typeof opts.card === 'function' ? opts.card : discoverCard;
+  const gridEl = root.querySelector('#catalog-grid');
+  const countEl = root.querySelector('#catalog-count');
+  const searchEl = root.querySelector('#catalog-search');
+  const sortEl = root.querySelector('#catalog-sort');
+  const chips = Array.from(root.querySelectorAll('[data-dsc-cat]'));
+  const clearQ = root.querySelector('[data-dsc-clear-q]');
+  if (!gridEl || !countEl || !searchEl || !sortEl) return undefined;
+  const DEFAULTS = catalog ? { cat: 'all', sort: 'popular', q: '' } : { cat: 'all', sort: 'played', q: '' };
+  let params = readDiscoverParams(opts.query || ctx.query || {}, { catalog });
+  const reduced = () => document.documentElement.classList.contains('reduce-motion');
+  const pending = String(ctx.query.open || '').trim().toLowerCase();
+  let focusFirst = false;
+  let writingUrl = false;
+  let lastFirst = '';
+
+  searchEl.value = params.q;
+  sortEl.value = params.sort;
+  syncControls();
+
+  /* The link always shows the filter. replaceState keeps the router out of it, so the page is not drawn again. */
+  function syncUrl() {
+    const hash = catalog ? `#${ctx.path}${hashSuffix(params)}` : discoverHash(params);
+    if (window.location.hash === hash) return;
+    writingUrl = true;
+    try { window.history.replaceState(null, '', hash); } catch (err) { /* ignore */ }
+    window.setTimeout(() => { writingUrl = false; }, 0);
+  }
+
+  function hashSuffix(p) {
+    const h = discoverHash(p, { catalog: true });
+    const q = h.indexOf('?');
+    return q >= 0 ? h.slice(q) : '';
+  }
+
+  /* Write a pending search word to the link at once (before the short typing delay ends). */
+  function writeUrlNow() {
+    if (searchEl.value.trim() !== params.q) params = readDiscoverParams({ ...params, q: searchEl.value }, { catalog });
+    syncUrl();
+  }
+
+  function syncControls() {
+    chips.forEach((chip) => {
+      const on = chip.dataset.dscCat === params.cat;
+      chip.classList.toggle('is-active', on);
+      chip.setAttribute('aria-pressed', String(on));
+      /* The button under the finger or the cursor comes first for a screen reader. */
+      if (on) chip.setAttribute('aria-current', 'true'); else chip.removeAttribute('aria-current');
+    });
+    if (sortEl.value !== params.sort) sortEl.value = params.sort;
+    if (clearQ) clearQ.hidden = !params.q;
+    const dirty = params.cat !== DEFAULTS.cat || params.sort !== DEFAULTS.sort || params.q.trim() !== '';
+    root.querySelectorAll('.dsc-foot [data-dsc-clear-all]').forEach((btn) => { btn.hidden = !dirty; });
+  }
+
+  function countText(shown) {
+    const total = GAMES.length;
+    if (catalog) return `${shown} of ${total} experiences${params.cat !== 'all' ? ` in ${GENRE_MAP[params.cat].label}` : ''} · demo catalog`;
+    const word = total === 1 ? 'game' : 'games';
+    if (params.cat === 'all' && !params.q.trim()) return `${total} ${word}`;
+    return `${shown} of ${total} ${word}`;
+  }
+
+  function listFor(p = params) {
+    if (catalog && typeof opts.filter === 'function') return opts.filter(p);
+    return filterDiscover(GAMES, p);
+  }
+
+  function render({ animate = true } = {}) {
+    const list = listFor();
+    syncControls();
+    syncUrl();
+    countEl.textContent = countText(list.length);
+    if (!list.length) {
+      gridEl.setAttribute('aria-busy', 'false');
+      gridEl.innerHTML = emptyHTML(params);
+      gridEl.classList.remove('is-refreshing');
+      lastFirst = '';
+      return;
+    }
+    const firstShown = list[0].id;
+    gridEl.setAttribute('aria-busy', 'false');
+    gridEl.innerHTML = catalog
+      ? `<div class="game-grid">${list.map((game) => card(game, store.state)).join('')}</div>`
+      : `<div class="dsc-grid">${list.map((game) => card(game, store.state)).join('')}</div>`;
+    /* A new result set starts at its first card, so a visitor who was at the bottom of a long list sees it. */
+    if (animate && firstShown !== lastFirst) {
+      const bar = document.querySelector('#shell .demo-strip') || document.querySelector('#topbar');
+      const top = bar ? bar.getBoundingClientRect().bottom : 0;
+      const box = gridEl.getBoundingClientRect();
+      /* Only when the first card is hidden under the header or below the screen (after a long list). */
+      if (box.top < top || box.top > window.innerHeight - 120) gridEl.scrollIntoView({ block: 'start', behavior: 'auto' });
+    }
+    lastFirst = firstShown;
+    if (!catalog) {
+      /* Images that are already cached show at once; the rest come in as the page works. */
+      Array.from(gridEl.querySelectorAll('.dsc-art img')).slice(0, 8).forEach((img) => { img.loading = 'eager'; });
+    }
+    if (animate && !reduced()) {
+      gridEl.classList.remove('is-refreshing');
+      void gridEl.offsetWidth;
+      gridEl.classList.add('is-refreshing');
+    }
+    /* After Clear filters, put the keyboard back on the first game. */
+    if (focusFirst) {
+      focusFirst = false;
+      const target = gridEl.querySelector('.dsc-name a');
+      if (target) target.focus({ preventScroll: true });
+    }
+  }
+
+  function setParams(patch, { animate = true } = {}) {
+    params = readDiscoverParams({ ...params, ...patch }, { catalog });
+    render({ animate });
+  }
+
+  function clearAllFilters() {
+    focusFirst = true;
+    searchEl.value = '';
+    params = { ...DEFAULTS };
+    render({ animate: false });
+    toast('Filters cleared.', { icon: 'refresh' });
+  }
+
+  chips.forEach((chip) => chip.addEventListener('click', () => {
+    setParams({ cat: chip.dataset.dscCat || 'all' });
+  }));
+  sortEl.addEventListener('change', () => {
+    setParams({ sort: sortEl.value });
+  });
+  /* The search applies as you type: the link and the result count change at once, and the list
+     waits a moment so the cards do not flicker. Enter applies it at once. */
+  let timer = null;
+  let token = 0;
+  const applyFromInput = (immediate = false) => {
+    params = readDiscoverParams({ ...params, q: searchEl.value }, { catalog });
+    window.clearTimeout(timer);
+    const my = ++token;
+    syncControls();
+    syncUrl();
+    countEl.textContent = countText(listFor(params).length);
+    if (immediate) { render({ animate: false }); return; }
+    /* A search word shows its own results at once; the short pause only redraws them with the settle-in motion. */
+    gridEl.setAttribute('aria-busy', 'true');
+    render({ animate: false });
+    timer = window.setTimeout(() => { if (my === token) render(); }, 140);
+  };
+  searchEl.addEventListener('input', () => applyFromInput(false));
+  searchEl.addEventListener('keydown', (event) => {
+    /* The app's global shortcuts listen on document. Typing here is only for the search box. */
+    event.stopPropagation();
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      window.clearTimeout(timer);
+      token += 1;
+      params = readDiscoverParams({ ...params, q: searchEl.value }, { catalog });
+      render({ animate: false });
+    } else if (event.key === 'Escape' && searchEl.value) {
+      event.preventDefault();
+      searchEl.value = '';
+      applyFromInput(true);
+      event.stopPropagation();
+    }
+  });
+  searchEl.addEventListener('keyup', (event) => event.stopPropagation());
+
+  root.addEventListener('click', (event) => {
+    if (event.target.closest('[data-dsc-clear-q]')) {
+      searchEl.value = '';
+      applyFromInput(true);
+      searchEl.focus({ preventScroll: true });
+      return;
+    }
+    if (event.target.closest('[data-dsc-clear-all]')) clearAllFilters();
+  });
+
+  /* "Copy filters link" in the page header copies the link of the filters in use now. */
+  const onCopyLink = (event) => {
+    if (!event.target.closest || !event.target.closest('[data-dsc-copy-link]')) return;
+    writeUrlNow();
+    const url = window.location.href;
+    const done = () => toast('Link copied. It opens Discover with the same filters.', { icon: 'link' });
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(done, () => window.prompt('Copy this link:', url));
+    else window.prompt('Copy this link:', url);
+  };
+  root.addEventListener('click', onCopyLink);
+
+  /* Back and Forward between two filtered Discover links (middle click, paste, address bar):
+     draw the page again for the new link. The view's own link writes are ignored here. */
+  const onHashChange = () => {
+    if (writingUrl) return;
+    const raw = String(window.location.hash || '').replace(/^#/, '');
+    if (raw.split('?')[0] !== ctx.path) return;
+    const next = readDiscoverParams(new URLSearchParams(raw.includes('?') ? raw.slice(raw.indexOf('?') + 1) : ''), { catalog });
+    if (next.cat === params.cat && next.sort === params.sort && next.q === params.q) return;
+    params = next;
+    if (searchEl.value !== params.q) searchEl.value = params.q;
+    render({ animate: false });
+  };
+  window.addEventListener('hashchange', onHashChange);
+
+  render({ animate: false });
+
+  /* A home card "Play" once per new card: show that game on the page and start the demo launcher. */
+  if (pending) {
+    const button = Array.from(gridEl.querySelectorAll('.dsc-fav')).find((el) => el.dataset.id === pending);
+    if (button) import('../actions.js').then((actions) => actions.handleAction('play-game', button, null)).catch(() => {});
+  }
+
+  return () => {
+    window.clearTimeout(timer);
+    window.removeEventListener('hashchange', onHashChange);
+    root.removeEventListener('click', onCopyLink);
+  };
+}
