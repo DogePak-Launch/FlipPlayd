@@ -4,6 +4,7 @@
 import { icon, esc, compact } from '../ui.js';
 import { GAMES, GENRES, GENRE_MAP } from '../data/games.js';
 import { store } from '../store.js';
+import { surprisePick } from './daily-pick.js';
 import { toast } from '../toast.js';
 
 const SORTS = {
@@ -381,6 +382,22 @@ export function mountDiscover(root, ctx, opts = {}) {
 
   render({ animate: false });
 
+  /* The header "Surprise me" button opens a random game from the catalog. */
+  const surpriseBtn = root.querySelector('[data-surprise-current]');
+  const onSurpriseClick = () => {
+    /* Surprise me never picks the game that is open now. See actions.js. */
+    const first = firstCardId();
+    const unfiltered = params.cat === 'all' && !params.q.trim() && params.sort === DEFAULTS.sort;
+    const avoid = unfiltered && first && first !== '#' ? first : '';
+    import('../actions.js').then((actions) => actions.handleAction('surprise-me', surpriseBtn, avoid)).catch(() => {});
+  };
+  function firstCardId() {
+    const link = gridEl.querySelector('.dsc-name a');
+    const href = link ? link.getAttribute('href') || '' : '';
+    return href.indexOf('#/game/') === 0 ? href.slice(7) : '';
+  }
+  if (surpriseBtn) surpriseBtn.addEventListener('click', onSurpriseClick);
+
   /* A home card "Play" once per new card: show that game on the page and start the demo launcher. */
   if (pending) {
     const button = Array.from(gridEl.querySelectorAll('.dsc-fav')).find((el) => el.dataset.id === pending);
@@ -391,5 +408,6 @@ export function mountDiscover(root, ctx, opts = {}) {
     window.clearTimeout(timer);
     window.removeEventListener('hashchange', onHashChange);
     root.removeEventListener('click', onCopyLink);
+    if (surpriseBtn) surpriseBtn.removeEventListener('click', onSurpriseClick);
   };
 }

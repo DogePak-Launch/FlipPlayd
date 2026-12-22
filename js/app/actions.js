@@ -5,6 +5,7 @@ import { navigate, refresh, getCurrent } from './router.js';
 import { toast } from './toast.js';
 import { getGame, getPerson, esc, fmtInt, compact, genreOf } from './ui.js';
 import { icon } from './icons.js';
+import { surprisePick } from './views/daily-pick.js';
 import { ITEM_MAP, BUNDLES } from './data/avatar.js';
 import { GAMES, GAME_MAP, COLLECTION_MAP } from './data/games.js';
 import { GROUP_MAP, EVENT_MAP } from './data/social.js';
@@ -185,10 +186,15 @@ export async function handleAction(action, el, event) {
       break;
     }
     case 'surprise-me': {
-      const pool = GAMES;
-      const pick = pool[Math.floor(Math.random() * pool.length)];
+      /* A random game from the catalog, but never the game that is open now.
+         See views/daily-pick.js. Works offline: the list is in the page data. */
+      const cur = getCurrent();
+      const openId = cur && cur.name === 'game' && cur.params ? cur.params.id : '';
+      const pick = surprisePick(openId);
+      if (!pick) break;
       toast(`Surprise pick: ${pick.title}. Explore something new!`, { icon: 'sparkles' });
-      navigate(`/game/${pick.id}`);
+      /* A replace: the address changes at once and the game page is drawn even if the router is busy. */
+      navigate(`/game/${pick.id}`, { replace: true });
       break;
     }
     case 'shuffle-rotation': {

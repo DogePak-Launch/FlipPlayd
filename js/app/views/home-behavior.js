@@ -18,13 +18,15 @@ export function initHome(root) {
   const sections = Array.from(root.querySelectorAll('.nh-section'));
   const favSection = root.querySelector('[data-nh-favorites]');
   const recentSection = root.querySelector('[data-nh-recent]');
+  const dailySection = root.querySelector('[data-nh-daily]');
 
   const applyFilter = () => {
     const q = normalize(input ? input.value : '');
     let shown = 0;
     sections.forEach((section) => {
-      /* While a search is typed, the Favorites row steps aside and the results show in the rows below. */
-      if ((section === favSection || section === recentSection) && q) { section.hidden = true; return; }
+      /* While a search is typed, the Game of the Day, Favorites and Recently played rows step aside
+         and the results show in the rows below. */
+      if ((section === dailySection || section === favSection || section === recentSection) && q) { section.hidden = true; return; }
       let any = false;
       section.querySelectorAll('.nh-card').forEach((card) => {
         const hay = normalize(card.textContent);
@@ -40,11 +42,21 @@ export function initHome(root) {
     if (querySlot) querySlot.textContent = input ? input.value.trim() : '';
   };
 
-  const onInput = () => applyFilter();
+  /* When the search box is emptied, the Game of the Day card and the Favorites row come back at once,
+     even if the other rows have no match and hide. */
+  const restore = () => {
+    if (dailySection) dailySection.hidden = false;
+    if (favSection) favSection.hidden = false;
+  };
+  const onInput = () => {
+    applyFilter();
+    if (input && !normalize(input.value)) restore();
+  };
   const onClear = () => {
     if (!input) return;
     input.value = '';
     applyFilter();
+    restore();
     input.focus();
   };
   if (input) input.addEventListener('input', onInput);

@@ -8,6 +8,7 @@ import { GAMES, GAME_MAP } from '../data/games.js';
 import { INITIAL_FRIENDS, EVENTS } from '../data/social.js';
 import { store, getRecent } from '../store.js';
 import { initHome } from './home-behavior.js';
+import { dailyPickHTML, mountDailyPick } from './daily-pick.js';
 
 const ART = 'assets/images/home-ui/';
 
@@ -298,6 +299,8 @@ export function homeView() {
           ${icon('chevron-right')}
         </a>
 
+        ${dailyPickHTML()}
+
         ${favoritesSection(s.favorites || [])}
 
         ${recentSection(getRecent())}
@@ -337,5 +340,15 @@ export function homeView() {
     </div>
   </div>`;
 
-  return { title: 'Home', html, mount: initHome };
+  return {
+    title: 'Home', html,
+    mount(root) {
+      const stopHome = initHome(root);
+      const stopDaily = mountDailyPick(root);
+      return () => {
+        if (stopHome) stopHome();
+        if (stopDaily) stopDaily();
+      };
+    },
+  };
 }

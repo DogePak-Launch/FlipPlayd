@@ -81,7 +81,7 @@ export function discoverView(ctx) {
     eyebrow: 'DISCOVER',
     title: 'Find something unforgettable.',
     desc: 'Fresh picks, underrated worlds and a daily rotation that gives every experience a turn in the spotlight. Every listing is demonstration data until the live catalog connects.',
-    actions: `<button class="btn btn-ghost" type="button" data-dsc-copy-link aria-label="Copy filters link" title="Copy a link that opens Discover with the filters in use now"><span data-icon>${icon('link')}</span><span class="dsc-copy-label">Copy filters link</span></button><button class="btn btn-primary" type="button" data-action="surprise-me">${icon('sparkles')} Surprise me</button>`,
+    actions: `<button class="btn btn-ghost" type="button" data-dsc-copy-link aria-label="Copy filters link" title="Copy a link that opens Discover with the filters in use now"><span data-icon>${icon('link')}</span><span class="dsc-copy-label">Copy filters link</span></button><button class="btn btn-primary" type="button" data-action="surprise-me" data-surprise-current>${icon('sparkles')} Surprise me</button>`,
   })}
 
     <section class="home-section dsc-section" id="discover-games" aria-labelledby="discover-games-title">
