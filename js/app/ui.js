@@ -207,7 +207,7 @@ export function gameCard(game, state, opts = {}) {
         ${isOriginal && opts.showOriginal !== false ? '<span class="badge badge-original">Original</span>' : ''}
       </div>
       <button class="gcard-fav${fav ? ' is-active' : ''}" type="button" data-action="toggle-favorite" data-id="${esc(game.id)}" data-focus-key="fav-${esc(game.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Remove' : 'Add'} ${esc(game.title)} ${fav ? 'from' : 'to'} favorites" title="${fav ? 'Remove from favorites' : 'Add to favorites'}">${icon(fav ? 'heart-fill' : 'heart')}</button>
-      <button class="gcard-play" type="button" data-action="play-game" data-id="${esc(game.id)}" aria-label="Open demo launcher for ${esc(game.title)}">${icon('play')}<span>Play</span></button>
+      <button class="gcard-play" type="button" data-action="play-game" data-id="${esc(game.id)}" data-play-key="card:${esc(game.id)}" aria-label="Open ${esc(game.title)} game page">${icon('play')}<span>Play</span></button>
       ${progress != null ? `<div class="gcard-progress" role="progressbar" aria-label="Demo progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><i style="width:${Math.max(2, Math.min(100, progress))}%"></i></div>` : ''}
     </div>
     <div class="gcard-body">
@@ -225,7 +225,7 @@ export function gameCard(game, state, opts = {}) {
         ${ratingHtml}
       </div>
       ${friend ? `<div class="gcard-friend">${avatarHTML(friend, 'xs', { status: false })}<span><strong>${esc(friend.name)}</strong> is playing now</span></div>` : ''}
-      ${progress != null ? `<div class="gcard-continue"><span>${progress}% complete · demo save</span><button class="link-btn" type="button" data-action="play-game" data-id="${esc(game.id)}">Continue ${icon('arrow-right')}</button></div>` : ''}
+      ${progress != null ? `<div class="gcard-continue"><span>${progress}% complete · demo save</span><button class="link-btn" type="button" data-action="play-game" data-id="${esc(game.id)}" data-play-key="continue:${esc(game.id)}">Continue ${icon('arrow-right')}</button></div>` : ''}
     </div>
   </article>`;
 }

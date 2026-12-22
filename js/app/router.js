@@ -57,14 +57,15 @@ export function buildPath(path, query = {}) {
 export function navigate(to, options = {}) {
   const clean = String(to || '/home').replace(/^#/, '');
   const target = clean.startsWith('/') ? clean : '/' + clean;
+  /* replace: the address changes at once and the page is drawn for that address. The address bar
+     can still show the old hash in this tick, so the router is told which address to draw. */
   if (options.replace) {
+    const from = window.location.hash;
     window.history.replaceState(null, '', `#${target}`);
-    renderCurrent({ scroll: options.scroll !== false, focus: false });
-    return;
+    return renderCurrent({ scroll: options.scroll !== false, focus: false, hash: `#${target}`, fromHash: from });
   }
   if (window.location.hash === `#${target}`) {
-    renderCurrent({ scroll: options.scroll !== false, focus: false });
-    return;
+    return renderCurrent({ scroll: options.scroll !== false, focus: false });
   }
   window.location.hash = `#${target}`;
 }
@@ -77,9 +78,14 @@ export function refresh(options = {}) {
   return renderCurrent({ scroll: options.scroll === true, focus: false, preserveFocus: options.preserveFocus !== false });
 }
 
+function fromPath(hash) {
+  const raw = String(hash || '').replace(/^#/, '').split('?')[0] || '/home';
+  return `#${raw.startsWith('/') ? raw : `/${raw}`}`;
+}
+
 async function renderCurrent(options = {}) {
   if (!outlet) return;
-  const parsed = parseHash();
+  const parsed = parseHash(options.hash != null ? options.hash : window.location.hash);
   const matched = match(parsed.segments);
   if (matched && matched.route.redirect) {
     navigate(matched.route.redirect, { replace: true });
@@ -110,6 +116,7 @@ async function renderCurrent(options = {}) {
   try {
     result = await view(ctx);
   } catch (err) {
+
     console.error('FlipPlayd view error:', err);
     result = {
       title: 'Something went wrong',
@@ -166,6 +173,12 @@ async function renderCurrent(options = {}) {
   }
 
   if (hooks.routeChange) hooks.routeChange(current);
+  if (options.fromHash !== undefined && options.hash && window.location.hash === options.hash) {
+    /* Tell a re-rendered page where the visitor came from (used by the game page Back button). */
+    try {
+      window.history.replaceState({ flipFrom: fromPath(options.fromHash) }, '', options.hash);
+    } catch (err) { /* ignore */ }
+  }
   return current;
 }
 
@@ -175,8 +188,9 @@ export function initRouter(config) {
   outlet = config.outlet;
   hooks = config.hooks || {};
   window.addEventListener('hashchange', () => {
+    const prev = current;
     if (hooks.onHashChange) hooks.onHashChange();
-    renderCurrent({ scroll: true, focus: true });
+    renderCurrent({ scroll: true, focus: true, hash: window.location.hash, fromHash: prev && prev.path ? `#${prev.path}` : '#/home' });
   });
   if (!window.location.hash || window.location.hash === '#' || window.location.hash === '#/') {
     window.history.replaceState(null, '', '#/home');

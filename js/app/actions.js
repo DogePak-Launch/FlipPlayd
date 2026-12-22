@@ -3,7 +3,7 @@
 import { store, uid, applyThemeFlags } from './store.js';
 import { navigate, refresh, getCurrent } from './router.js';
 import { toast } from './toast.js';
-import { getGame, getPerson, esc, fmtInt } from './ui.js';
+import { getGame, getPerson, esc, fmtInt, compact, genreOf } from './ui.js';
 import { icon } from './icons.js';
 import { ITEM_MAP, BUNDLES } from './data/avatar.js';
 import { GAMES, GAME_MAP, COLLECTION_MAP } from './data/games.js';
@@ -17,6 +17,94 @@ import * as modals from './modals.js';
 
 function rerender(opts = {}) {
   refresh({ scroll: false, preserveFocus: opts.preserveFocus !== false });
+}
+
+/* ------------------------------------------------------------------ Game detail page helpers
+   Every game in the catalog has a detail page (#/game/<id>). The launcher popup is the
+   fallback for any game whose page cannot load: modals.js tries to import the page module,
+   and when that import fails it sets this flag so Play opens the popup again. */
+const gamePage = { module: null, failed: false, triedAt: 0, opened: new Set() };
+
+export function setGamePageModule(mod) {
+  gamePage.module = mod || null;
+  gamePage.failed = !mod;
+}
+
+function pageDisabled() {
+  return gamePage.failed || !gamePage.module;
+}
+
+/* "Play" always opens the demo launcher (popup) when the visitor is already on that game's page. */
+function onGamePage(id) {
+  const current = getCurrent();
+  return Boolean(current && current.name === 'game' && current.params && current.params.id === id);
+}
+
+function pageForId(id) {
+  if (onGamePage(id)) return null;
+  if (pageDisabled()) {
+    /* The page file failed earlier (for example a short network drop). Try it again before
+       using the popup, at most once a minute. */
+    if (Date.now() - gamePage.triedAt > 60000) {
+      gamePage.triedAt = Date.now();
+      import('./views/game.js')
+        .then((mod) => { setGamePageModule(mod); })
+        .catch(() => {});
+    }
+    return null;
+  }
+  const mod = gamePage.module;
+  const game = GAME_MAP[id];
+  if (!game || typeof mod.ready !== 'function' || !mod.ready(game)) return null;
+  return {
+    samePage() {
+      const current = getCurrent();
+      return Boolean(current && current.name === 'game' && current.params && current.params.id === id);
+    },
+    freshKey(key) {
+      const tag = `${id}|${key}`;
+      const fresh = !gamePage.opened.has(tag);
+      gamePage.opened.add(tag);
+      return fresh;
+    },
+  };
+}
+
+/* Home page Favorites row: redraw it in place after a heart changes, so the row never shows
+   a game that is no longer a favorite. (Home is the only view with this row.) */
+function syncFavoritesRow() {
+  const row = document.querySelector('[data-nh-favorites]');
+  const current = getCurrent();
+  if (!row || !current || current.name !== 'home') return;
+  const games = (store.state.favorites || []).map((favId) => GAME_MAP[favId]).filter(Boolean);
+  const head = row.querySelector('.nh-head h2');
+  const grid = row.querySelector('.nh-grid--favorites');
+  if (!games.length) {
+    if (grid) grid.remove();
+    if (head) head.textContent = 'Favorites';
+    if (!row.querySelector('.nh-fav-empty')) {
+      const empty = document.createElement('div');
+      empty.className = 'nh-fav-empty';
+      empty.innerHTML = `<span class="nh-fav-empty-icon" aria-hidden="true">${icon('heart')}</span><div><strong>No favorites yet</strong><p>Tap the heart on any game card or game page. Your favorites are saved in this browser and show up here.</p></div><a class="nh-fav-empty-link" href="#/games">Find a game ${icon('arrow-right')}</a>`;
+      row.appendChild(empty);
+    }
+    return;
+  }
+  const empty = row.querySelector('.nh-fav-empty');
+  if (empty) empty.remove();
+  if (head) head.innerHTML = `Favorites <span class="nh-count">${games.length}</span>`;
+  if (!grid || !favoritesCard) return;
+  renderFavoritesInto(grid, games);
+}
+
+function renderFavoritesInto(grid, games) {
+  /* One card layout for the whole app: the same function the Home page uses. */
+  grid.innerHTML = games.map((game) => favoritesCard(game)).join('');
+}
+
+let favoritesCard = null;
+export function setFavoritesCard(fn) {
+  favoritesCard = typeof fn === 'function' ? fn : null;
 }
 
 function findGroup(id) {
@@ -65,7 +153,7 @@ export async function handleAction(action, el, event) {
       let added = false;
       store.update((s) => {
         if (s.favorites.includes(id)) s.favorites = s.favorites.filter((x) => x !== id);
-        else { s.favorites.push(id); added = true; }
+        else { s.favorites.unshift(id); added = true; }
       });
       toast(added ? `${game.title} added to favorites.` : `${game.title} removed from favorites.`, { icon: added ? 'heart-fill' : 'heart' });
       const current = getCurrent();
@@ -84,8 +172,16 @@ export async function handleAction(action, el, event) {
         const favText = btn.querySelector('.fav-text');
         if (favText) favText.textContent = added ? (btn.classList.contains('btn-hero-ghost') ? 'In favorites' : 'Saved to favorites') : 'Add to favorites';
         if (btn.classList.contains('gcard-fav')) btn.setAttribute('aria-label', `${added ? 'Remove' : 'Add'} ${game.title} ${added ? 'from' : 'to'} favorites`);
+        if (btn.classList.contains('gd-fav')) {
+          btn.setAttribute('aria-label', `${added ? 'Remove' : 'Add'} ${game.title} ${added ? 'from' : 'to'} favorites`);
+          const label = btn.querySelector('.gd-fav-label');
+          if (label) label.textContent = added ? 'In favorites' : 'Favorite';
+        }
         btn.setAttribute('title', added ? 'Remove from favorites' : 'Add to favorites');
       });
+      const note = document.querySelector('[data-gd-note]');
+      if (note) note.textContent = added ? `${game.title} is in your favorites. Find it on the Home page and the Favorites page.` : `${game.title} was removed from your favorites.`;
+      syncFavoritesRow();
       break;
     }
     case 'surprise-me': {
@@ -101,19 +197,38 @@ export async function handleAction(action, el, event) {
       rerender();
       break;
     }
+    /* The launcher popup is the fallback. When a game has a detail page, the button opens
+       that page first; a second press on the same page (or ?play=<id>) opens the launcher. */
     case 'play-game': {
-      modals.openLauncherModal(id);
+      const game = GAME_MAP[id];
+      const page = pageForId(id);
+      if (game && !pageDisabled() && page) {
+        /* Card buttons open the game page. A second press on that page opens the demo launcher. */
+        const key = el.dataset.playKey || `btn:${id}`;
+        if (page.samePage()) {
+          modals.openLauncherModal(game.id);
+        } else if (el.dataset.playFrom === 'home') {
+          navigate(`/game/${game.id}?play=${encodeURIComponent(game.id)}`);
+        } else {
+          navigate(`/game/${game.id}?open=${encodeURIComponent(key)}`);
+        }
+        break;
+      }
+      /* Fallback: a game without a page keeps the popup. On a game page, play the game that page shows. */
+      const current = getCurrent();
+      const pageGameId = current && current.name === 'game' && current.params ? current.params.id : '';
+      modals.openLauncherModal(GAME_MAP[pageGameId] ? pageGameId : id);
       break;
     }
     case 'open-info': {
       modals.openInfoModal(el.dataset.topic || 'about');
       break;
     }
-    /* New-UI home: art tile opens the game launcher or a short event dialog. */
+    /* New-UI home: an art tile opens the game page, or a short event dialog when the tile has no game. */
     case 'nh-open': {
       const href = el.dataset.href || '';
       const gameId = href.indexOf('#/game/') === 0 ? href.slice(7) : '';
-      if (gameId && GAME_MAP[gameId]) modals.openLauncherModal(gameId);
+      if (gameId && GAME_MAP[gameId]) navigate(`/game/${gameId}`);
       else modals.openHomeEventModal(eventById(el.dataset.event));
       break;
     }
@@ -143,6 +258,10 @@ export async function handleAction(action, el, event) {
     }
     case 'share-page': {
       await copyText(window.location.href, 'Page link copied to clipboard.');
+      break;
+    }
+    case 'gd-share': {
+      await copyText(el.dataset.url || window.location.href, 'Game link copied. Share it with friends.');
       break;
     }
     case 'copy-text': {

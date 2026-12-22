@@ -16,11 +16,14 @@ export function initHome(root) {
   const empty = root.querySelector('[data-nh-empty]');
   const querySlot = root.querySelector('[data-nh-query]');
   const sections = Array.from(root.querySelectorAll('.nh-section'));
+  const favSection = root.querySelector('[data-nh-favorites]');
 
   const applyFilter = () => {
     const q = normalize(input ? input.value : '');
     let shown = 0;
     sections.forEach((section) => {
+      /* While a search is typed, the Favorites row steps aside and the results show in the rows below. */
+      if (section === favSection && q) { section.hidden = true; return; }
       let any = false;
       section.querySelectorAll('.nh-card').forEach((card) => {
         const hay = normalize(card.textContent);
@@ -58,6 +61,11 @@ export function initHome(root) {
   const onSideClick = (event) => {
     const link = event.target.closest('[data-nh-side]');
     if (!link) return;
+    /* The side "Favorites" link scrolls to the Favorites row on this page ("See all" opens the full list). */
+    if (link.dataset.nhAnchor === 'favorites') {
+      event.preventDefault();
+      if (favSection) favSection.scrollIntoView({ behavior: root.classList.contains('reduce-motion') ? 'auto' : 'smooth', block: 'start' });
+    }
     sideLinks.forEach((l) => l.classList.toggle('is-current', l === link));
     root.classList.remove('nh-side-open');
     const btn = root.querySelector('[data-action="nh-sidebar"]');

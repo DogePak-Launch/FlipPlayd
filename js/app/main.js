@@ -5,17 +5,16 @@ import {
   store, unreadNotifications, unreadMessages, incomingRequests, applyThemeFlags,
 } from './store.js';
 import { initRouter, navigate } from './router.js';
-import { closeModal, openSearchModal } from './modals.js';
-import { handleAction } from './actions.js';
+import { closeModal, openSearchModal, openLauncherModal } from './modals.js';
+import { handleAction, setGamePageModule, setFavoritesCard } from './actions.js';
 import { avatarHTML, getPerson, esc, fmtInt } from './ui.js';
 import { suggestionsFor } from './search.js';
 import { toast } from './toast.js';
 
-import { homeView } from './views/home.js';
+import { homeView, favoriteCard } from './views/home.js';
 import {
   discoverView, catalogView, searchView, popularView, categoriesView, categoryView, collectionsView, collectionView,
 } from './views/discover.js';
-import { gameView } from './views/game.js';
 import { continueView, libraryView, favoritesView } from './views/library.js';
 import { profileView, creatorProfileView } from './views/profile.js';
 import {
@@ -31,6 +30,43 @@ import { notFoundView } from './views/notfound.js';
 
 /* ------------------------------------------------------------------ Routes */
 
+/* The game detail page is loaded on its own. If that file cannot load, Play buttons and every
+   "Play" link fall back to the launcher popup that was used before the page existed. */
+function fallbackView(ctx) {
+  const id = ctx && ctx.params ? ctx.params.id : '';
+  return { title: 'Game', html: fallbackHTML(id), mount: () => { window.setTimeout(() => openLauncherModal(id), 40); } };
+}
+
+function fallbackHTML(id) {
+  return `<div class="page page--narrow"><div class="empty-state">
+    <span class="empty-icon">${icon('gamepad')}</span>
+    <h1>The game page could not load.</h1>
+    <p>The demo launcher opens instead for “${esc(id)}”. Check your connection, then try again.</p>
+    <div class="empty-actions">
+      <button class="btn btn-primary" type="button" data-action="play-game" data-id="${esc(id)}">${icon('play')} Open demo launcher</button>
+      <a class="btn btn-ghost" href="#/games">Browse all games</a>
+    </div>
+  </div></div>`;
+}
+
+let gamePage = null;
+/* Do not wait for the page file at boot: the Home page must not depend on it.
+   The first "Play" press or #/game/<id> link waits for this one load. */
+const gamePageLoad = import('./views/game.js')
+  .then((mod) => { gamePage = mod; setGamePageModule(mod); return mod; })
+  .catch((err) => {
+    console.error('FlipPlayd game page could not load. Play buttons use the launcher popup instead.', err);
+    setGamePageModule(null);
+    return null;
+  });
+
+async function gameRouteView(ctx) {
+  /* If the page file fails to load, build the page again once without it so the app can fall back. */
+  if (!gamePage) await gamePageLoad;
+  if (gamePage) return gamePage.gameView(ctx);
+  return fallbackView(ctx);
+}
+
 const routes = [
   { path: '/', redirect: '/home' },
   { path: '/home', name: 'home', view: homeView, title: 'Home' },
@@ -44,7 +80,7 @@ const routes = [
   { path: '/continue', name: 'continue', view: continueView, title: 'Continue Playing' },
   { path: '/library', name: 'library', view: libraryView, title: 'My Library' },
   { path: '/favorites', name: 'favorites', view: favoritesView, title: 'Favorites' },
-  { path: '/game/:id', name: 'game', view: gameView, title: 'Game' },
+  { path: '/game/:id', name: 'game', view: gameRouteView, title: 'Game' },
   { path: '/search', name: 'search', view: searchView, title: 'Search' },
   { path: '/community', name: 'community', view: communityView, title: 'Community' },
   { path: '/friends', name: 'friends', view: friendsView, title: 'Friends' },
@@ -275,6 +311,7 @@ function boot() {
   const app = document.getElementById('app');
   if (!app) return;
   mountSprite();
+  setFavoritesCard(favoriteCard);
   app.innerHTML = shellHTML();
 
   const shell = document.getElementById('shell');

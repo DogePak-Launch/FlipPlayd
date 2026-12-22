@@ -3,9 +3,10 @@
 // topbar, side navigation, profile strip and three game rows. The games and art come
 // from that design; the profile, friends and counts are live demo data from the store.
 
-import { icon, esc, getUser, getPerson, fmtInt, compact } from '../ui.js';
+import { icon, esc, getUser, getPerson, fmtInt, compact, genreOf } from '../ui.js';
 import { GAMES, GAME_MAP } from '../data/games.js';
 import { INITIAL_FRIENDS, EVENTS } from '../data/social.js';
+import { store } from '../store.js';
 import { initHome } from './home-behavior.js';
 
 const ART = 'assets/images/home-ui/';
@@ -37,13 +38,21 @@ const RECOMMENDED = [
   { title: 'Space Hangout', art: 'rec-space', icon: 'rocket' },
 ];
 
+/* Background art for games that only have a small SVG badge (same crops as the game page). */
+const GENRE_ART = {
+  adventure: ['featured-obby', 'rec-island'], social: ['rec-city', 'featured-hangout'], arcade: ['pvp-rainbow', 'featured-obby'],
+  racing: ['featured-racers', 'pvp-sky'], creative: ['pvp-builders', 'rec-garden'], mystery: ['pvp-hide', 'pvp-defend'],
+  roleplay: ['featured-town', 'rec-fashion'], sports: ['pvp-defend', 'featured-racers'], party: ['pvp-parkour', 'featured-hangout'],
+  horror: ['pvp-hide', 'pvp-defend'],
+};
+
 const SIDE_ITEMS = [
   { label: 'Home', icon: 'home', href: '#/home', nav: 'home' },
   { label: 'Discover', icon: 'search', href: '#/discover', nav: 'discover popular categories category collections collection' },
   { label: 'Popular', icon: 'flame', href: '#/popular', nav: 'popular' },
   { label: 'Categories', icon: 'grid', href: '#/categories', nav: 'categories category' },
   { label: 'My Library', icon: 'bookmark', href: '#/library', nav: 'library' },
-  { label: 'Favorites', icon: 'heart', href: '#/favorites', nav: 'favorites' },
+  { label: 'Favorites', icon: 'heart', href: '#/favorites', nav: 'favorites', anchor: 'favorites' },
   { label: 'Messages', icon: 'mail', href: '#/messages', nav: 'messages' },
   { label: 'Combat Games', icon: 'gamepad', href: '#/discover', nav: '' },
   { label: 'Groups', icon: 'users', href: '#/groups', nav: 'groups group' },
@@ -91,42 +100,53 @@ function timeLeft(iso) {
   return `Ends in ${Math.max(1, hours)}h`;
 }
 
+function favButton(game) {
+  const fav = store.state.favorites.includes(game.id);
+  return `<button class="nh-fav${fav ? ' is-active' : ''}" type="button" data-action="toggle-favorite" data-id="${esc(game.id)}" data-focus-key="nh-fav-${esc(game.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Remove' : 'Add'} ${esc(game.title)} ${fav ? 'from' : 'to'} favorites" title="${fav ? 'Remove from favorites' : 'Add to favorites'}">${icon(fav ? 'heart-fill' : 'heart')}</button>`;
+}
+
 function featuredCard(item, idx) {
   const game = matchGame(item.title);
   const event = eventById(item.event);
   const target = game ? `#/game/${game.id}` : `#/events/${event.id}`;
   const action = game
-    ? `data-action="play-game" data-id="${esc(game.id)}"`
+    ? `data-action="play-game" data-id="${esc(game.id)}" data-play-from="home"`
     : `data-action="nh-open-event" data-id="${esc(event.id)}"`;
   return `
     <article class="nh-card nh-card--featured" style="--i:${idx}">
-      <button class="nh-art-button" type="button" data-action="nh-open" data-event="${esc(event.id)}" data-href="${game ? `#/game/${esc(game.id)}` : ''}" aria-label="Open ${esc(item.title)}">
-        <span class="nh-art"><img src="${ART}${item.art}.webp" alt="${esc(item.title)} artwork" width="228" height="139" loading="lazy" decoding="async"></span>
+      <div class="nh-art-button nh-art-wrap">
+        <a class="nh-art-link" href="${target}" aria-label="Open ${game ? esc(game.title) : esc(item.title)}">
+          <span class="nh-art"><img src="${ART}${item.art}.webp" alt="${esc(item.title)} artwork" width="228" height="139" loading="lazy" decoding="async"></span>
+        </a>
         <span class="nh-pill nh-pill--${['mint', 'violet', 'orange', 'cyan', 'pink', 'amber'][idx % 6]}">${icon('gift')}${esc(timeLeft(event.end))}</span>
-      </button>
+        ${game ? favButton(game) : ''}
+      </div>
       <a class="nh-card-link" href="${target}">
         <h3>${icon(item.icon)}<span>${esc(item.title)}</span></h3>
       </a>
       <p class="nh-card-detail">${esc(item.detail)}</p>
-      <button class="nh-join" type="button" ${action}>Join Event ${icon('arrow-right')}</button>
+      <button class="nh-join" type="button" ${action}>${game ? 'Play' : 'Join Event'} ${icon('arrow-right')}</button>
     </article>`;
 }
 
 function battleCard(item, idx) {
   const game = matchGame(item.title);
   const target = game ? `#/game/${game.id}` : '#/popular';
-  const action = game ? `data-action="play-game" data-id="${esc(game.id)}"` : '';
+  const action = game ? `data-action="play-game" data-id="${esc(game.id)}" data-play-from="home"` : '';
   const players = game ? `${compact(game.players)} playing` : 'Demo match';
   return `
     <article class="nh-card nh-card--battle" style="--i:${idx}">
-      <a class="nh-art-button" href="${target}" aria-label="Join ${esc(item.title)}">
-        <span class="nh-art"><img src="${ART}${item.art}.webp" alt="${esc(item.title)} artwork" width="212" height="90" loading="lazy" decoding="async"></span>
-      </a>
+      <div class="nh-art-button nh-art-wrap">
+        <a class="nh-art-link" href="${target}" aria-label="Open ${esc(game ? game.title : item.title)}">
+          <span class="nh-art"><img src="${ART}${item.art}.webp" alt="${esc(item.title)} artwork" width="212" height="90" loading="lazy" decoding="async"></span>
+        </a>
+        ${game ? favButton(game) : ''}
+      </div>
       <a class="nh-card-link" href="${target}"><h3>${icon('flame')}<span>${esc(item.title)}</span></h3></a>
       <p class="nh-card-detail">PvP · ${esc(players)}</p>
       ${action
-        ? `<button class="nh-join" type="button" ${action}>Join Match ${icon('arrow-right')}</button>`
-        : `<a class="nh-join" href="${target}">Join Match ${icon('arrow-right')}</a>`}
+    ? `<button class="nh-join" type="button" ${action}>Join Match ${icon('arrow-right')}</button>`
+    : `<a class="nh-join" href="${target}">Join Match ${icon('arrow-right')}</a>`}
     </article>`;
 }
 
@@ -136,12 +156,52 @@ function recommendedCard(item, idx) {
   const players = game ? `${compact(game.players)} playing` : 'Demo pick';
   return `
     <article class="nh-card nh-card--recommended" style="--i:${idx}">
-      <a class="nh-art-button" href="${target}" aria-label="Open ${esc(item.title)}">
-        <span class="nh-art"><img src="${ART}${item.art}.webp" alt="${esc(item.title)} artwork" width="220" height="85" loading="lazy" decoding="async"></span>
-      </a>
+      <div class="nh-art-button nh-art-wrap">
+        <a class="nh-art-link" href="${target}" aria-label="Open ${esc(game ? game.title : item.title)}">
+          <span class="nh-art"><img src="${ART}${item.art}.webp" alt="${esc(item.title)} artwork" width="220" height="85" loading="lazy" decoding="async"></span>
+        </a>
+        ${game ? favButton(game) : ''}
+      </div>
       <a class="nh-card-link" href="${target}"><h3>${icon(item.icon)}<span>${esc(item.title)}</span></h3></a>
       <p class="nh-card-detail">${esc(players)}</p>
     </article>`;
+}
+
+/* Favorites row: one card for each game the player saved in this browser. */
+export { favoriteCard };
+function favoriteCard(game) {
+  const genre = genreOf(game.genre);
+  const art = GENRE_ART[game.genre] || GENRE_ART.adventure;
+  return `
+    <article class="nh-card nh-card--favorite" data-game-card="${esc(game.id)}">
+      <div class="nh-art-button nh-art-wrap nh-art-wrap--badge" style="--gd-accent:${esc(game.accent)}">
+        <a class="nh-art-link" href="#/game/${esc(game.id)}" aria-label="Open ${esc(game.title)}">
+          <span class="nh-art"><img class="nh-art-back" src="${ART}${art[0]}.webp" alt="" width="228" height="139" loading="lazy" decoding="async"><img class="nh-art-mark" src="${esc(game.image)}" alt="${esc(game.title)} key art" width="228" height="139" loading="lazy" decoding="async"></span>
+        </a>
+        ${favButton(game)}
+      </div>
+      <a class="nh-card-link" href="#/game/${esc(game.id)}"><h3>${icon(genre.icon)}<span>${esc(game.title)}</span></h3></a>
+      <p class="nh-card-detail">${esc(genre.label)} · ${compact(game.players)} playing</p>
+    </article>`;
+}
+
+function favoritesSection(favorites) {
+  const games = favorites.map((favId) => GAME_MAP[favId]).filter(Boolean);
+  const body = games.length
+    ? `<div class="nh-grid nh-grid--favorites">${games.map(favoriteCard).join('')}</div>`
+    : `<div class="nh-fav-empty">
+        <span class="nh-fav-empty-icon" aria-hidden="true">${icon('heart')}</span>
+        <div>
+          <strong>No favorites yet</strong>
+          <p>Tap the heart on any game card or game page. Your favorites are saved in this browser and show up here.</p>
+        </div>
+        <a class="nh-fav-empty-link" href="#/games">Find a game ${icon('arrow-right')}</a>
+      </div>`;
+  return `
+        <section class="nh-section nh-section--favorites" data-nh-favorites aria-labelledby="nh-favorites-title">
+          <div class="nh-head"><h2 id="nh-favorites-title">Favorites${games.length ? ` <span class="nh-count">${games.length}</span>` : ''}</h2><a class="nh-see-all" href="#/favorites">See all ${icon('chevron-right')}</a></div>
+          ${body}
+        </section>`;
 }
 
 function heading(title, href, linkLabel = 'See all') {
@@ -198,7 +258,7 @@ export function homeView() {
     <div class="nh-body">
       <aside class="nh-side" id="nh-side" aria-label="Home navigation">
         <nav>
-          ${SIDE_ITEMS.map((it, i) => `<a class="nh-side-link${i === 0 ? ' is-current' : ''}" href="${it.href}" data-nh-side>${icon(it.icon)}<span>${esc(it.label)}</span></a>`).join('')}
+          ${SIDE_ITEMS.map((it, i) => `<a class="nh-side-link${i === 0 ? ' is-current' : ''}" href="${it.href}" data-nh-side${it.anchor ? ` data-nh-anchor="${it.anchor}"` : ''}>${icon(it.icon)}<span>${esc(it.label)}</span></a>`).join('')}
         </nav>
         <div class="nh-slogan" aria-hidden="true"><span>PLAY</span><span>CONNECT</span><span>BELONG</span></div>
       </aside>
@@ -212,6 +272,8 @@ export function homeView() {
           </span>
           ${icon('chevron-right')}
         </a>
+
+        ${favoritesSection(s.favorites || [])}
 
         <section class="nh-section">
           ${heading('Featured Event Games', '#/events')}
@@ -241,6 +303,7 @@ export function homeView() {
           <span>
             <button type="button" data-action="open-info" data-topic="safety">Safety</button>
             <button type="button" data-action="open-info" data-topic="terms">Community guidelines</button>
+            <a class="nh-foot-link" href="#/favorites">All favorites</a>
           </span>
         </div>
       </div>
