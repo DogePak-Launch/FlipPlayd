@@ -3478,3 +3478,56 @@ body.gd-open-foot .site-footer { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .gd-rev-btn { transition-duration: 0.01ms !important; }
 }
+
+/* ==========================================================================
+   FlipPlayd — "My rating" badge on game cards and game rows.
+   A small mint pill with a filled mint star and the player's own star count.
+   It shows only on games the player rated. Text is 12px so it reads on a phone.
+   The badge sits in a top corner that the card does not use for the name.
+   ========================================================================== */
+.my-rate {
+  position: absolute; top: 46px; right: 7px; z-index: 4; display: inline-flex; align-items: center; gap: 3px;
+  min-height: 22px; padding: 2px 8px 2px 6px; border: 1px solid rgba(22, 184, 137, 0.4); border-radius: 999px;
+  background: #e8f8f0; color: #0b7a5c; font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 12px; font-weight: 800; line-height: 1; letter-spacing: 0;
+  box-shadow: 0 4px 10px rgba(24, 32, 44, 0.16); white-space: nowrap; pointer-events: none;
+}
+.my-rate-star { display: inline-flex; }
+.my-rate-star .icon { width: 13px; height: 13px; color: #16b889; fill: #16b889; stroke: none; }
+/* Home cards: top right on the cover. The Favorites and Recently played cards have the heart at top left,
+   the Featured cards at bottom left, the PvP and Recommended cards at top right (badge goes to its left). */
+.nh-card--battle .my-rate, .nh-card--recommended .my-rate { top: 6px; right: 44px; }
+/* Featured cards put the badge next to the name, so it never covers the Live now pill on the cover. */
+.my-rate.nh-card-rate { position: static; align-self: flex-start; min-height: 20px; margin: 5px 3px 0; padding: 2px 7px 2px 5px; box-shadow: none; }
+.my-rate.nh-card-rate .icon { width: 12px; height: 12px; }
+
+/* The dark game card (Games page, Popular, Category, Event, Search): the badges sit at the top left, the heart at the top right. */
+.gcard-badges .my-rate { position: static; flex: none; min-height: 20px; padding: 2px 7px 2px 5px; box-shadow: none; }
+.gcard-badges .my-rate .icon { width: 12px; height: 12px; }
+
+/* Discover cards: top right on the cover, away from the heart and the category tag. */
+.dsc-art-corner { display: none; }
+.dsc-art > .my-rate { top: 8px; left: auto; right: 8px; }
+
+/* Library rows: next to the game name and on the Continue Playing cover. */
+.library-info h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.library-info h3 .my-rate { position: static; box-shadow: none; }
+.continue-thumb .my-rate { top: 6px; right: 6px; }
+.continue-thumb-badge { right: 8px; bottom: 8px; }
+
+/* The "More like this" row on the game page: the badge sits next to the heart on the cover corner. */
+.my-rate.mlt-rate { top: 6px; right: 44px; }
+
+@media (max-width: 760px) {
+  .nh-card--battle .my-rate, .nh-card--recommended .my-rate { top: 5px; right: 40px; }
+  .my-rate.nh-card-rate { margin: 4px 3px 0; }
+  .nh-grid--featured { align-items: start; }
+  .nh-grid--featured .nh-card { align-self: start; }
+  .nh-fav { width: 28px; height: 28px; top: 6px; left: 6px; }
+  .nh-card--featured .nh-fav { top: auto; bottom: 6px; }
+  .dsc-fav { width: 30px; height: 30px; top: 6px; left: 6px; }
+  .dsc-art > .my-rate { top: 6px; right: 6px; }
+  .continue-thumb .my-rate { top: 5px; right: 5px; }
+  .continue-thumb-badge { right: 6px; bottom: 6px; }
+  .my-rate.mlt-rate { top: 5px; right: 44px; }
+}

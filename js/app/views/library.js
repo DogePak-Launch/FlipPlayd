@@ -1,7 +1,7 @@
 // FlipPlayd — Continue Playing, My Library and Favorites.
 
 import {
-  icon, esc, getCreator, avatarHTML, gameGrid, sectionHead, pageHead, emptyState, demoTag, compact, timeAgo, genreOf,
+  icon, esc, getCreator, avatarHTML, gameGrid, sectionHead, pageHead, emptyState, demoTag, compact, timeAgo, genreOf, myRatingBadge,
 } from '../ui.js';
 import { GAME_MAP, COLLECTION_MAP } from '../data/games.js';
 import { collectionCardHTML } from '../components.js';
@@ -33,6 +33,7 @@ export function continueView(ctx) {
         <a class="continue-thumb" href="#/game/${esc(game.id)}" aria-label="View ${esc(game.title)} details">
           <img src="${esc(game.image)}" alt="${esc(game.title)} key art" loading="lazy" decoding="async">
           <span class="continue-thumb-badge">${entry.progress}%</span>
+          ${myRatingBadge(game)}
         </a>
         <div class="continue-info">
           <div class="continue-flags">
@@ -89,7 +90,7 @@ export function libraryView(ctx) {
           <article class="library-row">
             <a class="library-thumb" href="#/game/${esc(game.id)}" aria-label="View ${esc(game.title)}"><img src="${esc(game.image)}" alt="" loading="lazy" decoding="async"></a>
             <div class="library-info">
-              <h3><a href="#/game/${esc(game.id)}">${esc(game.title)}</a></h3>
+              <h3><a href="#/game/${esc(game.id)}">${esc(game.title)}</a>${myRatingBadge(game)}</h3>
               <a class="library-creator" href="#/creators/${esc(game.creatorId)}">${avatarHTML(creator, 'xs')}<span>${esc(creator ? creator.name : 'Creator')}</span></a>
               <span class="library-genre">${esc(genreOf(game.genre).label)} · ${compact(game.players)} playing (demo)</span>
             </div>

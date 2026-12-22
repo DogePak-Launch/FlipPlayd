@@ -2,7 +2,7 @@
 // Up to 4 other games from the same category. Most played first, then A to Z.
 // Each card is the same card the Favorites and Recently played rows on Home use.
 
-import { icon, esc, compact, genreOf } from '../ui.js';
+import { icon, esc, compact, genreOf, myRatingBadge } from '../ui.js';
 import { GAMES } from '../data/games.js';
 import { store } from '../store.js';
 
@@ -30,6 +30,7 @@ export function moreLikeThisHTML(game, favorites = store.state.favorites || []) 
   if (list.length < 2) return '';
   const genre = genreOf(game.genre);
   const cards = list.map((g) => {
+    const badge = myRatingBadge(g).replace('class="my-rate"', 'class="my-rate mlt-rate"');
     const art = GENRE_ART[g.genre] || GENRE_ART.adventure;
     const fav = favorites.includes(g.id);
     return `
@@ -39,6 +40,7 @@ export function moreLikeThisHTML(game, favorites = store.state.favorites || []) 
           <span class="nh-art"><img class="nh-art-back" src="${ART}${art[0]}.webp" alt="" width="228" height="139" loading="lazy" decoding="async"><img class="nh-art-mark" src="${esc(g.image)}" alt="${esc(g.title)} key art" width="228" height="139" loading="lazy" decoding="async"></span>
         </a>
         <button class="nh-fav${fav ? ' is-active' : ''}" type="button" data-action="toggle-favorite" data-id="${esc(g.id)}" data-focus-key="nh-fav-${esc(g.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Remove' : 'Add'} ${esc(g.title)} ${fav ? 'from' : 'to'} favorites" title="${fav ? 'Remove from favorites' : 'Add to favorites'}">${icon(fav ? 'heart-fill' : 'heart')}</button>
+        ${badge || ''}
       </div>
       <a class="nh-card-link" href="#/game/${esc(g.id)}"><h3>${icon(genreOf(g.genre).icon)}<span>${esc(g.title)}</span></h3></a>
       <p class="nh-card-detail">${esc(genreOf(g.genre).label)} · ${compact(g.players)} playing</p>

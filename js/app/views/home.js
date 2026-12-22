@@ -3,7 +3,7 @@
 // topbar, side navigation, profile strip and three game rows. The games and art come
 // from that design; the profile, friends and counts are live demo data from the store.
 
-import { icon, esc, getUser, getPerson, fmtInt, compact, genreOf } from '../ui.js';
+import { icon, esc, getUser, getPerson, fmtInt, compact, genreOf, myRatingBadge } from '../ui.js';
 import { GAMES, GAME_MAP } from '../data/games.js';
 import { INITIAL_FRIENDS, EVENTS } from '../data/social.js';
 import { store, getRecent } from '../store.js';
@@ -114,7 +114,7 @@ function featuredCard(item, idx) {
     ? `data-action="play-game" data-id="${esc(game.id)}" data-play-from="home"`
     : `data-action="nh-open-event" data-id="${esc(event.id)}"`;
   return `
-    <article class="nh-card nh-card--featured" style="--i:${idx}">
+    <article class="nh-card nh-card--featured" style="--i:${idx}"${game ? ` data-game-card="${esc(game.id)}"` : ''}>
       <div class="nh-art-button nh-art-wrap">
         <a class="nh-art-link" href="${target}" aria-label="Open ${game ? esc(game.title) : esc(item.title)}">
           <span class="nh-art"><img src="${ART}${item.art}.webp" alt="${esc(item.title)} artwork" width="228" height="139" loading="lazy" decoding="async"></span>
@@ -125,6 +125,7 @@ function featuredCard(item, idx) {
       <a class="nh-card-link" href="${target}">
         <h3>${icon(item.icon)}<span>${esc(item.title)}</span></h3>
       </a>
+      ${game ? myRatingBadge(game, 'nh-card-rate') : ''}
       <p class="nh-card-detail">${esc(item.detail)}</p>
       <button class="nh-join" type="button" ${action}>${game ? 'Play' : 'Join Event'} ${icon('arrow-right')}</button>
     </article>`;
@@ -136,12 +137,13 @@ function battleCard(item, idx) {
   const action = game ? `data-action="play-game" data-id="${esc(game.id)}" data-play-from="home"` : '';
   const players = game ? `${compact(game.players)} playing` : 'Demo match';
   return `
-    <article class="nh-card nh-card--battle" style="--i:${idx}">
+    <article class="nh-card nh-card--battle" style="--i:${idx}"${game ? ` data-game-card="${esc(game.id)}"` : ''}>
       <div class="nh-art-button nh-art-wrap">
         <a class="nh-art-link" href="${target}" aria-label="Open ${esc(game ? game.title : item.title)}">
           <span class="nh-art"><img src="${ART}${item.art}.webp" alt="${esc(item.title)} artwork" width="212" height="90" loading="lazy" decoding="async"></span>
         </a>
         ${game ? favButton(game) : ''}
+        ${game ? myRatingBadge(game) : ''}
       </div>
       <a class="nh-card-link" href="${target}"><h3>${icon('flame')}<span>${esc(item.title)}</span></h3></a>
       <p class="nh-card-detail">PvP · ${esc(players)}</p>
@@ -156,12 +158,13 @@ function recommendedCard(item, idx) {
   const target = game ? `#/game/${game.id}` : '#/discover';
   const players = game ? `${compact(game.players)} playing` : 'Demo pick';
   return `
-    <article class="nh-card nh-card--recommended" style="--i:${idx}">
+    <article class="nh-card nh-card--recommended" style="--i:${idx}"${game ? ` data-game-card="${esc(game.id)}"` : ''}>
       <div class="nh-art-button nh-art-wrap">
         <a class="nh-art-link" href="${target}" aria-label="Open ${esc(game ? game.title : item.title)}">
           <span class="nh-art"><img src="${ART}${item.art}.webp" alt="${esc(item.title)} artwork" width="220" height="85" loading="lazy" decoding="async"></span>
         </a>
         ${game ? favButton(game) : ''}
+        ${game ? myRatingBadge(game) : ''}
       </div>
       <a class="nh-card-link" href="${target}"><h3>${icon(item.icon)}<span>${esc(item.title)}</span></h3></a>
       <p class="nh-card-detail">${esc(players)}</p>
@@ -181,6 +184,7 @@ function favoriteCard(game, variant = 'favorite') {
           <span class="nh-art"><img class="nh-art-back" src="${ART}${art[0]}.webp" alt="" width="228" height="139" loading="lazy" decoding="async"><img class="nh-art-mark" src="${esc(game.image)}" alt="${esc(game.title)} key art" width="228" height="139" loading="lazy" decoding="async"></span>
         </a>
         ${favButton(game)}
+        ${myRatingBadge(game)}
       </div>
       <a class="nh-card-link" href="#/game/${esc(game.id)}"><h3>${icon(genre.icon)}<span>${esc(game.title)}</span></h3></a>
       <p class="nh-card-detail">${esc(genre.label)} · ${compact(game.players)} playing</p>

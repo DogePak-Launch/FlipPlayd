@@ -5,6 +5,7 @@ import { GAMES, GAME_MAP, GENRE_MAP, REVIEW_POOL, ORIGINAL_IDS } from './data/ga
 import { CREATOR_MAP, USER_MAP, USERS } from './data/social.js';
 import { AVATAR_BASE_MAP, AVATAR_COLOR_MAP } from './data/avatar.js';
 import { isFavorite as favCheck, libraryEntry } from './store.js';
+import { ratingFor } from './views/game-rating.js';
 
 export { icon, logoMark };
 
@@ -177,6 +178,14 @@ export function starsHTML(rating, opts = {}) {
   return `<span class="stars" aria-label="${Number(rating || 0).toFixed(1)} out of 5 stars">${out}</span>${opts.value ? `<span class="stars-value">${Number(rating).toFixed(1)}</span>` : ''}`;
 }
 
+/* A small mint badge with the player's own star rating. Empty when the game is not rated. */
+export function myRatingBadge(game, extraClass = '') {
+  const id = typeof game === 'string' ? game : (game && game.id);
+  const stars = ratingFor(id);
+  if (!stars) return '';
+  return `<span class="my-rate${extraClass ? ` ${esc(extraClass)}` : ''}" data-my-rate="${esc(stars)}" title="Your rating: ${stars} out of 5" aria-label="Your rating: ${stars} out of 5 stars"><span class="my-rate-star">${icon('star-fill')}</span>${stars}</span>`;
+}
+
 export function demoTag(label = 'Demo') {
   return `<span class="demo-tag" title="Demonstration data until live services are connected">${esc(label)}</span>`;
 }
@@ -205,6 +214,7 @@ export function gameCard(game, state, opts = {}) {
         <span class="badge" style="--badge-color:${esc(genre.color)}">${esc(genre.label)}</span>
         ${game.isNew ? '<span class="badge badge-new">New</span>' : ''}
         ${isOriginal && opts.showOriginal !== false ? '<span class="badge badge-original">Original</span>' : ''}
+        ${myRatingBadge(game)}
       </div>
       <button class="gcard-fav${fav ? ' is-active' : ''}" type="button" data-action="toggle-favorite" data-id="${esc(game.id)}" data-focus-key="fav-${esc(game.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Remove' : 'Add'} ${esc(game.title)} ${fav ? 'from' : 'to'} favorites" title="${fav ? 'Remove from favorites' : 'Add to favorites'}">${icon(fav ? 'heart-fill' : 'heart')}</button>
       <button class="gcard-play" type="button" data-action="play-game" data-id="${esc(game.id)}" data-play-key="card:${esc(game.id)}" aria-label="Open ${esc(game.title)} game page">${icon('play')}<span>Play</span></button>

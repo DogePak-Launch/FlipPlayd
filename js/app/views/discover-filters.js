@@ -1,24 +1,34 @@
 // FlipPlayd — Discover filters: category chips, sort control, games search and the result grid.
 // The chosen category, sort and search live in the link: #/discover?cat=racing&sort=played&q=car
 
-import { icon, esc, compact } from '../ui.js';
+import { icon, esc, compact, myRatingBadge } from '../ui.js';
 import { GAMES, GENRES, GENRE_MAP } from '../data/games.js';
 import { store } from '../store.js';
 import { surprisePick } from './daily-pick.js';
+import { readRatings } from './game-rating.js';
 import { toast } from '../toast.js';
 import { mountSearchSuggest } from './search-suggest.js';
+
+/* My rating: highest first. Games the player did not rate go last, then most played first. */
+function byMyRating(a, b, ratings) {
+  const ra = ratings[a.id] || 0;
+  const rb = ratings[b.id] || 0;
+  return (rb - ra) || (b.players || 0) - (a.players || 0) || a.title.localeCompare(b.title);
+}
 
 const SORTS = {
   played: (a, b) => (b.players || 0) - (a.players || 0) || a.title.localeCompare(b.title),
   newest: (a, b) => String(b.releaseDate || '').localeCompare(String(a.releaseDate || '')) || (b.players || 0) - (a.players || 0),
   az: (a, b) => a.title.localeCompare(b.title, 'en', { sensitivity: 'base' }),
+  myrating: (a, b) => byMyRating(a, b, readRatings()),
 };
 
-/* The three sort options on Discover. */
+/* The sort options on Discover. */
 export const DISCOVER_SORTS = [
   ['played', 'Most played'],
   ['newest', 'Newest'],
   ['az', 'A to Z'],
+  ['myrating', 'My rating'],
 ];
 
 /* The Games catalog keeps its darker cards and its longer sort list. */
@@ -31,6 +41,7 @@ const SORT_ALIASES = {
   played: 'played', popular: 'played', play: 'played', most: 'played',
   newest: 'newest', new: 'newest', recent: 'newest',
   az: 'az', 'a-z': 'az', name: 'az', alpha: 'az',
+  myrating: 'myrating', myrating_desc: 'myrating', 'my-rating': 'myrating', my: 'myrating',
 };
 
 function normalize(value) {
@@ -62,9 +73,13 @@ export function filterDiscover(games, params = {}) {
   const cat = GENRE_MAP[params.cat] ? params.cat : 'all';
   const sort = SORTS[params.sort] ? params.sort : 'played';
   const q = params.q || '';
-  return games
-    .filter((game) => (cat === 'all' || game.genre === cat) && matchesQuery(game, q))
-    .sort(SORTS[sort]);
+  const list = games.filter((game) => (cat === 'all' || game.genre === cat) && matchesQuery(game, q));
+  if (sort === 'myrating') {
+    /* One read of the saved ratings for the whole list. */
+    const ratings = readRatings();
+    return list.sort((a, b) => byMyRating(a, b, ratings));
+  }
+  return list.sort(SORTS[sort]);
 }
 
 /* Read the filter from a link query. Unknown values fall back to the defaults. */
@@ -145,6 +160,7 @@ function discoverCard(game, state) {
         </a>
         <span class="dsc-art-tag" aria-hidden="true">${esc(genre.label)}</span>
         ${game.isNew ? '<span class="dsc-art-new" aria-hidden="true">New</span>' : ''}
+        ${myRatingBadge(game)}
         <button class="dsc-fav${fav ? ' is-active' : ''}" type="button" data-action="toggle-favorite" data-id="${esc(game.id)}" data-focus-key="dsc-fav-${esc(game.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Remove' : 'Add'} ${esc(game.title)} ${fav ? 'from' : 'to'} favorites" title="${fav ? 'Remove from favorites' : 'Add to favorites'}">${icon(fav ? 'heart-fill' : 'heart')}</button>
       </div>
       <h3 class="dsc-name"><a href="#/game/${esc(game.id)}">${esc(game.title)}</a></h3>
