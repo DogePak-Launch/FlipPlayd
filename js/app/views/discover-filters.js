@@ -6,6 +6,7 @@ import { GAMES, GENRES, GENRE_MAP } from '../data/games.js';
 import { store } from '../store.js';
 import { surprisePick } from './daily-pick.js';
 import { toast } from '../toast.js';
+import { mountSearchSuggest } from './search-suggest.js';
 
 const SORTS = {
   played: (a, b) => (b.players || 0) - (a.players || 0) || a.title.localeCompare(b.title),
@@ -331,12 +332,16 @@ export function mountDiscover(root, ctx, opts = {}) {
     /* The app's global shortcuts listen on document. Typing here is only for the search box. */
     event.stopPropagation();
     if (event.key === 'Enter') {
+      /* The suggestion list takes Enter first when a game row is highlighted. */
+      if (event.defaultPrevented) return;
       event.preventDefault();
       window.clearTimeout(timer);
       token += 1;
       params = readDiscoverParams({ ...params, q: searchEl.value }, { catalog });
       render({ animate: false });
     } else if (event.key === 'Escape' && searchEl.value) {
+      /* Escape closes the suggestion list first; the next Escape clears the box. */
+      if (event.defaultPrevented || stopSuggestState.listOpen()) return;
       event.preventDefault();
       searchEl.value = '';
       applyFromInput(true);
@@ -366,6 +371,18 @@ export function mountDiscover(root, ctx, opts = {}) {
   };
   root.addEventListener('click', onCopyLink);
 
+  /* Live game suggestions under the box. A chosen game clears the box and opens its page. */
+  const setSearchFromSuggest = (q) => {
+    window.clearTimeout(timer);
+    token += 1;
+    searchEl.value = q;
+    params = readDiscoverParams({ ...params, q }, { catalog });
+    render({ animate: false });
+  };
+  const stopSuggest = catalog ? null : mountSearchSuggest(root, searchEl, { setSearch: setSearchFromSuggest });
+  /* The suggestion list is above the box in the event chain, so check it here too for Escape. */
+  const stopSuggestState = { listOpen: () => Boolean(stopSuggest && stopSuggest.isOpen()) };
+
   /* Back and Forward between two filtered Discover links (middle click, paste, address bar):
      draw the page again for the new link. The view's own link writes are ignored here. */
   const onHashChange = () => {
@@ -375,7 +392,7 @@ export function mountDiscover(root, ctx, opts = {}) {
     const next = readDiscoverParams(new URLSearchParams(raw.includes('?') ? raw.slice(raw.indexOf('?') + 1) : ''), { catalog });
     if (next.cat === params.cat && next.sort === params.sort && next.q === params.q) return;
     params = next;
-    if (searchEl.value !== params.q) searchEl.value = params.q;
+    if (searchEl.value !== params.q) { searchEl.value = params.q; stopSuggest && stopSuggest.close(); }
     render({ animate: false });
   };
   window.addEventListener('hashchange', onHashChange);
@@ -405,6 +422,7 @@ export function mountDiscover(root, ctx, opts = {}) {
   }
 
   return () => {
+    if (stopSuggest) stopSuggest();
     window.clearTimeout(timer);
     window.removeEventListener('hashchange', onHashChange);
     root.removeEventListener('click', onCopyLink);

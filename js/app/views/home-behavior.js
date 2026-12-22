@@ -2,6 +2,8 @@
 // Runs after .nh-page is rendered: the search box filters the three rows, the
 // side list marks the current section and closes on narrow screens.
 
+import { mountSearchSuggest } from './search-suggest.js';
+
 function normalize(value) {
   return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
@@ -58,6 +60,8 @@ export function initHome(root) {
     applyFilter();
     restore();
     input.focus();
+    /* The round X clears the box but keeps focus: show the list again for the new text. */
+    input.dispatchEvent(new Event('input'));
   };
   if (input) input.addEventListener('input', onInput);
   if (clear) clear.addEventListener('click', onClear);
@@ -68,6 +72,8 @@ export function initHome(root) {
     input.addEventListener('keydown', stop);
     input.addEventListener('keyup', stop);
   }
+  /* Live game suggestions under the box (see search-suggest.js). */
+  const stopSuggest = input ? mountSearchSuggest(root, input) : null;
 
   const side = root.querySelector('#nh-side');
   const sideLinks = Array.from(root.querySelectorAll('[data-nh-side]'));
@@ -109,6 +115,7 @@ export function initHome(root) {
   root.addEventListener('keydown', onKey);
 
   return () => {
+    if (stopSuggest) stopSuggest();
     if (input) input.removeEventListener('input', onInput);
     if (clear) clear.removeEventListener('click', onClear);
     if (side) side.removeEventListener('click', onSideClick);

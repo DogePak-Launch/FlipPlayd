@@ -3292,3 +3292,79 @@ body.gd-open-foot .site-footer { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .dsc-art, .dsc-art img, .dsc-fav, .dsc-chip, .dsc-btn { transition-duration: 0.01ms !important; }
 }
+
+/* ==========================================================================
+   FlipPlayd — live suggestion list under the Home and Discover search boxes.
+   One list for both pages: white card, mint line, rounded like the site.
+   ========================================================================== */
+/* Home: the box wrapper takes the place that label.nh-search had in the head row grid:
+   the middle column on a wide screen, the full third row on a phone (same look as before). */
+/* Home: the box wrapper takes the place that the label had in the head row grid:
+   the middle column on a wide screen, the full third row on a phone (same look as before). */
+.nh-head-row > .srch-sug-wrap, .nh-head-search { position: relative; display: flex; align-items: center; min-width: 0; cursor: text; }
+.nh-head-search > .nh-search { flex: 1 1 auto; width: 100%; min-width: 0; }
+@media (max-width: 760px) {
+  .nh-head-row > .srch-sug-wrap, .nh-head-search { grid-column: 1 / -1; order: 3; height: 40px; }
+  .nh-head-search > .nh-search { height: 100%; }
+}
+.dsc-search.has-sug { position: relative; }
+.srch-sug-wrap { position: relative; min-width: 0; align-self: stretch; }
+.dsc-search.has-sug { position: relative; }
+.srch-sug {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 60;
+  min-width: 0; max-height: min(360px, 60vh); overflow-y: auto; overscroll-behavior: contain;
+  padding: 6px; border: 1px solid #d7e8e1; border-radius: 16px; background: #ffffff;
+  box-shadow: 0 14px 34px rgba(24, 32, 44, 0.16);
+  color: #18202c; font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14px; line-height: 1.3; text-align: left; white-space: normal;
+}
+.srch-sug[hidden] { display: none; }
+.srch-sug-wrap--pad > .srch-sug { left: var(--sug-pad, 0px); right: var(--sug-pad, 0px); }
+.page--home.nh-page .srch-sug .icon, .page--discover.dsc-page .srch-sug .icon { width: 17px; height: 17px; }
+.srch-sug-list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.srch-sug-row { margin: 0; padding: 0; }
+.srch-sug-item {
+  display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 10px 6px 8px;
+  border: 1px solid transparent; border-radius: 12px; background: #ffffff;
+  color: #18202c !important; text-decoration: none !important; cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.srch-sug-item:hover, .srch-sug-item.is-active { background: #e8f8f0; border-color: #bfe8d6; }
+.srch-sug-art {
+  display: block; flex: none; width: 40px; height: 40px; border: 1px solid #e8eeeb; border-radius: 10px;
+  background: #e8f8f0; object-fit: cover;
+}
+.srch-sug-text { display: flex; flex-direction: column; gap: 1px; flex: 1 1 auto; min-width: 0; }
+.srch-sug-name {
+  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: #18202c; font-family: 'Bricolage Grotesque', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em;
+}
+.srch-sug-cat {
+  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: #5f6b68; font-size: 12px; font-weight: 600;
+}
+.srch-sug-mark { padding: 0; border-radius: 3px; background: #c9f2de; color: #0b7a5c; font-weight: 900; }
+.srch-sug-empty {
+  display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 8px 12px;
+  color: #5f6b68; font-size: 13.5px; font-weight: 700;
+}
+.srch-sug-empty .icon { color: #0f8a66; }
+/* The Games catalog keeps its dark bar, so its list is dark too. */
+.dsc-bar-wrap--catalog .srch-sug { border-color: var(--line-strong); background: #0b1230; color: #f1f5ff; box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5); }
+.dsc-bar-wrap--catalog .srch-sug-item { background: transparent; color: #f1f5ff !important; }
+.dsc-bar-wrap--catalog .srch-sug-item:hover, .dsc-bar-wrap--catalog .srch-sug-item.is-active { background: rgba(22, 184, 137, 0.2); border-color: rgba(22, 184, 137, 0.5); }
+.dsc-bar-wrap--catalog .srch-sug-name { color: #ffffff; }
+.dsc-bar-wrap--catalog .srch-sug-cat, .dsc-bar-wrap--catalog .srch-sug-empty { color: #a9b4d0; }
+.dsc-bar-wrap--catalog .srch-sug-art { border-color: var(--line-strong); background: rgba(255, 255, 255, 0.06); }
+.dsc-bar-wrap--catalog .srch-sug-mark { background: rgba(22, 184, 137, 0.32); color: #b9ffd9; }
+@media (max-width: 760px) {
+  .srch-sug { border-radius: 14px; max-height: min(300px, 55vh); padding: 5px; }
+  .srch-sug-item { min-height: 48px; gap: 9px; padding: 5px 8px 5px 6px; }
+  .srch-sug-art { width: 38px; height: 38px; border-radius: 9px; }
+  .srch-sug-name { font-size: 13.5px; }
+  .srch-sug-cat { font-size: 11.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .srch-sug-item { transition-duration: 0.01ms !important; }
+}
