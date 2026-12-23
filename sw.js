@@ -2,7 +2,7 @@
    Caches the site shell so the landing page and the web app open offline.
    Only FlipPlayd's own cache is touched. Videos are never cached. */
 
-const CACHE_NAME = 'flipplayd-offline-v25';
+const CACHE_NAME = 'flipplayd-offline-v26';
 
 const STATIC_FILES = [
   'index.html',
@@ -16,6 +16,7 @@ const STATIC_FILES = [
   'css/app-components.css?v=20261222w',
   'css/app-pages.css?v=20261222w',
 
+  'sw.js',
   'js/pwa.js',
   'js/landing.js',
 
@@ -176,8 +177,13 @@ function shouldBypass(request, url) {
   if (url.origin !== self.location.origin) return true;
   if (request.headers.has('range')) return true;
   if (url.pathname.indexOf('/assets/videos/') !== -1) return true;
-  // Crawler files stay on the network: robots.txt, sitemap.xml and the IndexNow key file.
   const rel = url.pathname.indexOf(scopeUrl.pathname) === 0 ? url.pathname.slice(scopeUrl.pathname.length) : url.pathname.slice(1);
+  // Files that change with each release stay on the network: the HTML pages, the service worker and the boot script.
+  // This stops an old browser cache from holding an old page or an old service worker.
+  if (request.mode === 'navigate') return true;
+  const bootPath = new URL('js/pwa.js', scopeUrl).pathname;
+  if (rel === 'sw.js' || url.pathname === bootPath) return true;
+  // Crawler files stay on the network: robots.txt, sitemap.xml and the IndexNow key file.
   if (rel === 'robots.txt' || rel === 'sitemap.xml' || /^[a-f0-9]{32}\.txt$/i.test(rel)) return true;
   return false;
 }
@@ -186,27 +192,6 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
   if (shouldBypass(request, url)) return;
-
-  // Pages: try the network first, then use the cached page when offline.
-  if (request.mode === 'navigate') {
-    event.respondWith((async () => {
-      try {
-        return await fetch(request);
-      } catch (error) {
-        const cache = await caches.open(CACHE_NAME);
-        const wantsLanding = /\/landing\.html$/.test(url.pathname);
-        const fallbackUrl = new URL(wantsLanding ? 'landing.html' : 'index.html', scopeUrl).href;
-        const fallback = await cache.match(fallbackUrl);
-        if (fallback) return fallback;
-        return new Response('FlipPlayd is offline and this page is not cached yet.', {
-          status: 503,
-          statusText: 'Offline',
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-        });
-      }
-    })());
-    return;
-  }
 
   // Static files: serve from cache first, then fill the cache from the network.
   event.respondWith((async () => {
