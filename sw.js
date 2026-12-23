@@ -2,19 +2,19 @@
    Caches the site shell so the landing page and the web app open offline.
    Only FlipPlayd's own cache is touched. Videos are never cached. */
 
-const CACHE_NAME = 'flipplayd-offline-v22';
+const CACHE_NAME = 'flipplayd-offline-v23';
 
 const STATIC_FILES = [
   'index.html',
   'landing.html',
   'manifest.webmanifest',
 
-  'landing.css?v=20261222t',
+  'landing.css?v=20261222u',
 
-  'css/app-base.css?v=20261222t',
-  'css/app-shell.css?v=20261222t',
-  'css/app-components.css?v=20261222t',
-  'css/app-pages.css?v=20261222t',
+  'css/app-base.css?v=20261222u',
+  'css/app-shell.css?v=20261222u',
+  'css/app-components.css?v=20261222u',
+  'css/app-pages.css?v=20261222u',
 
   'js/pwa.js',
   'js/landing.js',
@@ -172,6 +172,9 @@ function shouldBypass(request, url) {
   if (url.origin !== self.location.origin) return true;
   if (request.headers.has('range')) return true;
   if (url.pathname.indexOf('/assets/videos/') !== -1) return true;
+  // Crawler files stay on the network: robots.txt, sitemap.xml and the IndexNow key file.
+  const rel = url.pathname.indexOf(scopeUrl.pathname) === 0 ? url.pathname.slice(scopeUrl.pathname.length) : url.pathname.slice(1);
+  if (rel === 'robots.txt' || rel === 'sitemap.xml' || /^[a-f0-9]{32}\.txt$/i.test(rel)) return true;
   return false;
 }
 

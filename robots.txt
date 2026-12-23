@@ -1,0 +1,5 @@
+# FlipPlayd - let every search engine crawl the site and point them to the sitemap.
+User-agent: *
+Allow: /
+
+Sitemap: https://dogepak-launch.github.io/FlipPlayd/sitemap.xml
