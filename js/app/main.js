@@ -436,6 +436,9 @@ function boot() {
         queueRails();
       },
       routeChange(current) {
+        /* The Home page uses Mr.Doge's replica top bar and footer; the light site shell
+           top bar and footer hide there, and come back on every other page. */
+        document.documentElement.classList.toggle('route-home', Boolean(current && current.name === 'home'));
         document.title = current && current.title ? `${current.title} · FlipPlayd` : 'FlipPlayd — Discover. Play. Create.';
         updateChrome(store.state);
         updateNavActive(current);
