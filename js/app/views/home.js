@@ -11,6 +11,7 @@ import { initHome } from './home-behavior.js';
 import { dailyPickHTML, mountDailyPick } from './daily-pick.js';
 import { upNextSection } from './home-up-next.js';
 import { playStreakHTML } from './play-streak.js';
+import { questsHTML } from './home-quests.js';
 import { mostPlayedSection } from './home-most-played.js';
 
 const ART = 'assets/images/home-ui/';
@@ -307,6 +308,8 @@ export function homeView() {
         </a>
 
         ${playStreakHTML()}
+
+        ${questsHTML()}
 
         ${dailyPickHTML()}
 

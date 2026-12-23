@@ -272,11 +272,11 @@ export function mountSearchSuggest(root, input, opts = {}) {
       event.stopPropagation();
       setActive(active - 1 < 0 ? games.length - 1 : active - 1, { scroll: true });
     } else if (event.key === 'Enter') {
-      if (!isOpen()) return;
+      /* With no row highlighted, Enter keeps its old job (the page search runs), also when the list is open. */
+      if (!isOpen() || active < 0 || !games[active]) return;
       event.preventDefault();
       event.stopPropagation();
-      if (active >= 0 && games[active]) choose(games[active].id);
-      /* With no row highlighted, Enter keeps its old job (Discover applies the typed search). */
+      choose(games[active].id);
     } else if (event.key === 'Escape') {
       if (!isOpen()) return;
       /* Escape only closes the list. The next Escape clears the box, as before. */

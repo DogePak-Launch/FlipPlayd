@@ -5,6 +5,7 @@
 import { icon, esc } from '../ui.js';
 import { GAME_MAP } from '../data/games.js';
 import { store } from '../store.js';
+import { recordQuestEvent } from './home-quests.js';
 
 export const RATING_STARS = 5;
 export const RATINGS_KEY = 'ratings';
@@ -70,6 +71,8 @@ export function setRating(gameId, stars) {
     }
     state.ratings = next;
   }, { silent: true });
+  /* A saved rating counts toward the "Rate 1 game" daily quest on Home. */
+  if (value) recordQuestEvent('ratings');
   return value;
 }
 

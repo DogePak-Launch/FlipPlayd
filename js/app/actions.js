@@ -318,18 +318,14 @@ export async function handleAction(action, el, event) {
 
     /* ---------------------------------------------------------- Friends & requests */
     case 'add-friend': {
+      /* Friends on this device: Add friend saves the player in friends at once. No server is used. */
       const person = getPerson(id, state);
       if (!person || state.friends.includes(id)) return;
-      const incoming = state.requests.find((r) => r.userId === id && r.direction === 'incoming');
       store.update((s) => {
-        if (incoming) {
-          s.requests = s.requests.filter((r) => r.id !== incoming.id);
-          if (!s.friends.includes(id)) s.friends.push(id);
-        } else if (!s.requests.some((r) => r.userId === id && r.direction === 'outgoing')) {
-          s.requests.push({ id: uid('r'), userId: id, direction: 'outgoing', at: new Date().toISOString() });
-        }
+        s.requests = s.requests.filter((r) => r.userId !== id);
+        if (!s.friends.includes(id)) s.friends.push(id);
       });
-      toast(incoming ? `You and ${person.name} are now friends (demo).` : `Friend request sent to ${person.name} (demo).`, { icon: 'user-plus' });
+      toast(`${person.name} is now your friend (saved on this device).`, { icon: 'user-plus' });
       rerender();
       break;
     }

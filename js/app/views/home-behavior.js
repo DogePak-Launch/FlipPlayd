@@ -3,6 +3,7 @@
 // side list marks the current section and closes on narrow screens.
 
 import { mountSearchSuggest } from './search-suggest.js';
+import { recordSearch } from './recent-searches.js';
 
 function normalize(value) {
   return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -22,6 +23,7 @@ export function initHome(root) {
   const recentSection = root.querySelector('[data-nh-recent]');
   const dailySection = root.querySelector('[data-nh-daily]');
   const streakSection = root.querySelector('[data-play-streak]');
+  const questsSection = root.querySelector('[data-daily-quests]');
   const upNextRow = root.querySelector('[data-nh-upnext]');
   const mostPlayedRow = root.querySelector('[data-nh-mostp]');
 
@@ -31,7 +33,7 @@ export function initHome(root) {
     sections.forEach((section) => {
       /* While a search is typed, the Game of the Day, Play streak, Favorites and Recently played rows step aside
          and the results show in the rows below. */
-      if ((section === dailySection || section === streakSection || section === favSection || section === recentSection || section === mostPlayedRow) && q) { section.hidden = true; return; }
+      if ((section === dailySection || section === streakSection || section === questsSection || section === favSection || section === recentSection || section === mostPlayedRow) && q) { section.hidden = true; return; }
       /* The Up next row is hidden while the queue is empty. */
       if (section === upNextRow && !section.querySelector('.nh-card')) { section.hidden = true; return; }
       /* "Your most played" stays hidden until the player has play data. */
@@ -56,6 +58,7 @@ export function initHome(root) {
   const restore = () => {
     if (dailySection) dailySection.hidden = false;
     if (streakSection) streakSection.hidden = false;
+    if (questsSection) questsSection.hidden = false;
     if (favSection) favSection.hidden = false;
   };
   const onInput = () => {
@@ -73,6 +76,14 @@ export function initHome(root) {
   };
   if (input) input.addEventListener('input', onInput);
   if (clear) clear.addEventListener('click', onClear);
+  /* Enter in the Home search box saves the typed words for the "Recent searches" chips on Discover.
+     The row filter already shows the results as the player types. */
+  const onSearchEnter = (event) => {
+    if (event.key !== 'Enter' || event.defaultPrevented) return;
+    if (event.target.closest && event.target.closest('[data-sug-list]')) return;
+    if (recordSearch(input.value)) input.dispatchEvent(new CustomEvent('flipplayd:search-saved', { bubbles: true }));
+  };
+  if (input) input.addEventListener('keydown', onSearchEnter);
   /* The app's top search also listens on document for `/` etc. Do not let typing
      here trigger the global shortcuts or the top search suggestion box. */
   const stop = (event) => event.stopPropagation();
@@ -125,6 +136,7 @@ export function initHome(root) {
   return () => {
     if (stopSuggest) stopSuggest();
     if (input) input.removeEventListener('input', onInput);
+    if (input) input.removeEventListener('keydown', onSearchEnter);
     if (clear) clear.removeEventListener('click', onClear);
     if (side) side.removeEventListener('click', onSideClick);
     if (toggle) toggle.removeEventListener('click', onToggle);

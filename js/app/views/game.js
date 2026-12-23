@@ -10,6 +10,7 @@ import { store, addRecent } from '../store.js';
 import { navigate } from '../router.js';
 import { openLauncherModal } from '../modals.js';
 import { moreLikeThisHTML } from './more-like-this.js';
+import { quickStatsHTML } from './game-quick-stats.js';
 import { ratingCardHTML, mountRatingCard } from './game-rating.js';
 import { reviewCardHTML, mountReviewCard } from './game-review.js';
 import { playLaterButtonHTML, playLaterLabelHTML, readPlayLater } from './play-later.js';
@@ -288,6 +289,7 @@ export function gameView(ctx) {
         <div class="gd-copy-fallback" data-gd-copy-fallback hidden><label for="gd-copy-input-${esc(game.id)}">Copy the link by hand:</label><input id="gd-copy-input-${esc(game.id)}" type="text" readonly value="${esc(shareUrl(game.id))}" data-gd-copy-input></div>
         <p class="gd-note" data-gd-note>${inLibrary ? 'This game is in your library and Continue Playing list.' : 'Play opens the demo launcher. It saves this game to your library. No live game starts.'}</p>
         ${playLaterLabelHTML(savedForLater)}
+        ${quickStatsHTML(game.id)}
         ${ratingCardHTML(game)}
         ${reviewCardHTML(game)}
       </div>
@@ -370,10 +372,8 @@ export function gameView(ctx) {
         navigate(`/category/${game.genre}`, { replace: true });
       };
       if (back) back.addEventListener('click', onBack);
-      /* The Play button starts the demo launcher for this game: record it in the Recently played list. */
-      const playBtn = scope.querySelector('.gd-play');
-      const onPlay = () => addRecent(game.id);
-      if (playBtn) playBtn.addEventListener('click', onPlay);
+      /* The Play button opens the demo launcher. The launcher records the play once, when the demo
+         launch runs, so one launch counts as one play. */
       /* Your rating: stars saved in this browser for this game. */
       const stopRating = mountRatingCard(scope, game);
       /* Your review: a short text saved in this browser for this game. */
@@ -440,7 +440,6 @@ export function gameView(ctx) {
 
       return () => {
         if (back) back.removeEventListener('click', onBack);
-        if (playBtn) playBtn.removeEventListener('click', onPlay);
         if (copyBtn) copyBtn.removeEventListener('click', onCopy);
         if (webShareBtn) webShareBtn.removeEventListener('click', onWebShare);
         window.clearTimeout(copyTimer);

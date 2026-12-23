@@ -7,6 +7,7 @@ import { toast } from './toast.js';
 import { TEMPLATES, TEMPLATE_MAP, CHALLENGE_MAP, TUTORIAL_MAP, STUDIO_ASSET_MAP } from './data/creator.js';
 import { ITEM_MAP } from './data/avatar.js';
 import { suggestionsFor, TRENDING } from './search.js';
+import { recordSearch } from './views/recent-searches.js';
 import { USERS } from './data/social.js';
 
 let active = null;
@@ -378,9 +379,7 @@ export function openSearchModal() {
         event.preventDefault();
         const q = input.value.trim();
         if (!q) { input.focus(); return; }
-        store.update((draft) => {
-          draft.searchHistory = [q, ...draft.searchHistory.filter((item) => item !== q)].slice(0, 6);
-        }, { silent: true });
+        if (recordSearch(q)) store.persist();
         closeModal({ restoreFocus: false });
         navigate(buildPath('/search', { q }));
       });

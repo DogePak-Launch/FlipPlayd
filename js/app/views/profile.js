@@ -13,6 +13,10 @@ import { ratedSectionHTML } from './game-rating.js';
 import { reviewedSectionHTML } from './game-review.js';
 import { profileAchievementsHTML } from './profile-achievements.js';
 import { profileStatsHTML } from './profile-stats.js';
+import { activityFeedHTML } from './profile-activity.js';
+import { readSavedData } from './saved.js';
+import { activeFrameId, frameClass } from './shop.js';
+import { mountProfileExtras } from './profile-extras.js';
 
 function journeyAchievements(user, state, isMe) {
   if (isMe) {
@@ -132,12 +136,19 @@ export function profileView(ctx) {
   const recentGames = isMe ? getRecent().map((gid) => GAME_MAP[gid]).filter(Boolean) : [];
   const myFriendsList = isMe ? state.friends.map((fid) => getPerson(fid, state)).filter(Boolean) : USERS.filter((u) => u.id !== id).slice(0, 4).map((u) => getPerson(u.id, state));
 
+  const profileShareUrl = `${window.location.origin}${window.location.pathname}#/profile/me`;
+  const frameId = isMe ? activeFrameId(readSavedData() || state) : '';
+  const friendPeople = isMe ? state.friends.map((fid) => getPerson(fid, state)).filter(Boolean) : [];
   let actionsHTML = '';
   if (isMe) {
     actionsHTML = `
       <button class="btn btn-primary" type="button" data-action="open-profile-edit">${icon('edit')} Edit profile</button>
       <a class="btn btn-ghost" href="#/avatar">${icon('user')} Avatar editor</a>
       <a class="btn btn-ghost" href="#/creators/me">${icon('sparkles')} Creator profile</a>
+      <button class="btn btn-ghost" type="button" data-share-profile data-profile-url="${esc(profileShareUrl)}">${icon('share')} Share profile</button>
+      <a class="btn btn-ghost" href="#/shop" data-shop-link>${icon('gift')} Badge shop</a>
+      <button class="btn btn-ghost" type="button" data-progress-save>${icon('copy')} Save progress</button>
+      <button class="btn btn-ghost" type="button" data-progress-load>${icon('upload')} Load progress</button>
       <button class="btn btn-ghost" type="button" id="profile-clear-history" data-clear-history${getRecent().length ? '' : ' disabled aria-disabled="true"'} title="${getRecent().length ? 'Clear your Recently played list. Favorites stay saved.' : 'No play history yet.'}">${icon('trash')} Clear history</button>`;
   } else if (friend) {
     actionsHTML = `
@@ -174,7 +185,7 @@ export function profileView(ctx) {
       </div>
       <div class="profile-head-body">
         <div class="profile-avatar-wrap">
-          ${avatarHTML(user, 'xxl', { className: 'profile-avatar' })}
+          <span class="profile-avatar-frame${frameId ? ` is-framed ${frameClass(frameId)}` : ''}" data-profile-frame="${esc(frameId)}">${avatarHTML(user, 'xxl', { className: 'profile-avatar' })}</span>
           ${onlineState === true ? '<span class="profile-online-pill"><i class="dot dot-online"></i> Online</span>' : (onlineState === false ? '<span class="profile-online-pill is-offline">Offline</span>' : '<span class="profile-online-pill is-hidden">Status hidden</span>')}
         </div>
         <div class="profile-head-main">
@@ -194,6 +205,18 @@ export function profileView(ctx) {
           ${safetyActions}
         </div>
       </div>
+      ${isMe ? `<div class="profile-extras">
+        <span class="profile-note" data-profile-note role="status" hidden></span>
+        <div class="progress-box" data-progress-box hidden>
+          <label for="profile-progress-input">Progress code</label>
+          <textarea id="profile-progress-input" class="progress-input" data-progress-input rows="3" spellcheck="false" placeholder="Paste a progress code here, then press Load this code."></textarea>
+          <div class="progress-box-row">
+            <button class="btn btn-primary btn-sm" type="button" data-progress-apply>${icon('check')} Load this code</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-progress-close>Close</button>
+            <span class="progress-note" data-progress-note role="status"></span>
+          </div>
+        </div>
+      </div>` : ''}
       <div class="profile-stats">
         <div><span class="profile-stat-icon">${icon('zap')}</span><strong>Level ${user.level}</strong><small>${fmtInt(user.xp)} / ${fmtInt(user.nextXp)} XP (demo)</small></div>
         <div><span class="profile-stat-icon">${icon('users')}</span><strong>${stats.friendCount} friends</strong><small>Accepted connections</small></div>
@@ -239,13 +262,20 @@ export function profileView(ctx) {
     : recentEmptyHTML('never')}</div>
               <p class="section-fineprint">${icon('info')} Clear history removes only this list. Your favorites stay saved.</p>
             </section>` : ''}
+            ${isMe ? `<section class="panel profile-panel" data-profile-friends aria-labelledby="profile-friends-title">
+              <div class="panel-title-row"><h2 id="profile-friends-title">${icon('users')} Friends</h2><a class="see-all" href="#/friends">Manage friends ${icon('arrow-right')}</a></div>
+              ${friendPeople.length
+    ? `<ul class="friend-handles">${friendPeople.map((p) => `<li class="friend-handle-row"><a class="friend-handle" href="#/profile/${esc(p.id)}" data-friend-handle="${esc(p.handle)}">${avatarHTML(p, 'sm')}<span><strong>@${esc(p.handle)}</strong><small>${esc(p.name)}</small></span></a></li>`).join('')}</ul>`
+    : `<div class="mini-empty">${icon('users')} <span>No friends yet. Open a player profile and press Add friend.</span> <a class="nh-fav-empty-link nh-fav-empty-link--ghost" href="#/community">Find players ${icon('arrow-right')}</a></div>`}
+              <p class="section-fineprint">${icon('info')} Friends are saved in this browser. Open a player profile to add or remove a friend.</p>
+            </section>` : ''}
             ${isMe ? ratedSectionHTML() : ''}
             ${isMe ? reviewedSectionHTML() : ''}
-            <section class="panel profile-panel">
+            ${isMe ? activityFeedHTML() : `<section class="panel profile-panel">
               <h2>${icon('clock')} Recent activity</h2>
               ${activityListHTML(activity)}
-              <p class="section-fineprint">${icon('info')} Activity is demonstration data${isMe ? ' built from your local demo actions' : ''}. Privacy settings control what a live profile shares.</p>
-            </section>
+              <p class="section-fineprint">${icon('info')} Activity is demonstration data. Privacy settings control what a live profile shares.</p>
+            </section>`}
           </div>
         </div>
 
@@ -313,7 +343,17 @@ export function profileView(ctx) {
       </div>
     </div>
   </div>`;
-  return { title: `${user.name} (@${user.handle})`, html, mount: isMe ? mountClearHistory : undefined };
+  return { title: `${user.name} (@${user.handle})`, html, mount: isMe ? mountOwnProfile : undefined };
+}
+
+/* Mount for your own profile: Clear history plus Share profile, Save progress and Load progress. */
+function mountOwnProfile(root) {
+  const clear = mountClearHistory(root);
+  const extras = mountProfileExtras(root);
+  return () => {
+    if (typeof clear === 'function') clear();
+    if (typeof extras === 'function') extras();
+  };
 }
 
 /* Friendly empty message for the Recently played list on your own profile. No page reload is needed. */

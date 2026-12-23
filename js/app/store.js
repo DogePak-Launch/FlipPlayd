@@ -7,6 +7,7 @@ import { ITEMS, INITIAL_AVATAR, INITIAL_OUTFITS } from './data/avatar.js';
 import { INITIAL_PROJECTS } from './data/creator.js';
 import { recordPlayDay } from './views/play-streak.js';
 import { recordPlay } from './views/home-most-played.js';
+import { recordQuestEvent } from './views/home-quests.js';
 
 const STORAGE_KEY = 'flipplayd:site:v1';
 const STATE_VERSION = 1;
@@ -41,6 +42,8 @@ export function addRecent(gameId) {
   recordPlayDay();
   /* Also add one play to the game's count for the "Your most played" row on Home. */
   recordPlay(gameId);
+  /* Also count today's play toward the Daily quests card on Home. */
+  recordQuestEvent('plays');
 }
 
 /* Clear the play history only. Favorites and other saved data stay. */

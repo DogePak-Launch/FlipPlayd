@@ -8,6 +8,7 @@ import { surprisePick } from './daily-pick.js';
 import { readRatings } from './game-rating.js';
 import { toast } from '../toast.js';
 import { mountSearchSuggest } from './search-suggest.js';
+import { recordSearch, readSearchHistory, clearSearchHistory, recentSearchesHTML } from './recent-searches.js';
 
 /* My rating: highest first. Games the player did not rate go last, then most played first. */
 function byMyRating(a, b, ratings) {
@@ -334,6 +335,7 @@ export function mountDiscover(root, ctx, opts = {}) {
     params = readDiscoverParams({ ...params, q: searchEl.value }, { catalog });
     window.clearTimeout(timer);
     const my = ++token;
+    syncRecent();
     syncControls();
     syncUrl();
     countEl.textContent = countText(listFor(params).length);
@@ -355,6 +357,9 @@ export function mountDiscover(root, ctx, opts = {}) {
       token += 1;
       params = readDiscoverParams({ ...params, q: searchEl.value }, { catalog });
       render({ animate: false });
+      recordSearch(searchEl.value);
+      /* The words stay in the box, ready to be replaced by the next search. */
+      searchEl.select();
     } else if (event.key === 'Escape' && searchEl.value) {
       /* Escape closes the suggestion list first; the next Escape clears the box. */
       if (event.defaultPrevented || stopSuggestState.listOpen()) return;
@@ -365,6 +370,60 @@ export function mountDiscover(root, ctx, opts = {}) {
     }
   });
   searchEl.addEventListener('keyup', (event) => event.stopPropagation());
+
+  /* "Recent searches" under the search box (Discover only). A chip puts its words in the box and
+     runs the same search. The card hides while the box has text, and comes back when it is cleared. */
+  const recentWrap = catalog ? null : root.querySelector('#dsc-recent-wrap');
+  function showRecent() {
+    if (!recentWrap) return;
+    const typing = searchEl.value.trim() !== '';
+    const hadFocus = document.activeElement && recentWrap.contains(document.activeElement);
+    if (hadFocus) recentWrap.innerHTML = recentSearchesHTML();
+    const card = recentWrap.querySelector('[data-recent-searches]');
+    const hasChips = Boolean(card && card.querySelector('[data-recent-search]'));
+    if (card) card.hidden = !hasChips || typing;
+    if (hadFocus) {
+      const target = (!typing && hasChips && recentWrap.querySelector('[data-recent-search], [data-recent-clear]')) || searchEl;
+      target.focus({ preventScroll: true });
+    }
+  }
+  /* Hide or show the card, and draw it again only when the saved searches changed. No focus moves:
+     this runs during the live search, which draws the search box again. */
+  function syncRecent() {
+    if (!recentWrap || !recentWrap.isConnected || document.querySelectorAll('[data-recent-searches]').length !== 1) return;
+    const card = recentWrap.querySelector('[data-recent-searches]');
+    if (!card) return;
+    const items = readSearchHistory();
+    const shown = card.querySelectorAll('[data-recent-search]');
+    const same = items.length === shown.length && items.every((item, i) => shown[i].dataset.recentSearch === item);
+    if (same) {
+      card.hidden = items.length === 0 || searchEl.value !== '';
+    } else {
+      recentWrap.innerHTML = recentSearchesHTML();
+      /* The live search draws the search box again: check the card again after that. */
+      window.setTimeout(syncRecent, 0);
+    }
+  }
+  if (recentWrap) {
+    recentWrap.addEventListener('click', (event) => {
+      const chip = event.target.closest('[data-recent-search]');
+      const clear = event.target.closest('[data-recent-clear]');
+      if (!chip && !clear) return;
+      event.stopPropagation();
+      if (clear) {
+        clearSearchHistory();
+        showRecent();
+        return;
+      }
+      window.clearTimeout(timer);
+      token += 1;
+      searchEl.value = chip.dataset.recentSearch || '';
+      if (stopSuggest) stopSuggest.close();
+      params = readDiscoverParams({ ...params, q: searchEl.value }, { catalog });
+      render({ animate: false });
+      showRecent();
+    });
+  }
 
   root.addEventListener('click', (event) => {
     if (event.target.closest('[data-dsc-clear-q]')) {
@@ -394,6 +453,7 @@ export function mountDiscover(root, ctx, opts = {}) {
     searchEl.value = q;
     params = readDiscoverParams({ ...params, q }, { catalog });
     render({ animate: false });
+    syncRecent();
   };
   const stopSuggest = catalog ? null : mountSearchSuggest(root, searchEl, { setSearch: setSearchFromSuggest });
   /* The suggestion list is above the box in the event chain, so check it here too for Escape. */
@@ -410,6 +470,7 @@ export function mountDiscover(root, ctx, opts = {}) {
     params = next;
     if (searchEl.value !== params.q) { searchEl.value = params.q; stopSuggest && stopSuggest.close(); }
     render({ animate: false });
+    syncRecent();
   };
   window.addEventListener('hashchange', onHashChange);
 

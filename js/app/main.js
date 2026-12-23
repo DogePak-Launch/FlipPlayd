@@ -25,6 +25,8 @@ import {
 } from './views/creator.js';
 import { avatarView, inventoryView, marketplaceView } from './views/avatar.js';
 import { studioView } from './views/studio.js';
+import { shopView } from './views/shop.js';
+import { helpView } from './views/help.js';
 import { settingsView } from './views/settings.js';
 import { notFoundView } from './views/notfound.js';
 
@@ -105,6 +107,8 @@ const routes = [
   { path: '/inventory', name: 'inventory', view: inventoryView, title: 'Inventory' },
   { path: '/marketplace', name: 'marketplace', view: marketplaceView, title: 'Marketplace' },
   { path: '/settings', name: 'settings', view: settingsView, title: 'Settings' },
+  { path: '/shop', name: 'shop', view: shopView, title: 'Badge Shop' },
+  { path: '/help', name: 'help', view: helpView, title: 'Help' },
 ];
 
 /* Open games route uses the catalog; keep the canonical nav group lists. */
@@ -116,6 +120,7 @@ const SIDEBAR_SECTIONS = [
       { key: 'discover', label: 'Discover', icon: 'compass', href: '#/discover', nav: ['discover'] },
       { key: 'popular', label: 'Popular', icon: 'flame', href: '#/popular', nav: ['popular'] },
       { key: 'categories', label: 'Categories', icon: 'grid', href: '#/categories', nav: ['categories', 'category'] },
+      { key: 'collections', label: 'Collections', icon: 'layers', href: '#/collections', nav: ['collections', 'collection'] },
       { key: 'continue', label: 'Continue Playing', icon: 'play', href: '#/continue', nav: ['continue'], badge: 'continue' },
       { key: 'library', label: 'My Library', icon: 'library', href: '#/library', nav: ['library'] },
       { key: 'favorites', label: 'Favorites', icon: 'heart', href: '#/favorites', nav: ['favorites'], badge: 'favorites' },
@@ -287,6 +292,7 @@ function shellHTML() {
               <button class="footer-link-btn" type="button" data-action="open-info" data-topic="safety">Safety centre</button>
               <button class="footer-link-btn" type="button" data-action="open-info" data-topic="privacy">Privacy overview</button>
               <button class="footer-link-btn" type="button" data-action="open-info" data-topic="terms">Terms of use</button>
+              <a href="#/help">Help &amp; feedback</a>
               <a href="landing.html">Launch page</a>
             </div>
           </div>

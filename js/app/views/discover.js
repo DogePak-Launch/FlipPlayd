@@ -12,6 +12,8 @@ import { store } from '../store.js';
 import { buildPath } from '../router.js';
 import { creatorCardHTML, collectionCardHTML } from '../components.js';
 import { usedCategories, discoverBarHTML, mountDiscover } from './discover-filters.js';
+import { recentSearchesHTML, recordSearch } from './recent-searches.js';
+import { trendingSectionHTML } from './discover-trending.js';
 
 const SORTS = {
   popular: (a, b) => b.players - a.players,
@@ -93,6 +95,7 @@ export function discoverView(ctx) {
         </div>
       </div>
       <div class="dsc-bar-wrap">${discoverBarHTML(cats, { initial: ctx.query })}</div>
+      <div class="dsc-recent-wrap" id="dsc-recent-wrap">${recentSearchesHTML()}</div>
       <div id="catalog-grid" class="dsc-grid-wrap"></div>
     </section>
 
@@ -117,6 +120,8 @@ export function discoverView(ctx) {
       </div>
     </section>
 
+    ${trendingSectionHTML()}
+
     <section class="gems-strip" aria-labelledby="gems-strip-title">
       <div class="gems-strip-copy">
         <span class="gems-strip-icon">${icon('sparkles')}</span>
@@ -133,6 +138,7 @@ export function discoverView(ctx) {
 
     <section class="home-section" aria-label="Featured collections">
       ${sectionHead('Featured Collections', { iconName: 'layers', color: '#a78bfa', subtitle: 'Curated starting points for whatever you are in the mood for.', href: '#/collections', linkLabel: 'All collections' })}
+      <div class="collection-hub-row"><a class="btn btn-primary btn-sm" href="#/collections" data-collections-hub>${icon('layers')} Open the Collections hub ${icon('arrow-right')}</a><span>Big cards for every featured collection. Each one opens its own list of games.</span></div>
       <div class="collection-grid">${COLLECTIONS.slice(0, 3).map((c) => collectionCardHTML(c, state)).join('')}</div>
     </section>
   </div>`;
@@ -263,11 +269,7 @@ export function searchView(ctx) {
         try { window.history.replaceState(null, '', `#${buildPath('/search', clean ? { q: clean } : {})}`); } catch (err) { /* ignore */ }
       };
       const saveHistory = (q) => {
-        const clean = q.trim();
-        if (!clean) return;
-        store.update((draft) => {
-          draft.searchHistory = [clean, ...draft.searchHistory.filter((item) => item !== clean)].slice(0, 6);
-        }, { silent: true });
+        if (recordSearch(q)) store.persist();
       };
       const render = (q, immediate = true) => {
         const clean = q.trim();
