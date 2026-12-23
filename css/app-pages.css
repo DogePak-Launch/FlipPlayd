@@ -3251,6 +3251,18 @@ body.gd-open-foot .site-footer { display: none; }
 .dsc-btn--mint:hover { background: #12a77b; transform: translateY(-1px); }
 .dsc-btn .icon { width: 16px; height: 16px; }
 
+/* ---------- Loading skeleton cards: shown while the Discover grid loads ---------- */
+/* Soft shimmer on the placeholder image area only. Every placeholder card reads
+   "Untitled Game" and "loading test". */
+@keyframes sk-shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.dsc-card.is-skeleton { pointer-events: none; }
+.dsc-card.is-skeleton .dsc-art--skeleton { position: relative; overflow: hidden; background-color: #eaf1ee; box-shadow: none; }
+.dsc-art--skeleton::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 22%, rgba(255, 255, 255, 0.74) 50%, transparent 78%); transform: translateX(-100%); animation: sk-shimmer 1.35s ease-in-out infinite; }
+.dsc-card.is-skeleton .dsc-name { margin-top: 9px; color: var(--dsc-ink, #18202c); }
+.dsc-card.is-skeleton .dsc-meta { min-height: 18px; }
+.dsc-card.is-skeleton .dsc-meta span:first-child { color: var(--dsc-muted, #5f6b68); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .dsc-art--skeleton::after { animation: none; } }
+
 /* ---------- New result cards settle in ---------- */
 @keyframes dsc-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .is-refreshing .dsc-card { animation: dsc-in 0.22s ease both; }
@@ -4370,6 +4382,14 @@ html.route-home .lmain { max-width: none; }
 .fp-dash .no-results { margin-top: 20px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted-ink); text-align: center; }
 .fp-dash .no-results[hidden] { display: none; }
 
+/* ---------- Loading skeleton cards for the three replica rows ---------- */
+/* Same card shape as the real cards. Every placeholder card reads "Untitled Game" and
+   "loading test"; a soft shimmer runs on the rounded image area only. */
+.fp-dash .game-card.is-skeleton { pointer-events: none; }
+.fp-dash .is-skeleton .game-art { position: relative; overflow: hidden; background-color: #eaf1ee; }
+.fp-dash .is-skeleton .game-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 22%, rgba(255, 255, 255, 0.78) 50%, transparent 78%); transform: translateX(-100%); animation: sk-shimmer 1.35s ease-in-out infinite; }
+.fp-dash .is-skeleton .game-title-row > .icon { color: #8fa39d; }
+
 /* ---------- Existing Home rows below the replica rows ---------- */
 .fp-dash .fp-extras { display: flex; flex-direction: column; gap: 18px; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
 
@@ -4467,4 +4487,6 @@ html.route-home .lmain { max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fp-dash *, .fp-dash *::before, .fp-dash *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+  .fp-dash .is-skeleton .game-art::after { animation: none; }
 }
+.reduce-motion .fp-dash .is-skeleton .game-art::after, .reduce-motion .dsc-art--skeleton::after { animation: none; }

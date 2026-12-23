@@ -149,6 +149,26 @@ export function discoverBarHTML(cats = usedCategories(), { catalog = false, init
   <noscript><p class="dsc-count">Turn on JavaScript to filter and sort games.</p></noscript>`;
 }
 
+/* Time the loading skeleton cards stay before the real Discover cards take their place. */
+const DISCOVER_LOAD_MS = 650;
+const DISCOVER_SKELETON_COUNT = 8;
+
+/* Loading skeleton card: the same shape and classes as a real Discover card. Every
+   placeholder card reads exactly "Untitled Game" and "loading test". The shimmer runs on
+   the rounded image area only (see css/app-pages.css). */
+function discoverSkeletonCard() {
+  return `
+    <article class="dsc-card is-skeleton" aria-hidden="true">
+      <div class="dsc-art dsc-art--skeleton"></div>
+      <h3 class="dsc-name">Untitled Game</h3>
+      <p class="dsc-meta"><span>loading test</span></p>
+    </article>`;
+}
+
+function discoverSkeletonHTML() {
+  return `<div class="dsc-grid dsc-grid--loading">${Array.from({ length: DISCOVER_SKELETON_COUNT }).map(discoverSkeletonCard).join('')}</div>`;
+}
+
 /* One card in the mint-and-white Discover grid. It links to the game page and has a heart. */
 function discoverCard(game, state) {
   const genre = GENRE_MAP[game.genre] || { label: '', color: '#16b889' };
@@ -212,6 +232,7 @@ export function mountDiscover(root, ctx, opts = {}) {
   let focusFirst = false;
   let writingUrl = false;
   let lastFirst = '';
+  let loadTimer = null;
 
   searchEl.value = params.q;
   sortEl.value = params.sort;
@@ -265,7 +286,35 @@ export function mountDiscover(root, ctx, opts = {}) {
     return filterDiscover(GAMES, p);
   }
 
+  /* The Discover grid loads with skeleton cards first, then the real game cards. A filter,
+     sort or search word used during the short wait cancels it and draws the real cards. */
+  function cancelLoadTimer() {
+    if (loadTimer) { window.clearTimeout(loadTimer); loadTimer = null; }
+  }
+
+  function showLoadingCards() {
+    cancelLoadTimer();
+    syncControls();
+    syncUrl();
+    gridEl.setAttribute('aria-busy', 'true');
+    countEl.textContent = 'Loading games…';
+    gridEl.innerHTML = discoverSkeletonHTML();
+    loadTimer = window.setTimeout(() => {
+      loadTimer = null;
+      render({ animate: false });
+      runPendingOpen();
+    }, DISCOVER_LOAD_MS);
+  }
+
+  function runPendingOpen() {
+    if (!pending) return;
+    /* A home card "Play" once per new card: show that game on the page and start the demo launcher. */
+    const button = Array.from(gridEl.querySelectorAll('.dsc-fav')).find((el) => el.dataset.id === pending);
+    if (button) import('../actions.js').then((actions) => actions.handleAction('play-game', button, null)).catch(() => {});
+  }
+
   function render({ animate = true } = {}) {
+    cancelLoadTimer();
     const list = listFor();
     syncControls();
     syncUrl();
@@ -474,7 +523,12 @@ export function mountDiscover(root, ctx, opts = {}) {
   };
   window.addEventListener('hashchange', onHashChange);
 
-  render({ animate: false });
+  if (catalog) {
+    render({ animate: false });
+    runPendingOpen();
+  } else {
+    showLoadingCards();
+  }
 
   /* The header "Surprise me" button opens a random game from the catalog. */
   const surpriseBtn = root.querySelector('[data-surprise-current]');
@@ -492,15 +546,10 @@ export function mountDiscover(root, ctx, opts = {}) {
   }
   if (surpriseBtn) surpriseBtn.addEventListener('click', onSurpriseClick);
 
-  /* A home card "Play" once per new card: show that game on the page and start the demo launcher. */
-  if (pending) {
-    const button = Array.from(gridEl.querySelectorAll('.dsc-fav')).find((el) => el.dataset.id === pending);
-    if (button) import('../actions.js').then((actions) => actions.handleAction('play-game', button, null)).catch(() => {});
-  }
-
   return () => {
     if (stopSuggest) stopSuggest();
     window.clearTimeout(timer);
+    cancelLoadTimer();
     window.removeEventListener('hashchange', onHashChange);
     root.removeEventListener('click', onCopyLink);
     if (surpriseBtn) surpriseBtn.removeEventListener('click', onSurpriseClick);

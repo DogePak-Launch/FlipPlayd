@@ -181,6 +181,24 @@ function gameCard(item, type) {
     </article>`;
 }
 
+/* Loading skeleton card: the same shape and classes as a real replica card, so the row
+   keeps its height. Every placeholder card reads exactly "Untitled Game" and "loading test".
+   The shimmer runs on the rounded image area only (see css/app-pages.css). */
+const LOADING_TITLE = 'Untitled Game';
+const LOADING_DETAIL = 'loading test';
+
+function skeletonCard(item, type) {
+  const label = type === 'featured' ? 'Join Event' : type === 'battle' ? 'Join Match' : '';
+  const cardIcon = type === 'battle' ? 'flame' : item.icon;
+  return `
+    <article class="game-card ${type} is-skeleton" aria-hidden="true">
+      <span class="art-button"><span class="game-art"></span></span>
+      <div class="game-title-row">${icon(cardIcon)}<h3>${LOADING_TITLE}</h3></div>
+      <p class="game-detail">${LOADING_DETAIL}</p>
+      ${label ? `<span class="join-button">${label} <span aria-hidden="true">→</span></span>` : ''}
+    </article>`;
+}
+
 function favButton(game) {
   const fav = store.state.favorites.includes(game.id);
   return `<button class="nh-fav${fav ? ' is-active' : ''}" type="button" data-action="toggle-favorite" data-id="${esc(game.id)}" data-focus-key="nh-fav-${esc(game.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Remove' : 'Add'} ${esc(game.title)} ${fav ? 'from' : 'to'} favorites" title="${fav ? 'Remove from favorites' : 'Add to favorites'}">${icon(fav ? 'heart-fill' : 'heart')}</button>`;
@@ -257,6 +275,14 @@ export function homeView() {
   const unread = unreadNotifications(state);
   const favs = state.favorites || [];
 
+  /* Real cards for the three replica rows. home-behavior.js swaps them in after the
+     short loading skeleton, so a visitor sees the placeholder cards first. */
+  const realGrids = {
+    featured: FEATURED.map((it) => gameCard(it, 'featured')).join(''),
+    battle: BATTLES.map((it) => gameCard(it, 'battle')).join(''),
+    recommended: RECOMMENDED.map((it) => gameCard(it, 'recommended')).join(''),
+  };
+
   const shownFriendsHTML = friends.shown.map((f) => fpAvatar(f)).join('');
   const moreListHTML = friends.more.map((f) => `<li><span class="avatar" aria-hidden="true">${esc(f.initials)}</span><div><strong>${esc(f.name)}</strong><small>${esc(f.activity)}</small></div></li>`).join('');
   const onlineListHTML = friends.online.length
@@ -302,19 +328,21 @@ export function homeView() {
           </div>
         </section>
 
+        <span class="sr-only" role="status" data-fp-loading-status>Loading games…</span>
+
         <section id="events" class="content-section">
           ${sectionHeading('Featured Event Games', '#/events')}
-          <div class="game-grid featured-grid">${FEATURED.map((it) => gameCard(it, 'featured')).join('')}</div>
+          <div class="game-grid featured-grid" data-fp-grid="featured" aria-busy="true">${FEATURED.map((it) => skeletonCard(it, 'featured')).join('')}</div>
         </section>
 
         <section id="battles" class="content-section">
           ${sectionHeading('Popular PvP Battles', '#/popular')}
-          <div class="game-grid battle-grid">${BATTLES.map((it) => gameCard(it, 'battle')).join('')}</div>
+          <div class="game-grid battle-grid" data-fp-grid="battle" aria-busy="true">${BATTLES.map((it) => skeletonCard(it, 'battle')).join('')}</div>
         </section>
 
         <section id="recommended" class="content-section">
           ${sectionHeading('Recommended for You', '#/discover')}
-          <div class="game-grid recommended-grid">${RECOMMENDED.map((it) => gameCard(it, 'recommended')).join('')}</div>
+          <div class="game-grid recommended-grid" data-fp-grid="recommended" aria-busy="true">${RECOMMENDED.map((it) => skeletonCard(it, 'recommended')).join('')}</div>
         </section>
 
         <div class="no-results" data-fp-no-results hidden></div>
@@ -363,7 +391,7 @@ export function homeView() {
   return {
     title: 'Home', html,
     mount(root) {
-      const stopHome = initHome(root);
+      const stopHome = initHome(root, { realGrids });
       const stopDaily = mountDailyPick(root);
       return () => {
         if (stopHome) stopHome();

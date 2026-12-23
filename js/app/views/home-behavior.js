@@ -2,13 +2,18 @@
 // Search filters the three replica rows as you type and the X clears it. The
 // hamburger opens the sidebar drawer under 1100px. "+8" and the friends summary
 // open replica dialogs built from the templates in the view. Popular and Events
-// scroll to their sections.
+// scroll to their sections. The three game rows show skeleton cards first and swap
+// in the real cards after a short wait (about 0.65 s).
 
 import { icon } from '../ui.js';
 
-export function initHome(root) {
+/* Time the loading skeleton cards stay before the real game cards take their place. */
+const LOAD_MS = 650;
+
+export function initHome(root, options = {}) {
   const scope = root && root.matches && root.matches('[data-nh]') ? root : (root && root.querySelector ? root.querySelector('[data-nh]') : null);
   if (!scope) return null;
+  const realGrids = options && options.realGrids ? options.realGrids : null;
 
   const cleanups = [];
   const on = (el, type, fn, opts) => {
@@ -21,12 +26,19 @@ export function initHome(root) {
   /* ---------------- Search: filter cards as you type, X clears ---------------- */
   const input = scope.querySelector('[data-fp-search]');
   const clear = scope.querySelector('[data-fp-clear]');
-  const cards = Array.from(scope.querySelectorAll('.content-section .game-card'));
   const noResults = scope.querySelector('[data-fp-no-results]');
+  let cardsReady = false;
   const applyFilter = () => {
     if (!input) return;
     const raw = input.value.trim();
     const q = raw.toLowerCase();
+    if (clear) clear.hidden = !raw;
+    /* While the skeleton cards show, the real cards are not in the page yet. */
+    if (!cardsReady) {
+      if (noResults) noResults.hidden = true;
+      return;
+    }
+    const cards = Array.from(scope.querySelectorAll('.content-section .game-card[data-game-card]'));
     let shown = 0;
     cards.forEach((card) => {
       const hay = card.dataset.search || `${card.textContent || ''}`.toLowerCase();
@@ -34,7 +46,6 @@ export function initHome(root) {
       card.hidden = !match;
       if (match) shown += 1;
     });
-    if (clear) clear.hidden = !raw;
     if (noResults) {
       noResults.hidden = !(q && shown === 0);
       if (q && shown === 0) noResults.textContent = `No games match “${raw}”. Try another search.`;
@@ -53,6 +64,30 @@ export function initHome(root) {
       applyFilter();
       input.focus();
     });
+  }
+
+  /* ---------------- Game rows: skeleton cards first, then the real cards ---------------- */
+  const grids = Array.from(scope.querySelectorAll('[data-fp-grid]'));
+  const loadingStatus = scope.querySelector('[data-fp-loading-status]');
+  let loadTimer = null;
+  const finishLoading = () => {
+    loadTimer = null;
+    if (cardsReady) return;
+    grids.forEach((grid) => {
+      const key = grid.dataset.fpGrid;
+      const html = realGrids && typeof realGrids[key] === 'string' ? realGrids[key] : '';
+      if (html) grid.innerHTML = html;
+      grid.setAttribute('aria-busy', 'false');
+    });
+    cardsReady = true;
+    if (loadingStatus) loadingStatus.textContent = '';
+    /* A search word typed during loading is used on the real cards now. */
+    applyFilter();
+  };
+  if (grids.length && realGrids) {
+    loadTimer = window.setTimeout(finishLoading, LOAD_MS);
+  } else {
+    finishLoading();
   }
   applyFilter();
 
@@ -148,6 +183,7 @@ export function initHome(root) {
   });
 
   return () => {
+    if (loadTimer) { window.clearTimeout(loadTimer); loadTimer = null; }
     closeDialog();
     cleanups.forEach((fn) => { try { fn(); } catch (err) { /* ignore */ } });
     cleanups.length = 0;
