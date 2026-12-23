@@ -4207,3 +4207,17 @@ body {
   .launcher-hero > img { flex: none; width: 100%; max-width: none; }
   .launcher-grid { grid-template-columns: minmax(0, 1fr) !important; }
 }
+
+/* Home: content sits directly in the white centered column (old home header and side list removed). */
+.page--home.nh-page {
+  background: #ffffff !important;
+  border: 1px solid #e1ece7;
+  box-shadow: 0 10px 28px rgba(16, 38, 34, 0.06);
+  margin-top: 14px;
+  padding-top: 20px;
+}
+.notification-row { background: #f7fbf9 !important; border-color: #dfeae5 !important; }
+.notification-row:hover { background: #eef8f4 !important; border-color: #bfe0d3 !important; }
+.notification-row.is-unread { background: #f1f0ff !important; border-color: #d6d9ff !important; }
+.notification-row strong, .notification-row p { color: #18202c !important; }
+.notification-row small, .notification-row span { color: #5b6672; }

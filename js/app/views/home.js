@@ -3,9 +3,9 @@
 // topbar, side navigation, profile strip and three game rows. The games and art come
 // from that design; the profile, friends and counts are live demo data from the store.
 
-import { icon, esc, getUser, getPerson, fmtInt, compact, genreOf, myRatingBadge } from '../ui.js';
+import { icon, esc, getUser, compact, genreOf, myRatingBadge } from '../ui.js';
 import { GAMES, GAME_MAP } from '../data/games.js';
-import { INITIAL_FRIENDS, EVENTS } from '../data/social.js';
+import { EVENTS } from '../data/social.js';
 import { store, getRecent } from '../store.js';
 import { initHome } from './home-behavior.js';
 import { dailyPickHTML, mountDailyPick } from './daily-pick.js';
@@ -50,32 +50,6 @@ const GENRE_ART = {
   roleplay: ['featured-town', 'rec-fashion'], sports: ['pvp-defend', 'featured-racers'], party: ['pvp-parkour', 'featured-hangout'],
   horror: ['pvp-hide', 'pvp-defend'],
 };
-
-const SIDE_ITEMS = [
-  { label: 'Home', icon: 'home', href: '#/home', nav: 'home' },
-  { label: 'Discover', icon: 'search', href: '#/discover', nav: 'discover popular categories category collections collection' },
-  { label: 'Popular', icon: 'flame', href: '#/popular', nav: 'popular' },
-  { label: 'Categories', icon: 'grid', href: '#/categories', nav: 'categories category' },
-  { label: 'My Library', icon: 'bookmark', href: '#/library', nav: 'library' },
-  { label: 'Favorites', icon: 'heart', href: '#/favorites', nav: 'favorites', anchor: 'favorites' },
-  { label: 'Messages', icon: 'mail', href: '#/messages', nav: 'messages' },
-  { label: 'Combat Games', icon: 'gamepad', href: '#/discover', nav: '' },
-  { label: 'Groups', icon: 'users', href: '#/groups', nav: 'groups group' },
-  { label: 'Events', icon: 'calendar', href: '#/events', nav: 'events event' },
-  { label: 'Avatar & Character', icon: 'shirt', href: '#/avatar', nav: 'avatar' },
-  { label: 'Playtime Stats', icon: 'clock', href: '#/creator/analytics', nav: 'analytics' },
-];
-
-/* Top links that exist as app pages. "Community" opens the community page; the other
-   two are the nearest real pages so no link is a dead end. */
-const TOP_LINKS = [
-  { label: 'Home', href: '#/home' },
-  { label: 'Discover', href: '#/discover' },
-  { label: 'Games', href: '#/games' },
-  { label: 'Marketplace', href: '#/marketplace' },
-  { label: 'Community', href: '#/community' },
-  { label: 'Create', href: '#/creator' },
-];
 
 function matchGame(title) {
   const t = title.toLowerCase();
@@ -253,52 +227,13 @@ function avatar(person, cls = '') {
   return `<span class="nh-avatar ${cls}" style="${style}" aria-hidden="true">${img}</span>`;
 }
 
-function searchEmptyHTML() {
-  return `
-    <div class="nh-no-results" data-nh-empty hidden>
-      <strong>No games match “<span data-nh-query></span>”</strong>
-      <span>Try “obby”, “racing”, “roleplay” or browse all games.</span>
-    </div>`;
-}
-
 export function homeView() {
   const s = arguments[0] ? arguments[0].state : null;
   const me = getUser('me', s);
-  const onlineFriends = INITIAL_FRIENDS.map((id) => getPerson(id, s)).filter((p) => p && p.online);
-  const playingNow = GAMES.slice().sort((a, b) => b.players - a.players);
 
   const html = `
   <div class="page page--home nh-page" data-nh>
-    <div class="nh-head-row">
-      <div class="nh-title">
-        <button class="nh-menu-btn" type="button" data-action="nh-sidebar" aria-label="Open navigation" aria-expanded="false" aria-controls="nh-side">${icon('menu')}</button>
-        <span class="nh-title-brand"><span class="nh-title-icon"><img src="assets/icons/icon-192.png" alt="" width="30" height="30"></span><span>FlipPlayd</span></span>
-        <nav class="nh-top-links" aria-label="Home sections">
-          ${TOP_LINKS.map((l, i) => `<a class="nh-top-link${i === 0 ? ' is-current' : ''}" href="${l.href}">${esc(l.label)}</a>`).join('')}
-        </nav>
-      </div>
-      <label class="nh-search">
-        <input type="search" data-nh-search placeholder="Search games, people, or tags..." aria-label="Search the home games" autocomplete="off">
-        ${icon('search')}
-        <button class="nh-clear" type="button" data-nh-clear aria-label="Clear search" hidden>${icon('x')}</button>
-      </label>
-      <div class="nh-tools">
-        <a class="nh-bell" href="#/notifications" aria-label="Notifications">${icon('bell')}<i>3</i></a>
-        <a class="nh-players" href="#/popular" title="Demo figure: the sum of demo player counts on this site. Not live data.">${icon('users')}<span><strong>${fmtInt(playingNow.reduce((sum, g) => sum + (g.players || 0), 0))}</strong><small>PLAYING · DEMO</small></span></a>
-        <a class="nh-avatar-btn" href="#/profile/me" aria-label="Open profile">${avatar(me, 'nh-avatar--lg')}</a>
-      </div>
-    </div>
-
-    <div class="nh-body">
-      <aside class="nh-side" id="nh-side" aria-label="Home navigation">
-        <nav>
-          ${SIDE_ITEMS.map((it, i) => `<a class="nh-side-link${i === 0 ? ' is-current' : ''}" href="${it.href}" data-nh-side${it.anchor ? ` data-nh-anchor="${it.anchor}"` : ''}>${icon(it.icon)}<span>${esc(it.label)}</span></a>`).join('')}
-        </nav>
-        <div class="nh-slogan" aria-hidden="true"><span>PLAY</span><span>CONNECT</span><span>BELONG</span></div>
-      </aside>
-
-      <div class="nh-main">
-        <a class="nh-strip" href="#/profile/me" aria-label="Your profile and friends">
+    <a class="nh-strip" href="#/profile/me" aria-label="Your profile and friends">
           ${avatar(me, 'nh-avatar--xl')}
           <span class="nh-strip-copy">
             <span class="nh-strip-name"><strong>${esc(me ? me.name : 'You')}</strong><span>Builder · Explorer · Friend</span></span>
@@ -342,8 +277,6 @@ export function homeView() {
           </div>
         </section>
 
-        ${searchEmptyHTML()}
-
         <div class="nh-foot">
           <span>FlipPlayd · Play together. Create anything.</span>
           <span>
@@ -352,8 +285,6 @@ export function homeView() {
             <a class="nh-foot-link" href="#/favorites">All favorites</a>
           </span>
         </div>
-      </div>
-    </div>
   </div>`;
 
   return {

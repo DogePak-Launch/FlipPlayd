@@ -139,6 +139,7 @@ function shellHTML() {
         </nav>
         <div class="ltop-actions">
           <button class="ltop-icon" type="button" data-action="open-search" aria-label="Search FlipPlayd" title="Search FlipPlayd">${icon('search')}</button>
+          <a class="ltop-icon" href="#/notifications" aria-label="Notifications" title="Notifications">${icon('bell')}</a>
           <a class="ltop-coin" href="#/shop" aria-label="Flip Coins (demo). Open the Badge shop." title="Flip Coins (demo)">${icon('coin')}<span id="coin-balance">1,250</span></a>
           <a class="ltop-avatar" href="#/profile/me" aria-label="Open your profile" title="Your profile"><span id="topbar-avatar"></span></a>
         </div>
