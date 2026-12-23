@@ -211,7 +211,10 @@
     if (swRequested || !('serviceWorker' in navigator)) return;
     swRequested = true;
     // updateViaCache 'none': always look for a new sw.js on the network, never from the HTTP cache.
-    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function (error) {
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (registration) {
+      // Ask for a fresh sw.js now, on every load, so a new release shows on the next visit.
+      if (registration && registration.update) { try { registration.update(); } catch (e) { /* ignore */ } }
+    }).catch(function (error) {
       // Offline support is optional. The site keeps working when service workers are blocked.
       if (window.console && console.warn) {
         console.warn('FlipPlayd offline support is not available:', error && error.message ? error.message : error);
