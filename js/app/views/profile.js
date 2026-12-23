@@ -12,6 +12,7 @@ import { creatorCardHTML, verifiedMark, projectCardHTML } from '../components.js
 import { ratedSectionHTML } from './game-rating.js';
 import { reviewedSectionHTML } from './game-review.js';
 import { profileAchievementsHTML } from './profile-achievements.js';
+import { profileStatsHTML } from './profile-stats.js';
 
 function journeyAchievements(user, state, isMe) {
   if (isMe) {
@@ -201,6 +202,7 @@ export function profileView(ctx) {
         <div><span class="profile-stat-icon">${icon('trophy')}</span><strong>${earnedCount} achievements</strong><small>Player Journey badges</small></div>
       </div>
     </section>
+    ${isMe ? profileStatsHTML() : ''}
     ${isMe ? profileAchievementsHTML(state) : ''}
 
     <div data-tab-scope>

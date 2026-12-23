@@ -3699,3 +3699,47 @@ body.gd-open-foot .site-footer { display: none; }
   .nh-card--mostp .nh-fav { top: 6px; right: 6px; }
   .nh-card--mostp .mp-plays { margin: 3px 3px 0; }
 }
+
+/* ==========================================================================
+   FlipPlayd — "Your stats" card on your own profile.
+   Uses the same panel style as the Achievements card. Four small tiles in a row
+   on a wide screen and 2x2 on a phone. Each tile shows the number big and a
+   short label under it. Mint accent on the icon and the top edge.
+   ========================================================================== */
+.pst {
+  margin-bottom: 16px; display: flex; flex-direction: column; gap: 0;
+  border-color: rgba(22, 184, 137, 0.4);
+  background:
+    linear-gradient(180deg, rgba(22, 184, 137, 0.14), rgba(22, 184, 137, 0) 150px),
+    linear-gradient(180deg, rgba(16, 28, 64, 0.86), rgba(11, 18, 44, 0.92));
+}
+.pst-head { align-items: center; margin-bottom: 12px; }
+.pst-head h2 { gap: 0; }
+.pst-head h2 .icon { color: #2fd8a6; margin-right: 8px; }
+.pst-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.pst-tile {
+  position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px;
+  padding: 14px 10px 12px; border-radius: 16px; border: 1px solid rgba(22, 184, 137, 0.4);
+  background: linear-gradient(180deg, rgba(232, 248, 240, 0.12), rgba(22, 184, 137, 0.06));
+}
+.pst-icon {
+  width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: #16b889; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 6px 14px rgba(22, 184, 137, 0.3);
+}
+.pst-icon .icon { width: 17px; height: 17px; fill: none; }
+.pst-num {
+  font-family: 'Bricolage Grotesque', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.02em;
+  color: #ffffff; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+.pst-label { font-size: 0.78rem; font-weight: 700; line-height: 1.25; color: var(--soft, var(--muted)); overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .pst { margin-bottom: 14px; padding: 16px 12px 14px; }
+  .pst-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .pst-tile { padding: 12px 6px 11px; border-radius: 14px; gap: 3px; }
+  .pst-icon { width: 30px; height: 30px; }
+  .pst-icon .icon { width: 15px; height: 15px; }
+  .pst-num { font-size: 1.6rem; }
+  .pst-label { font-size: 0.74rem; }
+}
