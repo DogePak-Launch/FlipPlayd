@@ -11,6 +11,7 @@ import { initHome } from './home-behavior.js';
 import { dailyPickHTML, mountDailyPick } from './daily-pick.js';
 import { upNextSection } from './home-up-next.js';
 import { playStreakHTML } from './play-streak.js';
+import { mostPlayedSection } from './home-most-played.js';
 
 const ART = 'assets/images/home-ui/';
 
@@ -309,11 +310,13 @@ export function homeView() {
 
         ${dailyPickHTML()}
 
-        ${favoritesSection(s.favorites || [])}
-
         ${recentSection(getRecent())}
 
         ${upNextSection()}
+
+        ${mostPlayedSection()}
+
+        ${favoritesSection(s.favorites || [])}
 
         <section class="nh-section">
           ${heading('Featured Event Games', '#/events')}

@@ -23,6 +23,7 @@ export function initHome(root) {
   const dailySection = root.querySelector('[data-nh-daily]');
   const streakSection = root.querySelector('[data-play-streak]');
   const upNextRow = root.querySelector('[data-nh-upnext]');
+  const mostPlayedRow = root.querySelector('[data-nh-mostp]');
 
   const applyFilter = () => {
     const q = normalize(input ? input.value : '');
@@ -30,9 +31,11 @@ export function initHome(root) {
     sections.forEach((section) => {
       /* While a search is typed, the Game of the Day, Play streak, Favorites and Recently played rows step aside
          and the results show in the rows below. */
-      if ((section === dailySection || section === streakSection || section === favSection || section === recentSection) && q) { section.hidden = true; return; }
+      if ((section === dailySection || section === streakSection || section === favSection || section === recentSection || section === mostPlayedRow) && q) { section.hidden = true; return; }
       /* The Up next row is hidden while the queue is empty. */
       if (section === upNextRow && !section.querySelector('.nh-card')) { section.hidden = true; return; }
+      /* "Your most played" stays hidden until the player has play data. */
+      if (section === mostPlayedRow && !section.querySelector('.nh-card')) { section.hidden = true; return; }
       let any = false;
       section.querySelectorAll('.nh-card').forEach((card) => {
         const hay = normalize(card.textContent);
