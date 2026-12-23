@@ -21,15 +21,16 @@ export function initHome(root) {
   const favSection = root.querySelector('[data-nh-favorites]');
   const recentSection = root.querySelector('[data-nh-recent]');
   const dailySection = root.querySelector('[data-nh-daily]');
+  const streakSection = root.querySelector('[data-play-streak]');
   const upNextRow = root.querySelector('[data-nh-upnext]');
 
   const applyFilter = () => {
     const q = normalize(input ? input.value : '');
     let shown = 0;
     sections.forEach((section) => {
-      /* While a search is typed, the Game of the Day, Favorites and Recently played rows step aside
+      /* While a search is typed, the Game of the Day, Play streak, Favorites and Recently played rows step aside
          and the results show in the rows below. */
-      if ((section === dailySection || section === favSection || section === recentSection) && q) { section.hidden = true; return; }
+      if ((section === dailySection || section === streakSection || section === favSection || section === recentSection) && q) { section.hidden = true; return; }
       /* The Up next row is hidden while the queue is empty. */
       if (section === upNextRow && !section.querySelector('.nh-card')) { section.hidden = true; return; }
       let any = false;
@@ -51,6 +52,7 @@ export function initHome(root) {
      even if the other rows have no match and hide. */
   const restore = () => {
     if (dailySection) dailySection.hidden = false;
+    if (streakSection) streakSection.hidden = false;
     if (favSection) favSection.hidden = false;
   };
   const onInput = () => {

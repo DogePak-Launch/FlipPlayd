@@ -10,6 +10,7 @@ import { store, getRecent } from '../store.js';
 import { initHome } from './home-behavior.js';
 import { dailyPickHTML, mountDailyPick } from './daily-pick.js';
 import { upNextSection } from './home-up-next.js';
+import { playStreakHTML } from './play-streak.js';
 
 const ART = 'assets/images/home-ui/';
 
@@ -303,6 +304,8 @@ export function homeView() {
           </span>
           ${icon('chevron-right')}
         </a>
+
+        ${playStreakHTML()}
 
         ${dailyPickHTML()}
 

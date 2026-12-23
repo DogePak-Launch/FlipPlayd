@@ -3637,3 +3637,43 @@ body.gd-open-foot .site-footer { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .gd-later, .upn-x { transition-duration: 0.01ms !important; }
 }
+
+
+/* ==========================================================================
+   FlipPlayd — "Play streak" card on Home.
+   A compact white card with a mint accent, under the profile strip and above
+   the game rows. Big streak text, the best streak, and 7 dots for the last
+   7 days (mint = played, grey = no play), oldest to newest.
+   ========================================================================== */
+.ps {
+  padding: 14px 18px 14px; border: 1px solid var(--nh-line); border-radius: var(--nh-radius);
+  background: linear-gradient(180deg, #f3fbf7 0%, var(--nh-paper) 62%);
+  box-shadow: 0 1px 0 rgba(22, 184, 137, 0.06);
+}
+.ps-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.ps-head h2 { display: flex; align-items: center; gap: 7px; margin: 0; font-family: 'Bricolage Grotesque', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; color: var(--nh-ink); }
+.ps-head h2 > .icon { width: 19px; height: 19px; color: var(--nh-mint, #16b889); }
+.ps-best { display: inline-flex; align-items: center; padding: 4px 11px; border: 1px solid rgba(22, 184, 137, 0.35); border-radius: 999px; background: var(--nh-mint-soft, #e8f8f0); color: #0b7a5c; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+.ps-body { display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; }
+.ps-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ps-count { color: var(--nh-ink); font-family: 'Bricolage Grotesque', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 30px; font-weight: 800; line-height: 1.08; letter-spacing: -0.02em; }
+.ps-count.ps-count--empty { font-size: 24px; color: #0f8a66; }
+.ps-sub { color: var(--nh-muted); font-size: 12.5px; line-height: 1.4; }
+.ps-week { display: flex; align-items: flex-start; gap: 6px; margin: 0; padding: 0; list-style: none; flex: none; }
+.ps-day { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 34px; padding-bottom: 18px; }
+.ps-letter { color: var(--nh-muted); font-size: 11px; font-weight: 800; line-height: 1; }
+.ps-dot { display: block; width: 16px; height: 16px; border-radius: 50%; background: #d3dcd8; border: 1px solid #c3cfca; }
+.ps-day.is-played .ps-dot { background: var(--nh-mint, #16b889); border-color: #0f9c74; box-shadow: 0 4px 10px rgba(22, 184, 137, 0.35); }
+.ps-day.is-played .ps-letter { color: var(--nh-ink); }
+.ps-today { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); padding: 1px 7px; border-radius: 999px; background: var(--nh-mint-soft, #e8f8f0); color: #0b7a5c; font-size: 10.5px; font-weight: 800; line-height: 1.5; white-space: nowrap; }
+@media (max-width: 760px) {
+  .ps { padding: 13px 14px 12px; }
+  .ps-head { margin-bottom: 8px; }
+  .ps-head h2 { font-size: 17px; }
+  .ps-best { font-size: 11.5px; padding: 3px 9px; }
+  .ps-count { font-size: 25px; }
+  .ps-count.ps-count--empty { font-size: 21px; }
+  .ps-body { gap: 12px; }
+  .ps-week { width: 100%; justify-content: space-between; gap: 0; }
+  .ps-day { width: 32px; }
+}

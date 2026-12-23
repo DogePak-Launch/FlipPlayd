@@ -5,6 +5,7 @@ import {
 } from './data/social.js';
 import { ITEMS, INITIAL_AVATAR, INITIAL_OUTFITS } from './data/avatar.js';
 import { INITIAL_PROJECTS } from './data/creator.js';
+import { recordPlayDay } from './views/play-streak.js';
 
 const STORAGE_KEY = 'flipplayd:site:v1';
 const STATE_VERSION = 1;
@@ -35,6 +36,8 @@ export function addRecent(gameId) {
   /* Read the list again so two open tabs do not overwrite each other. */
   recent = [gameId, ...loadRecent().filter((id) => id !== gameId)].slice(0, RECENT_MAX);
   saveRecent();
+  /* Also mark today as a play day for the Play streak card on Home. */
+  recordPlayDay();
 }
 
 /* Clear the play history only. Favorites and other saved data stay. */
