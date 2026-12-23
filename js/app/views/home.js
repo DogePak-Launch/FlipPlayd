@@ -187,19 +187,25 @@ function gameCard(item, type) {
 }
 
 /* Loading skeleton card: the same shape and classes as a real replica card, so the row
-   keeps its height. Every placeholder card reads exactly "Untitled Game" and "loading test".
-   The shimmer runs on the rounded image area only (see css/app-pages.css). */
-const LOADING_TITLE = 'Untitled Game';
-const LOADING_DETAIL = 'loading test';
-
+   keeps its height. The image area holds a moving shimmer (see css/app-pages.css). The
+   title and detail come from the real game data, so no placeholder text shows. */
 function skeletonCard(item, type) {
+  const game = GAME_MAP[item.id];
+  if (!game) return '';
+  const genre = genreOf(game.genre);
+  const href = `#/game/${esc(game.id)}`;
+  const detail = type === 'featured'
+    ? game.tagline
+    : type === 'battle'
+      ? `PvP · ${compact(game.players)} Playing`
+      : `${compact(game.players)} Playing`;
   const label = type === 'featured' ? 'Join Event' : type === 'battle' ? 'Join Match' : '';
   const cardIcon = type === 'battle' ? 'flame' : item.icon;
   return `
     <article class="game-card ${type} is-skeleton" aria-hidden="true">
       <span class="art-button"><span class="game-art"></span></span>
-      <div class="game-title-row">${icon(cardIcon)}<h3>${LOADING_TITLE}</h3></div>
-      <p class="game-detail">${LOADING_DETAIL}</p>
+      <div class="game-title-row">${icon(cardIcon)}<h3><a href="${href}" tabindex="-1">${esc(game.title)}</a></h3></div>
+      <p class="game-detail">${esc(genre.label)} · ${esc(detail)}</p>
       ${label ? `<span class="join-button">${label} <span aria-hidden="true">→</span></span>` : ''}
     </article>`;
 }
@@ -288,8 +294,8 @@ export function homeView() {
     return `<div class="fp-row" data-home-row="${id}"${hiddenAttr(id)}${label ? ` data-row-label="${esc(label.label)}"` : ''}>${html}</div>`;
   };
 
-  /* Real cards for the three replica rows. home-behavior.js swaps them in after the
-     short loading skeleton, so a visitor sees the placeholder cards first. */
+  /* Real cards for the three replica rows. home-behavior.js swaps them in at once
+     when the rows first draw, so the rows use the real game data. */
   const realGrids = {
     featured: FEATURED.map((it) => gameCard(it, 'featured')).join(''),
     battle: BATTLES.map((it) => gameCard(it, 'battle')).join(''),

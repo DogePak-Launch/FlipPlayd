@@ -630,9 +630,9 @@ body.menu-open .site-header {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(200, 255, 77, 0.95);
-  color: var(--ink);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  background: #2563eb;
+  color: #fff;
+  box-shadow: 0 20px 50px rgba(37, 99, 235, 0.5);
   opacity: 0;
   visibility: hidden;
   transform: translate(-50%, -50%) scale(0.8);
@@ -640,7 +640,7 @@ body.menu-open .site-header {
 }
 .hero-bigplay .icon { width: 30px; height: 30px; margin-left: 4px; }
 .hero-frame.is-paused .hero-bigplay { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); }
-.hero-bigplay:hover { background: #fff; transform: translate(-50%, -50%) scale(1.06); }
+.hero-bigplay:hover { background: #1d4ed8; transform: translate(-50%, -50%) scale(1.06); }
 
 .hero-controls {
   position: absolute;
@@ -916,8 +916,8 @@ body.menu-open .site-header {
   margin-top: 2px;
   padding: 10px 15px 10px 12px;
   border-radius: 999px;
-  background: var(--lime);
-  color: var(--ink);
+  background: #2563eb;
+  color: #fff;
   font-size: 0.82rem;
   font-weight: 800;
   line-height: 1;
@@ -925,9 +925,9 @@ body.menu-open .site-header {
 }
 .game-play-btn .icon { width: 13px; height: 13px; }
 .game-play-btn:hover {
-  background: #fff;
+  background: #1d4ed8;
   transform: translateY(-2px) scale(1.03);
-  box-shadow: 0 8px 22px rgba(200, 255, 77, 0.25);
+  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.4);
 }
 .game-play-btn:active { transform: scale(0.97); }
 .section-note { margin: 26px 0 0; text-align: center; color: var(--text-muted); font-size: 0.8rem; line-height: 1.6; }

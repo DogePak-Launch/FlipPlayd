@@ -168,25 +168,26 @@ export function discoverBarHTML(cats = usedCategories(), { catalog = false, init
   <noscript><p class="dsc-count">Turn on JavaScript to filter and sort games.</p></noscript>`;
 }
 
-/* Time the loading skeleton cards stay before the real Discover cards take their place. */
-const DISCOVER_LOAD_MS = 650;
-const DISCOVER_SKELETON_COUNT = 8;
-
-/* Loading skeleton card: the same shape and classes as a real Discover card. Every
-   placeholder card reads exactly "Untitled Game" and "loading test". The shimmer runs on
-   the rounded image area only (see css/app-pages.css). */
-function discoverSkeletonCard() {
+/* Loading skeleton card: the same shape and classes as a real Discover card. The image
+   area holds a moving shimmer (see css/app-pages.css). The name and meta come from the
+   real game data of the list that is about to show, so no placeholder text shows. */
+function discoverSkeletonCard(game) {
+  const genre = GENRE_MAP[game.genre] || { label: '' };
+  const href = `#/game/${esc(game.id)}`;
   return `
     <article class="dsc-card is-skeleton" aria-hidden="true">
       <div class="dsc-art dsc-art--skeleton"></div>
-      <h3 class="dsc-name">Untitled Game</h3>
-      <p class="dsc-meta"><span>loading test</span></p>
+      <h3 class="dsc-name"><a href="${href}" tabindex="-1">${esc(game.title)}</a></h3>
+      <p class="dsc-meta"><span>${esc(genre.label)}</span><span class="dsc-meta-dot" aria-hidden="true"></span><span>${compact(game.players)} playing</span></p>
     </article>`;
 }
 
-function discoverSkeletonHTML() {
-  return `<div class="dsc-grid dsc-grid--loading">${Array.from({ length: DISCOVER_SKELETON_COUNT }).map(discoverSkeletonCard).join('')}</div>`;
+function discoverSkeletonHTML(list) {
+  return `<div class="dsc-grid dsc-grid--loading">${list.map((game) => discoverSkeletonCard(game)).join('')}</div>`;
 }
+
+/* Short hold for the skeleton state, so the moving shimmer is seen before the full cards. */
+const DISCOVER_LOAD_MS = 450;
 
 /* One card in the mint-and-white Discover grid. It links to the game page and has a heart. */
 export function discoverCard(game, state) {
@@ -306,8 +307,9 @@ export function mountDiscover(root, ctx, opts = {}) {
     return filterDiscover(GAMES, p);
   }
 
-  /* The Discover grid loads with skeleton cards first, then the real game cards. A filter,
-     sort or search word used during the short wait cancels it and draws the real cards. */
+  /* The Discover grid shows a short moving skeleton state with the real game data, then
+     the full cards settle in. A filter, sort or search word cancels it and draws the
+     real cards at once. */
   function cancelLoadTimer() {
     if (loadTimer) { window.clearTimeout(loadTimer); loadTimer = null; }
   }
@@ -318,7 +320,8 @@ export function mountDiscover(root, ctx, opts = {}) {
     syncUrl();
     gridEl.setAttribute('aria-busy', 'true');
     countEl.textContent = 'Loading games…';
-    gridEl.innerHTML = discoverSkeletonHTML();
+    gridEl.innerHTML = discoverSkeletonHTML(listFor());
+    gridEl.classList.remove('is-refreshing');
     loadTimer = window.setTimeout(() => {
       loadTimer = null;
       render({ animate: false });

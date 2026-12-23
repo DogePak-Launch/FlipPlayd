@@ -2,13 +2,13 @@
 // Search filters the three replica rows as you type and the X clears it. The
 // hamburger opens the sidebar drawer under 1100px. "+8" and the friends summary
 // open replica dialogs built from the templates in the view. Popular and Events
-// scroll to their sections. The three game rows show skeleton cards first and swap
-// in the real cards after a short wait (about 0.65 s).
+// scroll to their sections. The three game rows use the real game data at once; a short
+// skeleton shimmer runs first, then the full cards take their place.
 
 import { icon } from '../ui.js';
 
-/* Time the loading skeleton cards stay before the real game cards take their place. */
-const LOAD_MS = 650;
+/* Short hold for the skeleton state, so the moving shimmer is seen before the full cards. */
+const LOAD_MS = 450;
 
 export function initHome(root, options = {}) {
   const scope = root && root.matches && root.matches('[data-nh]') ? root : (root && root.querySelector ? root.querySelector('[data-nh]') : null);
@@ -66,7 +66,7 @@ export function initHome(root, options = {}) {
     });
   }
 
-  /* ---------------- Game rows: skeleton cards first, then the real cards ---------------- */
+  /* ---------------- Game rows: real game data, with a short skeleton state first ---------------- */
   const grids = Array.from(scope.querySelectorAll('[data-fp-grid]'));
   const loadingStatus = scope.querySelector('[data-fp-loading-status]');
   let loadTimer = null;
