@@ -1,14 +1,11 @@
 // FlipPlayd — application shell, routing, chrome, delegated interactions.
 
 import { mountSprite, icon, logoMark } from './icons.js';
-import {
-  store, unreadNotifications, unreadMessages, incomingRequests, applyThemeFlags,
-} from './store.js';
+import { store, applyThemeFlags } from './store.js';
 import { initRouter, navigate } from './router.js';
 import { closeModal, openSearchModal, openLauncherModal } from './modals.js';
 import { handleAction, setGamePageModule, setFavoritesCard } from './actions.js';
 import { avatarHTML, getPerson, esc, fmtInt } from './ui.js';
-import { suggestionsFor } from './search.js';
 import { toast } from './toast.js';
 
 import { homeView, favoriteCard } from './views/home.js';
@@ -111,142 +108,45 @@ const routes = [
   { path: '/help', name: 'help', view: helpView, title: 'Help' },
 ];
 
-/* Open games route uses the catalog; keep the canonical nav group lists. */
-const SIDEBAR_SECTIONS = [
-  {
-    label: 'Play',
-    links: [
-      { key: 'home', label: 'Home', icon: 'home', href: '#/home', nav: ['home'] },
-      { key: 'discover', label: 'Discover', icon: 'compass', href: '#/discover', nav: ['discover'] },
-      { key: 'popular', label: 'Popular', icon: 'flame', href: '#/popular', nav: ['popular'] },
-      { key: 'categories', label: 'Categories', icon: 'grid', href: '#/categories', nav: ['categories', 'category'] },
-      { key: 'collections', label: 'Collections', icon: 'layers', href: '#/collections', nav: ['collections', 'collection'] },
-      { key: 'continue', label: 'Continue Playing', icon: 'play', href: '#/continue', nav: ['continue'], badge: 'continue' },
-      { key: 'library', label: 'My Library', icon: 'library', href: '#/library', nav: ['library'] },
-      { key: 'favorites', label: 'Favorites', icon: 'heart', href: '#/favorites', nav: ['favorites'], badge: 'favorites' },
-    ],
-  },
-  {
-    label: 'Player',
-    links: [
-      { key: 'avatar', label: 'Avatar', icon: 'user', href: '#/avatar', nav: ['avatar'] },
-      { key: 'inventory', label: 'Inventory', icon: 'backpack', href: '#/inventory', nav: ['inventory'] },
-      { key: 'friends', label: 'Friends', icon: 'users', href: '#/friends', nav: ['friends'], badge: 'requests' },
-      { key: 'parties', label: 'Parties', icon: 'gamepad', href: '#/parties', nav: ['parties'] },
-      { key: 'groups', label: 'Groups', icon: 'message', href: '#/groups', nav: ['groups', 'group'] },
-      { key: 'events', label: 'Events', icon: 'calendar', href: '#/events', nav: ['events', 'event'] },
-    ],
-  },
-  {
-    label: 'Create',
-    links: [
-      { key: 'creator', label: 'Creator Dashboard', icon: 'chart', href: '#/creator', nav: ['creator', 'creator-projects', 'analytics', 'challenges'] },
-      { key: 'studio', label: 'FlipPlayd Studio', icon: 'wand', href: '#/studio', nav: ['studio'] },
-      { key: 'settings', label: 'Settings', icon: 'sliders', href: '#/settings', nav: ['settings'] },
-    ],
-  },
-];
-
-const TOP_NAV = [
-  { key: 'home', label: 'Home', href: '#/home', nav: ['home'] },
-  { key: 'discover', label: 'Discover', href: '#/discover', nav: ['discover', 'popular', 'categories', 'category', 'collections', 'collection'] },
-  { key: 'games', label: 'Games', href: '#/games', nav: ['games', 'game', 'search'] },
-  { key: 'marketplace', label: 'Marketplace', href: '#/marketplace', nav: ['marketplace'] },
-  { key: 'community', label: 'Community', href: '#/community', nav: ['community', 'friends', 'parties', 'groups', 'group', 'events', 'event', 'profile', 'creator-profile', 'messages', 'notifications'] },
-  { key: 'creator', label: 'Create', href: '#/creator', nav: ['creator', 'creator-projects', 'analytics', 'challenges', 'studio'] },
-];
-
-const MOBILE_NAV = [
+/* The light top bar: the site name and the main links. No side menu. */
+const TOP_LINKS = [
   { key: 'home', label: 'Home', icon: 'home', href: '#/home', nav: ['home'] },
-  { key: 'discover', label: 'Discover', icon: 'compass', href: '#/discover', nav: ['discover', 'popular', 'categories', 'category', 'collections', 'collection'] },
-  { key: 'games', label: 'Games', icon: 'gamepad', href: '#/games', nav: ['games', 'game'] },
-  { key: 'community', label: 'Community', icon: 'users', href: '#/community', nav: ['community', 'friends', 'parties', 'groups', 'group', 'events', 'event', 'profile', 'creator-profile', 'messages', 'notifications'] },
-  { key: 'creator', label: 'Create', icon: 'wand', href: '#/creator', nav: ['creator', 'creator-projects', 'analytics', 'challenges', 'studio'] },
+  { key: 'discover', label: 'Discover', icon: 'compass', href: '#/discover', nav: ['discover', 'popular', 'categories', 'category', 'games', 'game', 'search'] },
+  { key: 'collections', label: 'Collections', icon: 'layers', href: '#/collections', nav: ['collections', 'collection'] },
+  { key: 'profile', label: 'Profile', icon: 'user', href: '#/profile/me', nav: ['profile', 'creator-profile'] },
+  { key: 'shop', label: 'Shop', icon: 'gift', href: '#/shop', nav: ['shop'] },
+  { key: 'help', label: 'Help', icon: 'info', href: '#/help', nav: ['help'] },
 ];
+
+function topLinkHTML(link) {
+  return `<a class="ltop-link" href="${link.href}" data-nav="${link.nav.join(' ')}">${icon(link.icon)}<span>${esc(link.label)}</span></a>`;
+}
 
 /* ------------------------------------------------------------------ Shell markup */
 
-function sideLinkHTML(link) {
-  return `<a class="side-link" href="${link.href}" data-nav="${link.nav.join(' ')}" title="${esc(link.label)}">${icon(link.icon)}<span class="side-label">${esc(link.label)}</span>${link.badge ? `<span class="side-badge" data-side-badge="${link.badge}" hidden></span>` : ''}</a>`;
-}
-
+/* One centered light column: a simple top bar, the page, then the footer. */
 function shellHTML() {
   return `
   <div class="app-shell" id="shell">
-    <header class="topbar" id="topbar">
-      <div class="topbar-inner">
-        <button class="icon-btn sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-controls="sidebar" aria-expanded="true" title="Toggle navigation">${icon('panel-left')}</button>
-        <a class="brand" href="#/home" aria-label="FlipPlayd home">
+    <header class="ltop" id="ltop">
+      <div class="ltop-inner">
+        <a class="ltop-brand" href="#/home" aria-label="FlipPlayd home">
           ${logoMark('brand-mark')}
           <span class="brand-word">Flip<span>Playd</span></span>
         </a>
-        <nav class="topnav" aria-label="Primary navigation">
-          ${TOP_NAV.map((n) => `<a class="topnav-link" href="${n.href}" data-nav="${n.nav.join(' ')}">${esc(n.label)}</a>`).join('')}
+        <nav class="ltop-nav" id="ltop-nav" aria-label="Main navigation">
+          ${TOP_LINKS.map(topLinkHTML).join('')}
         </nav>
-        <div class="topsearch" id="topsearch" role="search">
-          <form class="topsearch-form" id="topsearch-form" novalidate>
-            <span class="topsearch-icon">${icon('search')}</span>
-            <input class="topsearch-input" id="topsearch-input" type="search" name="q" placeholder="Search games, creators, collections…" aria-label="Search FlipPlayd" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="topsearch-panel" aria-autocomplete="list">
-            <kbd class="topsearch-kbd" title="Press / to search" aria-hidden="true">/</kbd>
-          </form>
-          <div class="topsearch-panel" id="topsearch-panel" role="listbox" aria-label="Search suggestions" hidden></div>
-        </div>
-        <div class="topbar-actions">
-          <button class="icon-btn topbar-search-btn" type="button" data-action="open-search" aria-label="Search FlipPlayd" title="Search FlipPlayd">${icon('search')}</button>
-          <a class="icon-btn topbar-icon" href="#/notifications" aria-label="Notifications" title="Notifications">${icon('bell')}<span class="count-badge" id="badge-notifications" hidden></span></a>
-          <a class="icon-btn topbar-icon" href="#/messages" aria-label="Messages" title="Messages">${icon('message')}<span class="count-badge" id="badge-messages" hidden></span></a>
-          <button class="coin-pill" type="button" data-action="open-coins" aria-label="Flip Coins balance (demo). Open wallet." title="Flip Coins (demo)">${icon('coin')}<span class="coin-value" id="coin-balance">1,250</span></button>
-          <div class="profile-menu-wrap" id="profile-menu-wrap">
-            <button class="avatar-btn" type="button" id="profile-menu-btn" aria-haspopup="true" aria-expanded="false" aria-controls="profile-menu" aria-label="Open profile menu"><span id="topbar-avatar"></span></button>
-            <div class="profile-menu" id="profile-menu" role="menu" aria-label="Profile menu" hidden>
-              <div class="profile-menu-head" id="profile-menu-identity"></div>
-              <div class="profile-menu-sep" role="separator"></div>
-              <a class="profile-menu-item" role="menuitem" href="#/profile/me">${icon('user')} View profile</a>
-              <a class="profile-menu-item" role="menuitem" href="#/creators/me">${icon('sparkles')} Creator profile</a>
-              <a class="profile-menu-item" role="menuitem" href="#/creator">${icon('chart')} Creator dashboard</a>
-              <a class="profile-menu-item" role="menuitem" href="#/avatar">${icon('shirt')} Avatar editor</a>
-              <a class="profile-menu-item" role="menuitem" href="#/inventory">${icon('backpack')} Inventory</a>
-              <a class="profile-menu-item" role="menuitem" href="#/settings">${icon('sliders')} Settings</a>
-              <div class="profile-menu-sep" role="separator"></div>
-              <button class="profile-menu-item" role="menuitem" type="button" data-action="open-info" data-topic="data">${icon('info')} What works today</button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="demo-strip" role="note">
-        <div class="demo-strip-inner">
-          ${icon('info')}
-          <p><strong>Demo preview:</strong> all games, player counts, social posts, chats, events and analytics on this site are sample data saved in your browser. No live servers, accounts or payments are connected.</p>
-          <button class="link-btn demo-strip-link" type="button" data-action="open-info" data-topic="data">What works today ${icon('arrow-right')}</button>
+        <div class="ltop-actions">
+          <button class="ltop-icon" type="button" data-action="open-search" aria-label="Search FlipPlayd" title="Search FlipPlayd">${icon('search')}</button>
+          <a class="ltop-coin" href="#/shop" aria-label="Flip Coins (demo). Open the Badge shop." title="Flip Coins (demo)">${icon('coin')}<span id="coin-balance">1,250</span></a>
+          <a class="ltop-avatar" href="#/profile/me" aria-label="Open your profile" title="Your profile"><span id="topbar-avatar"></span></a>
         </div>
       </div>
     </header>
 
-    <div class="app-body">
-      <div class="sidebar-scrim" id="sidebar-scrim" hidden></div>
-      <aside class="sidebar" id="sidebar" aria-label="Site sections">
-        <div class="sidebar-mobile-head">
-          <span class="sidebar-mobile-brand">${logoMark('brand-mark')} <span class="brand-word">Flip<span>Playd</span></span></span>
-          <button class="icon-btn" id="sidebar-mobile-close" type="button" aria-label="Close navigation">${icon('close')}</button>
-        </div>
-        <nav class="side-nav" aria-label="Sidebar navigation">
-          ${SIDEBAR_SECTIONS.map((section) => `
-          <div class="side-group">
-            <p class="side-group-label">${esc(section.label)}</p>
-            ${section.links.map(sideLinkHTML).join('')}
-          </div>`).join('')}
-        </nav>
-        <div class="sidebar-promo">
-          <span class="sidebar-promo-icon">${icon('wand')}</span>
-          <strong>FlipPlayd Studio</strong>
-          <p>Templates, tutorials and drafts are ready now. The 3D editor engine is in development.</p>
-          <a class="btn btn-primary btn-sm btn-wide" href="#/studio">Explore Studio ${icon('arrow-right')}</a>
-        </div>
-        <button class="sidebar-collapse" id="sidebar-collapse-btn" type="button" aria-label="Collapse sidebar" aria-controls="sidebar" aria-expanded="true" title="Collapse sidebar">${icon('panel-left')}<span class="side-label">Collapse sidebar</span></button>
-      </aside>
-
-      <main class="main" id="main" tabindex="-1">
-        <div id="view" class="view-outlet" aria-live="off"></div>
+    <main class="lmain" id="main" tabindex="-1">
+      <div id="view" class="view-outlet" aria-live="off"></div>
         <footer class="site-footer">
           <div class="footer-grid">
             <div class="footer-brand">
@@ -301,13 +201,8 @@ function shellHTML() {
             <span class="footer-demo">${icon('info')} Official front-end preview · demonstration data only</span>
             <a href="#/home" class="footer-top-link">Back to top ${icon('arrow-up')}</a>
           </div>
-        </footer>
-      </main>
-    </div>
-
-    <nav class="mobile-nav" aria-label="Mobile navigation">
-      ${MOBILE_NAV.map((n) => `<a class="mobile-nav-link" href="${n.href}" data-nav="${n.nav.join(' ')}">${icon(n.icon)}<span>${esc(n.label)}</span></a>`).join('')}
-    </nav>
+      </footer>
+    </main>
   </div>`;
 }
 
@@ -320,43 +215,10 @@ function boot() {
   setFavoritesCard(favoriteCard);
   app.innerHTML = shellHTML();
 
-  const shell = document.getElementById('shell');
   const outlet = document.getElementById('view');
-  const sidebarToggle = document.getElementById('sidebar-toggle');
-  const sidebarCollapse = document.getElementById('sidebar-collapse-btn');
-  const sidebarScrim = document.getElementById('sidebar-scrim');
-  const sidebarMobileClose = document.getElementById('sidebar-mobile-close');
-  const profileWrap = document.getElementById('profile-menu-wrap');
-  const profileBtn = document.getElementById('profile-menu-btn');
-  const profileMenu = document.getElementById('profile-menu');
-  const topsearch = document.getElementById('topsearch');
-  const topsearchForm = document.getElementById('topsearch-form');
-  const topsearchInput = document.getElementById('topsearch-input');
-  const topsearchPanel = document.getElementById('topsearch-panel');
-
-  const mqMobile = window.matchMedia('(max-width: 1023px)');
-  const isMobile = () => mqMobile.matches;
   const prefersReduced = () => document.documentElement.classList.contains('reduce-motion') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------------- Chrome (header badges, avatar, sidebar state) */
-  function setBadge(id, count, max = 99) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    if (count > 0) {
-      el.textContent = count > max ? `${max}+` : String(count);
-      el.hidden = false;
-    } else {
-      el.textContent = '';
-      el.hidden = true;
-    }
-  }
-  function setSideBadge(key, count) {
-    document.querySelectorAll(`[data-side-badge="${key}"]`).forEach((el) => {
-      if (count > 0) { el.textContent = count > 99 ? '99+' : String(count); el.hidden = false; }
-      else { el.textContent = ''; el.hidden = true; }
-    });
-  }
-
+  /* ---------------- Chrome (theme flags, coin count, avatar) */
   function updateChrome(state) {
     applyThemeFlags(state);
     const me = getPerson('me', state);
@@ -364,33 +226,6 @@ function boot() {
     if (coin) coin.textContent = fmtInt(state.coins);
     const avatarSlot = document.getElementById('topbar-avatar');
     if (avatarSlot) avatarSlot.innerHTML = avatarHTML(me, 'sm');
-    const identity = document.getElementById('profile-menu-identity');
-    if (identity) {
-      identity.innerHTML = `${avatarHTML(me, 'md')}<span><strong>${esc(state.user.displayName)}</strong><small>@${esc(state.user.handle)} · ${esc(state.user.ageBand)}</small></span>`;
-    }
-    setBadge('badge-notifications', unreadNotifications(state));
-    setBadge('badge-messages', unreadMessages(state));
-    setSideBadge('continue', state.library.length);
-    setSideBadge('library', state.library.length);
-    setSideBadge('favorites', state.favorites.length);
-    setSideBadge('requests', incomingRequests(state).length);
-
-    shell.classList.toggle('sidebar-collapsed', Boolean(state.sidebarCollapsed));
-    const mobileOpen = shell.classList.contains('sidebar-open');
-    if (isMobile()) {
-      sidebarToggle.setAttribute('aria-expanded', String(mobileOpen));
-      sidebarToggle.setAttribute('aria-label', mobileOpen ? 'Close navigation' : 'Open navigation');
-    } else {
-      sidebarToggle.setAttribute('aria-expanded', String(!state.sidebarCollapsed));
-      sidebarToggle.setAttribute('aria-label', state.sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar');
-    }
-    if (sidebarCollapse) {
-      sidebarCollapse.setAttribute('aria-expanded', String(!state.sidebarCollapsed));
-      sidebarCollapse.setAttribute('aria-label', state.sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar');
-      sidebarCollapse.title = state.sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar';
-      const label = sidebarCollapse.querySelector('.side-label');
-      if (label) label.textContent = state.sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar';
-    }
   }
 
   function updateNavActive(current) {
@@ -402,130 +237,6 @@ function boot() {
       if (on) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
     });
   }
-
-  /* ---------------- Mobile sidebar */
-  function setMobileSidebar(open) {
-    const next = Boolean(open) && isMobile();
-    shell.classList.toggle('sidebar-open', next);
-    document.body.classList.toggle('sidebar-locked', next);
-    if (sidebarScrim) sidebarScrim.hidden = !next;
-    if (isMobile()) sidebarToggle.setAttribute('aria-expanded', String(next));
-  }
-  function closeMobileSidebar() {
-    if (shell.classList.contains('sidebar-open')) setMobileSidebar(false);
-  }
-
-  const toggleSidebar = () => {
-    if (isMobile()) setMobileSidebar(!shell.classList.contains('sidebar-open'));
-    else store.update((s) => { s.sidebarCollapsed = !s.sidebarCollapsed; });
-  };
-  sidebarToggle.addEventListener('click', toggleSidebar);
-  if (sidebarCollapse) sidebarCollapse.addEventListener('click', () => store.update((s) => { s.sidebarCollapsed = !s.sidebarCollapsed; }));
-  if (sidebarScrim) sidebarScrim.addEventListener('click', closeMobileSidebar);
-  if (sidebarMobileClose) sidebarMobileClose.addEventListener('click', closeMobileSidebar);
-
-  /* ---------------- Profile dropdown */
-  function setProfileMenu(open, focusFirst = false) {
-    if (!profileMenu || !profileBtn) return;
-    profileMenu.hidden = !open;
-    profileBtn.setAttribute('aria-expanded', String(open));
-    if (open && focusFirst) {
-      const first = profileMenu.querySelector('a, button');
-      if (first) first.focus();
-    }
-  }
-  if (profileBtn) {
-    profileBtn.addEventListener('click', (event) => {
-      event.stopPropagation();
-      setProfileMenu(profileMenu.hidden);
-    });
-  }
-  document.addEventListener('click', (event) => {
-    if (profileMenu && !profileMenu.hidden && !profileWrap.contains(event.target)) setProfileMenu(false);
-  });
-  if (profileMenu) {
-    profileMenu.addEventListener('click', (event) => {
-      if (event.target.closest('a, button')) setProfileMenu(false);
-    });
-  }
-
-  /* ---------------- Top search with live suggestions */
-  let sugIndex = -1;
-  function hideSuggestions() {
-    if (!topsearchPanel) return;
-    topsearchPanel.hidden = true;
-    topsearchPanel.innerHTML = '';
-    topsearchInput.setAttribute('aria-expanded', 'false');
-    topsearchInput.removeAttribute('aria-activedescendant');
-    sugIndex = -1;
-  }
-  function suggestionRowHTML(s, i) {
-    let art = '';
-    if (s.type === 'game' && s.image) art = `<img src="${esc(s.image)}" alt="" loading="lazy">`;
-    else if (s.type === 'collection') art = `<span class="sug-icon">${icon('layers')}</span>`;
-    else if (s.type === 'creator') art = `<span class="sug-icon sug-icon--creator">${icon('sparkles')}</span>`;
-    else art = `<span class="sug-icon">${icon('user')}</span>`;
-    return `<a class="topsearch-item" role="option" id="topsearch-opt-${i}" href="${esc(s.href)}" data-sug-index="${i}" aria-selected="false"><span class="sug-art">${art}</span><span class="sug-copy"><strong>${esc(s.title)}</strong><small>${esc(s.sub || '')}</small></span>${icon('arrow-up-right')}</a>`;
-  }
-  function renderSuggestions() {
-    if (!topsearchPanel || !topsearchInput) return;
-    const q = topsearchInput.value.trim();
-    if (!q) { hideSuggestions(); return; }
-    const items = suggestionsFor(q, store.state, 6);
-    sugIndex = -1;
-    topsearchPanel.innerHTML = `
-      ${items.length
-    ? `<p class="topsearch-label">Suggestions</p>${items.map(suggestionRowHTML).join('')}`
-    : `<p class="topsearch-empty">${icon('search')} No quick matches for “${esc(q)}”. Search everything to see all results.</p>`}
-      <a class="topsearch-all" role="option" id="topsearch-opt-${items.length}" href="#/search?q=${encodeURIComponent(q)}" data-sug-index="${items.length}" aria-selected="false">${icon('search')}<span>Search for <strong>“${esc(q)}”</strong> in all games</span>${icon('arrow-right')}</a>`;
-    topsearchPanel.hidden = false;
-    topsearchInput.setAttribute('aria-expanded', 'true');
-  }
-  function moveSuggestion(delta) {
-    if (!topsearchPanel || topsearchPanel.hidden) return;
-    const opts = Array.from(topsearchPanel.querySelectorAll('[data-sug-index]'));
-    if (!opts.length) return;
-    sugIndex = (sugIndex + delta + opts.length) % opts.length;
-    opts.forEach((el, i) => {
-      const on = i === sugIndex;
-      el.classList.toggle('is-active', on);
-      el.setAttribute('aria-selected', String(on));
-    });
-    const active = opts[sugIndex];
-    if (active) {
-      topsearchInput.setAttribute('aria-activedescendant', active.id);
-      active.scrollIntoView({ block: 'nearest' });
-    }
-  }
-  if (topsearchInput) {
-    topsearchInput.addEventListener('input', renderSuggestions);
-    topsearchInput.addEventListener('focus', () => { if (topsearchInput.value.trim()) renderSuggestions(); });
-    topsearchInput.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowDown') { event.preventDefault(); if (topsearchPanel.hidden) renderSuggestions(); moveSuggestion(1); }
-      else if (event.key === 'ArrowUp') { event.preventDefault(); moveSuggestion(-1); }
-      else if (event.key === 'Escape') {
-        if (!topsearchPanel.hidden) { event.stopPropagation(); hideSuggestions(); }
-        else topsearchInput.blur();
-      } else if (event.key === 'Enter') {
-        const active = topsearchPanel && !topsearchPanel.hidden ? topsearchPanel.querySelector('.topsearch-item.is-active, .topsearch-all.is-active') : null;
-        if (active) { event.preventDefault(); active.click(); }
-      }
-    });
-    topsearchInput.addEventListener('blur', () => { window.setTimeout(() => { if (!topsearch || !topsearch.contains(document.activeElement)) hideSuggestions(); }, 120); });
-  }
-  if (topsearchForm) {
-    topsearchForm.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const q = topsearchInput.value.trim();
-      hideSuggestions();
-      topsearchInput.blur();
-      navigate(q ? `/search?q=${encodeURIComponent(q)}` : '/search');
-    });
-  }
-  document.addEventListener('pointerdown', (event) => {
-    if (topsearch && !topsearch.contains(event.target)) hideSuggestions();
-    if (profileMenu && !profileMenu.hidden && !profileWrap.contains(event.target)) setProfileMenu(false);
-  });
 
   /* ---------------- Rails */
   function updateRails() {
@@ -669,24 +380,9 @@ function boot() {
     const target = event.target;
     const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable);
     const modalOpen = document.body.classList.contains('modal-open');
-
     if (event.key === '/' && !typing && !modalOpen && !event.ctrlKey && !event.metaKey && !event.altKey) {
       event.preventDefault();
-      if (topsearchInput && topsearchInput.getClientRects().length) {
-        topsearchInput.focus();
-        topsearchInput.select();
-      } else {
-        openSearchModal();
-      }
-      return;
-    }
-    if (event.key === 'Escape') {
-      if (profileMenu && !profileMenu.hidden) { setProfileMenu(false); profileBtn.focus(); return; }
-      if (shell.classList.contains('sidebar-open')) { closeMobileSidebar(); sidebarToggle.focus(); return; }
-      if (topsearchPanel && !topsearchPanel.hidden) { hideSuggestions(); return; }
-    }
-    if (event.key === 'Tab' && profileMenu && !profileMenu.hidden) {
-      if (!profileWrap.contains(target)) setProfileMenu(false);
+      openSearchModal();
     }
   });
 
@@ -711,16 +407,11 @@ function boot() {
   const onViewportChange = () => {
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
-      if (!isMobile()) {
-        closeMobileSidebar();
-        document.body.classList.remove('sidebar-locked');
-      }
       updateChrome(store.state);
       updateRails();
     }, 100);
   };
   window.addEventListener('resize', onViewportChange, { passive: true });
-  if (typeof mqMobile.addEventListener === 'function') mqMobile.addEventListener('change', onViewportChange);
 
   /* ---------------- Store subscription */
   store.subscribe((state) => {
@@ -735,9 +426,6 @@ function boot() {
     hooks: {
       onHashChange() {
         closeModal({ restoreFocus: false });
-        closeMobileSidebar();
-        setProfileMenu(false);
-        hideSuggestions();
       },
       beforeRender() {
         /* Nothing to clean up globally; views return their own cleanup. */
