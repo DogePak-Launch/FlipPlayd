@@ -9,6 +9,7 @@ import { INITIAL_FRIENDS, EVENTS } from '../data/social.js';
 import { store, getRecent } from '../store.js';
 import { initHome } from './home-behavior.js';
 import { dailyPickHTML, mountDailyPick } from './daily-pick.js';
+import { upNextSection } from './home-up-next.js';
 
 const ART = 'assets/images/home-ui/';
 
@@ -308,6 +309,8 @@ export function homeView() {
         ${favoritesSection(s.favorites || [])}
 
         ${recentSection(getRecent())}
+
+        ${upNextSection()}
 
         <section class="nh-section">
           ${heading('Featured Event Games', '#/events')}

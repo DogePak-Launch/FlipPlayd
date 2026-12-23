@@ -6,6 +6,8 @@ import { toast } from './toast.js';
 import { getGame, getPerson, esc, fmtInt, compact, genreOf } from './ui.js';
 import { icon } from './icons.js';
 import { surprisePick } from './views/daily-pick.js';
+import { togglePlayLater, removePlayLater, clearPlayLater, syncPlayLaterButtons } from './views/play-later.js';
+import { syncUpNextRow } from './views/home-up-next.js';
 import { ITEM_MAP, BUNDLES } from './data/avatar.js';
 import { GAMES, GAME_MAP, COLLECTION_MAP } from './data/games.js';
 import { GROUP_MAP, EVENT_MAP } from './data/social.js';
@@ -183,6 +185,45 @@ export async function handleAction(action, el, event) {
       const note = document.querySelector('[data-gd-note]');
       if (note) note.textContent = added ? `${game.title} is in your favorites. Find it on the Home page and the Favorites page.` : `${game.title} was removed from your favorites.`;
       syncFavoritesRow();
+      break;
+    }
+    /* "Save for later" on a game page: add the game to the Play later queue, or take it out again. */
+    case 'toggle-play-later': {
+      const game = GAME_MAP[id];
+      if (!game) return;
+      const result = togglePlayLater(id, (gid) => Boolean(GAME_MAP[gid]));
+      if (!result.saved) { toast('Could not save on this device. Check that this browser lets the site save data.', { type: 'error', icon: 'alert' }); return; }
+      syncPlayLaterButtons(id, result.on);
+      const note = document.querySelector('[data-gd-note]');
+      if (note) note.textContent = result.on ? `${game.title} is saved for later. Find it in Up next on the Home page.` : `${game.title} was removed from Up next.`;
+      toast(result.on ? `${game.title} saved for later.` : `${game.title} removed from Up next.`, { icon: result.on ? 'bookmark-fill' : 'bookmark' });
+      syncUpNextRow();
+      break;
+    }
+    /* The "x" on an Up next card: take that one game out of the queue. */
+    case 'remove-play-later': {
+      const game = GAME_MAP[id];
+      const result = removePlayLater(id, (gid) => Boolean(GAME_MAP[gid]));
+      if (!result.saved) { toast('Could not save on this device. Check that this browser lets the site save data.', { type: 'error', icon: 'alert' }); return; }
+      if (result.removed) toast(`${game ? game.title : 'The game'} removed from Up next.`, { icon: 'bookmark' });
+      syncUpNextRow();
+      break;
+    }
+    /* "Clear" on the Up next row: ask Yes or No, then empty the queue. */
+    case 'clear-play-later': {
+      const count = document.querySelectorAll('[data-nh-upnext] .nh-card').length;
+      if (!count) return;
+      modals.confirmDialog({
+        eyebrow: 'UP NEXT', title: 'Clear your Up next list?',
+        message: `This removes ${count === 1 ? 'the game' : `all ${count} games`} from Up next. Your favorites, library, ratings and reviews stay.`,
+        confirmLabel: 'Yes, clear', cancelLabel: 'No', iconName: 'bookmark',
+        onConfirm: () => {
+          const result = clearPlayLater((gid) => Boolean(GAME_MAP[gid]));
+          if (!result.saved) { toast('Could not save on this device. Check that this browser lets the site save data.', { type: 'error', icon: 'alert' }); return; }
+          toast('Up next is empty.', { icon: 'bookmark' });
+          syncUpNextRow();
+        },
+      });
       break;
     }
     case 'surprise-me': {

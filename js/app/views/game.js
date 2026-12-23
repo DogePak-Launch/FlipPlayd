@@ -12,6 +12,7 @@ import { openLauncherModal } from '../modals.js';
 import { moreLikeThisHTML } from './more-like-this.js';
 import { ratingCardHTML, mountRatingCard } from './game-rating.js';
 import { reviewCardHTML, mountReviewCard } from './game-review.js';
+import { playLaterButtonHTML, playLaterLabelHTML, readPlayLater } from './play-later.js';
 
 /* Fallback art for games that only have a small SVG badge: a home-page crop from
    the same category, used behind the badge. Built once, the first time it is needed. */
@@ -237,6 +238,7 @@ export function gameView(ctx) {
     .filter((p) => p && p.playing === game.id);
   const tags = (game.tags || []).slice(0, 4);
   const likeCount = (game.favoritesCount || 0) + (fav ? 1 : 0);
+  const savedForLater = readPlayLater((id) => Boolean(GAME_MAP[id])).includes(game.id);
 
   const html = `
   <div class="page page--game-detail gd-page" data-gd style="--gd-accent:${esc(game.accent || '#16b889')}">
@@ -277,6 +279,7 @@ export function gameView(ctx) {
         <div class="gd-actions">
           <button class="gd-play" type="button" data-action="play-game" data-id="${esc(game.id)}">${icon('play')}<span>Play</span><small>${inLibrary ? 'Demo launcher · in your library' : 'Start the demo'}</small></button>
           ${favButtonHTML(game, fav, 'gd-fav--hero')}
+          ${playLaterButtonHTML(game, savedForLater)}
           <button class="gd-share" type="button" data-action="gd-share" data-url="${esc(shareUrl(game.id))}">${icon('share')}<span>Share</span></button>
           <button class="gd-copy" type="button" data-gd-copy>${icon('link')}<span data-gd-copy-label>Copy link</span></button>
           ${typeof navigator !== 'undefined' && typeof navigator.share === 'function'
@@ -284,6 +287,7 @@ export function gameView(ctx) {
         </div>
         <div class="gd-copy-fallback" data-gd-copy-fallback hidden><label for="gd-copy-input-${esc(game.id)}">Copy the link by hand:</label><input id="gd-copy-input-${esc(game.id)}" type="text" readonly value="${esc(shareUrl(game.id))}" data-gd-copy-input></div>
         <p class="gd-note" data-gd-note>${inLibrary ? 'This game is in your library and Continue Playing list.' : 'Play opens the demo launcher. It saves this game to your library. No live game starts.'}</p>
+        ${playLaterLabelHTML(savedForLater)}
         ${ratingCardHTML(game)}
         ${reviewCardHTML(game)}
       </div>

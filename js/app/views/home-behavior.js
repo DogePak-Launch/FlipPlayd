@@ -21,6 +21,7 @@ export function initHome(root) {
   const favSection = root.querySelector('[data-nh-favorites]');
   const recentSection = root.querySelector('[data-nh-recent]');
   const dailySection = root.querySelector('[data-nh-daily]');
+  const upNextRow = root.querySelector('[data-nh-upnext]');
 
   const applyFilter = () => {
     const q = normalize(input ? input.value : '');
@@ -29,6 +30,8 @@ export function initHome(root) {
       /* While a search is typed, the Game of the Day, Favorites and Recently played rows step aside
          and the results show in the rows below. */
       if ((section === dailySection || section === favSection || section === recentSection) && q) { section.hidden = true; return; }
+      /* The Up next row is hidden while the queue is empty. */
+      if (section === upNextRow && !section.querySelector('.nh-card')) { section.hidden = true; return; }
       let any = false;
       section.querySelectorAll('.nh-card').forEach((card) => {
         const hay = normalize(card.textContent);
