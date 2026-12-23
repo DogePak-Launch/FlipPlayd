@@ -2,7 +2,7 @@
 // The chosen category, sort and search live in the link: #/discover?cat=racing&sort=played&q=car
 
 import { icon, esc, compact, myRatingBadge } from '../ui.js';
-import { GAMES, GENRES, GENRE_MAP } from '../data/games.js';
+import { GAMES, GENRES, GENRE_MAP, CATEGORIES, CATEGORY_MAP } from '../data/games.js';
 import { store } from '../store.js';
 import { surprisePick } from './daily-pick.js';
 import { readRatings } from './game-rating.js';
@@ -49,9 +49,28 @@ function normalize(value) {
   return String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
-/* Only the categories that games really have, in the site's category order. */
+/* Only the categories that games really have, in the site's category order: the eight
+   site categories (Action, Adventure, Tycoon, Racing, Obby, Horror, Social, Sandbox). */
 export function usedCategories() {
-  return GENRES.map((genre) => ({ ...genre, count: GAMES.filter((game) => game.genre === genre.slug).length })).filter((genre) => genre.count > 0);
+  return CATEGORIES.map((cat) => ({ ...cat, count: cat.games.filter((id) => GAMES.some((game) => game.id === id)).length })).filter((cat) => cat.count > 0);
+}
+
+/* A Discover category can be one of the eight site categories or an older genre name. */
+export function categoryInfo(slug) {
+  return CATEGORY_MAP[slug] || GENRE_MAP[slug] || null;
+}
+
+/* True when a game belongs to a filter value: a site category (list of ids) or a genre. */
+export function inCategory(game, cat) {
+  if (cat === 'all' || !cat) return true;
+  if (CATEGORY_MAP[cat]) return CATEGORY_MAP[cat].games.includes(game.id);
+  if (GENRE_MAP[cat]) return game.genre === cat;
+  return true;
+}
+
+/* Every Discover category value the filters accept: the eight site categories first, then the genres. */
+function isKnownCat(slug) {
+  return Boolean(CATEGORY_MAP[slug] || GENRE_MAP[slug]);
 }
 
 /* The games search looks at the name and the category of each game. */
@@ -71,10 +90,10 @@ function matchesQuery(game, query) {
 
 /* Returns the games that match the category and the search, in the chosen sort order. */
 export function filterDiscover(games, params = {}) {
-  const cat = GENRE_MAP[params.cat] ? params.cat : 'all';
+  const cat = isKnownCat(params.cat) ? params.cat : 'all';
   const sort = SORTS[params.sort] ? params.sort : 'played';
   const q = params.q || '';
-  const list = games.filter((game) => (cat === 'all' || game.genre === cat) && matchesQuery(game, q));
+  const list = games.filter((game) => inCategory(game, cat) && matchesQuery(game, q));
   if (sort === 'myrating') {
     /* One read of the saved ratings for the whole list. */
     const ratings = readRatings();
@@ -86,7 +105,7 @@ export function filterDiscover(games, params = {}) {
 /* Read the filter from a link query. Unknown values fall back to the defaults. */
 export function readDiscoverParams(query = {}, { catalog = false } = {}) {
   const rawCat = String((catalog ? (query.genre || query.cat) : (query.cat || query.genre)) || 'all').trim().toLowerCase();
-  const cat = GENRE_MAP[rawCat] ? rawCat : 'all';
+  const cat = catalog ? (GENRE_MAP[rawCat] ? rawCat : 'all') : (isKnownCat(rawCat) ? rawCat : 'all');
   const rawSort = String(query.sort || '').trim().toLowerCase();
   const sort = catalog ? (CATALOG_SORTS[rawSort] ? rawSort : 'popular') : (SORT_ALIASES[rawSort] || (SORTS[rawSort] ? rawSort : 'played'));
   const q = String(query.q || '').trim().slice(0, 80);
@@ -96,7 +115,7 @@ const CATALOG_SORTS = { popular: 1, rating: 1, newest: 1, gems: 1, name: 1 };
 
 /* The link for a filter, without the default values. */
 export function discoverHash(params = {}, { catalog = false } = {}) {
-  const cat = GENRE_MAP[params.cat] ? params.cat : 'all';
+  const cat = catalog ? (GENRE_MAP[params.cat] ? params.cat : 'all') : (isKnownCat(params.cat) ? params.cat : 'all');
   const sort = catalog ? (CATALOG_SORTS[params.sort] ? params.sort : 'popular') : (SORTS[params.sort] ? params.sort : 'played');
   const qs = new URLSearchParams();
   if (cat !== 'all') qs.set(catalog ? 'genre' : 'cat', cat);
@@ -170,7 +189,7 @@ function discoverSkeletonHTML() {
 }
 
 /* One card in the mint-and-white Discover grid. It links to the game page and has a heart. */
-function discoverCard(game, state) {
+export function discoverCard(game, state) {
   const genre = GENRE_MAP[game.genre] || { label: '', color: '#16b889' };
   const fav = (state.favorites || []).includes(game.id);
   return `
@@ -190,7 +209,8 @@ function discoverCard(game, state) {
 }
 
 function emptyHTML(params) {
-  const genre = params.cat !== 'all' && GENRE_MAP[params.cat] ? GENRE_MAP[params.cat] : null;
+  const info = params.cat !== 'all' ? categoryInfo(params.cat) : null;
+  const genre = info ? { ...info, label: info.label } : null;
   const q = params.q.trim();
   /* The message names the filter that hid the games: the search word first, then the category. */
   let title = 'No games match your filters';
@@ -275,7 +295,7 @@ export function mountDiscover(root, ctx, opts = {}) {
 
   function countText(shown) {
     const total = GAMES.length;
-    if (catalog) return `${shown} of ${total} experiences${params.cat !== 'all' ? ` in ${GENRE_MAP[params.cat].label}` : ''} · demo catalog`;
+    if (catalog) return `${shown} of ${total} experiences${params.cat !== 'all' ? ` in ${categoryInfo(params.cat).label}` : ''} · demo catalog`;
     const word = total === 1 ? 'game' : 'games';
     if (params.cat === 'all' && !params.q.trim()) return `${total} ${word}`;
     return `${shown} of ${total} ${word}`;

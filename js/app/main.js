@@ -7,6 +7,8 @@ import { closeModal, openSearchModal, openLauncherModal } from './modals.js';
 import { handleAction, setGamePageModule, setFavoritesCard } from './actions.js';
 import { avatarHTML, getPerson, esc, fmtInt } from './ui.js';
 import { toast } from './toast.js';
+import { themeButtonInner, syncThemeButtons } from './theme.js';
+import { playLaterView } from './views/play-later-hub.js';
 
 import { homeView, favoriteCard } from './views/home.js';
 import {
@@ -74,6 +76,7 @@ const routes = [
   { path: '/popular', name: 'popular', view: popularView, title: 'Popular' },
   { path: '/categories', name: 'categories', view: categoriesView, title: 'Categories' },
   { path: '/category/:slug', name: 'category', view: categoryView, title: 'Category' },
+  { path: '/play-later', name: 'play-later', view: playLaterView, title: 'Play Later' },
   { path: '/collections', name: 'collections', view: collectionsView, title: 'Collections' },
   { path: '/collection/:id', name: 'collection', view: collectionView, title: 'Collection' },
   { path: '/continue', name: 'continue', view: continueView, title: 'Continue Playing' },
@@ -111,7 +114,8 @@ const routes = [
 /* The light top bar: the site name and the main links. No side menu. */
 const TOP_LINKS = [
   { key: 'home', label: 'Home', icon: 'home', href: '#/home', nav: ['home'] },
-  { key: 'discover', label: 'Discover', icon: 'compass', href: '#/discover', nav: ['discover', 'popular', 'categories', 'category', 'games', 'game', 'search'] },
+  { key: 'discover', label: 'Discover', icon: 'compass', href: '#/discover', nav: ['discover', 'popular', 'games', 'game', 'search'] },
+  { key: 'categories', label: 'Categories', icon: 'grid', href: '#/categories', nav: ['categories', 'category'] },
   { key: 'collections', label: 'Collections', icon: 'layers', href: '#/collections', nav: ['collections', 'collection'] },
   { key: 'profile', label: 'Profile', icon: 'user', href: '#/profile/me', nav: ['profile', 'creator-profile'] },
   { key: 'shop', label: 'Shop', icon: 'gift', href: '#/shop', nav: ['shop'] },
@@ -138,6 +142,7 @@ function shellHTML() {
           ${TOP_LINKS.map(topLinkHTML).join('')}
         </nav>
         <div class="ltop-actions">
+          <button class="ltop-icon ltop-theme" type="button" data-action="toggle-theme" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false">${themeButtonInner()}</button>
           <button class="ltop-icon" type="button" data-action="open-search" aria-label="Search FlipPlayd" title="Search FlipPlayd">${icon('search')}</button>
           <a class="ltop-icon" href="#/notifications" aria-label="Notifications" title="Notifications">${icon('bell')}</a>
           <a class="ltop-coin" href="#/shop" aria-label="Flip Coins (demo). Open the Badge shop." title="Flip Coins (demo)">${icon('coin')}<span id="coin-balance">1,250</span></a>
@@ -215,6 +220,7 @@ function boot() {
   mountSprite();
   setFavoritesCard(favoriteCard);
   app.innerHTML = shellHTML();
+  syncThemeButtons();
 
   const outlet = document.getElementById('view');
   const prefersReduced = () => document.documentElement.classList.contains('reduce-motion') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;

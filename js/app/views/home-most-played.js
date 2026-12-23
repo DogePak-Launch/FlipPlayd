@@ -8,6 +8,7 @@
 import { esc, icon, compact, genreOf, myRatingBadge } from '../ui.js';
 import { GAME_MAP } from '../data/games.js';
 import { store, getRecent } from '../store.js';
+import { rowMenuHTML } from './home-rows.js';
 
 const STORAGE_KEY = 'flipplayd:site:v1';
 const TOP = 4;
@@ -102,7 +103,7 @@ function rowHTML(rows) {
     : '';
   return `
         <section class="nh-section nh-section--mostp" data-nh-mostp aria-labelledby="nh-mostp-title"${rows.length ? '' : ' hidden'}>
-          <div class="nh-head"><h2 id="nh-mostp-title">${icon('flame')}Your most played${rows.length ? ` <span class="nh-count">${rows.length}</span>` : ''}</h2></div>
+          <div class="nh-head"><h2 id="nh-mostp-title">${icon('flame')}Your most played${rows.length ? ` <span class="nh-count">${rows.length}</span>` : ''}</h2><div class="nh-head-tools">${rowMenuHTML('mostp', 'Your most played')}</div></div>
           ${body}
         </section>`;
 }

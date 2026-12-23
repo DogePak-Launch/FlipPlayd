@@ -5,6 +5,7 @@ import {
 } from '../ui.js';
 import { GAME_MAP, COLLECTION_MAP } from '../data/games.js';
 import { collectionCardHTML } from '../components.js';
+import { readPlayLater } from './play-later.js';
 
 function progressBar(pct, label = 'Demo progress') {
   const value = Math.max(0, Math.min(100, Number(pct) || 0));
@@ -114,10 +115,11 @@ export function libraryView(ctx) {
     eyebrow: 'MY LIBRARY',
     title: 'Everything you have saved.',
     desc: 'Your library keeps the experiences you have opened with the demo launcher. Favorites, progress and play history are stored in this browser.',
-    actions: `<a class="btn btn-ghost" href="#/favorites">${icon('heart')} Favorites</a><a class="btn btn-primary" href="#/discover">${icon('compass')} Discover games</a>`,
+    actions: `<a class="btn btn-ghost" href="#/play-later">${icon('bookmark')} Play later</a><a class="btn btn-ghost" href="#/favorites">${icon('heart')} Favorites</a><a class="btn btn-primary" href="#/discover">${icon('compass')} Discover games</a>`,
   })}
     <div class="stat-pills">
       <span class="stat-pill">${icon('library')} <strong>${entries.length}</strong> in library</span>
+      <span class="stat-pill">${icon('bookmark-fill')} <strong>${readPlayLater((id) => Boolean(GAME_MAP[id])).length}</strong> saved for later</span>
       <span class="stat-pill">${icon('heart')} <strong>${state.favorites.length}</strong> favorites</span>
       <span class="stat-pill">${icon('clock')} <strong>${entries.filter((e) => e.progress >= 50).length}</strong> over halfway</span>
       ${demoTag('Local demo data')}

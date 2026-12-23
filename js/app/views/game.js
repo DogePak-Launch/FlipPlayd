@@ -14,6 +14,7 @@ import { quickStatsHTML } from './game-quick-stats.js';
 import { ratingCardHTML, mountRatingCard } from './game-rating.js';
 import { reviewCardHTML, mountReviewCard } from './game-review.js';
 import { playLaterButtonHTML, playLaterLabelHTML, readPlayLater } from './play-later.js';
+import { screenshotsStripHTML, mountScreenshots } from './game-screenshots.js';
 
 /* Fallback art for games that only have a small SVG badge: a home-page crop from
    the same category, used behind the badge. Built once, the first time it is needed. */
@@ -304,6 +305,8 @@ export function gameView(ctx) {
           ${tags.length ? `<div class="gd-chips">${tags.map((tag) => `<span class="gd-chip">${icon('tag')}${esc(tag)}</span>`).join('')}</div>` : ''}
         </div>
 
+        ${screenshotsStripHTML(game)}
+
         <section class="gd-related" aria-labelledby="gd-related-title">
           <div class="nh-head">
             <h2 id="gd-related-title">More games like this</h2>
@@ -378,6 +381,8 @@ export function gameView(ctx) {
       const stopRating = mountRatingCard(scope, game);
       /* Your review: a short text saved in this browser for this game. */
       const stopReview = mountReviewCard(scope, game);
+      /* Screenshots strip: thumbnails open a full-screen viewer with arrows and Escape. */
+      const stopShots = mountScreenshots(scope, game);
 
       /* Copy link: copies the full address of this game page. The label shows "Link copied" for 2 seconds. */
       const copyBtn = scope.querySelector('[data-gd-copy]');
@@ -445,6 +450,7 @@ export function gameView(ctx) {
         window.clearTimeout(copyTimer);
         stopRating();
         stopReview();
+        stopShots();
         setOpenFoot(false);
       };
     },

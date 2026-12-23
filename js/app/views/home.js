@@ -10,7 +10,10 @@ import { icon, esc, getUser, compact, genreOf, myRatingBadge } from '../ui.js';
 import { GAMES, GAME_MAP } from '../data/games.js';
 import { USERS, USER_MAP } from '../data/social.js';
 import { store, getRecent, unreadNotifications } from '../store.js';
+import { toast } from '../toast.js';
+import { themeButtonInner } from '../theme.js';
 import { initHome } from './home-behavior.js';
+import { initHomeRows, rowMenuHTML, hiddenBarHTML, readHiddenRows, HOME_ROWS } from './home-rows.js';
 import { dailyPickHTML, mountDailyPick } from './daily-pick.js';
 import { upNextSection } from './home-up-next.js';
 import { playStreakHTML } from './play-streak.js';
@@ -26,6 +29,7 @@ const TOP_LINKS = [
   { label: 'Home', href: '#/home', selected: true },
   { label: 'Discover', href: '#/discover' },
   { label: 'Games', href: '#/games' },
+  { label: 'Categories', href: '#/categories' },
   { label: 'Marketplace', href: '#/marketplace' },
   { label: 'Community', href: '#/community' },
   { label: 'Create', href: '#/creator' },
@@ -38,6 +42,7 @@ const SIDE_LINKS = [
   { label: 'Popular', icon: 'flame', scroll: 'battles' },
   { label: 'Categories', icon: 'grid', href: '#/categories' },
   { label: 'My Library', icon: 'bookmark', href: '#/library' },
+  { label: 'Play Later', icon: 'bookmark-fill', href: '#/play-later' },
   { label: 'Favorites', icon: 'heart', href: '#/favorites' },
   { label: 'Messages', icon: 'mail', href: '#/messages' },
   { label: 'Combat Games', icon: 'zap', href: '#/category/arcade' },
@@ -155,8 +160,8 @@ function sideLinkHTML(item) {
   return `<a class="${cls}" href="${item.href}">${inner}</a>`;
 }
 
-function sectionHeading(title, href) {
-  return `<div class="section-heading"><h2>${esc(title)}</h2><a class="see-all" href="${href}">See all ${icon('chevron-right')}</a></div>`;
+function sectionHeading(title, href, rowId) {
+  return `<div class="section-heading"><h2>${esc(title)}</h2><div class="section-heading-tools"><a class="see-all" href="${href}">See all ${icon('chevron-right')}</a>${rowMenuHTML(rowId, title)}</div></div>`;
 }
 
 function gameCard(item, type) {
@@ -237,8 +242,8 @@ function favoritesSection(favorites) {
         <a class="nh-fav-empty-link" href="#/games">Find a game ${icon('arrow-right')}</a>
       </div>`;
   return `
-        <section class="nh-section nh-section--favorites" data-nh-favorites aria-labelledby="nh-favorites-title">
-          <div class="nh-head"><h2 id="nh-favorites-title">Favorites${games.length ? ` <span class="nh-count">${games.length}</span>` : ''}</h2><a class="nh-see-all" href="#/favorites">See all ${icon('chevron-right')}</a></div>
+        <section class="nh-section nh-section--favorites" data-nh-favorites data-home-row="favorites" aria-labelledby="nh-favorites-title">
+          <div class="nh-head"><h2 id="nh-favorites-title">Favorites${games.length ? ` <span class="nh-count">${games.length}</span>` : ''}</h2><div class="nh-head-tools"><a class="nh-see-all" href="#/favorites">See all ${icon('chevron-right')}</a>${rowMenuHTML('favorites', 'Favorites')}</div></div>
           ${body}
         </section>`;
 }
@@ -261,8 +266,8 @@ function recentSection(ids) {
         <a class="nh-fav-empty-link" href="#/discover">Discover games ${icon('arrow-right')}</a>
       </div>`;
   return `
-        <section class="nh-section nh-section--recent" data-nh-recent aria-labelledby="nh-recent-title">
-          <div class="nh-head"><h2 id="nh-recent-title">Recently played${games.length ? ` <span class="nh-count">${games.length}</span>` : ''}</h2><a class="nh-see-all" href="#/profile/me">Your profile ${icon('chevron-right')}</a></div>
+        <section class="nh-section nh-section--recent" data-nh-recent data-home-row="recent" aria-labelledby="nh-recent-title">
+          <div class="nh-head"><h2 id="nh-recent-title">Recently played${games.length ? ` <span class="nh-count">${games.length}</span>` : ''}</h2><div class="nh-head-tools"><a class="nh-see-all" href="#/profile/me">Your profile ${icon('chevron-right')}</a>${rowMenuHTML('recent', 'Recently played')}</div></div>
           ${body}
         </section>`;
 }
@@ -274,6 +279,14 @@ export function homeView() {
   const friends = friendsModel(state);
   const unread = unreadNotifications(state);
   const favs = state.favorites || [];
+  const stuck = new Set(readHiddenRows());
+  const hiddenAttr = (id) => (stuck.has(id) ? ' hidden' : '');
+  /* One wrapper for each own Home row, so its "..." menu can hide it and the bar can bring it back. */
+  const rowWrap = (id, html) => {
+    if (!html) return '';
+    const label = HOME_ROWS.find((r) => r.id === id);
+    return `<div class="fp-row" data-home-row="${id}"${hiddenAttr(id)}${label ? ` data-row-label="${esc(label.label)}"` : ''}>${html}</div>`;
+  };
 
   /* Real cards for the three replica rows. home-behavior.js swaps them in after the
      short loading skeleton, so a visitor sees the placeholder cards first. */
@@ -303,6 +316,7 @@ export function homeView() {
       <nav class="top-links" aria-label="Main navigation">${TOP_LINKS.map(topLinkHTML).join('')}</nav>
       <label class="searchbox"><input type="text" data-fp-search value="" placeholder="Search games, people, or tags..." aria-label="Search games, people, or tags" autocomplete="off" spellcheck="false">${icon('search')}<button class="clear-search" type="button" data-fp-clear aria-label="Clear search" hidden>${icon('x')}</button></label>
       <div class="top-actions">
+        <button class="theme-toggle" type="button" data-action="toggle-theme" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false">${themeButtonInner()}</button>
         <a class="notification" href="#/notifications" aria-label="Notifications" title="Notifications">${icon('bell')}${unread ? `<i>${unread > 99 ? '99+' : unread}</i>` : ''}</a>
         <span class="online-count" title="Demo player count — not live data">${icon('users')}<span><strong>3,248,763</strong><small>PLAYERS ONLINE</small></span></span>
         <a class="profile-avatar" href="#/profile/me" aria-label="Open your profile" title="Open your profile">${fpAvatar(me)}</a>
@@ -328,33 +342,35 @@ export function homeView() {
           </div>
         </section>
 
+        ${hiddenBarHTML()}
+
         <span class="sr-only" role="status" data-fp-loading-status>Loading games…</span>
 
-        <section id="events" class="content-section">
-          ${sectionHeading('Featured Event Games', '#/events')}
+        <section id="events" class="content-section" data-home-row="featured" data-row-label="Featured Event Games"${hiddenAttr('featured')}>
+          ${sectionHeading('Featured Event Games', '#/events', 'featured')}
           <div class="game-grid featured-grid" data-fp-grid="featured" aria-busy="true">${FEATURED.map((it) => skeletonCard(it, 'featured')).join('')}</div>
         </section>
 
-        <section id="battles" class="content-section">
-          ${sectionHeading('Popular PvP Battles', '#/popular')}
+        <section id="battles" class="content-section" data-home-row="battle" data-row-label="Popular PvP Battles"${hiddenAttr('battle')}>
+          ${sectionHeading('Popular PvP Battles', '#/popular', 'battle')}
           <div class="game-grid battle-grid" data-fp-grid="battle" aria-busy="true">${BATTLES.map((it) => skeletonCard(it, 'battle')).join('')}</div>
         </section>
 
-        <section id="recommended" class="content-section">
-          ${sectionHeading('Recommended for You', '#/discover')}
+        <section id="recommended" class="content-section" data-home-row="recommended" data-row-label="Recommended for You"${hiddenAttr('recommended')}>
+          ${sectionHeading('Recommended for You', '#/discover', 'recommended')}
           <div class="game-grid recommended-grid" data-fp-grid="recommended" aria-busy="true">${RECOMMENDED.map((it) => skeletonCard(it, 'recommended')).join('')}</div>
         </section>
 
         <div class="no-results" data-fp-no-results hidden></div>
 
         <div class="fp-extras">
-          ${playStreakHTML()}
-          ${questsHTML()}
-          ${dailyPickHTML()}
-          ${recentSection(getRecent())}
-          ${upNextSection()}
-          ${mostPlayedSection()}
-          ${favoritesSection(favs)}
+          ${rowWrap('streak', playStreakHTML())}
+          ${rowWrap('quests', questsHTML())}
+          ${rowWrap('daily', dailyPickHTML())}
+          ${rowWrap('recent', recentSection(getRecent()))}
+          ${rowWrap('upnext', upNextSection())}
+          ${rowWrap('mostp', mostPlayedSection())}
+          ${rowWrap('favorites', favoritesSection(favs))}
         </div>
 
         <footer class="footer">
@@ -393,9 +409,11 @@ export function homeView() {
     mount(root) {
       const stopHome = initHome(root, { realGrids });
       const stopDaily = mountDailyPick(root);
+      const stopRows = initHomeRows(root, { toast });
       return () => {
         if (stopHome) stopHome();
         if (stopDaily) stopDaily();
+        if (stopRows) stopRows();
       };
     },
   };

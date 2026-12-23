@@ -143,6 +143,7 @@ export function profileView(ctx) {
   if (isMe) {
     actionsHTML = `
       <button class="btn btn-primary" type="button" data-action="open-profile-edit">${icon('edit')} Edit profile</button>
+      <a class="btn btn-ghost" href="#/play-later">${icon('bookmark')} Play later</a>
       <a class="btn btn-ghost" href="#/avatar">${icon('user')} Avatar editor</a>
       <a class="btn btn-ghost" href="#/creators/me">${icon('sparkles')} Creator profile</a>
       <button class="btn btn-ghost" type="button" data-share-profile data-profile-url="${esc(profileShareUrl)}">${icon('share')} Share profile</button>

@@ -6,6 +6,7 @@ import { icon, esc, compact, genreOf, myRatingBadge } from '../ui.js';
 import { GAME_MAP } from '../data/games.js';
 import { store } from '../store.js';
 import { readPlayLater } from './play-later.js';
+import { rowMenuHTML } from './home-rows.js';
 
 const ART = 'assets/images/home-ui/';
 const GENRE_ART = {
@@ -54,7 +55,7 @@ function rowHTML(games) {
     : '';
   return `
         <section class="nh-section nh-section--upnext" data-nh-upnext aria-labelledby="nh-upnext-title"${games.length ? '' : ' hidden'}>
-          <div class="nh-head"><h2 id="nh-upnext-title">${icon('bookmark')}Up next${games.length ? ` <span class="nh-count">${games.length}</span>` : ''}</h2><button class="upn-clear" type="button" data-action="clear-play-later">Clear</button></div>
+          <div class="nh-head"><h2 id="nh-upnext-title">${icon('bookmark')}Up next${games.length ? ` <span class="nh-count">${games.length}</span>` : ''}</h2><div class="nh-head-tools"><button class="upn-clear" type="button" data-action="clear-play-later">Clear</button>${rowMenuHTML('upnext', 'Up next')}</div></div>
           ${body}
         </section>`;
 }

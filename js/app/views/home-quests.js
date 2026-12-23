@@ -9,6 +9,7 @@
 import { esc, icon, fmtInt } from '../ui.js';
 import { store } from '../store.js';
 import { readSavedData, changeSaved, todayKey } from './saved.js';
+import { rowMenuHTML } from './home-rows.js';
 
 export const QUESTS = [
   { id: 'play-1', label: 'Play 1 game', kind: 'plays', goal: 1, reward: 5 },
@@ -98,7 +99,7 @@ export function questsHTML() {
     <section class="nh-section dq" data-daily-quests aria-labelledby="dq-title" data-quests-day="${esc(state.today)}" data-quests-done="${doneCount}">
       <div class="dq-head">
         <h2 id="dq-title">${icon('trophy')}Daily quests</h2>
-        <span class="dq-meta">${doneCount} of ${QUESTS.length} done today · <span data-quests-coins>${icon('coin')} ${fmtInt(coins)}</span></span>
+        <div class="nh-head-tools"><span class="dq-meta">${doneCount} of ${QUESTS.length} done today · <span data-quests-coins>${icon('coin')} ${fmtInt(coins)}</span></span>${rowMenuHTML('quests', 'Daily quests')}</div>
       </div>
       <ul class="dq-list">${QUESTS.map((q) => questRowHTML(q, state)).join('')}</ul>
       <p class="dq-fine">${icon('info')} Quests reset each day. Coins are demo coins saved in this browser.</p>

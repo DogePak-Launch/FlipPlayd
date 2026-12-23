@@ -4,14 +4,14 @@ import {
   icon, esc, gameCard, gameGrid, sectionHead, pageHead, emptyState, demoTag, getCreator, compact, fmtInt, listGames,
 } from '../ui.js';
 import {
-  GAMES, GAME_MAP, GENRES, GENRE_MAP, HIDDEN_GEM_IDS, COLLECTIONS, COLLECTION_MAP,
+  GAMES, GAME_MAP, GENRES, GENRE_MAP, HIDDEN_GEM_IDS, COLLECTIONS, COLLECTION_MAP, CATEGORIES, CATEGORY_MAP,
 } from '../data/games.js';
 import { CREATORS } from '../data/social.js';
 import { TRENDING, searchAll } from '../search.js';
 import { store } from '../store.js';
 import { buildPath } from '../router.js';
 import { creatorCardHTML, collectionCardHTML } from '../components.js';
-import { usedCategories, discoverBarHTML, mountDiscover } from './discover-filters.js';
+import { usedCategories, discoverBarHTML, mountDiscover, discoverCard } from './discover-filters.js';
 import { recentSearchesHTML, recordSearch } from './recent-searches.js';
 import { trendingSectionHTML } from './discover-trending.js';
 
@@ -71,6 +71,39 @@ function rotationGames(seed) {
   return picks;
 }
 
+/* Browse by mood: four short mood rows, each a horizontal row of four real game cards. */
+const MOODS = [
+  { id: 'chill', label: 'Chill', icon: 'heart', blurb: 'Low-pressure worlds for a quiet session.', games: ['cozy-cafe', 'starlight-farm', 'dream-garden', 'deep-sea-odyssey'] },
+  { id: 'fast', label: 'Fast', icon: 'zap', blurb: 'Quick rounds and high-speed runs.', games: ['tower-rush', 'speed-legends', 'neon-drift', 'byte-brawl'] },
+  { id: 'spooky', label: 'Spooky', icon: 'moon', blurb: 'Playful scares and curious mysteries.', games: ['hollow-halls', 'mystery-mansion', 'pixel-detectives', 'dragons-keep'] },
+  { id: 'friends', label: 'With friends', icon: 'users', blurb: 'Pick-up games that get the whole group in.', games: ['goal-rush', 'hoop-heroes', 'aqua-arena', 'adventure-islands'] },
+];
+
+function moodStripHTML(state) {
+  return `
+    <section class="mood-browse" aria-labelledby="mood-title" data-mood-strip>
+      <div class="dsc-sec-head">
+        <span class="dsc-sec-icon" aria-hidden="true">${icon('sparkles')}</span>
+        <div>
+          <h2 id="mood-title">Browse by mood</h2>
+          <p>Four quick moods. Each row holds four real games from the catalog.</p>
+        </div>
+      </div>
+      <div class="mood-rows">
+        ${MOODS.map((mood) => `
+          <div class="mood-block" data-mood="${esc(mood.id)}">
+            <div class="mood-head">
+              <h3>${icon(mood.icon)}${esc(mood.label)}</h3>
+              <span>${esc(mood.blurb)}</span>
+            </div>
+            <div class="mood-row" role="list" aria-label="${esc(mood.label)} games">
+              ${mood.games.map((id) => GAME_MAP[id]).filter(Boolean).map((game) => `<div class="mood-item" role="listitem">${discoverCard(game, state)}</div>`).join('')}
+            </div>
+          </div>`).join('')}
+      </div>
+    </section>`;
+}
+
 export function discoverView(ctx) {
   const state = ctx.state;
   const seed = state.rotationSeed || 0;
@@ -99,6 +132,7 @@ export function discoverView(ctx) {
       <div id="catalog-grid" class="dsc-grid-wrap"></div>
     </section>
 
+    ${moodStripHTML(state)}
 
     <section class="rotation-panel" aria-labelledby="rotation-title">
       <div class="rotation-glow" aria-hidden="true"></div>
@@ -389,51 +423,63 @@ export function popularView(ctx) {
 
 /* ------------------------------------------------------------------ Categories */
 
-export function categoriesView(ctx) {
-  const state = ctx.state;
+/* The eight category cards. Each card shows the game count and a row of matching games.
+   The card head and the "See all" link open Discover filtered to that category. */
+export function categoriesView() {
+  const cards = CATEGORIES.map((cat) => {
+    const games = cat.games.map((id) => GAME_MAP[id]).filter(Boolean).sort((a, b) => b.players - a.players);
+    const total = games.length;
+    const countText = `${total} ${total === 1 ? 'game' : 'games'}`;
+    const filterHref = `#/discover?cat=${esc(cat.slug)}`;
+    return `
+      <article class="cat-card" data-cat-card="${esc(cat.slug)}" style="--cat-color:${esc(cat.color)}">
+        <a class="cat-card-head" href="${filterHref}" data-cat-filter="${esc(cat.slug)}" aria-label="Filter Discover by ${esc(cat.label)} (${countText})">
+          <span class="cat-card-icon" aria-hidden="true">${icon(cat.icon)}</span>
+          <span class="cat-card-copy">
+            <strong>${esc(cat.label)}</strong>
+            <small>${esc(cat.blurb)}</small>
+          </span>
+          <span class="cat-card-meta"><span class="cat-card-count">${countText}</span><span class="cat-card-go" aria-hidden="true">${icon('arrow-right')}</span></span>
+        </a>
+        <div class="cat-card-games" role="list" aria-label="${esc(cat.label)} games">
+          ${games.slice(0, 4).map((g) => `<a class="cat-game" role="listitem" href="#/game/${esc(g.id)}"><span class="cat-game-art"><img src="${esc(g.image)}" alt="" loading="lazy" decoding="async" width="240" height="150"></span><span class="cat-game-name">${esc(g.title)}</span></a>`).join('')}
+        </div>
+        <a class="cat-card-more" href="${filterHref}">See all ${countText} in ${esc(cat.label)} ${icon('arrow-right')}</a>
+      </article>`;
+  }).join('');
   const html = `
   <div class="page page--categories">
     ${pageHead({
     eyebrow: 'CATEGORIES',
-    title: 'Follow your mood.',
-    desc: 'From high-speed drifts to quiet garden building, every FlipPlayd experience fits into one of ten categories. Pick a lane and see what is inside.',
-    actions: `<a class="btn btn-ghost" href="#/discover">${icon('compass')} Open Discover</a>`,
+    title: 'Pick a category. Find your game.',
+    desc: 'Eight categories, real games in each. Pick a category to open Discover filtered to it, or open a game from its row.',
+    actions: `<a class="btn btn-ghost" href="#/games">${icon('gamepad')} All games</a><a class="btn btn-primary" href="#/discover">${icon('compass')} Open Discover</a>`,
   })}
-    <div class="category-grid">
-      ${GENRES.map((genre) => {
-    const list = GAMES.filter((g) => g.genre === genre.slug);
-    const cover = list.slice().sort((a, b) => b.players - a.players)[0];
-    return `
-      <a class="category-tile" href="#/category/${esc(genre.slug)}" style="--cat-color:${esc(genre.color)}">
-        <span class="category-tile-art">${cover ? `<img src="${esc(cover.image)}" alt="" loading="lazy" decoding="async">` : ''}<span class="category-tile-shade"></span></span>
-        <span class="category-tile-body">
-          <span class="category-tile-icon">${icon(genre.icon)}</span>
-          <strong>${esc(genre.label)}</strong>
-          <small>${esc(genre.blurb)}</small>
-          <span class="category-tile-meta"><span>${list.length} ${list.length === 1 ? 'experience' : 'experiences'}</span><span class="category-tile-go">${icon('arrow-up-right')}</span></span>
-        </span>
-      </a>`;
-  }).join('')}
-    </div>
-    <div class="inline-note">${icon('info')}<div><strong>More categories are coming.</strong> Horror, sports and party experiences are just the start. New categories will open as the creator catalog grows.</div></div>
+    <div class="cat-grid">${cards}</div>
   </div>`;
   return { title: 'Categories', html };
 }
 
 export function categoryView(ctx) {
   const state = ctx.state;
-  const genre = GENRE_MAP[ctx.params.slug];
+  const slug = ctx.params.slug;
+  const siteCat = CATEGORY_MAP[slug] || null;
+  const genre = siteCat || GENRE_MAP[slug];
   if (!genre) {
     return {
       title: 'Category not found',
       html: `<div class="page">${emptyState({
         heading: 'h1', iconName: 'alert', title: 'That category does not exist',
-        desc: `There is no category called “${esc(ctx.params.slug)}” in the demo catalog. Try browsing all categories instead.`,
+        desc: `There is no category called “${esc(slug)}” in the demo catalog. Try browsing all categories instead.`,
         actions: '<a class="btn btn-primary" href="#/categories">All categories</a><a class="btn btn-ghost" href="#/games">Browse all games</a>',
       })}</div>`,
     };
   }
-  const games = sortGames(GAMES.filter((g) => g.genre === genre.slug), 'popular');
+  const baseGames = () => (siteCat
+    ? siteCat.games.map((id) => GAME_MAP[id]).filter(Boolean)
+    : GAMES.filter((g) => g.genre === genre.slug));
+  const games = sortGames(baseGames(), 'popular');
+  const chips = siteCat ? CATEGORIES : GENRES;
   const html = `
   <div class="page page--category" style="--cat-color:${esc(genre.color)}">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#/home">Home</a>${icon('chevron-right')}<a href="#/categories">Categories</a>${icon('chevron-right')}<span aria-current="page">${esc(genre.label)}</span></nav>
@@ -442,7 +488,7 @@ export function categoryView(ctx) {
       <div class="category-hero-copy">
         <p class="eyebrow">CATEGORY</p>
         <h1>${esc(genre.label)}</h1>
-        <p>${esc(genre.blurb)} ${games.length} ${games.length === 1 ? 'experience' : 'experiences'} in the demo catalog.</p>
+        <p>${esc(genre.blurb)} ${games.length} ${games.length === 1 ? 'game' : 'games'} in the demo catalog.</p>
       </div>
       <label class="catalog-sort category-hero-sort">
         <span class="sr-only">Sort experiences</span>${icon('sort')}
@@ -450,7 +496,7 @@ export function categoryView(ctx) {
       </label>
     </header>
     <div class="genre-chips" role="group" aria-label="Other categories">
-      ${GENRES.map((g) => `<a class="chip${g.slug === genre.slug ? ' is-active' : ''}" href="#/category/${esc(g.slug)}" ${g.slug === genre.slug ? 'aria-current="page"' : ''}>${icon(g.icon)} ${esc(g.label)}</a>`).join('')}
+      ${chips.map((g) => `<a class="chip${g.slug === slug ? ' is-active' : ''}" href="#/category/${esc(g.slug)}" ${g.slug === slug ? 'aria-current="page"' : ''}>${icon(g.icon)} ${esc(g.label)}</a>`).join('')}
     </div>
     <div id="category-grid">${gameGrid(games, state)}</div>
   </div>`;
@@ -462,7 +508,7 @@ export function categoryView(ctx) {
       const gridEl = root.querySelector('#category-grid');
       if (!sortEl || !gridEl) return;
       sortEl.addEventListener('change', () => {
-        const list = sortGames(GAMES.filter((g) => g.genre === genre.slug), sortEl.value);
+        const list = sortGames(baseGames(), sortEl.value);
         gridEl.innerHTML = `<div class="game-grid">${list.map((g) => gameCard(g, store.state)).join('')}</div>`;
         gridEl.classList.remove('is-refreshing');
         void gridEl.offsetWidth;

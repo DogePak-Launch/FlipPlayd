@@ -7,6 +7,7 @@ import { getGame, getPerson, esc, fmtInt, compact, genreOf } from './ui.js';
 import { icon } from './icons.js';
 import { surprisePick } from './views/daily-pick.js';
 import { togglePlayLater, removePlayLater, clearPlayLater, syncPlayLaterButtons } from './views/play-later.js';
+import { toggleTheme } from './theme.js';
 import { syncUpNextRow } from './views/home-up-next.js';
 import { ITEM_MAP, BUNDLES } from './data/avatar.js';
 import { GAMES, GAME_MAP, COLLECTION_MAP } from './data/games.js';
@@ -205,8 +206,17 @@ export async function handleAction(action, el, event) {
       const game = GAME_MAP[id];
       const result = removePlayLater(id, (gid) => Boolean(GAME_MAP[gid]));
       if (!result.saved) { toast('Could not save on this device. Check that this browser lets the site save data.', { type: 'error', icon: 'alert' }); return; }
-      if (result.removed) toast(`${game ? game.title : 'The game'} removed from Up next.`, { icon: 'bookmark' });
+      const current = getCurrent();
+      const hub = Boolean(current && current.name === 'play-later');
+      if (result.removed) toast(`${game ? game.title : 'The game'} removed from ${hub ? 'Play later' : 'Up next'}.`, { icon: 'bookmark' });
+      if (hub) { rerender(); break; }
       syncUpNextRow();
+      break;
+    }
+    /* The sun/moon button in the top bar: switch between the light and dark theme. */
+    case 'toggle-theme': {
+      const next = toggleTheme();
+      toast(next === 'dark' ? 'Dark theme on.' : 'Light theme on.', { icon: next === 'dark' ? 'moon' : 'sun' });
       break;
     }
     /* "Clear" on the Up next row: ask Yes or No, then empty the queue. */

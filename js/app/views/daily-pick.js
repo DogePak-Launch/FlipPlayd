@@ -5,6 +5,7 @@
 import { icon, esc, compact, genreOf } from '../ui.js';
 import { GAMES, GAME_MAP } from '../data/games.js';
 import { store } from '../store.js';
+import { rowMenuHTML } from './home-rows.js';
 
 /* Day number since 1 Jan 1970 in UTC. Every visitor gets the same number on the same day. */
 export function dayNumber(date = new Date()) {
@@ -44,7 +45,7 @@ export function dailyPickHTML(game = gameOfDay()) {
   const href = `#/game/${esc(game.id)}`;
   return `
         <section class="nh-section nh-section--daily" data-nh-daily aria-labelledby="nh-daily-title">
-          <div class="nh-head"><h2 id="nh-daily-title">Game of the Day</h2><span class="nh-daily-date">${icon('calendar')}New pick every day</span></div>
+          <div class="nh-head"><h2 id="nh-daily-title">Game of the Day</h2><div class="nh-head-tools"><span class="nh-daily-date">${icon('calendar')}New pick every day</span>${rowMenuHTML('daily', 'Game of the Day')}</div></div>
           <div class="nh-daily-card">
             <a class="nh-daily-art" href="${href}" aria-label="Open ${esc(game.title)}">
               <img src="${esc(game.image)}" alt="${esc(game.title)} cover" width="480" height="300" loading="lazy" decoding="async">

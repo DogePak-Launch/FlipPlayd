@@ -18,6 +18,20 @@ export const GENRES = [
 
 export const GENRE_MAP = Object.fromEntries(GENRES.map((g) => [g.slug, g]));
 
+/* The eight site categories for the Categories page and the Discover category chips.
+   Each category lists real games from the catalog. A game can sit in more than one category. */
+export const CATEGORIES = [
+  { slug: 'action', label: 'Action', icon: 'zap', color: '#ff7a3d', blurb: 'Fast fights, quick rounds and big wins.', games: ['byte-brawl', 'tower-rush', 'dragons-keep', 'skyforge-saga', 'hoop-heroes', 'goal-rush'] },
+  { slug: 'adventure', label: 'Adventure', icon: 'compass', color: '#2fd8ff', blurb: 'Explore big worlds and uncover hidden stories.', games: ['adventure-islands', 'skyforge-saga', 'deep-sea-odyssey', 'dragons-keep', 'pixel-detectives', 'mystery-mansion'] },
+  { slug: 'tycoon', label: 'Tycoon', icon: 'chart', color: '#ffb84d', blurb: 'Build, grow and run your own little empire.', games: ['starlight-farm', 'cozy-cafe', 'city-life', 'build-explore'] },
+  { slug: 'racing', label: 'Racing', icon: 'flag', color: '#7c6cff', blurb: 'Drift, boost and chase the perfect lap.', games: ['speed-legends', 'neon-drift', 'aqua-arena'] },
+  { slug: 'obby', label: 'Obby', icon: 'gamepad', color: '#b9ff4b', blurb: 'Jump, dodge and climb tricky obstacle courses.', games: ['tower-rush', 'aqua-arena', 'adventure-islands'] },
+  { slug: 'horror', label: 'Horror', icon: 'moon', color: '#9b7bff', blurb: 'Spooky-cute scares for brave explorers.', games: ['hollow-halls', 'mystery-mansion', 'pixel-detectives'] },
+  { slug: 'social', label: 'Social', icon: 'users', color: '#ff5fa2', blurb: 'Hang out, team up and tell your own stories.', games: ['city-life', 'cozy-cafe', 'fashion-frenzy', 'mystery-mansion', 'aqua-arena', 'hoop-heroes', 'goal-rush'] },
+  { slug: 'sandbox', label: 'Sandbox', icon: 'palette', color: '#8ef0a8', blurb: 'Build, decorate and make a world that is yours.', games: ['build-explore', 'dream-garden', 'starlight-farm', 'fashion-frenzy', 'city-life'] },
+];
+export const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map((c) => [c.slug, c]));
+
 function servers(ping) {
   return [
     { id: 'eu-west', name: 'Europe West', ping, status: 'online' },

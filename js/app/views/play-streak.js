@@ -6,6 +6,7 @@
 // Bad data is ignored and the rest of the page keeps working.
 
 import { esc, icon } from '../ui.js';
+import { rowMenuHTML } from './home-rows.js';
 
 const STORAGE_KEY = 'flipplayd:site:v1';
 const KEEP_DAYS = 30;
@@ -127,7 +128,7 @@ export function playStreakHTML(today = localDayNumber()) {
   const state = current > 0 ? 'Play today to keep your streak going.' : 'Play a game today to start a streak.';
   return `
     <section class="nh-section ps" data-play-streak aria-labelledby="ps-title" data-streak="${current}" data-best="${best}">
-      <div class="ps-head"><h2 id="ps-title">${icon('flame')}Play streak</h2><span class="ps-best" data-ps-best>Best: ${best} day${best === 1 ? '' : 's'}</span></div>
+      <div class="ps-head"><h2 id="ps-title">${icon('flame')}Play streak</h2><div class="nh-head-tools"><span class="ps-best" data-ps-best>Best: ${best} day${best === 1 ? '' : 's'}</span>${rowMenuHTML('streak', 'Play streak')}</div></div>
       <div class="ps-body">
         <div class="ps-main">
           <strong class="ps-count${current > 0 ? '' : ' ps-count--empty'}" data-ps-count>${esc(title)}</strong>
