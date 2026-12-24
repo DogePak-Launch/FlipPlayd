@@ -93,6 +93,7 @@ export function settingsView() {
           </div>
           ${themeRow(theme)}
           ${switchRow('reduceMotion', s.reduceMotion, 'Reduce motion', 'Turns off playful bounces, floating badges and animated transitions across the site.')}
+          ${switchRow('biggerText', s.biggerText, 'Bigger text', 'Makes text a little larger across every page. Saved on this device.')}
           <div class="setting-row">
             <div class="setting-copy"><strong>Signature palette</strong><p>FlipPlayd uses these five colours across the site.</p></div>
             <div class="palette-row">
@@ -241,6 +242,9 @@ export function settingsView() {
         if (key === 'reduceMotion') {
           applyThemeFlags(store.state);
           toast(value ? 'Reduced motion is on.' : 'Reduced motion is off.', { icon: 'sparkles' });
+        } else if (key === 'biggerText') {
+          applyThemeFlags(store.state);
+          toast(value ? 'Bigger text is on.' : 'Bigger text is off.', { icon: 'sparkles' });
         } else {
           toast('Preference saved in this browser.', { icon: 'check' });
         }

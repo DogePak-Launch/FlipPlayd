@@ -16,6 +16,7 @@ import { recentSearchesHTML, recordSearch, clearSearchHistory } from './recent-s
 import { readPlays } from './home-most-played.js';
 import { categoryInfo, inCategory } from './discover-filters.js';
 import { trendingSectionHTML } from './discover-trending.js';
+import { readCustomCollections, customCollectionCardHTML, bindCustomCollectionActions } from './custom-collections.js';
 
 const SORTS = {
   popular: (a, b) => b.players - a.players,
@@ -106,6 +107,35 @@ function moodStripHTML(state) {
     </section>`;
 }
 
+/* Two extra Discover rows: "New this week" (newest release first) and
+   "Hidden gems" (low player count, high rating). Both use the demo catalog. */
+export function discoverRowsHTML(state = store.state) {
+  const newest = [...GAMES]
+    .filter((g) => g.releaseDate)
+    .sort((a, b) => String(b.releaseDate).localeCompare(String(a.releaseDate)) || (b.rating || 0) - (a.rating || 0))
+    .slice(0, 8);
+  const lowest = [...GAMES].sort((a, b) => (a.players || 0) - (b.players || 0));
+  const cutoff = lowest.length > 10 ? (lowest[9].players || 0) : Infinity;
+  const gems = [...GAMES]
+    .filter((g) => (g.players || 0) <= cutoff && (g.rating || 0) >= 4.5)
+    .sort((a, b) => (b.rating || 0) - (a.rating || 0) || (a.players || 0) - (b.players || 0))
+    .slice(0, 8);
+  const row = (key, title, sub, iconName, color, list) => `
+    <section class="dsc-row" data-discover-row="${key}" aria-labelledby="dsc-row-${key}">
+      ${sectionHead(title, { iconName, color, subtitle: sub })}
+      <div class="dsc-row-rail">${list.map((g) => `<div class="dsc-row-item">${gameCard(g, state)}</div>`).join('')}</div>
+    </section>`;
+  const dateText = (iso) => {
+    const d = new Date(`${iso}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  };
+  return `
+    ${row('new-this-week', 'New this week', 'Fresh releases, newest first. Sorted by release date in the demo catalog.', 'sparkles', '#2fd8ff', newest)}
+    ${row('hidden-gems', 'Hidden gems', 'Low play count, high rating. Small worlds that players love.', 'gem', '#ffb84d', gems)}
+    <p class="dsc-row-meta" data-dsc-row-meta>Latest release: ${esc(newest.length ? `${newest[0].title} (${esc(dateText(newest[0].releaseDate))})` : 'none yet')} · ${gems.length} hidden gems rated 4.5 or more</p>`;
+}
+
 export function discoverView(ctx) {
   const state = ctx.state;
   const seed = state.rotationSeed || 0;
@@ -158,6 +188,8 @@ export function discoverView(ctx) {
 
     ${trendingSectionHTML()}
 
+    ${discoverRowsHTML(state)}
+
     <section class="gems-strip" aria-labelledby="gems-strip-title">
       <div class="gems-strip-copy">
         <span class="gems-strip-icon">${icon('sparkles')}</span>
@@ -197,7 +229,7 @@ export function catalogView(ctx) {
     eyebrow: 'GAMES',
     title: 'Browse every experience.',
     desc: `${GAMES.length} original worlds across ${GENRES.length} categories, from quick arcade rounds to slow cosy afternoons. Filter, sort and find your next favorite.`,
-    actions: `<a class="btn btn-ghost" href="#/studio">${icon('wand')} Build your own</a><button class="btn btn-primary" type="button" data-action="surprise-me">${icon('shuffle')} Surprise me</button>`,
+    actions: `<button class="btn btn-primary" type="button" data-action="surprise-me">${icon('shuffle')} Surprise me</button>`,
   })}
     <div class="catalog-toolbar-wrap dsc-bar-wrap--catalog">${discoverBarHTML(GENRES.map((g) => ({ ...g, count: GAMES.filter((game) => game.genre === g.slug).length })), { catalog: true, initial: ctx.query })}</div>
     <div id="catalog-grid" class="catalog-grid-wrap"></div>
@@ -674,23 +706,66 @@ export function categoryView(ctx) {
 
 export function collectionsView(ctx) {
   const state = ctx.state;
+  const customs = readCustomCollections();
   const html = `
   <div class="page page--collections">
     ${pageHead({
     eyebrow: 'COLLECTIONS',
     title: 'Playlists for whole worlds.',
     desc: 'Hand-picked groups of experiences built around a mood, a moment or a type of night. Save the ones you like and they will be waiting in your collections.',
-    actions: `<a class="btn btn-ghost" href="#/discover">${icon('compass')} Open Discover</a>`,
+    actions: `<button class="btn btn-primary" type="button" data-cc-new>${icon('plus')} Create collection</button><a class="btn btn-ghost" href="#/discover">${icon('compass')} Open Discover</a>`,
   })}
     <div class="collection-grid">${COLLECTIONS.map((c) => collectionCardHTML(c, state)).join('')}</div>
+    <section class="home-section cc-hub" aria-labelledby="cc-hub-title">
+      ${sectionHead('My collections', { iconName: 'user', color: '#16b889', count: customs.length, subtitle: 'Collections you made. They stay on this device and sit beside the built-in collections.' })}
+      ${customs.length
+    ? `<div class="collection-grid cc-grid">${customs.map(customCollectionCardHTML).join('')}</div>`
+    : `<div class="mini-empty">${icon('layers')} <span>No collections of your own yet. Name one, tick a few games and save it on this device. <button class="link-btn" type="button" data-cc-new>Create collection</button></span></div>`}
+    </section>
     <div class="inline-note">${icon('info')}<div><strong>Curated by the FlipPlayd team (demo).</strong> Collections are editable starting points. Community-made collections will arrive with accounts and sharing tools.</div></div>
   </div>`;
-  return { title: 'Collections', html };
+  return { title: 'Collections', html, mount(root) { return bindCustomCollectionActions(root); } };
+}
+
+/* A collection the player made on this device. Rename and Delete sit in the hero. */
+function customCollectionView(col, state) {
+  const games = listGames(col.games);
+  const html = `
+  <div class="page page--collection page--custom-collection" style="--col-accent:#16b889">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#/home">Home</a>${icon('chevron-right')}<a href="#/collections">Collections</a>${icon('chevron-right')}<span aria-current="page">${esc(col.name)}</span></nav>
+    <section class="collection-hero cc-hero">
+      <img src="${esc((games[0] && games[0].image) || 'assets/images/game-adventure.webp')}" alt="" class="collection-hero-bg" loading="eager" decoding="async">
+      <span class="collection-hero-shade" aria-hidden="true"></span>
+      <div class="collection-hero-content">
+        <span class="hero-flag">${icon('user')} My collection</span>
+        <h1>${esc(col.name)}</h1>
+        <p>A collection you made. It is saved on this device and appears beside the built-in collections.</p>
+        <div class="collection-hero-meta">
+          <span>${icon('layers')} ${games.length} ${games.length === 1 ? 'game' : 'games'}</span>
+          <span>${icon('pin')} On this device</span>
+        </div>
+        <div class="collection-hero-actions">
+          <button class="btn btn-primary btn-lg" type="button" data-cc-rename="${esc(col.id)}">${icon('edit')} Rename</button>
+          <button class="btn btn-hero-ghost btn-lg" type="button" data-cc-delete="${esc(col.id)}">${icon('trash')} Delete</button>
+        </div>
+      </div>
+    </section>
+    <section class="home-section">
+      ${sectionHead(`Games in ${col.name}`, { iconName: 'gamepad', color: '#16b889', count: games.length, subtitle: 'Open any world for details, reviews and the demo launcher.' })}
+      ${games.length ? gameGrid(games, state) : emptyState({ iconName: 'layers', title: 'This collection has no games yet', desc: 'Use Rename to tick the games you want in this collection.', actions: `<button class="btn btn-primary" type="button" data-cc-rename="${esc(col.id)}">${icon('edit')} Pick games</button>` })}
+    </section>
+  </div>`;
+  return { title: col.name, html, mount(root) { return bindCustomCollectionActions(root); } };
 }
 
 export function collectionView(ctx) {
   const state = ctx.state;
-  const col = COLLECTION_MAP[ctx.params.id];
+  const builtIn = COLLECTION_MAP[ctx.params.id];
+  if (!builtIn) {
+    const custom = readCustomCollections().find((c) => c.id === ctx.params.id);
+    if (custom) return customCollectionView(custom, state);
+  }
+  const col = builtIn;
   if (!col) {
     return {
       title: 'Collection not found',

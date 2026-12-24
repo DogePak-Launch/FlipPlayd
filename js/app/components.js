@@ -189,7 +189,6 @@ export function projectCardHTML(project, state, opts = {}) {
     ? `<div class="project-latest"><span class="project-latest-icon">${icon('megaphone')}</span><div><strong>v${esc(latest.version)} · ${esc(latest.title)}</strong><small>${esc(timeAgo(latest.at))} · demo update note</small></div></div>`
     : '<div class="project-latest project-latest--empty">' + icon('info') + '<span>No updates posted yet.</span></div>'}
       <div class="project-actions">
-        <button class="btn btn-primary btn-sm" type="button" data-action="open-project" data-id="${esc(project.id)}">${icon('code')} Open in Studio</button>
         ${!published ? `<button class="btn btn-ghost btn-sm" type="button" data-action="publish-project" data-id="${esc(project.id)}">${icon('upload')} Publish…</button>` : ''}
         ${published ? `<a class="btn btn-ghost btn-sm" href="#/creator/analytics?project=${esc(project.id)}">${icon('chart')} Analytics</a>` : ''}
         <button class="btn btn-ghost btn-sm" type="button" data-action="update-project" data-id="${esc(project.id)}">${icon('megaphone')} ${latest ? 'New update' : 'Post update'}</button>

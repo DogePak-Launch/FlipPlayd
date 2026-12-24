@@ -29,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preload" href="assets/fonts/bricolage-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="landing.css?v=20261222x">
+  <link rel="stylesheet" href="landing.css?v=20261222y">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -95,7 +95,6 @@
       <nav class="desktop-nav" aria-label="Primary">
         <a class="nav-link" href="#discover" data-nav="discover">Discover</a>
         <a class="nav-link" href="#games" data-nav="games">Games</a>
-        <a class="nav-link" href="#create" data-nav="create">Create</a>
         <a class="nav-link" href="#community" data-nav="community">Community</a>
         <a class="nav-link" href="index.html#/home">Open App</a>
       </nav>
@@ -118,9 +117,8 @@
       <nav class="mobile-nav" aria-label="Mobile primary">
         <a class="mobile-link" href="#discover"><span>01</span> Discover <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
         <a class="mobile-link" href="#games"><span>02</span> Games <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
-        <a class="mobile-link" href="#create"><span>03</span> Create <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
-        <a class="mobile-link" href="#community"><span>04</span> Community <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
-        <a class="mobile-link" href="index.html#/home"><span>05</span> Open App <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+        <a class="mobile-link" href="#community"><span>03</span> Community <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+        <a class="mobile-link" href="index.html#/home"><span>04</span> Open App <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
       </nav>
       <button class="btn btn-toy mobile-download" type="button" data-download-app data-installed-label="Installed"><img class="btn-app-icon" src="assets/icons/app-icon.svg" alt="" width="24" height="24"> <span class="dl-label">Download the app</span></button>
       <div class="mobile-menu-actions">
@@ -138,11 +136,11 @@
         <div class="hero-copy">
           <p class="hero-kicker">FlipPlayd · Pre-season 2026</p>
           <h1 class="hero-title">Your world.<br>Your games.<br><span class="hero-line-accent">Your adventure.</span></h1>
-          <p class="hero-desc">Discover games made by players, build your own worlds in Studio, and play with friends.</p>
+          <p class="hero-desc">Discover games made by players, follow creators, and play with friends.</p>
           <div class="hero-actions">
             <a class="btn btn-volt btn-lg" href="index.html#/home">Open the app</a>
             <button class="btn btn-toy btn-lg" type="button" data-download-app data-installed-label="Installed"><img class="btn-app-icon" src="assets/icons/app-icon.svg" alt="" width="28" height="28"> <span class="dl-label">Download the app</span></button>
-            <a class="btn btn-outline btn-lg" href="index.html#/studio">Start creating</a>
+            <a class="btn btn-outline btn-lg" href="index.html#/discover">Explore games</a>
           </div>
         </div>
         <div class="hero-media">
@@ -414,7 +412,6 @@
               </div>
               <p>Build your own games and interactive worlds.</p>
               <span class="feature-tags">3D editor · No code needed</span>
-              <a class="feature-link" href="#create">Peek at Studio <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
             </div>
           </article>
 
@@ -507,137 +504,6 @@
               <a class="feature-link" href="#characters">See the styles <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
             </div>
           </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============================== FLIPPLAYD STUDIO ============================== -->
-    <section class="section studio" id="create">
-      <div class="studio-glow studio-glow-a" aria-hidden="true"></div>
-      <div class="studio-glow studio-glow-b" aria-hidden="true"></div>
-      <div class="container">
-        <div class="studio-head" data-reveal>
-          <div class="studio-head-copy">
-            <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> FlipPlayd Studio <span class="status-pill">In development</span></p>
-            <h2 class="section-title section-title-xl">Build your own <span class="text-lime">worlds.</span></h2>
-          </div>
-          <div class="studio-head-aside">
-            <p>The Studio editor is in development. Try the preview below to see how building will work.</p>
-            <div class="studio-actions">
-              <button class="btn btn-volt btn-lg" type="button" id="studio-open-btn">Explore Studio <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button>
-              <span class="studio-note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg> Preview only · FlipPlayd Studio is in development</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="editor" id="editor" data-reveal aria-label="Concept preview of the planned FlipPlayd Studio editor">
-          <div class="editor-top">
-            <div class="editor-top-left">
-              <span class="editor-logo"><svg class="editor-logo-mark" aria-hidden="true"><use href="#logo-mark"/></svg><span>FlipPlayd <b>Studio</b></span></span>
-              <span class="editor-divider" aria-hidden="true"></span>
-              <span class="editor-project">Skyforge Island <em>· Draft</em></span>
-            </div>
-            <div class="editor-top-right">
-              <span class="editor-chip editor-chip-warn">Concept preview · Planned feature</span>
-            </div>
-          </div>
-
-          <div class="editor-main">
-            <div class="editor-tools" role="toolbar" aria-label="Studio tools">
-              <button class="tool-btn" type="button" data-tool="select" aria-label="Select tool" title="Select" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-cursor"/></svg></button>
-              <button class="tool-btn" type="button" data-tool="move" aria-label="Move tool" title="Move" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-move"/></svg></button>
-              <button class="tool-btn" type="button" data-tool="rotate" aria-label="Rotate tool" title="Rotate" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-rotate"/></svg></button>
-              <button class="tool-btn is-active" type="button" data-tool="scale" aria-label="Scale tool" title="Scale" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg></button>
-              <span class="tool-sep" aria-hidden="true"></span>
-              <button class="tool-btn" type="button" data-tool="terrain" aria-label="Terrain tool" title="Terrain" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-terrain"/></svg></button>
-              <button class="tool-btn" type="button" data-tool="block" aria-label="Block tool" title="Block" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg></button>
-              <button class="tool-btn" type="button" data-tool="logic" aria-label="Logic tool" title="Logic" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg></button>
-            </div>
-
-            <div class="editor-viewport">
-              <img src="assets/images/studio-canvas.webp" alt="Concept editor canvas: a block-style character places glowing blocks beside a floating treehouse fortress above a bright sky island." loading="lazy" decoding="async" width="1392" height="752">
-              <div class="selection-box" aria-hidden="true">
-                <span class="selection-tag"><i></i> Treehouse_Fortress_04</span>
-                <i class="handle handle-tl"></i><i class="handle handle-tr"></i><i class="handle handle-bl"></i><i class="handle handle-br"></i>
-              </div>
-              <div class="viewport-top">
-                <span class="viewport-pill"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg> Game view</span>
-                <span class="viewport-pill viewport-pill-right">Perspective · 60 fps</span>
-              </div>
-              <div class="viewport-gizmo" aria-hidden="true">
-                <i class="gizmo-line gizmo-x"></i><i class="gizmo-line gizmo-y"></i><i class="gizmo-line gizmo-z"></i>
-                <b class="gizmo-label gizmo-lx">X</b><b class="gizmo-label gizmo-ly">Y</b><b class="gizmo-label gizmo-lz">Z</b>
-                <i class="gizmo-origin"></i>
-              </div>
-              <div class="viewport-hint" id="editor-hint">
-                <svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg>
-                <span>Scale tool — drag a handle to resize blocks</span>
-              </div>
-            </div>
-
-            <aside class="editor-inspector" aria-label="Inspector preview">
-              <div class="inspector-head"><span>Inspector</span><span class="inspector-badge">PREVIEW</span></div>
-              <div class="inspector-object">
-                <span class="object-dot" id="object-dot" aria-hidden="true"></span>
-                <div><strong>Treehouse_Fortress_04</strong><small>Group · 18 blocks</small></div>
-              </div>
-              <div class="inspector-tabs" role="tablist" aria-label="Inspector tabs">
-                <button class="inspector-tab is-active" type="button" role="tab" id="tab-transform" aria-selected="true" aria-controls="panel-transform" data-tab="transform">Transform</button>
-                <button class="inspector-tab" type="button" role="tab" id="tab-material" aria-selected="false" aria-controls="panel-material" data-tab="material" tabindex="-1">Material</button>
-                <button class="inspector-tab" type="button" role="tab" id="tab-logic" aria-selected="false" aria-controls="panel-logic" data-tab="logic" tabindex="-1">Logic</button>
-              </div>
-              <div class="inspector-panels">
-                <div class="inspector-panel" id="panel-transform" role="tabpanel" aria-labelledby="tab-transform" data-panel="transform">
-                  <div class="field-label">Position</div>
-                  <div class="field-row"><span><i>X</i><b>12.0</b></span><span><i>Y</i><b>4.5</b></span><span><i>Z</i><b>-8.0</b></span></div>
-                  <div class="field-label">Size</div>
-                  <div class="field-row"><span><i>X</i><b>8.0</b></span><span><i>Y</i><b>9.0</b></span><span><i>Z</i><b>8.0</b></span></div>
-                  <div class="field-label">Rotation</div>
-                  <div class="field-row field-row-2"><span><i>Y</i><b>0°</b></span><span><i>Snap</i><b>15°</b></span></div>
-                </div>
-                <div class="inspector-panel" id="panel-material" role="tabpanel" aria-labelledby="tab-material" data-panel="material" hidden>
-                  <div class="field-label">Block material</div>
-                  <div class="swatch-grid" role="group" aria-label="Block material color">
-                    <button class="mat-swatch is-active" type="button" data-mat="lime" data-color="#C8FF4D" data-name="Volt Lime" style="--sw:#C8FF4D" aria-label="Volt Lime material" aria-pressed="true"></button>
-                    <button class="mat-swatch" type="button" data-mat="coral" data-color="#FF6B45" data-name="Coral Pop" style="--sw:#FF6B45" aria-label="Coral Pop material" aria-pressed="false"></button>
-                    <button class="mat-swatch" type="button" data-mat="violet" data-color="#8B7CFF" data-name="Iris Dream" style="--sw:#8B7CFF" aria-label="Iris Dream material" aria-pressed="false"></button>
-                    <button class="mat-swatch" type="button" data-mat="cyan" data-color="#3DE0FF" data-name="Sky Byte" style="--sw:#3DE0FF" aria-label="Sky Byte material" aria-pressed="false"></button>
-                    <button class="mat-swatch" type="button" data-mat="cream" data-color="#F4F1E8" data-name="Cloud Cream" style="--sw:#F4F1E8" aria-label="Cloud Cream material" aria-pressed="false"></button>
-                    <button class="mat-swatch" type="button" data-mat="timber" data-color="#C68B59" data-name="Treehouse Timber" style="--sw:#C68B59" aria-label="Treehouse Timber material" aria-pressed="false"></button>
-                  </div>
-                  <div class="field-label">Finish</div>
-                  <div class="field-row field-row-2"><span><i>Gloss</i><b>72%</b></span><span><i>Glow</i><b>12%</b></span></div>
-                  <p class="panel-note" id="material-note">Previewing: Volt Lime</p>
-                </div>
-                <div class="inspector-panel" id="panel-logic" role="tabpanel" aria-labelledby="tab-logic" data-panel="logic" hidden>
-                  <div class="switch-row">
-                    <span><b>Collision</b><small>Blocks players</small></span>
-                    <button class="switch is-on" type="button" role="switch" aria-checked="true" aria-label="Collision" data-switch="Collision"><span></span></button>
-                  </div>
-                  <div class="switch-row">
-                    <span><b>Glow pulse</b><small>Lanterns react</small></span>
-                    <button class="switch is-on" type="button" role="switch" aria-checked="true" aria-label="Glow pulse" data-switch="Glow pulse"><span></span></button>
-                  </div>
-                  <div class="switch-row">
-                    <span><b>Pickup trigger</b><small>Starts a quest</small></span>
-                    <button class="switch" type="button" role="switch" aria-checked="false" aria-label="Pickup trigger" data-switch="Pickup trigger"><span></span></button>
-                  </div>
-                  <p class="panel-note" id="logic-note">2 of 3 logic blocks active</p>
-                </div>
-              </div>
-              <div class="inspector-foot"><span>Auto-saved</span><span>just now</span></div>
-            </aside>
-          </div>
-
-          <div class="editor-bottom">
-            <div class="editor-layers" aria-hidden="true">
-              <span class="layer-chip"><svg class="icon"><use href="#i-terrain"/></svg> Terrain</span>
-              <span class="layer-chip is-active"><svg class="icon"><use href="#i-cube"/></svg> Treehouse_Fortress_04</span>
-              <span class="layer-chip"><svg class="icon"><use href="#i-spark"/></svg> Lanterns</span>
-              <span class="layer-chip"><svg class="icon"><use href="#i-bolt"/></svg> Waterfall_FX</span>
-            </div>
-            <div class="editor-status"><span class="editor-dot" aria-hidden="true"></span> Editing preview · <b id="editor-tool-label">Scale</b></div>
-          </div>
         </div>
       </div>
     </section>
@@ -937,7 +803,6 @@
           <h3 class="footer-heading">Platform</h3>
           <button class="footer-link" type="button" data-info="about">About</button>
           <a class="footer-link" href="#games">Discover Games</a>
-          <a class="footer-link" href="#create">FlipPlayd Studio</a>
           <a class="footer-link" href="#community">Community</a>
         </nav>
         <nav class="footer-col" aria-label="Explore">
@@ -956,7 +821,7 @@
       <div class="footer-wordmark" aria-hidden="true">FlipPlayd<span>.</span></div>
       <div class="footer-bottom">
         <p>© 2026 FlipPlayd. All rights reserved.</p>
-        <p>Preview site. Games, FlipPlayd Studio, accounts and store apps are planned features. The web app can be installed and works offline.</p>
+        <p>Preview site. Games, accounts and store apps are planned features. The web app can be installed and works offline.</p>
       </div>
     </div>
   </footer>

@@ -41,7 +41,7 @@ export function creatorDashboardView(ctx) {
     eyebrow: 'CREATOR DASHBOARD',
     title: `Welcome back, ${esc(state.user.displayName)}.`,
     desc: 'Your workspace for projects, updates, challenges and analytics. Figures on this page are sample data until the creator backend and game runtime are connected.',
-    actions: `<a class="btn btn-ghost" href="#/studio">${icon('wand')} Open Studio</a><button class="btn btn-primary" type="button" data-action="new-project">${icon('plus')} New project</button>`,
+    actions: `<button class="btn btn-primary" type="button" data-action="new-project">${icon('plus')} New project</button>`,
   })}
     ${creatorNavHTML('dashboard')}
 
@@ -55,7 +55,7 @@ export function creatorDashboardView(ctx) {
           ${sectionHead('My Creations', { iconName: 'folder', color: '#b9ff4b', count: projects.length, subtitle: 'Drafts and published previews in your local workspace.', href: '#/creator/projects', linkLabel: 'Manage projects' })}
           ${projects.length
     ? `<div class="project-grid">${projects.map((p) => projectCardHTML(p, state, { context: 'dashboard' })).join('')}</div>`
-    : emptyState({ iconName: 'folder', title: 'No projects yet', desc: 'Start from a template in FlipPlayd Studio. Your draft will appear here with tools for updates and publishing previews.', actions: '<a class="btn btn-primary" href="#/studio">Explore Studio templates</a><button class="btn btn-ghost" type="button" data-action="new-project">Create new game</button>' })}
+    : emptyState({ iconName: 'folder', title: 'No projects yet', desc: 'Start a new demo project. Your draft will appear here with tools for updates and publishing previews.', actions: '<button class="btn btn-ghost" type="button" data-action="new-project">Create new game</button>' })}
         </section>
 
         <section class="creator-section">
@@ -131,7 +131,7 @@ function projectPanel(projectList, state, emptyTitle, emptyText) {
   if (!projectList.length) {
     return emptyState({
       iconName: 'folder', title: emptyTitle, desc: emptyText,
-      actions: '<button class="btn btn-primary" type="button" data-action="new-project">Create a new project</button><a class="btn btn-ghost" href="#/studio">Explore templates</a>',
+      actions: '<button class="btn btn-primary" type="button" data-action="new-project">Create a new project</button>',
     });
   }
   return `<div class="project-grid">${projectList.map((p) => projectCardHTML(p, state, { context: 'projects' })).join('')}</div>`;
@@ -150,7 +150,7 @@ export function creatorProjectsView(ctx) {
     eyebrow: 'CREATOR DASHBOARD · MY CREATIONS',
     title: 'Projects, drafts and published previews.',
     desc: 'Organise every idea in one workspace. Edit details, post demo updates, preview publishing and delete drafts — all saved in this browser.',
-    actions: `<a class="btn btn-ghost" href="#/studio">${icon('wand')} Open Studio</a><button class="btn btn-primary" type="button" data-action="new-project">${icon('plus')} New project</button>`,
+    actions: `<button class="btn btn-primary" type="button" data-action="new-project">${icon('plus')} New project</button>`,
   })}
     ${creatorNavHTML('projects')}
     <div class="inline-note">${icon('info')}<div><strong>Demo workspace.</strong> Projects, updates and published previews live only in this browser. Uploading a real game, moderation review and live catalogs need the Studio engine and publishing backend.</div></div>
@@ -163,7 +163,7 @@ export function creatorProjectsView(ctx) {
       </div>
       <div class="tab-panels">
         <div class="tab-panel" id="prpanel-all" role="tabpanel" aria-labelledby="prtab-all" data-panel="all" data-panels="projects" ${active === 'all' ? '' : 'hidden'}>
-          ${projectPanel(projects, state, 'No projects yet', 'Start with a template from FlipPlayd Studio and save your first draft project.')}
+          ${projectPanel(projects, state, 'No projects yet', 'Create a demo project and save your first draft.')}
         </div>
         <div class="tab-panel" id="prpanel-published" role="tabpanel" aria-labelledby="prtab-published" data-panel="published" data-panels="projects" ${active === 'published' ? '' : 'hidden'}>
           ${projectPanel(published, state, 'No published previews yet', 'Publish a draft from the All projects tab to preview how published games appear in your workspace. Live catalog publishing is not connected yet.')}
@@ -341,7 +341,7 @@ export function analyticsView(ctx) {
       html: `<div class="page page--creator">
         ${pageHead({ eyebrow: 'CREATOR DASHBOARD · GAME ANALYTICS', title: 'Game Analytics', desc: 'Understand how players find and enjoy your worlds. This preview uses sample data.' })}
         ${creatorNavHTML('analytics')}
-        ${emptyState({ iconName: 'chart', title: 'No projects to analyse yet', desc: 'Create a demo project first, then open Analytics to explore the sample charts and metrics.', actions: '<button class="btn btn-primary" type="button" data-action="new-project">Create a project</button><a class="btn btn-ghost" href="#/studio">Open Studio</a>' })}
+        ${emptyState({ iconName: 'chart', title: 'No projects to analyse yet', desc: 'Create a demo project first, then open Analytics to explore the sample charts and metrics.', actions: '<button class="btn btn-primary" type="button" data-action="new-project">Create a project</button>' })}
       </div>`,
     };
   }

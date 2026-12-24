@@ -9,6 +9,9 @@ import { surprisePick } from './views/daily-pick.js';
 import { togglePlayLater, removePlayLater, clearPlayLater, syncPlayLaterButtons } from './views/play-later.js';
 import { toggleTheme, getTheme } from './theme.js';
 import { clearLocalData } from './views/settings.js';
+import { openCommandPalette } from './views/command-palette.js';
+import { openPinModal } from './views/pinned-games.js';
+import { downloadGameCard } from './views/game-card.js';
 import { openTour } from './views/tour.js';
 import { syncUpNextRow } from './views/home-up-next.js';
 import { ITEM_MAP, BUNDLES } from './data/avatar.js';
@@ -337,7 +340,7 @@ export async function handleAction(action, el, event) {
       break;
     }
     case 'open-search': {
-      modals.openSearchModal();
+      openCommandPalette();
       break;
     }
     case 'open-profile-edit': {
@@ -738,15 +741,15 @@ export async function handleAction(action, el, event) {
 
     /* ---------------------------------------------------------- Creator projects */
     case 'new-project': {
-      modals.openNewProjectModal(el.dataset.template || '');
+      toast('FlipPlayd Studio is not available in this version. You can still browse your demo projects.');
       break;
     }
     case 'open-projects-picker': {
-      modals.openOpenProjectModal();
+      toast('FlipPlayd Studio is not available in this version.');
       break;
     }
     case 'open-project': {
-      modals.openEditorUnavailableModal(id);
+      toast('FlipPlayd Studio is not available in this version.');
       break;
     }
     case 'edit-project': {
@@ -780,7 +783,25 @@ export async function handleAction(action, el, event) {
       break;
     }
     case 'open-tutorial': {
-      modals.openTutorialModal(id);
+      toast('FlipPlayd Studio tutorials are not available in this version.');
+      break;
+    }
+    /* ---------------------------------------------------------- Command palette, pins, game card */
+    case 'open-palette': {
+      const opened = openCommandPalette();
+      if (opened && opened.focusInput) opened.focusInput();
+      break;
+    }
+    case 'pin-games': {
+      openPinModal();
+      break;
+    }
+    case 'download-game-card': {
+      downloadGameCard(el.dataset.gameId ? (GAME_MAP[el.dataset.gameId] || null) || {} : {}, { plays: Number(el.dataset.plays) || 0 }).then((info) => {
+        toast(`Game card saved: ${info.name} (${info.width} x ${info.height} PNG).`, { icon: 'download' });
+      }).catch(() => {
+        toast('The game card could not be saved here. Please try again.', { type: 'error', icon: 'alert' });
+      });
       break;
     }
 

@@ -175,7 +175,7 @@
   }
 
   const navLinks = $$('.desktop-nav .nav-link');
-  const scrollSpyIds = ['games', 'discover', 'create', 'characters', 'community', 'download'];
+  const scrollSpyIds = ['games', 'discover', 'characters', 'community', 'download'];
   let spyTicking = false;
 
   function updateSpy() {
@@ -731,31 +731,6 @@
   }
   $$('[data-download-app]').forEach((btn) => btn.addEventListener('click', handleDownloadClick));
 
-  function openStudioModal() {
-    openModal(`
-      <div class="modal-auth-visual" aria-hidden="true"><svg><use href="#logo-mark"/></svg></div>
-      <p class="modal-eyebrow">FLIPPLAYD STUDIO · PLANNED FEATURE</p>
-      <h2 class="modal-title" id="modal-title">Your imagination has no limits.</h2>
-      <p class="modal-text">FlipPlayd Studio is the planned creation suite for building 3D games and interactive worlds — no advanced coding needed. The editor on this page is an interactive concept preview, not a released product.</p>
-      <ul class="modal-list">
-        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Terrain and world tools</strong> — shape islands, paths, water and skies.</span></li>
-        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Block logic</strong> — connect switches, pickups, doors and quests without code.</span></li>
-        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Instant playtests</strong> — jump into your world in one click and invite friends.</span></li>
-        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Publishing</strong> — share your creations with the FlipPlayd community.</span></li>
-      </ul>
-      <div class="modal-note">
-        <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
-        <span><strong>Planned feature.</strong> FlipPlayd Studio is not available yet. The preview on this page is for illustration only.</span>
-      </div>
-      <div class="modal-actions">
-        <button class="btn btn-volt" type="button" data-action="goto" data-target="characters">Meet the characters <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
-        <button class="btn btn-ghost" type="button" data-close-modal>Back to the page</button>
-      </div>
-    `, { wide: true });
-  }
-  const studioOpenBtn = $('#studio-open-btn');
-  if (studioOpenBtn) studioOpenBtn.addEventListener('click', openStudioModal);
-
   /* ------------------------------------------------------------------------
      FlipPlayd Studio concept editor
      ------------------------------------------------------------------------ */
@@ -864,7 +839,6 @@
       });
     });
   }
-  initEditor();
 
   /* ------------------------------------------------------------------------
      Character customization showcase
