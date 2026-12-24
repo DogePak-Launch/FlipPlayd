@@ -10,6 +10,7 @@ import { store } from '../store.js';
 import { toast } from '../toast.js';
 import { refresh } from '../router.js';
 import { readSavedData, changeSaved } from './saved.js';
+import { spinCardHTML, mountDailySpin } from './daily-spin.js';
 
 export const FRAMES = [
   { id: 'mint-ring', name: 'Mint Ring', price: 20, desc: 'A clean mint ring around your avatar.' },
@@ -108,6 +109,7 @@ export function shopView(ctx) {
     actions: `<span class="shop-wallet" data-shop-coins>${icon('coin')} <strong>${fmtInt(coins)}</strong> coins</span><a class="btn btn-ghost" href="#/profile/me">${icon('user')} Your profile</a>`,
   })}
     <p class="shop-note" data-shop-note role="status" hidden></p>
+    ${spinCardHTML()}
     <div class="shop-grid">${FRAMES.map((f) => itemHTML(f, owned.includes(f.id), active)).join('')}</div>
     <div class="inline-note">${icon('info')}<div><strong>Demo coins only.</strong> Frames are cosmetic and saved in this browser. ${active ? `You are wearing ${esc(FRAME_MAP[active].name)}.` : 'Choose a frame to show a mint ring on your profile avatar.'}</div></div>
   </div>`;
@@ -139,7 +141,8 @@ export function shopView(ctx) {
         }
       };
       root.addEventListener('click', onClick);
-      return () => root.removeEventListener('click', onClick);
+      const stopSpin = mountDailySpin(root);
+      return () => { root.removeEventListener('click', onClick); if (stopSpin) stopSpin(); };
     },
   };
 }

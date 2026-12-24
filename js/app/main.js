@@ -2,7 +2,7 @@
 
 import { mountSprite, icon, logoMark } from './icons.js';
 import { store, applyThemeFlags, syncFromStorage, storageHasUnknownFields } from './store.js';
-import { initRouter, navigate, getCurrent } from './router.js';
+import { initRouter, navigate, getCurrent, canGoBack } from './router.js';
 import { closeModal, openSearchModal, openLauncherModal } from './modals.js';
 import { handleAction, setGamePageModule, setFavoritesCard } from './actions.js';
 import { avatarHTML, getPerson, esc, fmtInt } from './ui.js';
@@ -29,7 +29,7 @@ import { reviewsView } from './views/my-reviews.js';
 import { applyAccent, readAccent } from './theme-accent.js';
 import { avatarView, inventoryView, marketplaceView } from './views/avatar.js';
 import { recapView } from './views/recap.js';
-import { initCommandPaletteShortcut } from './views/command-palette.js';
+import { initCommandPaletteShortcut, isPaletteOpen } from './views/command-palette.js';
 import { initOfflineBanner } from './views/offline-banner.js';
 import { shopView } from './views/shop.js';
 import { helpView } from './views/help.js';
@@ -549,6 +549,25 @@ function boot() {
     if (event.key === '/' && !typing && !modalOpen && !event.ctrlKey && !event.metaKey && !event.altKey) {
       event.preventDefault();
       openSearchModal();
+      return;
+    }
+    /* Esc closes the command palette even when the focus is in its search field. */
+    if (event.key === 'Escape' && isPaletteOpen()) {
+      event.preventDefault();
+      closeModal();
+      return;
+    }
+    /* The keys below do not run in a text field, with Ctrl/Alt/Cmd held, or while a dialog is open. */
+    if (typing || modalOpen || event.ctrlKey || event.metaKey || event.altKey) return;
+    /* H: go to Home. */
+    if (event.key === 'h' || event.key === 'H') {
+      if (event.shiftKey || event.repeat) return;
+      if (getCurrent() !== '/home') { event.preventDefault(); navigate('/home'); }
+      return;
+    }
+    /* Backspace: go back to the last page in this tab. */
+    if (event.key === 'Backspace') {
+      if (canGoBack()) { event.preventDefault(); window.history.back(); }
     }
   });
 

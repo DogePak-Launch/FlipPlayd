@@ -17,6 +17,7 @@ import { reviewCardHTML, mountReviewCard } from './game-review.js';
 import { playLaterButtonHTML, playLaterLabelHTML, readPlayLater } from './play-later.js';
 import { screenshotsStripHTML, mountScreenshots } from './game-screenshots.js';
 import { scoreboardHTML, mountScoreboard } from './game-scoreboard.js';
+import { howToPlayHTML } from './game-how-to-play.js';
 
 /* 4 to 6 games from the same category, then games from other categories to fill the row. */
 function relatedGames(game) {
@@ -187,6 +188,8 @@ export function gameView(ctx) {
         </div>
 
         ${screenshotsStripHTML(game)}
+
+        ${howToPlayHTML(game)}
 
         <section class="gd-related" aria-labelledby="gd-related-title">
           <div class="nh-head">

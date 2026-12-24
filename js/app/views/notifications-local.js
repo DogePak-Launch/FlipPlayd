@@ -3,13 +3,16 @@
 // a review got a like. Saved in its own key so the saved site data is not touched.
 // A kind of event is added at most once a day, and only when the thing is true.
 
-import { icon, esc, fmtInt, getPerson, pageHead } from '../ui.js';
+import { icon, esc, fmtInt, getPerson, pageHead, timeAgo } from '../ui.js';
 import { GAME_MAP } from '../data/games.js';
 import { store } from '../store.js';
 import { refresh } from '../router.js';
 import { toast } from '../toast.js';
+import { confirmDialog } from '../modals.js';
 
 export const LOCAL_KEY = 'flipplayd:local-events:v1';
+/* Notifications page filter: "all" or a filter id (games, friends, rewards). Saved on this device. */
+export const FILTER_KEY = 'flipplayd:notif-filter:v1';
 const MAX_EVENTS = 20;
 const KEEP_DAYS = 30;
 const DAY_MS = 86400000;
@@ -19,6 +22,7 @@ const KINDS = {
   quest: { icon: 'zap', label: 'New quest' },
   friend: { icon: 'users', label: 'Friend played' },
   like: { icon: 'heart-fill', label: 'Review like' },
+  spin: { icon: 'gift', label: 'Daily spin' },
 };
 
 function dayKey(date = new Date()) {
@@ -124,6 +128,14 @@ export function markLocalEventsRead() {
   return ok;
 }
 
+/* Remove every local event. The seen list stays, so a kind is still added once a day. */
+export function clearLocalEvents() {
+  const raw = readRaw();
+  const ok = writeAll([], cleanSeen(raw.seen));
+  if (ok) notifyCount();
+  return ok;
+}
+
 /* Mark one local event read. */
 export function markLocalEventRead(id) {
   const raw = readRaw();
@@ -187,28 +199,77 @@ export function syncLocalEvents(state = store.state) {
   return readLocalEvents();
 }
 
+/* Filter chips: All, Games, Friends, Rewards. Each type of notification belongs to one chip. */
+export const NOTIF_FILTERS = [
+  { id: 'all', label: 'All', icon: 'bell' },
+  { id: 'games', label: 'Games', icon: 'gamepad' },
+  { id: 'friends', label: 'Friends', icon: 'users' },
+  { id: 'rewards', label: 'Rewards', icon: 'gift' },
+];
+
+const FILTER_IDS = NOTIF_FILTERS.map((f) => f.id);
+
+/* The filter for a saved or typed notification. */
+export function filterFor(type) {
+  switch (type) {
+    case 'party': case 'friend': case 'message': case 'follow': return 'friends';
+    case 'game': case 'update': case 'event': return 'games';
+    case 'reward': case 'coins': case 'challenge': case 'badge': return 'rewards';
+    default: return 'games';
+  }
+}
+
+/* The filter for a local event. Quests and spins give coins, so they sit under Rewards. */
+function localFilter(event) {
+  if (event.kind === 'friend') return 'friends';
+  if (event.kind === 'quest' || event.kind === 'spin' || event.kind === 'like') return 'rewards';
+  return 'games';
+}
+
+export function readNotifFilter() {
+  try {
+    const v = window.localStorage.getItem(FILTER_KEY);
+    return FILTER_IDS.includes(v) ? v : 'all';
+  } catch (err) { return 'all'; }
+}
+
+function saveNotifFilter(id) {
+  try { window.localStorage.setItem(FILTER_KEY, FILTER_IDS.includes(id) ? id : 'all'); } catch (err) { /* ignore */ }
+}
+
 /* The Notifications page (#/notifications). */
 export function notificationsLocalView() {
+  const state = store.state;
   const events = syncLocalEvents();
-  const unread = events.filter((e) => !e.read).length;
+  const saved = (state.notifications || []).map((n) => ({ ...n, group: filterFor(n.type) }));
+  const local = events.map((e) => ({ ...e, group: localFilter(e) }));
+  const filter = readNotifFilter();
+  const unread = events.filter((e) => !e.read).length + saved.filter((n) => !n.read).length;
   const today = events.filter((e) => eventTime(e.at).startsWith('Today')).length;
-  const html = `
-  <div class="page page--notifications page--local-notifications">
-    ${pageHead({
-      eyebrow: `${icon('bell')} NOTIFICATIONS`,
-      title: 'What happened here.',
-      desc: 'Short updates from this device: new quests, friends in games and likes on your reviews. Saved in this browser.',
-      actions: `<button class="btn btn-primary" type="button" data-local-mark-all data-action="mark-all-local-read" ${unread ? '' : 'disabled'}>${icon('check')} Mark all read</button>`,
-    })}
-    <div class="stat-pills">
-      <span class="stat-pill">${icon('bell')} <strong data-local-unread>${unread}</strong> unread</span>
-      <span class="stat-pill">${icon('mail')} <strong>${events.length}</strong> total</span>
-      <span class="stat-pill">${icon('clock')} <strong>${today}</strong> today</span>
-    </div>
-    ${events.length
-    ? `<div class="notification-list panel panel--flat loc-list">${events.map((e) => {
-      const kind = KINDS[e.kind];
-      const inner = `
+  const counts = {};
+  FILTER_IDS.forEach((id) => { counts[id] = saved.filter((n) => n.group === id).length + local.filter((e) => e.group === id).length; });
+  counts.all = saved.length + local.length;
+
+  const chips = NOTIF_FILTERS.map((f) => `<button class="nf-chip${filter === f.id ? ' is-active' : ''}" type="button" data-notif-filter="${f.id}" aria-pressed="${filter === f.id ? 'true' : 'false'}">${icon(f.icon)}<span>${esc(f.label)}</span><span class="nf-count">${counts[f.id]}</span></button>`).join('');
+
+  const savedRows = saved.filter((n) => filter === 'all' || n.group === filter).map((n) => {
+    const inner = `
+        <span class="loc-icon" aria-hidden="true">${icon(filterIcon(n.type))}</span>
+        <span class="loc-body">
+          <strong>${esc(n.text)}</strong>
+          ${n.detail ? `<small>${esc(n.detail)}</small>` : ''}
+          <small class="loc-meta"><span>${icon('clock')} ${esc(timeAgo(n.at) || '')}</span><span>${esc(filterLabel(n.group))}</span></small>
+        </span>
+        <span class="loc-dot${n.read ? ' is-read' : ''}" aria-hidden="true"></span>`;
+    const cls = `notification-row loc-row${n.read ? '' : ' is-unread'}`;
+    const label = `${esc(n.text)}${n.read ? '' : ' (unread)'}`;
+    if (n.link) return `<a class="${cls}" href="${esc(n.link)}" data-notif-open="${esc(n.id)}" aria-label="${label}">${inner}</a>`;
+    return `<button class="${cls}" type="button" data-notif-open="${esc(n.id)}" aria-label="${label}">${inner}</button>`;
+  }).join('');
+
+  const localRows = local.filter((e) => filter === 'all' || e.group === filter).map((e) => {
+    const kind = KINDS[e.kind];
+    const inner = `
         <span class="loc-icon" aria-hidden="true">${icon(kind.icon)}</span>
         <span class="loc-body">
           <strong>${esc(e.text)}</strong>
@@ -216,41 +277,119 @@ export function notificationsLocalView() {
           <small class="loc-meta"><span>${icon('clock')} ${esc(eventTime(e.at))}</span><span>${esc(kind.label)}</span></small>
         </span>
         <span class="loc-dot${e.read ? ' is-read' : ''}" aria-hidden="true"></span>`;
-      if (e.href) {
-        return `<a class="notification-row loc-row${e.read ? '' : ' is-unread'}" href="${esc(e.href)}" data-local-open="${esc(e.id)}" aria-label="${esc(kind.label)}: ${esc(e.text)}${e.read ? '' : ' (unread)'}">${inner}</a>`;
-      }
-      return `<button class="notification-row loc-row${e.read ? '' : ' is-unread'}" type="button" data-local-open="${esc(e.id)}" aria-label="${esc(kind.label)}: ${esc(e.text)}${e.read ? '' : ' (unread)'}">${inner}</button>`;
-    }).join('')}</div>`
-    : `<div class="empty-state">
+    const cls = `notification-row loc-row${e.read ? '' : ' is-unread'}`;
+    const label = `${esc(kind.label)}: ${esc(e.text)}${e.read ? '' : ' (unread)'}`;
+    if (e.href) return `<a class="${cls}" href="${esc(e.href)}" data-local-open="${esc(e.id)}" aria-label="${label}">${inner}</a>`;
+    return `<button class="${cls}" type="button" data-local-open="${esc(e.id)}" aria-label="${label}">${inner}</button>`;
+  }).join('');
+
+  const rows = localRows + savedRows;
+  const filterLabelText = filter === 'all' ? '' : (NOTIF_FILTERS.find((f) => f.id === filter) || {}).label || '';
+  const emptyFilter = filter !== 'all';
+  const listHTML = rows
+    ? `<div class="notification-list panel panel--flat loc-list" data-notif-list>${rows}</div>`
+    : `<div class="empty-state" data-notif-empty>
         <span class="empty-icon">${icon('bell')}</span>
-        <h2>Nothing new yet.</h2>
-        <p>Play a game, save one to Play Later or write a review. Updates about this device show up here.</p>
-        <div class="empty-actions"><a class="btn btn-primary" href="#/discover">${icon('compass')} Find a game</a><a class="btn btn-ghost" href="#/home">Go Home</a></div>
-      </div>`}
-    <p class="section-fineprint">${icon('info')} These updates are made on this device only. No push, email or server message is sent.</p>
+        <h2>${emptyFilter ? `No ${esc(filterLabelText.toLowerCase())} notifications.` : 'Nothing new yet.'}</h2>
+        <p>${emptyFilter ? `There are no ${esc(filterLabelText.toLowerCase())} notifications right now. Pick another filter or show all.` : 'Play a game, save one to Play Later or write a review. Updates about this device show up here.'}</p>
+        <div class="empty-actions">${emptyFilter ? '<button class="btn btn-primary" type="button" data-notif-filter="all">Show all notifications</button>' : `<a class="btn btn-primary" href="#/discover">${icon('compass')} Find a game</a>`}<a class="btn btn-ghost" href="#/home">Go Home</a></div>
+      </div>`;
+
+  const html = `
+  <div class="page page--notifications page--local-notifications">
+    ${pageHead({
+      eyebrow: `${icon('bell')} NOTIFICATIONS`,
+      title: 'What happened here.',
+      desc: 'Short updates from this device and your demo feed: new quests, friends in games, rewards and likes on your reviews. Saved in this browser.',
+      actions: `<button class="btn btn-primary" type="button" data-local-mark-all data-action="mark-all-local-read" ${unread ? '' : 'disabled'}>${icon('check')} Mark all read</button><button class="btn btn-ghost btn-danger-ghost" type="button" data-notif-clear ${counts.all ? '' : 'disabled'}>${icon('trash')} Clear all</button>`,
+    })}
+    <div class="stat-pills">
+      <span class="stat-pill">${icon('bell')} <strong data-local-unread>${unread}</strong> unread</span>
+      <span class="stat-pill">${icon('mail')} <strong data-notif-total>${counts.all}</strong> total</span>
+      <span class="stat-pill">${icon('clock')} <strong>${today}</strong> today</span>
+    </div>
+    <div class="nf-chips" role="group" aria-label="Filter notifications by type" data-notif-chips>${chips}</div>
+    <p class="nf-summary" role="status" data-notif-summary>${filter === 'all' ? `Showing all ${counts.all} notifications.` : `Showing ${rows ? counts[filter] : 0} ${esc(filterLabelText.toLowerCase())} notification${counts[filter] === 1 ? '' : 's'}.`}</p>
+    ${listHTML}
+    <p class="section-fineprint">${icon('info')} These updates are saved on this device only. No push, email or server message is sent.</p>
   </div>`;
 
   return {
     title: 'Notifications', html,
     mount(root) {
       const onMarkAll = (event) => {
-        event.preventDefault();
+        if (!event.target.closest('[data-local-mark-all]')) return;
         markLocalEventsRead();
+        const data = readSavedDataSafe();
+        const anySavedUnread = data.notifications && data.notifications.some((n) => !n.read);
+        if (anySavedUnread) store.update((st) => { st.notifications.forEach((n) => { n.read = true; }); }, { silent: true });
         refresh({ scroll: false });
         toast('All notifications marked as read.', { icon: 'check' });
       };
-      const btn = root.querySelector('[data-local-mark-all]');
       const onRow = (event) => {
-        const row = event.target.closest('[data-local-open]');
+        const localRow = event.target.closest('[data-local-open]');
+        if (localRow) { markLocalEventRead(localRow.dataset.localOpen); return; }
+        const row = event.target.closest('[data-notif-open]');
         if (!row) return;
-        markLocalEventRead(row.dataset.localOpen);
+        const note = (store.state.notifications || []).find((n) => n.id === row.dataset.notifOpen);
+        if (note && !note.read) store.update((st) => { const n = st.notifications.find((x) => x.id === note.id); if (n) n.read = true; }, { silent: true });
       };
-      if (btn) btn.addEventListener('click', onMarkAll);
+      const onFilter = (event) => {
+        const chip = event.target.closest('[data-notif-filter]');
+        if (!chip) return;
+        saveNotifFilter(chip.dataset.notifFilter);
+        refresh({ scroll: false });
+      };
+      const onClear = (event) => {
+        if (!event.target.closest('[data-notif-clear]')) return;
+        confirmDialog({
+          eyebrow: 'NOTIFICATIONS', title: 'Clear all notifications?',
+          message: 'This removes every notification from this browser, including the local updates. It cannot be undone.',
+          confirmLabel: 'Clear all', cancelLabel: 'Keep them', danger: true, iconName: 'trash',
+          onConfirm: () => {
+            store.update((st) => { st.notifications = []; });
+            clearLocalEvents();
+            toast('All notifications cleared.', { icon: 'check' });
+            refresh({ scroll: false });
+          },
+        });
+      };
+      root.addEventListener('click', onMarkAll);
       root.addEventListener('click', onRow);
+      root.addEventListener('click', onFilter);
+      root.addEventListener('click', onClear);
       return () => {
-        if (btn) btn.removeEventListener('click', onMarkAll);
+        root.removeEventListener('click', onMarkAll);
         root.removeEventListener('click', onRow);
+        root.removeEventListener('click', onFilter);
+        root.removeEventListener('click', onClear);
       };
     },
   };
+}
+
+function readSavedDataSafe() {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem('flipplayd:site:v1') || 'null');
+    return parsed && typeof parsed === 'object' && Array.isArray(parsed.notifications) ? parsed : { notifications: [] };
+  } catch (err) { return { notifications: [] }; }
+}
+
+function filterLabel(id) {
+  const f = NOTIF_FILTERS.find((x) => x.id === id);
+  return f ? f.label : 'Games';
+}
+
+/* A small icon for each demo notification type. */
+function filterIcon(type) {
+  switch (type) {
+    case 'party': return 'users';
+    case 'friend': return 'user';
+    case 'message': return 'message';
+    case 'event': return 'calendar';
+    case 'follow': return 'users';
+    case 'reward': case 'coins': case 'challenge': return 'gift';
+    case 'badge': return 'trophy';
+    default: return 'gamepad';
+  }
 }

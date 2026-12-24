@@ -11,7 +11,7 @@ import { toast } from '../toast.js';
 
 export const FOLLOW_KEY = 'flipplayd:friends-follow:v1';
 
-/* Initials from a name: "NovaRider" -> "NR", "MiloMakes" -> "MM". */
+/* Initials from a name: "Player One" -> "PO", "MiloMakes" -> "MM". */
 export function initialsOf(name) {
   const words = String(name || '?').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[^A-Za-z ]/g, ' ').split(/\s+/).filter(Boolean);
   const first = words[0] || '?';

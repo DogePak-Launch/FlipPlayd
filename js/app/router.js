@@ -8,6 +8,8 @@ let outlet = null;
 let hooks = {};
 let current = null;
 let cleanup = null;
+/* The pages visited in this tab, oldest first, so the Backspace shortcut can step back. */
+let navTrail = [];
 
 function splitPath(path) {
   const clean = String(path || '/').replace(/^#/, '').split('?')[0] || '/';
@@ -57,6 +59,9 @@ export function buildPath(path, query = {}) {
 export function navigate(to, options = {}) {
   const clean = String(to || '/home').replace(/^#/, '');
   const target = clean.startsWith('/') ? clean : '/' + clean;
+  try { window.history.replaceState({ ...(window.history.state || {}), flNavIdx: navTrail.length }, ''); } catch (err) { /* ignore */ }
+  if (!navTrail.length) navTrail = [window.location.hash || '#/home'];
+  navTrail = [...navTrail.slice(0, navTrail.length), `#${target}`];
   /* replace: the address changes at once and the page is drawn for that address. The address bar
      can still show the old hash in this tick, so the router is told which address to draw. */
   if (options.replace) {
@@ -72,6 +77,12 @@ export function navigate(to, options = {}) {
 
 export function getCurrent() {
   return current;
+}
+
+/* True when this tab has an earlier page to go back to after the Backspace key. */
+export function canGoBack() {
+  const idx = window.history.state && window.history.state.flNavIdx;
+  return Number.isFinite(idx) ? idx > 0 : navTrail.length > 1;
 }
 
 export function refresh(options = {}) {
