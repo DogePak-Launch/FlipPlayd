@@ -18,6 +18,7 @@ import { activityFeedHTML } from './profile-activity.js';
 import { readSavedData } from './saved.js';
 import { activeFrameId, frameClass } from './shop.js';
 import { mountProfileExtras } from './profile-extras.js';
+import { readPlays } from './home-most-played.js';
 import { pinnedRowHTML } from './pinned-games.js';
 import {
   badgeShelfHTML, favoriteGamesRowHTML, copyLinkButtonHTML, mountCopyProfileLink,
@@ -41,10 +42,17 @@ function journeyAchievements(user, state, isMe) {
   return base.map((b, i) => ({ ...b, pct: Math.max(20, Math.min(100, b.pct - ((i + rotate) % 2 ? 20 : 0))) }));
 }
 
+/* Saved play count for a game (0 when it was never played). */
+function entryPlays(gameId) {
+  const plays = readPlays ? readPlays() : {};
+  const n = Number(plays[gameId]) || 0;
+  return n;
+}
+
 function playerStats(user, state, isMe) {
   const friendCount = isMe ? state.friends.length : 4 + ((user.level || 1) % 4);
   const favCount = isMe ? state.favorites.length : (user.favoriteGames ? user.favoriteGames.length : 0);
-  const played = isMe ? state.library.length : 9 + ((user.level || 1) % 8);
+  const played = isMe ? Object.values(readPlays ? readPlays() : {}).reduce((sum, n) => sum + (Number(n) || 0), 0) : 9 + ((user.level || 1) % 8);
   return { friendCount, favCount, played };
 }
 
@@ -53,12 +61,12 @@ function demoRecentActivity(isMe, user, state) {
     const list = [];
     state.library.slice().sort((a, b) => new Date(b.lastPlayed) - new Date(a.lastPlayed)).slice(0, 4).forEach((entry, i) => {
       const g = GAME_MAP[entry.gameId];
-      if (g) list.push({ icon: 'play', text: `Opened ${g.title} in the demo launcher`, meta: `${entry.progress}% demo progress · ${timeAgo(entry.lastPlayed)}`, color: '#b9ff4b' });
+      if (g) list.push({ icon: 'play', text: `Opened ${esc(g.title)} in the game launcher`, meta: `${timeAgo(entry.lastPlayed)} · saved in this browser`, color: '#b9ff4b' });
     });
     if (state.reviews && typeof state.reviews === 'object') Object.entries(state.reviews).slice(0, 2).forEach(([gid, review]) => {
       const g = GAME_MAP[gid];
       const rating = review && Number.isFinite(Number(review.rating)) && Number(review.rating) > 0 ? `${review.rating} star${review.rating > 1 ? 's' : ''}` : 'a written review';
-      if (g && review && typeof review === 'object') list.push({ icon: 'star', text: `Reviewed ${g.title} with ${rating}`, meta: `${timeAgo(review.at)} · demo review`, color: '#ffb84d' });
+      if (g && review && typeof review === 'object') list.push({ icon: 'star', text: `Reviewed ${g.title} with ${rating}`, meta: `${timeAgo(review.at)} · review saved in this browser`, color: '#ffb84d' });
     });
     if (!list.length) return [];
     return list.slice(0, 5);
@@ -129,7 +137,10 @@ export function profileView(ctx) {
   const achievements = journeyAchievements(user, state, isMe);
   const earnedCount = achievements.filter((a) => a.pct >= 100).length;
   const xpEarned = ACHIEVEMENTS.reduce((sum, ach, i) => sum + (achievements[i].pct >= 100 ? ach.xp : 0), 0);
-  const xpPct = Math.min(100, Math.round((user.xp / user.nextXp) * 100));
+  const xpPct = Math.min(100, Math.round((earnedCount / ACHIEVEMENTS.length) * 100));
+  const playsMap = readPlays() || {};
+  const playsTotal = Object.values(playsMap).reduce((sum, n) => sum + (Number(n) || 0), 0);
+  const engaged = state.library.filter((e) => GAME_MAP[e.gameId]).length;
   const onlineState = isMe ? (state.settings.showOnline ? true : null) : user.online;
   const presenceText = isMe
     ? (state.settings.showOnline ? 'Online · Preview workspace' : 'Online status hidden by your privacy settings')
@@ -229,10 +240,10 @@ export function profileView(ctx) {
         </div>
       </div>` : ''}
       <div class="profile-stats">
-        <div><span class="profile-stat-icon">${icon('zap')}</span><strong>Level ${user.level}</strong><small>${fmtInt(user.xp)} / ${fmtInt(user.nextXp)} XP (demo)</small></div>
+        <div><span class="profile-stat-icon">${icon('zap')}</span><strong>${fmtInt(state.coins)} coins</strong><small>${playsTotal} ${playsTotal === 1 ? 'play' : 'plays'} saved in this browser</small></div>
         <div><span class="profile-stat-icon">${icon('users')}</span><strong>${stats.friendCount} friends</strong><small>Accepted connections</small></div>
         <div><span class="profile-stat-icon">${icon('heart')}</span><strong>${stats.favCount} favorites</strong><small>Saved experiences</small></div>
-        <div><span class="profile-stat-icon">${icon('gamepad')}</span><strong>${stats.played} played</strong><small>Experiences opened</small></div>
+        <div><span class="profile-stat-icon">${icon('gamepad')}</span><strong>${stats.played} ${stats.played === 1 ? 'play' : 'plays'}</strong><small>${engaged} ${engaged === 1 ? 'game' : 'games'} in your library</small></div>
         <div><span class="profile-stat-icon">${icon('trophy')}</span><strong>${earnedCount} achievements</strong><small>Player Journey badges</small></div>
       </div>
     </section>
@@ -259,7 +270,7 @@ export function profileView(ctx) {
               <dl class="info-grid info-grid--compact">
                 <div><dt>Joined</dt><dd>${icon('calendar')} ${esc(fmtDate(user.joined))}</dd></div>
                 <div><dt>Region</dt><dd>${icon('globe')} ${esc(isMe ? state.user.country : 'FlipPlayd preview')}</dd></div>
-                <div><dt>Account type</dt><dd>${icon('shield-check')} ${isMe ? 'Preview player (demo)' : 'Player (demo)'}</dd></div>
+                <div><dt>Account type</dt><dd>${icon('shield-check')} ${isMe ? 'Player' : 'Player profile'}</dd></div>
                 <div><dt>Visibility</dt><dd>${icon(onlineState === false ? 'eye-off' : 'eye')} ${onlineState === false ? 'Online status hidden' : 'Online status visible'}</dd></div>
               </dl>
               ${isMe ? `<div class="panel-actions"><button class="btn btn-ghost btn-sm" type="button" data-action="open-profile-edit">${icon('edit')} Edit profile</button><a class="btn btn-ghost btn-sm" href="#/settings">${icon('settings')} Privacy settings</a></div>` : ''}
@@ -271,7 +282,7 @@ export function profileView(ctx) {
     : `<div class="mini-empty">${icon('heart')} <span>No favorite experiences yet. Tap a heart on any game card.</span></div>`}
             </section>
             ${isMe ? `<section class="panel profile-panel" aria-labelledby="profile-recent-title">
-              <div class="panel-title-row"><h2 id="profile-recent-title">${icon('clock')} Recently played</h2>${recentGames.length ? '<span class="demo-tag">Last 10 games · saved in this browser</span>' : ''}</div>
+              <div class="panel-title-row"><h2 id="profile-recent-title">${icon('clock')} Recently played</h2>${recentGames.length ? '<span class="badge badge-soft">Last 10 games · saved in this browser</span>' : ''}</div>
               <div data-profile-recent>${recentGames.length
     ? `<div class="mini-games">${recentGames.map((g) => `<a class="mini-game" href="#/game/${esc(g.id)}"><span class="mini-game-art placeholder-art" aria-hidden="true"></span><span><strong>${esc(g.title)}</strong><small>${icon('gamepad')} ${esc(g.genreLabel || g.genre)}</small></span></a>`).join('')}</div>`
     : recentEmptyHTML('never')}</div>
@@ -296,11 +307,11 @@ export function profileView(ctx) {
 
         <div class="tab-panel" id="ppanel-journey" role="tabpanel" aria-labelledby="ptab-journey" data-panel="journey" data-panels="profile" hidden>
           <section class="journey-head panel">
-            <div class="journey-level"><span class="journey-level-badge">${icon('zap')}</span><div><p class="eyebrow">PLAYER JOURNEY</p><h2>Level ${user.level} · Explorer</h2><p>Track achievements and the experiences you have tried. Player Journey progress is ${isMe ? 'calculated from your demo actions' : 'sample demo data'}.</p></div></div>
+            <div class="journey-level"><span class="journey-level-badge">${icon('zap')}</span><div><p class="eyebrow">PLAYER JOURNEY</p><h2>Level ${user.level} · Explorer</h2><p>Track achievements and the experiences you have tried${isMe ? '. Progress is counted from what you do in this browser.' : ''}.</p></div></div>
             <div class="journey-xp">
-              <div class="journey-xp-labels"><span>${fmtInt(user.xp)} XP</span><span>${fmtInt(user.nextXp - user.xp)} XP to Level ${user.level + 1}</span></div>
-              <div class="progress-bar progress-bar--lg" role="progressbar" aria-label="Level progress (demo)" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${xpPct}"><i style="width:${xpPct}%"></i></div>
-              <small>${earnedCount} of ${ACHIEVEMENTS.length} achievements earned · ${fmtInt(xpEarned)} XP from badges (demo)</small>
+              <div class="journey-xp-labels"><span>${earnedCount} of ${ACHIEVEMENTS.length} achievements</span><span>${Math.max(0, ACHIEVEMENTS.length - earnedCount)} to go</span></div>
+              <div class="progress-bar progress-bar--lg" role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${xpPct}"><i style="width:${xpPct}%"></i></div>
+              <small>${earnedCount} of ${ACHIEVEMENTS.length} achievements earned${earnedCount ? ` · ${fmtInt(xpEarned)} XP from badges` : ''}</small>
             </div>
           </section>
           <div class="profile-grid profile-grid--even">
@@ -321,7 +332,7 @@ export function profileView(ctx) {
             <section class="panel profile-panel">
               <h2>${icon('compass')} Experiences on this journey</h2>
               ${timeline.length
-    ? `<div class="journey-list">${timeline.map((item) => `<a class="journey-row" href="#/game/${esc(item.game.id)}"><img src="${esc(item.game.image)}" alt="" loading="lazy"><div><strong>${esc(item.game.title)}</strong><small>${esc(item.when)} · demo progress</small><div class="progress-bar progress-bar--sm"><i style="width:${item.progress}%"></i></div></div><span>${item.progress}%</span></a>`).join('')}</div>`
+    ? `<div class="journey-list">${timeline.map((item) => `<a class="journey-row" href="#/game/${esc(item.game.id)}"><img src="${esc(item.game.image)}" alt="" loading="lazy"><div><strong>${esc(item.game.title)}</strong><small>${esc(item.when)} · ${entryPlays(item.game.id)} ${entryPlays(item.game.id) === 1 ? 'play' : 'plays'}</small><div class="progress-bar progress-bar--sm"><i style="width:${item.progress}%"></i></div></div><span>${item.progress}%</span></a>`).join('')}</div>`
     : `<div class="mini-empty">${icon('compass')} <span>No experiences on this journey yet. Open a game from Discover to begin.</span></div>`}
               <div class="panel-actions"><a class="btn btn-primary btn-sm" href="#/discover">${icon('compass')} Find the next experience</a></div>
             </section>
@@ -345,7 +356,7 @@ export function profileView(ctx) {
         <div class="tab-panel" id="ppanel-creations" role="tabpanel" aria-labelledby="ptab-creations" data-panel="creations" data-panels="profile" hidden>
           ${isMe
     ? `<section class="panel profile-panel">
-              <div class="panel-title-row"><div><h2>${icon('wand')} Your creator workspace</h2><p class="panel-sub">Drafts and demo projects live in your creator workspace.</p></div><div class="panel-actions"><a class="btn btn-ghost btn-sm" href="#/creators/me">${icon('user')} View creator profile</a><a class="btn btn-primary btn-sm" href="#/creator">${icon('chart')} Creator Dashboard</a></div></div>
+              <div class="panel-title-row"><div><h2>${icon('wand')} Your creator workspace</h2><p class="panel-sub">Drafts and projects live in your creator workspace.</p></div><div class="panel-actions"><a class="btn btn-ghost btn-sm" href="#/creators/me">${icon('user')} View creator profile</a><a class="btn btn-primary btn-sm" href="#/creator">${icon('chart')} Creator Dashboard</a></div></div>
               <div class="project-grid">${state.projects.slice(0, 2).map((p) => projectCardHTML(p, state, { context: 'dashboard' })).join('')}</div>
               <div class="panel-actions"><a class="see-all" href="#/creator/projects">Manage all ${state.projects.length} projects ${icon('arrow-right')}</a></div>
             </section>`
@@ -447,8 +458,7 @@ export function creatorProfileView(ctx) {
   const following = state.follows.includes(id);
   const topGame = games[0];
   const avgRating = games.length ? (games.reduce((sum, g) => sum + (g.rating || 0), 0) / games.length) : 0;
-  const totalPlayers = games.reduce((sum, g) => sum + g.players, 0);
-  const projects = state.projects;
+    const projects = state.projects;
   const otherCreators = CREATORS.filter((c) => c.id !== id && c.featured).slice(0, 3);
   const cname = creatorName(creator);
 
@@ -469,7 +479,7 @@ export function creatorProfileView(ctx) {
             <div class="hero-flags">
               <span class="hero-flag">${icon('sparkles')} ${isMe ? 'Your creator profile' : 'FlipPlayd Creator'}</span>
               ${creator.verified ? '<span class="badge badge-new">Verified creator</span>' : '<span class="badge badge-original">Rising creator</span>'}
-              ${demoTag()}
+              
             </div>
             <h1>${esc(cname)} ${verifiedMark(creator)}</h1>
             <p class="creator-hero-handle">@${esc(creator.handle)}${creator.tagline ? ` · ${esc(creator.tagline)}` : ''}</p>
@@ -483,22 +493,22 @@ export function creatorProfileView(ctx) {
 
     <div class="creator-profile-stats">
       <div><span class="profile-stat-icon">${icon('users')}</span><strong>${fmtInt(creator.followers)}</strong><small>followers</small></div>
-      <div><span class="profile-stat-icon">${icon('gamepad')}</span><strong>${isMe ? projects.filter((p) => p.status === 'published').length : games.length}</strong><small>${isMe ? 'published demo projects' : 'experiences'}</small></div>
+      <div><span class="profile-stat-icon">${icon('gamepad')}</span><strong>${isMe ? projects.filter((p) => p.status === 'published').length : games.length}</strong><small>${isMe ? 'published projects' : 'experiences'}</small></div>
       <div><span class="profile-stat-icon">${icon('star')}</span><strong>${games.length ? avgRating.toFixed(1) : '—'}</strong><small>average rating${games.length ? '' : ' · new creator'}</small></div>
-      <div><span class="profile-stat-icon">${icon('globe')}</span><strong>${isMe ? 'Preview' : esc(creator.location || '—')}</strong><small>${isMe ? 'local demo workspace' : (creator.location ? 'based in' : 'location')}</small></div>
+      <div><span class="profile-stat-icon">${icon('globe')}</span><strong>${isMe ? 'On this device' : esc(creator.location || '—')}</strong><small>${isMe ? 'saved in this browser' : (creator.location ? 'based in' : 'location')}</small></div>
       <div><span class="profile-stat-icon">${icon('calendar')}</span><strong>${esc(fmtDate(creator.joined, { month: 'short', year: 'numeric' }))}</strong><small>joined FlipPlayd</small></div>
     </div>
 
     ${isMe
     ? `<section class="home-section">
-        <div class="inline-note">${icon('info')}<div><strong>This is how your public creator profile will look.</strong> It is generated from your demo workspace. Editing details, publishing real projects and follower counts need the creator backend.</div></div>
-        ${sectionHead('My demo projects', { iconName: 'folder', color: creator.accent, count: projects.length, subtitle: 'Drafts and published previews stored in this browser.', href: '#/creator/projects', linkLabel: 'Manage projects' })}
+        <div class="inline-note">${icon('info')}<div><strong>This is how your public creator profile will look.</strong> It is built from your saved workspace in this browser. Editing details, publishing real projects and follower counts need the creator backend.</div></div>
+        ${sectionHead('My projects', { iconName: 'folder', color: creator.accent, count: projects.length, subtitle: 'Drafts and published previews stored in this browser.', href: '#/creator/projects', linkLabel: 'Manage projects' })}
         ${projects.length ? `<div class="project-grid">${projects.map((p) => projectCardHTML(p, state, { context: 'dashboard' })).join('')}</div>` : emptyState({ iconName: 'folder', title: 'No projects yet', desc: 'Start with a template in FlipPlayd Studio and save a draft project.', actions: '<a class="btn btn-primary" href="#/studio">Open Studio</a><button class="btn btn-ghost" type="button" data-action="new-project">Create new game</button>' })}
       </section>`
     : ''}
 
     <section class="home-section">
-      ${sectionHead(isMe ? 'Published demo projects' : `Experiences by ${cname}`, { iconName: 'gamepad', color: creator.accent, count: isMe ? undefined : games.length, subtitle: isMe ? 'Demo projects appear above. Live public experiences will be listed here after the publishing pipeline launches.' : `Explore the worlds this creator has published on FlipPlayd.` })}
+      ${sectionHead(isMe ? 'Published projects' : `Experiences by ${cname}`, { iconName: 'gamepad', color: creator.accent, count: isMe ? undefined : games.length, subtitle: isMe ? 'Your projects appear above. No public games are listed here yet.' : `Explore the worlds this creator has published on FlipPlayd.` })}
       ${isMe
     ? `<div class="inline-note">${icon('wand')}<div><strong>No live catalog entries yet.</strong> When FlipPlayd Studio and the publishing pipeline are ready, your published games will appear here for every player.</div></div>`
     : (games.length
@@ -516,7 +526,7 @@ export function creatorProfileView(ctx) {
             ${creator.location ? `<div><dt>Based in</dt><dd>${icon('pin')} ${esc(creator.location)}</dd></div>` : ''}
             <div><dt>Joined FlipPlayd</dt><dd>${icon('calendar')} ${esc(fmtDate(creator.joined))}</dd></div>
             ${creator.tagline ? `<div><dt>Experience style</dt><dd>${icon('sparkles')} ${esc(creator.tagline)}</dd></div>` : ''}
-            <div><dt>Total players (demo)</dt><dd>${icon('users')} ${compact(totalPlayers)} across ${games.length} ${games.length === 1 ? 'game' : 'games'}</dd></div>
+            <div><dt>Games</dt><dd>${icon('users')} ${games.length} ${games.length === 1 ? 'game' : 'games'}</dd></div>
           </dl>
         </section>
         <section class="panel profile-panel">

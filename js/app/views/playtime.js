@@ -196,7 +196,7 @@ export function playtimeView() {
       <div class="panel-title-row"><h2 id="pt-history-title">${icon('clock')} Play history by day</h2><span class="pt-chart-total">${days.length} ${days.length === 1 ? 'day' : 'days'} with plays</span></div>
       ${historyHTML(days)}
     </section>
-    ${stats.totalPlays === 0 ? `<div class="inline-note">${icon('info')}<div><strong>No plays saved yet.</strong> Open any game and press Play. Then come back to see your playtime.</div></div>` : ''}
+    ${stats.totalPlays === 0 ? `<div class="inline-note">${icon('info')}<div><strong>No plays saved yet.</strong> Open any game, press Play and then Start in the launcher. Then come back to see your playtime.</div></div>` : ''}
   </div>`;
 
   return { title: 'Playtime Stats', html };

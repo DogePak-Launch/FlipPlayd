@@ -409,11 +409,11 @@ export function openLauncherModal(gameId) {
       <div class="launcher-hero">
         <span class="launcher-art placeholder-art" aria-hidden="true"></span>
         <div class="launcher-hero-copy">
-          <span class="badge badge-new">Universal Game Launcher · Demo</span>
+          <span class="badge badge-new">Game launcher</span>
           <h3>${esc(game.title)}</h3>
         </div>
       </div>
-      <div class="inline-note">${icon('info')}<div><strong>No live session will start.</strong> This launcher checks your choices and saves the experience to your demo library. Playable game builds and servers are not connected yet.</div></div>
+      <div class="inline-note launcher-note">${icon('info')}<div><strong>This game is a preview with no live session.</strong></div></div>
       <div class="launcher-grid">
         <div class="field-group">
           <span class="field-label">Choose a device</span>
@@ -422,7 +422,7 @@ export function openLauncherModal(gameId) {
           </div>
         </div>
         <div class="field-group">
-          <label class="field-label" for="launcher-region">Demo server region</label>
+          <label class="field-label" for="launcher-region">Server region</label>
           <select id="launcher-region" class="input">
             ${LAUNCHER_REGIONS.map((r) => `<option value="${esc(r.id)}" ${r.id === selectedRegion ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}
           </select>
@@ -431,7 +431,7 @@ export function openLauncherModal(gameId) {
       </div>
       <div class="launcher-footnote"><span>${icon('gamepad')} ${esc((DEVICE_META[selectedDevice] || {}).label || '')}</span></div>
       <div class="modal-actions">
-        <button class="btn btn-primary btn-lg" type="button" id="launcher-start" data-autofocus>${icon('play')} <span>Test demo launch</span></button>
+        <button class="btn btn-primary btn-lg" type="button" id="launcher-start" data-autofocus>${icon('play')} <span>Start</span></button>
         <button class="btn btn-ghost" type="button" data-modal-close>Cancel</button>
       </div>
     </div>`;
@@ -442,14 +442,13 @@ export function openLauncherModal(gameId) {
       <div class="launcher launcher-result">
         <div class="launcher-result-art placeholder-art"><span class="result-check">${icon('check')}</span></div>
         <p class="eyebrow">LAUNCHER PREVIEW READY</p>
-        <h3>No live session started — and that is expected.</h3>
-        <p class="launcher-result-copy">FlipPlayd does not have a playable game runtime yet, so the Universal Game Launcher stops here in the preview. We still added <strong>${esc(game.title)}</strong> to My Library and Continue Playing as a saved demo entry.</p>
+        <h3>Play recorded.</h3>
+        <p class="launcher-result-copy">This game is a preview with no live session. This play was counted and <strong>${esc(game.title)}</strong> is in My Library and Recently played.</p>
         <dl class="summary-list">
           <div><dt>Selected device</dt><dd>${icon(DEVICE_META[selectedDevice].icon)} ${esc(DEVICE_META[selectedDevice].label)}</dd></div>
           <div><dt>Region</dt><dd>${icon('server')} ${esc(srv ? srv.name : LAUNCHER_REGIONS[0].name)}</dd></div>
-          <div><dt>Saved to</dt><dd>${icon('library')} My Library · Continue Playing (demo)</dd></div>
+          <div><dt>Saved to</dt><dd>${icon('library')} My Library · Recently played</dd></div>
         </dl>
-        <div class="backend-box"><strong>Required for a real launch</strong><span>Game runtime and hosting, account sessions, presence and matchmaking services, cloud saves, and moderation tools for online play.</span></div>
         <div class="modal-actions">
           <a class="btn btn-primary" href="#/continue" data-modal-close>Open Continue Playing ${icon('arrow-right')}</a>
           <button class="btn btn-ghost" type="button" data-modal-close>Back to the page</button>
@@ -475,10 +474,12 @@ export function openLauncherModal(gameId) {
       if (region) selectedRegion = region.value;
       start.disabled = true;
       start.classList.add('is-loading');
-      start.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>Checking demo session…</span>`;
+      start.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>Starting…</span>`;
       body.querySelectorAll('[data-launcher-device], #launcher-region').forEach((el) => { el.disabled = true; });
       window.setTimeout(() => {
         store.update((draft) => {
+          /* Keep every saved key: make sure the saved data has its counters before the play is counted. */
+          if (!Array.isArray(draft.library)) draft.library = [];
           const existing = draft.library.find((entry) => entry.gameId === game.id);
           if (existing) {
             existing.progress = Math.min(96, Math.max(existing.progress, 8) + 3);
@@ -496,7 +497,7 @@ export function openLauncherModal(gameId) {
   };
 
   return openModal({
-    eyebrow: 'UNIVERSAL GAME LAUNCHER · DEMO', title: `Play ${game.title}`, size: 'lg', className: 'modal-launcher',
+    eyebrow: 'GAME LAUNCHER', title: `Play ${game.title}`, size: 'lg', className: 'modal-launcher',
     html: setupHTML(),
     onMount: mountSetup,
   });
