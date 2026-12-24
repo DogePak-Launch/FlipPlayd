@@ -5,68 +5,19 @@ const CH = 'assets/characters/';
 
 export const CREATORS = [
   {
-    id: 'c1', name: 'Skyline Labs', handle: 'skylinelabs', avatarSrc: CH + 'zuri.webp', accent: '#2fd8ff',
-    tagline: 'Adventure worlds with heart.',
-    bio: 'We are a small team of world-builders making bright, generous adventures you can share. Small team of world-builders making bright, generous adventures you can share.',
-    followers: 128000, joined: '2025-11-08', location: 'Edinburgh, UK', verified: true, featured: true,
-    badges: ['Launch Creator', 'World Builder', '100K Community'],
+    id: 'c1', name: 'Creator', handle: 'creator', avatarSrc: CH + 'zuri.webp', accent: '#2fd8ff',
+    tagline: '', bio: '',
+    followers: 0, joined: '2025-11-08', location: '', verified: false, featured: true,
+    badges: [],
   },
-  {
-    id: 'c2', name: 'Cozy Corners', handle: 'cozycorners', avatarSrc: CH + 'milo.webp', accent: '#ff7a3d',
-    tagline: 'Cosy places to hang out.',
-    bio: 'A two-person studio obsessed with warm lighting, tiny details and places where friends can simply be together. Two-person studio obsessed with warm lighting, tiny details and places where friends can simply be together.',
-    followers: 96400, joined: '2025-12-02', location: 'Lisbon, Portugal', verified: true, featured: true,
-    badges: ['Launch Creator', 'Cosy Specialist'],
-  },
-  {
-    id: 'c3', name: 'ByteBounce', handle: 'bytebounce', avatarSrc: CH + 'nova.webp', accent: '#b9ff4b',
-    tagline: 'Fast games, big laughs.',
-    bio: 'We design pick-up-and-play chaos for your whole friend group. Pick-up-and-play games for your whole friend group, plus far too many trampolines.',
-    followers: 152000, joined: '2025-10-19', location: 'Toronto, Canada', verified: true, featured: true,
-    badges: ['Launch Creator', 'Party Master', 'Top 10 Studio'],
-  },
-  {
-    id: 'c4', name: 'Apex Arcade', handle: 'apexarcade', avatarSrc: CH + 'kiko.webp', accent: '#7c6cff',
-    tagline: 'Racing studio built for speed.',
-    bio: 'A crew of racing fans chasing the perfect drift. A little racing universe built for speed.',
-    followers: 87300, joined: '2026-01-15', location: 'Tokyo, Japan', verified: true, featured: true,
-    badges: ['Racing Specialist', 'Rising Studio'],
-  },
-  {
-    id: 'c5', name: 'Blockhaven', handle: 'blockhaven', initials: 'BH', accent: '#8ef0a8',
-    tagline: 'Build it, decorate it, share it.',
-    bio: 'Blockhaven makes creative sandboxes that feel like a sketchbook you can step inside. Creative sandboxes that feel like a sketchbook you can step inside.',
-    followers: 54200, joined: '2026-02-11', location: 'Oslo, Norway', verified: true, featured: true,
-    badges: ['World Builder', 'Creative Pick'],
-  },
-  {
-    id: 'c6', name: 'Moonlit Studio', handle: 'moonlitstudio', initials: 'MS', accent: '#a78bfa',
-    tagline: 'Mystery, puzzles and friendly ghosts.',
-    bio: 'We make spooky-cute mysteries for friends who love to think together. Spooky-cute mysteries for friends who love to think together.',
-    followers: 61700, joined: '2026-01-03', location: 'Dublin, Ireland', verified: true, featured: false,
-    badges: ['Mystery Makers', 'Editor\'s Pick'],
-  },
-  {
-    id: 'c7', name: 'Tidepool Games', handle: 'tidepoolgames', initials: 'TG', accent: '#2fd8ff',
-    tagline: 'Calm adventures under the sea.',
-    bio: 'A tiny studio making calm, curious worlds to get lost in. Calm, curious worlds to get lost in.',
-    followers: 32100, joined: '2026-03-22', location: 'Sydney, Australia', verified: true, featured: false,
-    badges: ['Hidden Gem', 'Rising Studio'],
-  },
-  {
-    id: 'c8', name: 'Lumen Leaf', handle: 'lumenleaf', initials: 'LL', accent: '#ffb84d',
-    tagline: 'Slow living, glowing worlds.',
-    bio: 'Lumen Leaf builds gentle games about growing things and taking your time. Gentle games about growing things and taking your time.',
-    followers: 28900, joined: '2026-04-06', location: 'Vancouver, Canada', verified: true, featured: false,
-    badges: ['Hidden Gem', 'Cosy Specialist'],
-  },
-  {
-    id: 'c9', name: 'Playground Works', handle: 'playgroundworks', initials: 'PW', accent: '#ff8a4c',
-    tagline: 'Arcade sports for everyone.',
-    bio: 'Big shots, short matches and celebrations you can feel. Big shots, short matches and celebrations you can feel.',
-    followers: 44600, joined: '2026-02-27', location: 'Manchester, UK', verified: true, featured: false,
-    badges: ['Sports Specialist'],
-  },
+  { id: 'c2', name: 'Creator', handle: 'creator', avatarSrc: CH + 'milo.webp', accent: '#ff7a3d', tagline: '', bio: '', followers: 0, joined: '2025-12-02', location: '', verified: false, featured: true, badges: [] },
+  { id: 'c3', name: 'Creator', handle: 'creator', avatarSrc: CH + 'nova.webp', accent: '#b9ff4b', tagline: '', bio: '', followers: 0, joined: '2025-10-19', location: '', verified: false, featured: true, badges: [] },
+  { id: 'c4', name: 'Creator', handle: 'creator', avatarSrc: CH + 'kiko.webp', accent: '#7c6cff', tagline: '', bio: '', followers: 0, joined: '2026-01-15', location: '', verified: false, featured: true, badges: [] },
+  { id: 'c5', name: 'Creator', handle: 'creator', initials: 'CR', accent: '#8ef0a8', tagline: '', bio: '', followers: 0, joined: '2026-02-11', location: '', verified: false, featured: true, badges: [] },
+  { id: 'c6', name: 'Creator', handle: 'creator', initials: 'CR', accent: '#a78bfa', tagline: '', bio: '', followers: 0, joined: '2026-01-03', location: '', verified: false, featured: false, badges: [] },
+  { id: 'c7', name: 'Creator', handle: 'creator', initials: 'CR', accent: '#2fd8ff', tagline: '', bio: '', followers: 0, joined: '2026-03-22', location: '', verified: false, featured: false, badges: [] },
+  { id: 'c8', name: 'Creator', handle: 'creator', initials: 'CR', accent: '#ffb84d', tagline: '', bio: '', followers: 0, joined: '2026-04-06', location: '', verified: false, featured: false, badges: [] },
+  { id: 'c9', name: 'Creator', handle: 'creator', initials: 'CR', accent: '#ff8a4c', tagline: '', bio: '', followers: 0, joined: '2026-02-27', location: '', verified: false, featured: false, badges: [] },
 ];
 
 export const CREATOR_MAP = Object.fromEntries(CREATORS.map((c) => [c.id, c]));
@@ -158,37 +109,37 @@ export const GROUPS = [
   {
     id: 'g1', name: 'Cozy Builders Club', category: 'Creative', categoryLabel: 'Creative', handle: 'cozybuilderclub',
     description: 'A kind corner for builders, decorators and garden-makers. Share works in progress, trade tips and join relaxed build-alongs.',
-    image: '', accent: '#8ef0a8', members: 4820, ownerId: 'c5', privacy: 'public',
+    image: '', accent: '#8ef0a8', members: 0, ownerId: 'c0', privacy: 'public',
     createdAt: '2026-04-02', eventIds: ['e3'], rules: ['Be kind and give helpful feedback.', 'Keep builds your own or credit the original creator.', 'No spoilers for build-jam challenges.'],
   },
   {
     id: 'g2', name: 'Speed & Neon Racers', category: 'Play', categoryLabel: 'Racing', handle: 'speedandneon',
     description: 'For everyone who hears a boost meter and comes running. Track guides, friendly time trials and weekly race nights.',
-    image: '', accent: '#7c6cff', members: 9310, ownerId: 'c4', privacy: 'public',
+    image: '', accent: '#7c6cff', members: 0, ownerId: 'c0', privacy: 'public',
     createdAt: '2026-05-11', eventIds: ['e4'], rules: ['Rubbing is racing, bullying is not.', 'Share shortcuts, not put-downs.', 'Keep voice chat friendly for all ages.'],
   },
   {
     id: 'g3', name: 'Mystery Solvers Society', category: 'Play', categoryLabel: 'Mystery', handle: 'mysterysolvers',
     description: 'Puzzle fans, clue collectors and friendly ghost enthusiasts. Bring your wildest theories, tag spoilers, and help new detectives get started.',
-    image: '', accent: '#a78bfa', members: 3740, ownerId: 'c6', privacy: 'public',
+    image: '', accent: '#a78bfa', members: 0, ownerId: 'c0', privacy: 'public',
     createdAt: '2026-03-18', eventIds: [], rules: ['Tag spoilers before discussing endings.', 'Help first-time detectives without giving everything away.', 'Respectful debate only.'],
   },
   {
     id: 'g4', name: 'Studio Sketchbook', category: 'Creative', categoryLabel: 'Game Design', handle: 'studiosketchbook',
     description: 'Share early ideas, concept art and project plans with other FlipPlayd creators. Feedback threads and monthly prompt lists live here.',
-    image: '', accent: '#2fd8ff', members: 6120, ownerId: 'c1', privacy: 'public',
+    image: '', accent: '#2fd8ff', members: 0, ownerId: 'c0', privacy: 'public',
     createdAt: '2026-06-07', eventIds: ['e3'], rules: ['Give feedback on ideas before posting your own.', 'Keep critique constructive.', 'No pressure to share work before you are ready.'],
   },
   {
     id: 'g5', name: 'Party Night Crew', category: 'Social', categoryLabel: 'Social', handle: 'partynightcrew',
     description: 'The official home of weekend party sessions. Find a lobby, post your game night plan and make new friends before the next event starts.',
-    image: '', accent: '#ff7a3d', members: 12400, ownerId: 'c3', privacy: 'public',
+    image: '', accent: '#ff7a3d', members: 0, ownerId: 'c0', privacy: 'public',
     createdAt: '2026-07-25', eventIds: ['e1'], rules: ['Everyone gets a turn to pick the next game.', 'Use reporting tools if someone makes you uncomfortable.', 'Keep party chats friendly and age-appropriate.'],
   },
   {
     id: 'g6', name: 'Hidden Gem Hunters', category: 'Discovery', categoryLabel: 'Discovery', handle: 'hiddengemhunters',
     description: 'We find the brilliant worlds with smaller crowds and share them with everyone. Weekly hidden-gem picks, reviews and low-key play sessions.',
-    image: '', accent: '#b9ff4b', members: 2260, ownerId: 'c7', privacy: 'public',
+    image: '', accent: '#b9ff4b', members: 0, ownerId: 'c0', privacy: 'public',
     createdAt: '2026-09-14', eventIds: ['e2'], rules: ['Every recommendation gets a kind reply.', 'No self-promotion outside the weekly thread.', 'Spoiler-tag story moments.'],
   },
 ];
@@ -228,10 +179,10 @@ export const EVENTS = [
     tagline: 'One night, every world. Join the community for a platform-wide party to close out the season.',
     description: 'The Winter Play Festival is FlipPlayd\'s community-wide celebration: rotating party lobbies, creator hangouts, hidden-gem showcases and a shared fireworks finale. Pick a game, bring a friend and drop in whenever you can. All activities are free and open to everyone.',
     games: ['tower-rush', 'cozy-cafe', 'aqua-arena'],
-    attendees: ['u1', 'u2', 'u3', 'u6', 'u8', 'u10', 'u12'], interestedCount: 18400,
+    attendees: ['u1', 'u2', 'u3', 'u6', 'u8', 'u10', 'u12'], interestedCount: 0,
     schedule: [
       { time: '18:00', title: 'Opening parade & lantern walk', desc: 'Meet in the party lobby for the community photo and first climb.' },
-      { time: '18:45', title: 'Rooftop hangout', desc: 'Share a table, swap recipes and meet creators from the Cozy Corners team.' },
+      { time: '18:45', title: 'Rooftop hangout', desc: 'Share a table, swap recipes and meet creators from the community.' },
       { time: '19:30', title: 'Party lobbies', desc: 'Open lobbies with rotating minigames. Drop in for one round or ten.' },
       { time: '21:30', title: 'Fireworks finale', desc: 'Everyone gathers for the community screenshot and season wrap-up.' },
     ],
@@ -245,7 +196,7 @@ export const EVENTS = [
     tagline: 'Small crowds, big worlds. Meet the underrated experiences our community cannot stop recommending.',
     description: 'A relaxed afternoon dedicated to the hidden gems of FlipPlayd. Each host gives a short tour of a lower-profile world, then everyone jumps in together to play. Perfect if you want to find something new before the new year.',
     games: ['starlight-farm', 'deep-sea-odyssey', 'mystery-mansion', 'dream-garden'],
-    attendees: ['u3', 'u6', 'u8', 'u10'], interestedCount: 4200,
+    attendees: ['u3', 'u6', 'u8', 'u10'], interestedCount: 0,
     schedule: [
       { time: '15:00', title: 'Welcome & hidden-gem picks', desc: 'Community hosts introduce four worlds in ten minutes each.' },
       { time: '15:45', title: 'Community farm tour', desc: 'Visit community farms and swap glowing crop tips.' },
@@ -257,11 +208,11 @@ export const EVENTS = [
   {
     id: 'e3', title: 'Studio Build Jam: Cozy Worlds', status: 'upcoming', category: 'Creator event',
     timeLabel: '3 Jan · 12:00 UTC', start: '2027-01-03T12:00:00Z', end: '2027-01-10T12:00:00Z',
-    image: '', accent: '#8ef0a8', hostId: 'c5', hostLabel: 'Blockhaven × FlipPlayd Studio',
+    image: '', accent: '#8ef0a8', hostId: 'c0', hostLabel: 'Creator',
     tagline: 'A week to dream up the cosiest place in FlipPlayd. Your prompt: somewhere you would love to spend a rainy afternoon.',
     description: 'The Studio Build Jam is a community creation challenge. Plan a space, sketch your idea and register your demo project in the creator workspace. When FlipPlayd Studio opens, the full jam will run inside the editor.',
     games: ['build-explore', 'dream-garden', 'starlight-farm'],
-    attendees: ['u2', 'u5', 'u8', 'u11'], interestedCount: 2860,
+    attendees: ['u2', 'u5', 'u8', 'u11'], interestedCount: 0,
     schedule: [
       { time: '3 Jan', title: 'Prompt reveal & planning sheet', desc: 'Open to everyone. Plan your build on paper or in your project notes.' },
       { time: '6 Jan', title: 'Mid-jam feedback social', desc: 'Share a description of your idea and get kind feedback in Studio Sketchbook.' },
@@ -273,11 +224,11 @@ export const EVENTS = [
   {
     id: 'e4', title: 'Community Meetup', status: 'upcoming', category: 'Play together',
     timeLabel: '23 Dec · 19:00 UTC', start: '2026-12-23T19:00:00Z', end: '2026-12-23T21:00:00Z',
-    image: '', accent: '#b9ff4b', hostId: 'c3', hostLabel: 'ByteBounce',
+    image: '', accent: '#b9ff4b', hostId: 'c0', hostLabel: 'Creator',
     tagline: 'How high can the community climb? Open lobbies, friendly rivalries and a lot of falling.',
-    description: 'A casual climb night hosted by the ByteBounce team. Rotate through open party lobbies, cheer on first-time climbers and see who reaches the top floor before the final bell.',
+    description: 'A casual climb night hosted by the community team. Rotate through open party lobbies, cheer on first-time climbers and see who reaches the top floor before the final bell.',
     games: ['tower-rush'],
-    attendees: ['u1', 'u3', 'u9', 'u11'], interestedCount: 7300,
+    attendees: ['u1', 'u3', 'u9', 'u11'], interestedCount: 0,
     schedule: [
       { time: '19:00', title: 'Warm-up lobbies', desc: 'Open parties, all skill levels, zero pressure.' },
       { time: '20:00', title: 'Squad relay', desc: 'Teams of three race to split the tower between them.' },
@@ -293,7 +244,7 @@ export const EVENTS = [
     tagline: 'Thank you to everyone who joined our first community block party!',
     description: 'Our first big community get-together celebrated the opening of the FlipPlayd preview site. Hundreds of demo attendees shared screenshots, voted on their favorite worlds and helped shape the first Featured Collections.',
     games: ['adventure-islands', 'city-life', 'mystery-mansion'],
-    attendees: ['u1', 'u2', 'u3', 'u4', 'u6', 'u7', 'u8', 'u9', 'u10', 'u11', 'u12'], interestedCount: 12600,
+    attendees: [], interestedCount: 0,
     schedule: [
       { time: '16:00', title: 'Opening hangout', desc: 'Guests explored the first showcase worlds together.' },
       { time: '18:00', title: 'Community favorites vote', desc: 'Players helped pick the first Featured Collections.' },
@@ -309,11 +260,11 @@ export const EVENT_MAP = Object.fromEntries(EVENTS.map((e) => [e.id, e]));
 export const INITIAL_NOTIFICATIONS = [
   { id: 'n1', type: 'party', text: 'NovaRider invited you to the party “Friday Night Crew”.', detail: 'Friends only', at: '2026-12-21T15:40:00Z', read: false, link: '#/parties' },
   { id: 'n2', type: 'friend', text: 'LunaBytes sent you a friend request.', detail: '12 mutual friends · 2 shared games', at: '2026-12-21T11:20:00Z', read: false, link: '#/friends' },
-  { id: 'n3', type: 'game', text: 'Skyline Labs published a new experience.', detail: 'Adventure · Featured this week', at: '2026-12-21T09:05:00Z', read: false, link: '#/game/skyforge-saga' },
+  { id: 'n3', type: 'game', text: 'Creator published a new experience.', detail: 'Adventure · Featured this week', at: '2026-12-21T09:05:00Z', read: false, link: '#/game/skyforge-saga' },
   { id: 'n4', type: 'update', text: 'A new game update is out.', detail: 'New gauntlet, rematch button and bug fixes.', at: '2026-12-19T16:30:00Z', read: true, link: '#/game/tower-rush' },
   { id: 'n5', type: 'message', text: 'MiloMakes sent you a message.', detail: '“Let me know when it’s ready for a playtest.”', at: '2026-12-19T14:12:00Z', read: true, link: '#/messages/u2' },
   { id: 'n6', type: 'event', text: 'Reminder: FlipPlayd Winter Play Festival starts today.', detail: 'Today · 18:00 UTC · Community event', at: '2026-12-21T07:00:00Z', read: true, link: '#/event/e1' },
-  { id: 'n7', type: 'creator', text: 'Your project Cloudhopper Rally received 24 new demo plays.', detail: 'Creator analytics · Sample data', at: '2026-12-18T10:00:00Z', read: true, link: '#/creator/analytics' },
+  { id: 'n7', type: 'creator', text: 'Your project Untitled received 0 new plays.', detail: 'Creator analytics · 0 plays', at: '2026-12-18T10:00:00Z', read: true, link: '#/creator/analytics' },
 ];
 
 export const INITIAL_THREADS = {
@@ -372,4 +323,4 @@ export const ACHIEVEMENTS = [
   { id: 'a6', name: 'Style Icon', desc: 'Save a custom outfit in the Avatar Editor.', icon: 'shirt', xp: 75 },
 ];
 
-export const TRENDING_SEARCHES = ['hidden gems', 'Skyline Labs', 'cosy', 'racing', 'mystery', 'sports', 'creative'];
+export const TRENDING_SEARCHES = ['hidden gems', 'Creator', 'cosy', 'racing', 'mystery', 'sports', 'creative'];

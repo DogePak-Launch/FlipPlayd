@@ -6,6 +6,11 @@ import {
 } from './ui.js';
 import { GAMES } from './data/games.js';
 
+/* Creator names shown on cards, lists and page titles are the same for every profile. */
+export function creatorName(creator) {
+  return (creator && creator.id === 'me') ? creator.name : 'Creator';
+}
+
 export function verifiedMark(person, label = 'Verified creator') {
   if (!person || !person.verified) return '';
   return `<span class="verified" title="${esc(label)}" aria-label="${esc(label)}">${icon('check')}</span>`;
@@ -23,16 +28,16 @@ export function creatorCardHTML(creator, state) {
       <span class="creator-cover-mark">${icon('sparkles')}</span>
     </a>
     <div class="creator-card-body">
-      <a class="creator-avatar-link" href="#/creators/${esc(creator.id)}" aria-label="${esc(creator.name)} creator profile">${avatarHTML(creator, 'lg')}</a>
+      <a class="creator-avatar-link" href="#/creators/${esc(creator.id)}" aria-label="${esc(creatorName(creator))} creator profile">${avatarHTML(creator, 'lg')}</a>
       <div class="creator-card-name">
-        <h3><a href="#/creators/${esc(creator.id)}">${esc(creator.name)}</a></h3>
+        <h3><a href="#/creators/${esc(creator.id)}">${esc(creatorName(creator))}</a></h3>
         ${verifiedMark(creator)}
       </div>
       <p class="creator-handle">@${esc(creator.handle)}</p>
-      <p class="creator-tagline">${esc(creator.tagline)}</p>
+      ${creator.tagline ? `<p class="creator-tagline">${esc(creator.tagline)}</p>` : ''}
       <div class="creator-card-meta">
         <span>${icon('gamepad')} ${games.length} ${games.length === 1 ? 'experience' : 'experiences'}</span>
-        <span>${icon('users')} ${compact(creator.followers)} followers</span>
+        ${creator.followers > 0 ? `<span>${icon('users')} ${compact(creator.followers)} followers</span>` : ''}
       </div>
       <div class="creator-card-actions">
         <a class="btn btn-ghost btn-sm" href="#/creators/${esc(creator.id)}">View profile</a>
@@ -172,7 +177,7 @@ export function projectCardHTML(project, state, opts = {}) {
         <h3>${esc(project.title)}</h3>
         <span class="project-vis">${icon(published ? 'globe' : 'lock')} ${esc(project.visibility)}</span>
       </div>
-      <p class="project-desc">${esc(project.description)}</p>
+      ${project.description ? `<p class="project-desc">${esc(project.description)}</p>` : ''}
       <div class="chip-row chip-row--sm">${(project.tags || []).map((tag) => `<span class="chip chip-static chip-sm">${esc(tag)}</span>`).join('')}</div>
       ${published
     ? `<div class="project-stats">
@@ -185,7 +190,7 @@ export function projectCardHTML(project, state, opts = {}) {
           <span>${icon('clock')} Updated ${esc(timeAgo(project.updatedAt))}</span>
         </div>`}
       ${latest
-    ? `<div class="project-latest"><span class="project-latest-icon">${icon('megaphone')}</span><div><strong>v${esc(latest.version)} · ${esc(latest.title)}</strong><small>${esc(timeAgo(latest.at))} · demo update note</small></div></div>`
+    ? `<div class="project-latest"><span class="project-latest-icon">${icon('megaphone')}</span><div><strong>v${esc(latest.version)}${latest.title ? ` · ${esc(latest.title)}` : ''}</strong><small>${esc(timeAgo(latest.at))} · demo update note</small></div></div>`
     : '<div class="project-latest project-latest--empty">' + icon('info') + '<span>No updates posted yet.</span></div>'}
       <div class="project-actions">
         ${!published ? `<button class="btn btn-ghost btn-sm" type="button" data-action="publish-project" data-id="${esc(project.id)}">${icon('upload')} Publish…</button>` : ''}

@@ -8,7 +8,7 @@ import { GAMES, GAME_MAP, HIDDEN_GEM_IDS, ORIGINAL_IDS } from '../data/games.js'
 import { ACHIEVEMENTS, CREATORS, USERS } from '../data/social.js';
 import { store, clearRecent, getRecent } from '../store.js';
 import { toast } from '../toast.js';
-import { creatorCardHTML, verifiedMark, projectCardHTML } from '../components.js';
+import { creatorCardHTML, verifiedMark, projectCardHTML, creatorName } from '../components.js';
 import { ratedSectionHTML } from './game-rating.js';
 import { reviewedSectionHTML } from './game-review.js';
 import { profileAchievementsHTML } from './profile-achievements.js';
@@ -448,14 +448,15 @@ export function creatorProfileView(ctx) {
   const totalPlayers = games.reduce((sum, g) => sum + g.players, 0);
   const projects = state.projects;
   const otherCreators = CREATORS.filter((c) => c.id !== id && c.featured).slice(0, 3);
+  const cname = creatorName(creator);
 
   const actions = isMe
     ? `<a class="btn btn-primary" href="#/creator">${icon('chart')} Creator Dashboard</a><button class="btn btn-hero-ghost" type="button" data-action="share-page">${icon('share')} Share profile</button>`
-    : `<button class="btn ${following ? 'btn-hero-ghost' : 'btn-primary'}" type="button" data-action="follow-creator" data-id="${esc(id)}" aria-pressed="${following}">${icon(following ? 'check' : 'plus')} ${following ? 'Following' : 'Follow creator'}</button><button class="btn btn-hero-ghost" type="button" data-action="share-page">${icon('share')} Share</button><button class="btn btn-hero-ghost" type="button" data-action="open-report" data-context="creator: ${esc(creator.name)}">${icon('flag')} Report</button>`;
+    : `<button class="btn ${following ? 'btn-hero-ghost' : 'btn-primary'}" type="button" data-action="follow-creator" data-id="${esc(id)}" aria-pressed="${following}">${icon(following ? 'check' : 'plus')} ${following ? 'Following' : 'Follow creator'}</button><button class="btn btn-hero-ghost" type="button" data-action="share-page">${icon('share')} Share</button><button class="btn btn-hero-ghost" type="button" data-action="open-report" data-context="creator: ${esc(cname)}">${icon('flag')} Report</button>`;
 
   const html = `
   <div class="page page--creator-profile" style="--creator-accent:${esc(creator.accent)}">
-    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#/home">Home</a>${icon('chevron-right')}<a href="#/community">Community</a>${icon('chevron-right')}<span aria-current="page">${esc(creator.name)}</span></nav>
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#/home">Home</a>${icon('chevron-right')}<a href="#/community">Community</a>${icon('chevron-right')}<span aria-current="page">${esc(cname)}</span></nav>
     <section class="creator-hero">
       <span class="creator-hero-bg placeholder-art" aria-hidden="true"></span>
       <span class="creator-hero-shade" aria-hidden="true"></span>
@@ -468,9 +469,9 @@ export function creatorProfileView(ctx) {
               ${creator.verified ? '<span class="badge badge-new">Verified creator</span>' : '<span class="badge badge-original">Rising creator</span>'}
               ${demoTag()}
             </div>
-            <h1>${esc(creator.name)} ${verifiedMark(creator)}</h1>
-            <p class="creator-hero-handle">@${esc(creator.handle)} · ${esc(creator.tagline)}</p>
-            <p class="creator-hero-bio">${esc(creator.bio)}</p>
+            <h1>${esc(cname)} ${verifiedMark(creator)}</h1>
+            <p class="creator-hero-handle">@${esc(creator.handle)}${creator.tagline ? ` · ${esc(creator.tagline)}` : ''}</p>
+            ${creator.bio ? `<p class="creator-hero-bio">${esc(creator.bio)}</p>` : ''}
             <div class="creator-hero-badges">${(creator.badges || []).map((b) => `<span class="badge badge-soft">${icon('trophy')} ${esc(b)}</span>`).join('')}</div>
           </div>
         </div>
@@ -479,10 +480,10 @@ export function creatorProfileView(ctx) {
     </section>
 
     <div class="creator-profile-stats">
-      <div><span class="profile-stat-icon">${icon('users')}</span><strong>${isMe ? fmtInt(creator.followers + (state.follows.length * 3)) : compact(creator.followers)}</strong><small>followers (demo)</small></div>
+      <div><span class="profile-stat-icon">${icon('users')}</span><strong>${fmtInt(creator.followers)}</strong><small>followers</small></div>
       <div><span class="profile-stat-icon">${icon('gamepad')}</span><strong>${isMe ? projects.filter((p) => p.status === 'published').length : games.length}</strong><small>${isMe ? 'published demo projects' : 'experiences'}</small></div>
       <div><span class="profile-stat-icon">${icon('star')}</span><strong>${games.length ? avgRating.toFixed(1) : '—'}</strong><small>average rating${games.length ? '' : ' · new creator'}</small></div>
-      <div><span class="profile-stat-icon">${icon('globe')}</span><strong>${isMe ? 'Preview' : esc(creator.location)}</strong><small>${isMe ? 'local demo workspace' : 'based in'}</small></div>
+      <div><span class="profile-stat-icon">${icon('globe')}</span><strong>${isMe ? 'Preview' : esc(creator.location || '—')}</strong><small>${isMe ? 'local demo workspace' : (creator.location ? 'based in' : 'location')}</small></div>
       <div><span class="profile-stat-icon">${icon('calendar')}</span><strong>${esc(fmtDate(creator.joined, { month: 'short', year: 'numeric' }))}</strong><small>joined FlipPlayd</small></div>
     </div>
 
@@ -495,30 +496,30 @@ export function creatorProfileView(ctx) {
     : ''}
 
     <section class="home-section">
-      ${sectionHead(isMe ? 'Published demo projects' : `Experiences by ${creator.name}`, { iconName: 'gamepad', color: creator.accent, count: isMe ? undefined : games.length, subtitle: isMe ? 'Demo projects appear above. Live public experiences will be listed here after the publishing pipeline launches.' : `Explore the worlds this creator has published on FlipPlayd.` })}
+      ${sectionHead(isMe ? 'Published demo projects' : `Experiences by ${cname}`, { iconName: 'gamepad', color: creator.accent, count: isMe ? undefined : games.length, subtitle: isMe ? 'Demo projects appear above. Live public experiences will be listed here after the publishing pipeline launches.' : `Explore the worlds this creator has published on FlipPlayd.` })}
       ${isMe
     ? `<div class="inline-note">${icon('wand')}<div><strong>No live catalog entries yet.</strong> When FlipPlayd Studio and the publishing pipeline are ready, your published games will appear here for every player.</div></div>`
     : (games.length
       ? gameGrid(games, state)
-      : emptyState({ iconName: 'gamepad', title: 'No experiences published yet', desc: `${esc(creator.name)} is still working on a first world. Follow them to hear about it when it lands.`, actions: `<button class="btn btn-primary" type="button" data-action="follow-creator" data-id="${esc(id)}">${icon('plus')} Follow creator</button>` }))}
+      : emptyState({ iconName: 'gamepad', title: 'No experiences published yet', desc: `${esc(cname)} is still working on a first world. Follow them to hear about it when it lands.`, actions: `<button class="btn btn-primary" type="button" data-action="follow-creator" data-id="${esc(id)}">${icon('plus')} Follow creator</button>` }))}
     </section>
 
     ${!isMe ? `
     <section class="home-section">
       <div class="profile-grid profile-grid--even">
         <section class="panel profile-panel">
-          <h2>${icon('user')} About ${esc(creator.name)}</h2>
-          <p class="profile-about">${esc(creator.bio)}</p>
+          <h2>${icon('user')} About ${esc(cname)}</h2>
+          <p class="profile-about">${creator.bio ? esc(creator.bio) : 'No bio yet.'}</p>
           <dl class="info-grid info-grid--compact">
-            <div><dt>Based in</dt><dd>${icon('pin')} ${esc(creator.location)}</dd></div>
+            ${creator.location ? `<div><dt>Based in</dt><dd>${icon('pin')} ${esc(creator.location)}</dd></div>` : ''}
             <div><dt>Joined FlipPlayd</dt><dd>${icon('calendar')} ${esc(fmtDate(creator.joined))}</dd></div>
-            <div><dt>Experience style</dt><dd>${icon('sparkles')} ${esc(creator.tagline)}</dd></div>
+            ${creator.tagline ? `<div><dt>Experience style</dt><dd>${icon('sparkles')} ${esc(creator.tagline)}</dd></div>` : ''}
             <div><dt>Total players (demo)</dt><dd>${icon('users')} ${compact(totalPlayers)} across ${games.length} ${games.length === 1 ? 'game' : 'games'}</dd></div>
           </dl>
         </section>
         <section class="panel profile-panel">
           <h2>${icon('trophy')} Creator badges</h2>
-          <div class="creator-badge-grid">${(creator.badges || []).map((b) => `<div class="creator-badge"><span>${icon('trophy')}</span><strong>${esc(b)}</strong><small>Demo badge · not a live award</small></div>`).join('')}</div>
+          ${(creator.badges || []).length ? `<div class="creator-badge-grid">${creator.badges.map((b) => `<div class="creator-badge"><span>${icon('trophy')}</span><strong>${esc(b)}</strong><small>Demo badge · not a live award</small></div>`).join('')}</div>` : '<p class="section-fineprint">No badges yet.</p>'}
           <div class="panel-actions"><button class="btn btn-ghost btn-sm" type="button" data-action="open-challenge" data-id="ch-1">${icon('trophy')} Creator Challenges</button><a class="btn btn-ghost btn-sm" href="#/marketplace?tab=assets">${icon('box')} Asset Marketplace</a></div>
         </section>
       </div>
@@ -529,5 +530,5 @@ export function creatorProfileView(ctx) {
       <div class="creator-grid">${otherCreators.map((c) => creatorCardHTML(c, state)).join('')}</div>
     </section>
   </div>`;
-  return { title: `${creator.name} (@${creator.handle})`, html };
+  return { title: `${cname} (@${creator.handle})`, html };
 }
