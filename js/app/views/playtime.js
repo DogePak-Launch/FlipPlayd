@@ -4,7 +4,7 @@
 
 import { icon, esc, pageHead, genreOf } from '../ui.js';
 import { GAME_MAP } from '../data/games.js';
-import { readPlays } from './home-most-played.js';
+import { readPlays, readPlayLog } from './home-most-played.js';
 import { readPlayDays, streakStats, dateKey } from './play-streak.js';
 
 /* About six minutes for one play. */
@@ -77,6 +77,59 @@ export function durationText(minutes) {
   return rest ? `${h} h ${rest} min` : `${h} h`;
 }
 
+/* A readable date for a "YYYY-MM-DD" key, for example "Mon, 21 Dec 2026". */
+export function dayLabel(key) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ''));
+  if (!m) return '';
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return d.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+/* The play history grouped by day, newest first. Today and Yesterday have their own names.
+   Each day holds the games played that day (newest first) and the play count. */
+export function playHistoryByDay(today = new Date(), log = readPlayLog()) {
+  const todayKey = dayKeyOf(today);
+  const yKey = dayKeyOf(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1));
+  const days = new Map();
+  Object.keys(log || {}).forEach((gameId) => {
+    const game = GAME_MAP[gameId];
+    const list = Array.isArray(log[gameId]) ? log[gameId] : [];
+    if (!game) return;
+    list.forEach((entry) => {
+      const key = String((entry && entry.d) || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
+      if (!days.has(key)) days.set(key, new Map());
+      const games = days.get(key);
+      const row = games.get(gameId) || { game, count: 0, lastAt: '' };
+      row.count += 1;
+      const at = String((entry && entry.t) || '');
+      if (at > row.lastAt) row.lastAt = at;
+      games.set(gameId, row);
+    });
+  });
+  return Array.from(days.keys()).sort().reverse().map((key) => {
+    const rows = Array.from(days.get(key).values()).sort((a, b) => (b.lastAt > a.lastAt ? 1 : b.lastAt < a.lastAt ? -1 : 0) || a.game.title.localeCompare(b.game.title));
+    const count = rows.reduce((sum, r) => sum + r.count, 0);
+    const label = key === todayKey ? 'Today' : key === yKey ? 'Yesterday' : dayLabel(key);
+    /* "Yesterday" is the full heading; older days show the date. */
+    return { key, label, isToday: key === todayKey, isYesterday: key === yKey, count, minutes: count * MINUTES_PER_PLAY, games: rows };
+  });
+}
+
+function historyHTML(days) {
+  if (!days.length) {
+    return `<div class="mini-empty">${icon('clock')} <span>No play history yet. Play a game and it shows up here, grouped by day.</span></div>`;
+  }
+  return `<ol class="pt-history" data-pt-history>${days.map((day) => `
+    <li class="pt-day${day.isToday ? ' is-today' : ''}" data-pt-day="${esc(day.key)}">
+      <div class="pt-day-head">
+        <div><h3 class="pt-day-title">${icon(day.isToday ? 'sparkles' : 'calendar')} ${esc(day.label)}</h3></div>
+        <span class="pt-day-count" data-pt-day-count>${day.count} ${day.count === 1 ? 'play' : 'plays'} <small>· ${esc(durationText(day.minutes))}</small></span>
+      </div>
+      <ul class="pt-day-games">${day.games.map((row) => `<li><a href="#/game/${esc(row.game.id)}">${esc(row.game.title)}</a><span class="pt-top-count">${row.count} ${row.count === 1 ? 'play' : 'plays'}</span></li>`).join('')}</ul>
+    </li>`).join('')}</ol>`;
+}
+
 function barHTML(bar, max) {
   const pct = max > 0 ? Math.round((bar.minutes / max) * 100) : 0;
   const value = bar.minutes > 0 ? `${bar.minutes} min` : '0';
@@ -89,6 +142,7 @@ function barHTML(bar, max) {
 
 export function playtimeView() {
   const stats = playtimeStats();
+  const days = playHistoryByDay();
   const max = Math.max(...stats.bars.map((b) => b.minutes), 0);
   const most = stats.mostPlayed;
   const html = `
@@ -138,6 +192,10 @@ export function playtimeView() {
         <p class="section-fineprint">${icon('info')} Counts come from every play you started in this browser.</p>
       </section>
     </div>
+    <section class="panel pt-history-panel" aria-labelledby="pt-history-title" data-pt-history-panel>
+      <div class="panel-title-row"><h2 id="pt-history-title">${icon('clock')} Play history by day</h2><span class="pt-chart-total">${days.length} ${days.length === 1 ? 'day' : 'days'} with plays</span></div>
+      ${historyHTML(days)}
+    </section>
     ${stats.totalPlays === 0 ? `<div class="inline-note">${icon('info')}<div><strong>No plays saved yet.</strong> Open any game and press Play. Then come back to see your playtime.</div></div>` : ''}
   </div>`;
 

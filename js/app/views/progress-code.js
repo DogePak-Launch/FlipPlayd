@@ -4,6 +4,7 @@
 
 import { store } from '../store.js';
 import { STORAGE_KEY, readSavedData } from './saved.js';
+import { CUSTOM_COLLECTIONS_KEY } from './custom-collections.js';
 
 export const CODE_PREFIX = 'FP1-';
 
@@ -18,6 +19,13 @@ function fromBase64(text) {
 /* A progress code for the saved data (or the live state when nothing is saved yet). */
 export function makeProgressCode() {
   const data = readSavedData() || store.exportSnapshot();
+  /* Custom collections live in their own key: carry them inside the code too. */
+  if (!data.customCollections) {
+    try {
+      const cols = JSON.parse(window.localStorage.getItem(CUSTOM_COLLECTIONS_KEY) || '[]');
+      if (Array.isArray(cols) && cols.length) data.customCollections = cols;
+    } catch (err) { /* no custom collections */ }
+  }
   try {
     return CODE_PREFIX + toBase64(JSON.stringify(data));
   } catch (err) {
@@ -55,18 +63,22 @@ export function parseProgressCode(raw) {
    Returns true when the data was saved. */
 export function applyProgressData(data) {
   if (!validData(data)) return false;
+  const { customCollections } = data;
+  const saved = { ...data };
+  delete saved.customCollections;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    if (Array.isArray(customCollections)) window.localStorage.setItem(CUSTOM_COLLECTIONS_KEY, JSON.stringify(customCollections));
   } catch (err) {
     return false;
   }
   try {
-    Object.keys(store.state).forEach((key) => { if (!(key in data)) delete store.state[key]; });
-    Object.keys(data).forEach((key) => { store.state[key] = data[key]; });
+    Object.keys(store.state).forEach((key) => { if (!(key in saved)) delete store.state[key]; });
+    Object.keys(saved).forEach((key) => { store.state[key] = saved[key]; });
     /* Write the state back and tell the page to update (coins, avatar, badges). */
     store.update(() => {});
   } catch (err) { /* saved data is already in place */ }
   /* The play history lives in its own key: bring it in line with the loaded data. */
-  import('../store.js').then((m) => { if (m.setRecent) m.setRecent(data.recent); }).catch(() => {});
+  import('../store.js').then((m) => { if (m.setRecent) m.setRecent(saved.recent); }).catch(() => {});
   return true;
 }

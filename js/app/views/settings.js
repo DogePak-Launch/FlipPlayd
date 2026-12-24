@@ -6,6 +6,8 @@ import {
 } from '../ui.js';
 import { store, applyThemeFlags } from '../store.js';
 import { toast } from '../toast.js';
+import { confirmDialog } from '../modals.js';
+import { refresh } from '../router.js';
 import { getTheme } from '../theme.js';
 import { ACCENTS, readAccent } from '../theme-accent.js';
 import { readSavedData, copyToClipboard } from './saved.js';
@@ -133,15 +135,14 @@ export function settingsView() {
           </div>
           <div class="progress-box pconf" data-pconf-box>
             <div class="pconf-actions">
-              <button class="btn btn-ghost btn-sm" type="button" data-pconf-save>${icon('copy')} Export progress</button>
-              <button class="btn btn-ghost btn-sm" type="button" data-pconf-load>${icon('upload')} Import progress</button>
+              <button class="btn btn-primary btn-sm" type="button" data-pconf-copy>${icon('copy')} Copy my code</button>
             </div>
-            <label for="pconf-input">Progress code</label>
-            <textarea id="pconf-input" class="progress-input" data-pconf-input rows="3" spellcheck="false" placeholder="Press Export progress to make a code, or paste a code here and press Import this code."></textarea>
+            <p class="progress-note" data-pconf-note role="status">The code holds your favorites, collections, ratings, reviews, coins and settings. It stays on this device unless you paste it somewhere.</p>
+            <label for="pconf-input">Paste a code to restore your progress</label>
+            <textarea id="pconf-input" class="progress-input" data-pconf-input rows="3" spellcheck="false" placeholder="Paste your code here."></textarea>
             <div class="progress-box-row">
-              <button class="btn btn-primary btn-sm" type="button" data-pconf-apply hidden>${icon('check')} Import this code</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-pconf-apply>${icon('upload')} Restore from code</button>
               <button class="btn btn-ghost btn-sm" type="button" data-pconf-clear>Clear box</button>
-              <span class="progress-note" data-pconf-note role="status"></span>
             </div>
           </div>
           <div class="setting-row">
@@ -278,54 +279,46 @@ export function settingsView() {
       };
       inputs.forEach((input) => input.addEventListener('change', () => onSettingChange(input)));
 
-      /* ---- Export / import progress box: same code format as the profile code tool ---- */
+      /* ---- Copy my code / restore from code: the same code format as the profile code tool ---- */
       const box = root.querySelector('[data-pconf-box]');
       const area = root.querySelector('[data-pconf-input]');
       const note = root.querySelector('[data-pconf-note]');
-      const applyBtn = root.querySelector('[data-pconf-apply]');
       const say = (text, bad = false) => {
         if (!note) return;
         note.textContent = text;
         note.classList.toggle('is-bad', Boolean(bad));
       };
       const onBoxClick = async (event) => {
-        const t = event.target.closest ? event.target.closest('[data-pconf-save], [data-pconf-load], [data-pconf-apply], [data-pconf-clear]') : null;
+        const t = event.target.closest ? event.target.closest('[data-pconf-copy], [data-pconf-apply], [data-pconf-clear]') : null;
         if (!t) return;
         event.preventDefault();
-        if (t.hasAttribute('data-pconf-save')) {
+        if (t.hasAttribute('data-pconf-copy')) {
           const code = makeProgressCode();
           if (!code) { say('The progress code could not be made.', true); return; }
-          if (area) { area.value = code; area.readOnly = true; }
-          if (applyBtn) applyBtn.hidden = true;
-          if (box) box.dataset.mode = 'save';
-          say('Progress code ready. Press Export progress again to copy it, or select the code in the box and copy it.');
-          /* Copy from the click itself (before any wait), so the browser still allows the copy. */
           const ok = await copyToClipboard(code);
-          say(ok ? 'Progress code copied. Keep it safe. Paste it under Import progress on another device.' : 'Progress code ready in the box. Select the code and copy it, or press Export progress again.');
-          /* The copy fallback moves the keyboard focus: keep it in the box. */
-          if (area && document.activeElement !== area) { try { area.focus({ preventScroll: true }); area.setSelectionRange(0, 0); } catch (err) { /* ignore */ } }
-          toast(ok ? 'Progress code copied.' : 'Progress code ready in the box.', { icon: 'copy' });
-          return;
-        }
-        if (t.hasAttribute('data-pconf-load')) {
-          if (area) { area.readOnly = false; area.value = ''; area.focus(); }
-          if (applyBtn) applyBtn.hidden = false;
-          if (box) box.dataset.mode = 'load';
-          say('Paste your progress code in the box, then press Import this code.');
+          if (area) area.value = code;
+          say(ok ? 'Code copied. Paste it in Settings on another browser to restore your progress.' : 'Your browser blocked the copy. The code is in the box below: select it and copy it.', !ok);
+          toast(ok ? 'Code copied.' : 'Select the code in the box and copy it.', { icon: 'copy' });
           return;
         }
         if (t.hasAttribute('data-pconf-apply')) {
           const data = parseProgressCode(area ? area.value : '');
           if (!data) { say('That code is not valid. Check the whole code and try again. Nothing was changed.', true); return; }
-          if (!applyProgressData(data)) { say('The progress could not be saved in this browser.', true); return; }
-          say('Progress imported. Your saved data is now the data from that code.');
-          toast('Progress imported.', { icon: 'check' });
+          confirmDialog({
+            eyebrow: 'RESTORE PROGRESS', title: 'Restore your progress from this code?',
+            message: 'Your saved favorites, collections, ratings, reviews, coins and settings in this browser will be replaced by the data in the code. This cannot be undone.',
+            confirmLabel: 'Restore progress', cancelLabel: 'Cancel', danger: true, iconName: 'upload',
+            onConfirm: () => {
+              if (!applyProgressData(data)) { say('The progress could not be saved in this browser.', true); return; }
+              toast('Progress restored.', { icon: 'check' });
+              refresh({ scroll: false, preserveFocus: false });
+            },
+          });
           return;
         }
         if (t.hasAttribute('data-pconf-clear')) {
-          if (area) { area.value = ''; area.readOnly = false; }
-          if (applyBtn) applyBtn.hidden = true;
-          say('');
+          if (area) area.value = '';
+          say('Box cleared.');
         }
       };
       if (box) box.addEventListener('click', onBoxClick);

@@ -202,7 +202,7 @@ export function profileView(ctx) {
         <div class="profile-head-main">
           <div class="profile-name-row">
             <div>
-              <p class="eyebrow">${isMe ? 'YOUR PROFILE · DEMO ACCOUNT' : 'PLAYER PROFILE'}</p>
+              <p class="eyebrow">${isMe ? 'YOUR PROFILE' : 'PLAYER'}</p>
               <h1>${esc(user.name)} ${user.level >= 20 ? `<span class="verified" title="Experienced player">${icon('check')}</span>` : ''}</h1>
               <p class="profile-handle">@${esc(user.handle)} · <span class="profile-presence">${esc(presenceText)}</span></p>
             </div>
@@ -211,7 +211,7 @@ export function profileView(ctx) {
           <p class="profile-bio">${esc(isMe && state.user.status ? state.user.status : '')} ${esc(user.bio || 'This player has not written a bio yet.')}</p>
           <div class="profile-badges">
             ${(user.badges || []).map((b) => `<span class="badge badge-soft">${icon('sparkles')} ${esc(b)}</span>`).join('')}
-            ${demoTag('Demo profile')}
+            
           </div>
           ${safetyActions}
         </div>

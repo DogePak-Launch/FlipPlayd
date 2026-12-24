@@ -42,6 +42,8 @@ import { notFoundView } from './views/notfound.js';
 import { mobileNavHTML, updateMobileNav } from './views/mobile-nav.js';
 import { initSoundEffects } from './views/settings-sound.js';
 import { openResetDataDialog } from './views/settings-reset.js';
+import { allGamesView } from './views/all-games.js';
+import { genreView } from './views/genre-page.js';
 
 /* ------------------------------------------------------------------ Routes */
 
@@ -87,6 +89,8 @@ const routes = [
   { path: '/home', name: 'home', view: homeView, title: 'Home' },
   { path: '/discover', name: 'discover', view: discoverView, title: 'Discover' },
   { path: '/games', name: 'games', view: catalogView, title: 'All Games' },
+  { path: '/all', name: 'all-games', view: allGamesView, title: 'All Games' },
+  { path: '/genre/:slug', name: 'genre', view: genreView, title: 'Genre' },
   { path: '/popular', name: 'popular', view: popularView, title: 'Popular' },
   { path: '/categories', name: 'categories', view: categoriesView, title: 'Categories' },
   { path: '/category/:slug', name: 'category', view: categoryView, title: 'Category' },
@@ -133,7 +137,7 @@ const routes = [
 /* The light top bar: the site name and the main links. No side menu. */
 const TOP_LINKS = [
   { key: 'home', label: 'Home', icon: 'home', href: '#/home', nav: ['home'] },
-  { key: 'discover', label: 'Discover', icon: 'compass', href: '#/discover', nav: ['discover', 'popular', 'games', 'game', 'search'] },
+  { key: 'discover', label: 'Discover', icon: 'compass', href: '#/discover', nav: ['discover', 'popular', 'games', 'game', 'search', 'all-games', 'genre'] },
   { key: 'categories', label: 'Categories', icon: 'grid', href: '#/categories', nav: ['categories', 'category'] },
   { key: 'collections', label: 'Collections', icon: 'layers', href: '#/collections', nav: ['collections', 'collection'] },
   { key: 'friends', label: 'Friends', icon: 'users', href: '#/friends', nav: ['friends', 'community-friends'] },
@@ -147,7 +151,7 @@ const TOP_LINKS = [
 function activeTopKey() {
   const seg = String(window.location.hash || '').replace(/^#\/?/, '').split('?')[0].split('/')[0] || 'home';
   if (seg === 'profile' || seg === 'creators' || seg === 'creator-profile') return 'profile';
-  if (seg === 'game' || seg === 'popular' || seg === 'games' || seg === 'search') return 'discover';
+  if (seg === 'game' || seg === 'popular' || seg === 'games' || seg === 'search' || seg === 'all' || seg === 'genre') return 'discover';
   if (seg === 'categories' || seg === 'category') return 'categories';
   if (seg === 'collections' || seg === 'collection') return 'collections';
   if (seg === 'friends' || seg === 'community-friends') return 'friends';

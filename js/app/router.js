@@ -139,7 +139,7 @@ async function renderCurrent(options = {}) {
             <span class="empty-icon">${'<svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>'}</span>
             <p class="eyebrow">ERROR STATE</p>
             <h1>This page hit a snag.</h1>
-            <p>FlipPlayd could not draw this view. Your saved demo data is safe in this browser. Try again or head back home.</p>
+            <p>FlipPlayd could not draw this view. Your saved data is safe in this browser. Try again or head back home.</p>
             <div class="empty-actions">
               <button class="btn btn-primary" type="button" onclick="window.location.reload()">Reload page</button>
               <a class="btn btn-ghost" href="#/home">Back to Home</a>

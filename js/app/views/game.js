@@ -140,7 +140,7 @@ export function gameView(ctx) {
       <nav class="gd-crumbs" aria-label="Breadcrumb">
         <a href="#/home">Home</a>${icon('chevron-right')}
         <a href="#/games">Games</a>${icon('chevron-right')}
-        <a href="#/category/${esc(game.genre)}">${esc(genre.label)}</a>${icon('chevron-right')}
+        <a href="#/genre/${esc(game.genre)}" data-gd-genre-link>${esc(genre.label)}</a>${icon('chevron-right')}
         <span aria-current="page">${esc(game.title)}</span>
       </nav>
     </div>
@@ -149,7 +149,7 @@ export function gameView(ctx) {
       <div class="gd-cover gd-cover--placeholder">
         <span class="gd-cover-art placeholder-art" role="img" aria-label="${esc(game.title)} cover"></span>
         <div class="gd-cover-tags">
-          <span class="nh-pill nh-pill--${genreTone(game.genre)} gd-tag">${icon(genre.icon)}${esc(genre.label)}</span>
+          <a class="nh-pill nh-pill--${genreTone(game.genre)} gd-tag genre-link" href="#/genre/${esc(game.genre)}" title="Open the ${esc(genre.label)} genre page">${icon(genre.icon)}${esc(genre.label)}</a>
         </div>
       </div>
 
@@ -157,7 +157,7 @@ export function gameView(ctx) {
         <p class="gd-eyebrow">${icon('gamepad')}GAME DETAIL</p>
         <h1 id="gd-title">${esc(game.title)}</h1>
         <ul class="gd-facts" aria-label="Game facts">
-          <li class="gd-fact gd-fact--genre" title="Category">${icon(genre.icon)}<span>${esc(genre.label)}</span></li>
+          <li class="gd-fact gd-fact--genre" title="Genre">${icon(genre.icon)}<a class="genre-link" href="#/genre/${esc(game.genre)}">${esc(genre.label)}</a></li>
         </ul>
 
         <div class="gd-actions">
@@ -194,7 +194,7 @@ export function gameView(ctx) {
         <section class="gd-related" aria-labelledby="gd-related-title">
           <div class="nh-head">
             <h2 id="gd-related-title">More games like this</h2>
-            <a class="nh-see-all" href="#/category/${esc(game.genre)}">All ${esc(genre.label)} games ${icon('chevron-right')}</a>
+            <a class="nh-see-all" href="#/genre/${esc(game.genre)}">All ${esc(genre.label)} games ${icon('chevron-right')}</a>
           </div>
           <div class="nh-grid nh-grid--related gd-related-grid">
             ${related.same.map((g, i) => relatedCard(g, i)).join('')}
