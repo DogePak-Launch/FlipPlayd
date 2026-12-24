@@ -1,11 +1,12 @@
 // FlipPlayd — Continue Playing, My Library and Favorites.
 
 import {
-  icon, esc, getCreator, avatarHTML, gameGrid, sectionHead, pageHead, emptyState, demoTag, compact, timeAgo, genreOf, myRatingBadge,
+  icon, esc, getCreator, avatarHTML, gameCard, gameGrid, sectionHead, pageHead, emptyState, demoTag, compact, timeAgo, genreOf, myRatingBadge,
 } from '../ui.js';
 import { GAME_MAP, COLLECTION_MAP } from '../data/games.js';
 import { collectionCardHTML } from '../components.js';
 import { readPlayLater } from './play-later.js';
+import { readCustomCollections } from './custom-collections.js';
 
 function progressBar(pct, label = 'Demo progress') {
   const value = Math.max(0, Math.min(100, Number(pct) || 0));
@@ -67,12 +68,39 @@ export function continueView(ctx) {
   return { title: 'Continue Playing', html };
 }
 
+/* One saved group (Favorites, Play later or a collection): a count and a row of game cards. */
+function savedRowSection(id, title, href, games, state, emptyText) {
+  const count = games.length;
+  return `
+    <section class="lib-section panel panel--flat" data-lib-section="${esc(id)}" aria-labelledby="lib-title-${esc(id)}">
+      <div class="lib-section-head">
+        <h2 id="lib-title-${esc(id)}">${esc(title)} <span class="lib-count" data-lib-count>${count}</span></h2>
+        ${href ? `<a class="nh-see-all" href="${esc(href)}">Open ${icon('chevron-right')}</a>` : ''}
+      </div>
+      ${count
+    ? `<div class="lib-row" role="list" aria-label="${esc(title)} games">${games.map((g) => `<div class="lib-item" role="listitem">${gameCard(g, state)}</div>`).join('')}</div>`
+    : `<p class="lib-empty">${icon('info')} <span>${esc(emptyText)}</span></p>`}
+    </section>`;
+}
+
 export function libraryView(ctx) {
   const state = ctx.state;
   const entries = state.library
     .filter((entry) => GAME_MAP[entry.gameId])
     .slice()
     .sort((a, b) => new Date(b.lastPlayed) - new Date(a.lastPlayed));
+
+  const favorites = (state.favorites || []).map((id) => GAME_MAP[id]).filter(Boolean);
+  const later = readPlayLater((id) => Boolean(GAME_MAP[id])).map((id) => GAME_MAP[id]).filter(Boolean);
+  const savedCollections = (state.collectionsSaved || []).map((id) => COLLECTION_MAP[id]).filter(Boolean);
+  const customCollections = readCustomCollections();
+
+  const savedSections = [
+    savedRowSection('favorites', 'Favorites', '#/favorites', favorites, state, 'No favorites yet. Tap the heart on a game card to save it here.'),
+    savedRowSection('play-later', 'Play later', '#/play-later', later, state, 'Nothing saved for later yet. Press “Save for later” on a game page.'),
+    ...savedCollections.map((col) => savedRowSection(`col-${col.id}`, col.title, `#/collection/${col.id}`, (col.games || []).map((id) => GAME_MAP[id]).filter(Boolean), state, 'This collection has no games yet.')),
+    ...customCollections.map((col) => savedRowSection(`cc-${col.id}`, col.name, `#/collection/${col.id}`, (col.games || []).map((id) => GAME_MAP[id]).filter(Boolean), state, 'This collection has no games yet.')),
+  ].join('');
 
   const body = !entries.length
     ? emptyState({
@@ -105,22 +133,27 @@ export function libraryView(ctx) {
     }).join('')}
       </div>`;
 
+  const collectionCount = savedCollections.length + customCollections.length;
   const html = `
   <div class="page page--library">
     ${pageHead({
     eyebrow: 'MY LIBRARY',
     title: 'Everything you have saved.',
-    desc: 'Your library keeps the experiences you have opened with the demo launcher. Favorites, progress and play history are stored in this browser.',
+    desc: 'Favorites, Play later and every collection in one place. Counts and game cards come from the data saved in this browser.',
     actions: `<a class="btn btn-ghost" href="#/play-later">${icon('bookmark')} Play later</a><a class="btn btn-ghost" href="#/favorites">${icon('heart')} Favorites</a><a class="btn btn-primary" href="#/discover">${icon('compass')} Discover games</a>`,
   })}
     <div class="stat-pills">
+      <span class="stat-pill">${icon('heart')} <strong>${favorites.length}</strong> favorites</span>
+      <span class="stat-pill">${icon('bookmark-fill')} <strong>${later.length}</strong> saved for later</span>
+      <span class="stat-pill">${icon('layers')} <strong>${collectionCount}</strong> collections</span>
       <span class="stat-pill">${icon('library')} <strong>${entries.length}</strong> in library</span>
-      <span class="stat-pill">${icon('bookmark-fill')} <strong>${readPlayLater((id) => Boolean(GAME_MAP[id])).length}</strong> saved for later</span>
-      <span class="stat-pill">${icon('heart')} <strong>${state.favorites.length}</strong> favorites</span>
-      <span class="stat-pill">${icon('clock')} <strong>${entries.filter((e) => e.progress >= 50).length}</strong> over halfway</span>
       ${demoTag('Local demo data')}
     </div>
-    ${body}
+    <div class="lib-sections">${savedSections}</div>
+    <section class="lib-opened" aria-labelledby="lib-opened-title">
+      ${sectionHead('Opened in the launcher', { iconName: 'library', color: '#16b889', count: entries.length, subtitle: 'Games you started, newest first, with their saved progress.' })}
+      ${body}
+    </section>
   </div>`;
   return { title: 'My Library', html };
 }

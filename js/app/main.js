@@ -44,6 +44,7 @@ import { initSoundEffects } from './views/settings-sound.js';
 import { openResetDataDialog } from './views/settings-reset.js';
 import { allGamesView } from './views/all-games.js';
 import { genreView } from './views/genre-page.js';
+import { leaderboardsView } from './views/leaderboards.js';
 
 /* ------------------------------------------------------------------ Routes */
 
@@ -94,6 +95,7 @@ const routes = [
   { path: '/popular', name: 'popular', view: popularView, title: 'Popular' },
   { path: '/categories', name: 'categories', view: categoriesView, title: 'Categories' },
   { path: '/category/:slug', name: 'category', view: categoryView, title: 'Category' },
+  { path: '/leaderboards', name: 'leaderboards', view: leaderboardsView, title: 'Leaderboards' },
   { path: '/play-later', name: 'play-later', view: playLaterView, title: 'Play Later' },
   { path: '/collections', name: 'collections', view: collectionsView, title: 'Collections' },
   { path: '/collection/:id', name: 'collection', view: collectionView, title: 'Collection' },
@@ -219,6 +221,7 @@ function shellHTML() {
               <a href="#/discover">Discover</a>
               <a href="#/games">All games</a>
               <a href="#/popular">Popular now</a>
+              <a href="#/leaderboards">Leaderboards</a>
               <a href="#/collections">Collections</a>
               <a href="#/marketplace">Marketplace</a>
             </div>
@@ -429,12 +432,12 @@ function boot() {
 
   /* Persist route-backed tab choices in the URL query so refresh() keeps them. */
   function syncTabQuery(group, key) {
-    if (group !== 'avatar' && group !== 'projects' && group !== 'notifs') return;
+    if (group !== 'avatar' && group !== 'projects' && group !== 'notifs' && group !== 'lb') return;
     try {
       const raw = window.location.hash.replace(/^#/, '') || '/home';
       const [pathPart, queryPart = ''] = raw.split('?');
       const params = new URLSearchParams(queryPart);
-      const isDefault = (group === 'avatar' && key === 'clothing') || (group !== 'avatar' && key === 'all');
+      const isDefault = (group === 'avatar' && key === 'clothing') || (group === 'lb' && key === 'rated') || (group !== 'avatar' && group !== 'lb' && key === 'all');
       if (isDefault) params.delete('tab'); else params.set('tab', key);
       const qs = params.toString();
       window.history.replaceState(null, '', `#${pathPart}${qs ? `?${qs}` : ''}`);
@@ -539,6 +542,55 @@ function boot() {
     else if (event.key === 'End') next = tabs.length - 1;
     event.preventDefault();
     activateTab(tabs[next], true);
+  });
+
+  /* ---------------- Arrow keys move focus between game cards, Enter opens the game */
+  document.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    const target = event.target;
+    if (!target || !target.closest) return;
+    const typing = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable;
+    if (typing || document.body.classList.contains('modal-open')) return;
+    const card = target.closest('[data-game-card]');
+    if (!card) return;
+    if (event.key === 'Enter') {
+      /* A focused card itself opens the game. Links and buttons inside a card keep their own Enter. */
+      if (target === card) {
+        const id = card.dataset.gameCard;
+        if (id) { event.preventDefault(); navigate(`/game/${id}`); }
+      }
+      return;
+    }
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    const cards = Array.from(document.querySelectorAll('#view [data-game-card]')).filter((el) => {
+      if (el.hidden || el.closest('[hidden]')) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    });
+    if (cards.length < 2) return;
+    const cur = card.getBoundingClientRect();
+    const cx = cur.left + cur.width / 2;
+    const cy = cur.top + cur.height / 2;
+    let best = null;
+    let bestScore = Infinity;
+    cards.forEach((el) => {
+      if (el === card) return;
+      const r = el.getBoundingClientRect();
+      const dx = (r.left + r.width / 2) - cx;
+      const dy = (r.top + r.height / 2) - cy;
+      let primary = 0;
+      let perp = 0;
+      if (event.key === 'ArrowRight') { if (dx <= 8) return; primary = dx; perp = Math.abs(dy); }
+      else if (event.key === 'ArrowLeft') { if (dx >= -8) return; primary = -dx; perp = Math.abs(dy); }
+      else if (event.key === 'ArrowDown') { if (dy <= 8) return; primary = dy; perp = Math.abs(dx); }
+      else { if (dy >= -8) return; primary = -dy; perp = Math.abs(dx); }
+      const score = primary + perp * 2.5;
+      if (score < bestScore) { bestScore = score; best = el; }
+    });
+    if (!best) return;
+    event.preventDefault();
+    if (!best.hasAttribute('tabindex')) best.setAttribute('tabindex', '-1');
+    try { best.focus({ preventScroll: true }); best.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (err) { /* ignore */ }
   });
 
   /* ---------------- Command palette (Ctrl+K / Cmd+K) and offline banner */

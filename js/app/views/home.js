@@ -26,6 +26,7 @@ import { becauseYouPlayedSection } from './home-because.js';
 import { syncFromStorage } from '../store.js';
 import { genrePickerHTML, mountGenrePicker, forYouSection } from './genre-picker.js';
 import { spinSectionHTML, mountDailySpin } from './daily-spin.js';
+import { dailyGoalHTML } from './home-daily-goal.js';
 
 
 /* Replica top bar links → real pages. */
@@ -333,6 +334,7 @@ export function homeView() {
         <div class="no-results" data-fp-no-results hidden></div>
 
         <div class="fp-extras">
+          ${rowWrap('goal', dailyGoalHTML())}
           ${rowWrap('streak', playStreakHTML())}
           ${rowWrap('quests', questsHTML())}
           ${rowWrap('daily', dailyPickHTML())}

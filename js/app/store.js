@@ -166,6 +166,8 @@ export function createDefaultState() {
       reduceMotion: false,
       biggerText: false,
       sfx: false,
+      /* Daily play goal in minutes (15, 30 or 60). The Home card shows today's minutes from playLog. */
+      dailyGoal: 30,
     },
     sidebarCollapsed: false,
     searchHistory: [],

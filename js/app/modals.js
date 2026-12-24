@@ -174,7 +174,7 @@ const INFO = {
         <li>Favorites, library progress, messages, projects, avatar items and settings are stored in your browser's local storage.</li>
         <li>No real account is created and no email address or password is requested.</li>
         <li>Reports and chat messages you enter remain on this device.</li>
-        <li>You can clear everything at any time in <a href="#/settings" data-modal-close>Settings → Reset demo data</a>.</li>
+        <li>You can clear everything at any time in <a href="#/settings" data-modal-close>Settings → Clear my local data</a>.</li>
       </ul>
       <div class="inline-note">${icon('shield')}<div><strong>When accounts launch,</strong> a full privacy policy and age-appropriate parental controls will be published before sign-up opens.</div></div>
       <div class="modal-actions"><button class="btn btn-primary" type="button" data-autofocus data-modal-close>Close</button></div>`,
