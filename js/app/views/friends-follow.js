@@ -136,7 +136,7 @@ export function friendsPageView(ctx) {
     <section class="gt-panel" aria-labelledby="gt-friends-title">
       <div class="gt-panel-head">
         <h2 id="gt-friends-title">${icon('users')} All friends <span class="gt-count" data-friend-count>${friends.length}</span></h2>
-        <span class="gt-note">${online} online now · ${followed.length} following</span>
+        <span class="gt-note" data-follow-note><span data-following-count>${followed.length}</span> following · ${online} online now</span>
       </div>
       <ul class="gt-friend-list" data-friend-list>${rowsHTML}</ul>
       <p class="gt-fine">${icon('info')} Names, initials and last-online times are sample data. Your Follow choices are saved in this browser.</p>
@@ -177,6 +177,13 @@ export function friendsPageView(ctx) {
         const id = btn.dataset.id;
         const on = toggleFollow(id);
         paint(btn, on);
+        /* Keep the "N following" count in the header in step with the buttons at once. */
+        const note = root.querySelector('[data-follow-note]');
+        const count = root.querySelector('[data-following-count]');
+        const total = list.querySelectorAll('.gt-follow.is-following').length;
+        if (count) count.textContent = String(total);
+        const newNote = `${total} following · ${online} online now`;
+        if (note && note.textContent !== newNote) note.textContent = newNote;
         const user = USERS.find((u) => u.id === id);
         toast(on ? `You now follow ${user ? user.name : 'this friend'}.` : `You stopped following ${user ? user.name : 'this friend'}.`, { icon: on ? 'check' : 'user-x' });
       };
