@@ -66,5 +66,7 @@ export function applyProgressData(data) {
     /* Write the state back and tell the page to update (coins, avatar, badges). */
     store.update(() => {});
   } catch (err) { /* saved data is already in place */ }
+  /* The play history lives in its own key: bring it in line with the loaded data. */
+  import('../store.js').then((m) => { if (m.setRecent) m.setRecent(data.recent); }).catch(() => {});
   return true;
 }

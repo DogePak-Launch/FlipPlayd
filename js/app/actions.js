@@ -7,7 +7,9 @@ import { getGame, getPerson, esc, fmtInt, compact, genreOf } from './ui.js';
 import { icon } from './icons.js';
 import { surprisePick } from './views/daily-pick.js';
 import { togglePlayLater, removePlayLater, clearPlayLater, syncPlayLaterButtons } from './views/play-later.js';
-import { toggleTheme } from './theme.js';
+import { toggleTheme, getTheme } from './theme.js';
+import { clearLocalData } from './views/settings.js';
+import { openTour } from './views/tour.js';
 import { syncUpNextRow } from './views/home-up-next.js';
 import { ITEM_MAP, BUNDLES } from './data/avatar.js';
 import { GAMES, GAME_MAP, COLLECTION_MAP } from './data/games.js';
@@ -217,6 +219,39 @@ export async function handleAction(action, el, event) {
     case 'toggle-theme': {
       const next = toggleTheme();
       toast(next === 'dark' ? 'Dark theme on.' : 'Light theme on.', { icon: next === 'dark' ? 'moon' : 'sun' });
+      if (getCurrent().path === '/settings') refresh({ scroll: false });
+      break;
+    }
+    /* Settings: pick Light or Dark directly. */
+    case 'set-theme': {
+      const want = (el && el.dataset.themeValue) === 'dark' ? 'dark' : 'light';
+      if (getTheme() !== want) {
+        const next = toggleTheme();
+        toast(next === 'dark' ? 'Dark theme on.' : 'Light theme on.', { icon: next === 'dark' ? 'moon' : 'sun' });
+      }
+      if (getCurrent().path === '/settings') refresh({ scroll: false });
+      break;
+    }
+    /* Settings: clear my local data. Ask once, then wipe with a fresh start. */
+    case 'clear-local-data': {
+      modals.confirmDialog({
+        eyebrow: 'CLEAR MY LOCAL DATA', title: 'Clear all data saved in this browser?',
+        message: 'Favorites, Play Later, library progress, coins, messages, outfits, settings, theme and the tour flag on this device will be removed. This cannot be undone.',
+        confirmLabel: 'Clear my local data', cancelLabel: 'Keep my data', danger: true, iconName: 'trash',
+        onConfirm: () => {
+          clearLocalData();
+          store.reset();
+          applyThemeFlags(store.state);
+          try { window.dispatchEvent(new CustomEvent('flipplayd:notifications-changed')); } catch (err) { /* ignore */ }
+          toast('Local data cleared. FlipPlayd starts fresh on this device.', { icon: 'trash' });
+          navigate('/home');
+        },
+      });
+      break;
+    }
+    /* Settings: open the first-visit tour again. */
+    case 'open-tour': {
+      openTour(0);
       break;
     }
     /* "Clear" on the Up next row: ask Yes or No, then empty the queue. */

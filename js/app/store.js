@@ -52,6 +52,12 @@ export function clearRecent() {
   try { window.localStorage.removeItem(RECENT_KEY); } catch (err) { /* ignore */ }
 }
 
+/* Replace the play history (after a progress code is loaded). */
+export function setRecent(list) {
+  recent = Array.isArray(list) ? [...new Set(list.filter((id) => typeof id === 'string' && id))].slice(0, RECENT_MAX) : [];
+  saveRecent();
+}
+
 export function uid(prefix = 'id') {
   const rand = Math.random().toString(36).slice(2, 8);
   return `${prefix}-${Date.now().toString(36)}-${rand}`;
@@ -168,9 +174,15 @@ export const store = {
     return () => listeners.delete(fn);
   },
   reset() {
+    /* A fresh start. Nothing is written back to storage until the next real change,
+       so "Clear my local data" leaves this browser empty. */
     state = createDefaultState();
-    persist();
     listeners.forEach((fn) => fn(state));
+  },
+  /* Write the current state to storage again (for example after a wipe). */
+  save() {
+    storageOk = true;
+    persist();
   },
   exportSnapshot() {
     return clone(state);

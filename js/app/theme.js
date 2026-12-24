@@ -38,6 +38,10 @@ export function applyTheme(theme) {
 export function setTheme(theme) {
   const next = theme === 'dark' ? 'dark' : 'light';
   try { window.localStorage.setItem(THEME_KEY, next); } catch (err) { /* storage unavailable */ }
+  /* A theme pick is a real change: keep the other saved data in step with it. */
+  try {
+    if (typeof window !== 'undefined' && window.dispatchEvent) window.dispatchEvent(new CustomEvent('flipplayd:theme-changed', { detail: next }));
+  } catch (err) { /* ignore */ }
   return applyTheme(next);
 }
 

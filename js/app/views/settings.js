@@ -1,10 +1,16 @@
-// FlipPlayd — Settings: account summary, privacy, notifications, appearance, safety.
+// FlipPlayd — Settings: account summary, privacy, notifications, appearance, theme,
+// local data, export / import progress, tour and safety.
 
 import {
   icon, esc, avatarHTML, pageHead, getPerson, getCreator, fmtInt, fmtDate,
 } from '../ui.js';
 import { store, applyThemeFlags } from '../store.js';
 import { toast } from '../toast.js';
+import { getTheme } from '../theme.js';
+import { readSavedData, copyToClipboard } from './saved.js';
+import { makeProgressCode, parseProgressCode, applyProgressData } from './progress-code.js';
+import { readLocalEvents, unreadLocalEvents } from './notifications-local.js';
+import { openTour } from './tour.js';
 
 function switchRow(key, checked, title, desc) {
   return `
@@ -28,14 +34,28 @@ function selectRow(key, value, title, desc, options) {
   </div>`;
 }
 
-export function settingsView(ctx) {
-  const state = ctx.state;
+function themeRow(theme) {
+  const dark = theme === 'dark';
+  return `
+  <div class="setting-row">
+    <div class="setting-copy"><strong id="set-label-theme">Theme</strong><p>Choose the light or the dark look. Your choice is saved in this browser.</p></div>
+    <div class="theme-choice" role="group" aria-labelledby="set-label-theme">
+      <button class="theme-choice-btn${dark ? '' : ' is-active'}" type="button" data-action="set-theme" data-theme-value="light" aria-pressed="${!dark}">${icon('sun')} Light</button>
+      <button class="theme-choice-btn${dark ? ' is-active' : ''}" type="button" data-action="set-theme" data-theme-value="dark" aria-pressed="${dark}">${icon('moon')} Dark</button>
+    </div>
+  </div>`;
+}
+
+export function settingsView() {
+  const state = store.state;
   const s = state.settings;
   const me = getPerson('me', state);
   const blockedPeople = (state.blocked || []).map((id) => getPerson(id, state)).filter(Boolean);
-  // getPerson falls back to null for unknown IDs; keep raw list for blocked count honesty.
   const blockedCount = (state.blocked || []).length;
   const creator = getCreator('me', state);
+  const theme = getTheme();
+  const localEvents = readLocalEvents().length;
+  const localUnread = unreadLocalEvents();
 
   const palette = [
     { name: 'Fresh Green', hex: '#b9ff4b' },
@@ -50,21 +70,80 @@ export function settingsView(ctx) {
     ${pageHead({
     eyebrow: 'ACCOUNT & PREFERENCES',
     title: 'Settings',
-    desc: 'Control your profile, privacy and notifications. Every setting on this page is saved in this browser only — account sync and message delivery need a backend.',
+    desc: 'Control your profile, privacy, theme and local data. Every setting on this page is saved in this browser only — account sync and message delivery need a backend.',
     actions: `<a class="btn btn-ghost" href="#/profile/me">${icon('user')} View my profile</a><button class="btn btn-ghost" type="button" data-action="reset-demo">${icon('refresh')} Reset demo data</button>`,
   })}
 
     <div class="settings-layout">
       <nav class="settings-nav panel" aria-label="Settings sections">
-        <a href="#/settings" data-scroll-to="settings-account" class="settings-nav-link is-active" aria-current="true">${icon('user')} Account</a>
+        <a href="#/settings" data-scroll-to="settings-appearance" class="settings-nav-link is-active" aria-current="true">${icon('palette')} Theme &amp; motion</a>
+        <a href="#/settings" data-scroll-to="settings-data" class="settings-nav-link">${icon('download')} Progress &amp; data</a>
+        <a href="#/settings" data-scroll-to="settings-tour" class="settings-nav-link">${icon('compass')} Tour</a>
+        <a href="#/settings" data-scroll-to="settings-account" class="settings-nav-link">${icon('user')} Account</a>
         <a href="#/settings" data-scroll-to="settings-privacy" class="settings-nav-link">${icon('shield')} Privacy</a>
         <a href="#/settings" data-scroll-to="settings-notifications" class="settings-nav-link">${icon('bell')} Notifications</a>
-        <a href="#/settings" data-scroll-to="settings-appearance" class="settings-nav-link">${icon('palette')} Appearance &amp; demo</a>
         <a href="#/settings" data-scroll-to="settings-safety" class="settings-nav-link">${icon('shield-check')} Safety &amp; support</a>
         <div class="settings-nav-note">${icon('info')} <span>Settings are stored locally under <code>flipplayd:site:v1</code>.</span></div>
       </nav>
 
       <div class="settings-main">
+        <section class="panel settings-panel" id="settings-appearance">
+          <div class="panel-title-row">
+            <div><h2>${icon('palette')} Theme &amp; motion</h2><p class="panel-sub">Pick the light or dark theme, and turn off motion when you want a calmer page.</p></div>
+          </div>
+          ${themeRow(theme)}
+          ${switchRow('reduceMotion', s.reduceMotion, 'Reduce motion', 'Turns off playful bounces, floating badges and animated transitions across the site.')}
+          <div class="setting-row">
+            <div class="setting-copy"><strong>Signature palette</strong><p>FlipPlayd uses these five colours across the site.</p></div>
+            <div class="palette-row">
+              ${palette.map((c) => `<span class="palette-swatch"><i style="background:${c.hex}"></i><span>${esc(c.name)}</span><small>${c.hex}</small></span>`).join('')}
+            </div>
+          </div>
+        </section>
+
+        <section class="panel settings-panel" id="settings-data">
+          <div class="panel-title-row">
+            <div><h2>${icon('download')} Export &amp; import progress</h2><p class="panel-sub">Save your progress as a code, or load a code from another device. Nothing leaves this browser unless you copy or paste it.</p></div>
+            <a class="btn btn-ghost btn-sm" href="#/profile/me?tab=overview">${icon('external')} Open the code tool on your profile</a>
+          </div>
+          <div class="progress-box pconf" data-pconf-box>
+            <div class="pconf-actions">
+              <button class="btn btn-ghost btn-sm" type="button" data-pconf-save>${icon('copy')} Export progress</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-pconf-load>${icon('upload')} Import progress</button>
+            </div>
+            <label for="pconf-input">Progress code</label>
+            <textarea id="pconf-input" class="progress-input" data-pconf-input rows="3" spellcheck="false" placeholder="Press Export progress to make a code, or paste a code here and press Import this code."></textarea>
+            <div class="progress-box-row">
+              <button class="btn btn-primary btn-sm" type="button" data-pconf-apply hidden>${icon('check')} Import this code</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-pconf-clear>Clear box</button>
+              <span class="progress-note" data-pconf-note role="status"></span>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-copy"><strong>Local data</strong><p>${store.storageOk ? 'Favorites, play history, messages, avatar items and settings are saved in this browser. This clears all of it on this device.' : 'Browser storage is unavailable, so changes last only until you close this tab.'}</p></div>
+            <button class="btn btn-danger-ghost btn-sm" type="button" data-action="clear-local-data">${icon('trash')} Clear my local data</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-copy"><strong>Demo data</strong><p>Reset the demo data back to its starting state. Your theme choice stays.</p></div>
+            <button class="btn btn-danger-ghost btn-sm" type="button" data-action="reset-demo">${icon('refresh')} Reset demo data</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-copy"><strong>Saved local updates</strong><p>${localEvents} ${localEvents === 1 ? 'update' : 'updates'} from this device are saved, ${localUnread} unread.</p></div>
+            <a class="btn btn-ghost btn-sm" href="#/notifications">${icon('bell')} Open notifications</a>
+          </div>
+          <div class="setting-row">
+            <div class="setting-copy"><strong>What works today?</strong><p>See which features are real local interfaces and which need a backend or the Studio engine.</p></div>
+            <button class="btn btn-ghost btn-sm" type="button" data-action="open-info" data-topic="data">${icon('info')} Data &amp; backend status</button>
+          </div>
+        </section>
+
+        <section class="panel settings-panel" id="settings-tour">
+          <div class="panel-title-row">
+            <div><h2>${icon('compass')} First-visit tour</h2><p class="panel-sub">The short three-step tour: play a game, save to Play Later and earn coins. It shows once on a new device. You can open it again here any time.</p></div>
+            <button class="btn btn-primary btn-sm" type="button" data-action="open-tour">${icon('play')} Open the tour again</button>
+          </div>
+        </section>
+
         <section class="panel settings-panel" id="settings-account">
           <div class="panel-title-row">
             <div><h2>${icon('user')} Account</h2><p class="panel-sub">Your player profile as it appears across this demo.</p></div>
@@ -120,29 +199,12 @@ export function settingsView(ctx) {
         <section class="panel settings-panel" id="settings-notifications">
           <div class="panel-title-row">
             <div><h2>${icon('bell')} Notifications</h2><p class="panel-sub">Pick which updates you care about. Your choices are saved here; the in-site inbox is demo data, so live delivery is not connected yet.</p></div>
+            <a class="btn btn-ghost btn-sm" href="#/notifications">${icon('bell')} Open notifications</a>
           </div>
           ${switchRow('eventReminders', s.eventReminders, 'Event reminders', 'Planned: an inbox reminder for events you save. Your choice is saved here now.')}
           ${switchRow('creatorUpdates', s.creatorUpdates, 'Creator updates', 'Planned: hear when creators you follow post updates. Your choice is saved here now.')}
           ${switchRow('groupActivity', s.groupActivity, 'Group activity highlights', 'Planned: occasional highlights from groups you joined. Your choice is saved here now.')}
-          <div class="inline-note">${icon('info')}<div><strong>Saved preference only.</strong> Push notifications, email digests and parental summaries need notification delivery services. Your notification inbox on this site is demo data and opens from the bell in the header.</div></div>
-        </section>
-
-        <section class="panel settings-panel" id="settings-appearance">
-          <div class="panel-title-row">
-            <div><h2>${icon('palette')} Appearance &amp; demo</h2><p class="panel-sub">FlipPlayd has one signature look: deep navy with fresh green, bright orange, electric blue and purplish blue.</p></div>
-          </div>
-          <div class="palette-row">
-            ${palette.map((c) => `<span class="palette-swatch"><i style="background:${c.hex}"></i><span>${esc(c.name)}</span><small>${c.hex}</small></span>`).join('')}
-          </div>
-          ${switchRow('reduceMotion', s.reduceMotion, 'Reduce motion', 'Turns off playful bounces, floating badges and animated transitions across the site.')}
-          <div class="setting-row">
-            <div class="setting-copy"><strong>Local demo data</strong><p>${store.storageOk ? 'Favorites, messages, projects, avatar items and settings are saved in this browser.' : 'Browser storage is unavailable, so changes last only until you close this tab.'}</p></div>
-            <button class="btn btn-danger-ghost btn-sm" type="button" data-action="reset-demo">${icon('refresh')} Reset demo data</button>
-          </div>
-          <div class="setting-row">
-            <div class="setting-copy"><strong>What works today?</strong><p>See which features are real local interfaces and which need a backend or the Studio engine.</p></div>
-            <button class="btn btn-ghost btn-sm" type="button" data-action="open-info" data-topic="data">${icon('info')} Data &amp; backend status</button>
-          </div>
+          <div class="inline-note">${icon('info')}<div><strong>Saved preference only.</strong> Push notifications, email digests and parental summaries need notification delivery services. The updates on the Notifications page are made on this device only.</div></div>
         </section>
 
         <section class="panel settings-panel" id="settings-safety">
@@ -173,6 +235,8 @@ export function settingsView(ctx) {
         const key = input.dataset.setting;
         if (!key) return;
         const value = input.type === 'checkbox' ? input.checked : input.value;
+        /* Storage may be empty after "Clear my local data": make sure the save works again. */
+        store.save();
         store.update((draft) => { draft.settings[key] = value; });
         if (key === 'reduceMotion') {
           applyThemeFlags(store.state);
@@ -182,6 +246,102 @@ export function settingsView(ctx) {
         }
       };
       inputs.forEach((input) => input.addEventListener('change', () => onSettingChange(input)));
+
+      /* ---- Export / import progress box: same code format as the profile code tool ---- */
+      const box = root.querySelector('[data-pconf-box]');
+      const area = root.querySelector('[data-pconf-input]');
+      const note = root.querySelector('[data-pconf-note]');
+      const applyBtn = root.querySelector('[data-pconf-apply]');
+      const say = (text, bad = false) => {
+        if (!note) return;
+        note.textContent = text;
+        note.classList.toggle('is-bad', Boolean(bad));
+      };
+      const onBoxClick = async (event) => {
+        const t = event.target.closest ? event.target.closest('[data-pconf-save], [data-pconf-load], [data-pconf-apply], [data-pconf-clear]') : null;
+        if (!t) return;
+        event.preventDefault();
+        if (t.hasAttribute('data-pconf-save')) {
+          const code = makeProgressCode();
+          if (!code) { say('The progress code could not be made.', true); return; }
+          if (area) { area.value = code; area.readOnly = true; }
+          if (applyBtn) applyBtn.hidden = true;
+          if (box) box.dataset.mode = 'save';
+          say('Progress code ready. Press Export progress again to copy it, or select the code in the box and copy it.');
+          /* Copy from the click itself (before any wait), so the browser still allows the copy. */
+          const ok = await copyToClipboard(code);
+          say(ok ? 'Progress code copied. Keep it safe. Paste it under Import progress on another device.' : 'Progress code ready in the box. Select the code and copy it, or press Export progress again.');
+          /* The copy fallback moves the keyboard focus: keep it in the box. */
+          if (area && document.activeElement !== area) { try { area.focus({ preventScroll: true }); area.setSelectionRange(0, 0); } catch (err) { /* ignore */ } }
+          toast(ok ? 'Progress code copied.' : 'Progress code ready in the box.', { icon: 'copy' });
+          return;
+        }
+        if (t.hasAttribute('data-pconf-load')) {
+          if (area) { area.readOnly = false; area.value = ''; area.focus(); }
+          if (applyBtn) applyBtn.hidden = false;
+          if (box) box.dataset.mode = 'load';
+          say('Paste your progress code in the box, then press Import this code.');
+          return;
+        }
+        if (t.hasAttribute('data-pconf-apply')) {
+          const data = parseProgressCode(area ? area.value : '');
+          if (!data) { say('That code is not valid. Check the whole code and try again. Nothing was changed.', true); return; }
+          if (!applyProgressData(data)) { say('The progress could not be saved in this browser.', true); return; }
+          say('Progress imported. Your saved data is now the data from that code.');
+          toast('Progress imported.', { icon: 'check' });
+          return;
+        }
+        if (t.hasAttribute('data-pconf-clear')) {
+          if (area) { area.value = ''; area.readOnly = false; }
+          if (applyBtn) applyBtn.hidden = true;
+          say('');
+        }
+      };
+      if (box) box.addEventListener('click', onBoxClick);
+
+      /* ---- Tour button: open the 3-step tour again ---- */
+      const onTourClick = (event) => {
+        if (event.target.closest && event.target.closest('[data-action="open-tour"]')) openTour(0);
+      };
+      root.addEventListener('click', onTourClick);
+      return () => {
+        if (box) box.removeEventListener('click', onBoxClick);
+        root.removeEventListener('click', onTourClick);
+      };
     },
   };
 }
+
+/* Every local key this site uses. Clear my local data removes all of them. */
+export const LOCAL_KEYS = [
+  'flipplayd:site:v1', 'flipplayd:recent:v1', 'flipplayd:theme', 'flipplayd:tour:v1', 'flipplayd:local-events:v1',
+  'flipplayd:home-hidden:v1',
+];
+
+/* Remove all FlipPlayd local data from this browser. Returns the number of keys removed. */
+export function clearLocalData() {
+  let removed = 0;
+  try {
+    const keys = [];
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const key = window.localStorage.key(i);
+      if (key && key.indexOf('flipplayd') === 0) keys.push(key);
+    }
+    LOCAL_KEYS.forEach((key) => { if (keys.indexOf(key) === -1 && window.localStorage.getItem(key) !== null) keys.push(key); });
+    keys.forEach((key) => { window.localStorage.removeItem(key); removed += 1; });
+  } catch (err) { /* storage unavailable */ }
+  return removed;
+}
+
+/* True when there is saved data in this browser. */
+export function hasLocalData() {
+  try {
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const key = window.localStorage.key(i);
+      if (key && key.indexOf('flipplayd') === 0) return true;
+    }
+  } catch (err) { /* ignore */ }
+  return false;
+}
+
+export { readSavedData };

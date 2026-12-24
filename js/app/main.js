@@ -27,6 +27,10 @@ import { studioView } from './views/studio.js';
 import { shopView } from './views/shop.js';
 import { helpView } from './views/help.js';
 import { settingsView } from './views/settings.js';
+import { notificationsLocalView, unreadLocalEvents } from './views/notifications-local.js';
+import { playtimeView } from './views/playtime.js';
+import { achievementsView } from './views/achievements.js';
+import { maybeStartTour } from './views/tour.js';
 import { notFoundView } from './views/notfound.js';
 
 /* ------------------------------------------------------------------ Routes */
@@ -91,7 +95,9 @@ const routes = [
   { path: '/group/:id', name: 'group', view: groupView, title: 'Group' },
   { path: '/events', name: 'events', view: eventsView, title: 'Events' },
   { path: '/event/:id', name: 'event', view: eventView, title: 'Event' },
-  { path: '/notifications', name: 'notifications', view: notificationsView, title: 'Notifications' },
+  { path: '/notifications', name: 'notifications', view: notificationsLocalView, title: 'Notifications' },
+  { path: '/playtime', name: 'playtime', view: playtimeView, title: 'Playtime Stats' },
+  { path: '/achievements', name: 'achievements', view: achievementsView, title: 'Achievements' },
   { path: '/messages', name: 'messages', view: messagesView, title: 'Messages' },
   { path: '/messages/:userId', name: 'messages', view: messagesView, title: 'Messages' },
   { path: '/profile', redirect: '/profile/me' },
@@ -142,9 +148,10 @@ function shellHTML() {
           ${TOP_LINKS.map(topLinkHTML).join('')}
         </nav>
         <div class="ltop-actions">
+          <a class="ltop-icon" href="#/settings" data-nav="settings" aria-label="Settings" title="Settings">${icon('settings')}</a>
           <button class="ltop-icon ltop-theme" type="button" data-action="toggle-theme" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false">${themeButtonInner()}</button>
           <button class="ltop-icon" type="button" data-action="open-search" aria-label="Search FlipPlayd" title="Search FlipPlayd">${icon('search')}</button>
-          <a class="ltop-icon" href="#/notifications" aria-label="Notifications" title="Notifications">${icon('bell')}</a>
+          <a class="ltop-icon ltop-bell" id="ltop-bell" href="#/notifications" aria-label="Notifications" title="Notifications">${icon('bell')}<span class="ltop-bell-count" id="ltop-bell-count" hidden>0</span></a>
           <a class="ltop-coin" href="#/shop" aria-label="Flip Coins (demo). Open the Badge shop." title="Flip Coins (demo)">${icon('coin')}<span id="coin-balance">1,250</span></a>
           <a class="ltop-avatar" href="#/profile/me" aria-label="Open your profile" title="Your profile"><span id="topbar-avatar"></span></a>
         </div>
@@ -233,7 +240,43 @@ function boot() {
     if (coin) coin.textContent = fmtInt(state.coins);
     const avatarSlot = document.getElementById('topbar-avatar');
     if (avatarSlot) avatarSlot.innerHTML = avatarHTML(me, 'sm');
+    updateBellCount(state);
   }
+
+  /* The bell in the top bar shows the number of unread local updates on this device. */
+  function updateBellCount(state) {
+    const count = unreadLocalEvents();
+    const badge = document.getElementById('ltop-bell-count');
+    const bell = document.getElementById('ltop-bell');
+    if (badge) {
+      badge.textContent = count > 99 ? '99+' : String(count);
+      badge.hidden = count === 0;
+    }
+    if (bell) {
+      bell.classList.toggle('has-unread', count > 0);
+      bell.setAttribute('aria-label', count ? `Notifications, ${count} unread` : 'Notifications');
+      bell.title = count ? `Notifications (${count} unread)` : 'Notifications';
+    }
+    /* The Home page has its own replica bell. Keep its count in line too. */
+    const fpBell = document.querySelector('[data-fp-bell]');
+    const fpCount = document.querySelector('[data-fp-bell-count]');
+    if (fpBell) {
+      fpBell.setAttribute('aria-label', count ? `Notifications, ${count} unread` : 'Notifications');
+      fpBell.title = count ? `Notifications (${count} unread)` : 'Notifications';
+    }
+    if (fpCount) {
+      fpCount.textContent = count > 99 ? '99+' : String(count);
+      fpCount.hidden = count === 0;
+    }
+  }
+  window.addEventListener('flipplayd:notifications-changed', () => updateBellCount(store.state));
+  /* After a wipe, storage is empty until the next real change. A theme pick is one. */
+  window.addEventListener('flipplayd:theme-changed', () => {
+    try { if (window.localStorage.getItem('flipplayd:site:v1') === null) store.save(); } catch (err) { /* ignore */ }
+  });
+  window.addEventListener('storage', (event) => {
+    if (!event.key || event.key.indexOf('flipplayd:') === 0) updateBellCount(store.state);
+  });
 
   function updateNavActive(current) {
     const name = current ? current.name : '';
@@ -330,14 +373,18 @@ function boot() {
       return;
     }
 
-    /* In-page section scroll (game page subnav) */
+    /* In-page section scroll (game page subnav, settings nav) */
     const scrollBtn = event.target.closest('[data-scroll-to]');
     if (scrollBtn) {
       event.preventDefault();
+      const navScope = scrollBtn.closest('.game-subnav, .settings-nav');
+      /* Settings links are real #/settings links: move the hash without a new render. */
+      if (scrollBtn.closest('.settings-nav') && window.location.hash !== '#/settings') {
+        try { window.history.replaceState(null, '', '#/settings'); } catch (err) { /* ignore */ }
+      }
       const target = document.getElementById(scrollBtn.dataset.scrollTo);
       if (target) {
         target.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth', block: 'start' });
-        const navScope = scrollBtn.closest('.game-subnav, .settings-nav');
         const group = navScope || document;
         group.querySelectorAll('[data-scroll-to]').forEach((b) => {
           const on = b === scrollBtn;
@@ -440,6 +487,8 @@ function boot() {
       afterRender(info) {
         bindRails(info.root);
         queueRails();
+        /* First visit: show the 3-step tour once. It remembers that it was seen. */
+        maybeStartTour();
       },
       routeChange(current) {
         /* The Home page uses Mr.Doge's replica top bar and footer; the light site shell
