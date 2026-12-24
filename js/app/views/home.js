@@ -10,10 +10,7 @@ import { icon, esc, getUser, genreOf, myRatingBadge } from '../ui.js';
 import { GAME_MAP } from '../data/games.js';
 import { USERS, USER_MAP } from '../data/social.js';
 import { store, getRecent } from '../store.js';
-import { unreadLocalEvents } from './notifications-local.js';
-import { unreadNotifications } from '../store.js';
 import { toast } from '../toast.js';
-import { themeButtonInner } from '../theme.js';
 import { initHome } from './home-behavior.js';
 import { initHomeRows, rowMenuHTML, hiddenBarHTML, readHiddenRows, HOME_ROWS } from './home-rows.js';
 import { dailyPickHTML, mountDailyPick } from './daily-pick.js';
@@ -28,17 +25,6 @@ import { genrePickerHTML, mountGenrePicker, forYouSection } from './genre-picker
 import { spinSectionHTML, mountDailySpin } from './daily-spin.js';
 import { dailyGoalHTML } from './home-daily-goal.js';
 
-
-/* Replica top bar links → real pages. */
-const TOP_LINKS = [
-  { label: 'Home', href: '#/home', selected: true },
-  { label: 'Discover', href: '#/discover' },
-  { label: 'Games', href: '#/all' },
-  { label: 'Categories', href: '#/categories' },
-  { label: 'Marketplace', href: '#/marketplace' },
-  { label: 'Community', href: '#/community' },
-  { label: 'Create', href: '#/creator' },
-];
 
 /* The three replica rows. Each card opens a real game (#/game/<id>). Crops are
    [x, y, width, height] in the 1670 x 940 replica reference image. */
@@ -123,10 +109,6 @@ function friendsModel(state) {
   ].slice(0, 8).map(friendEntry);
   const online = saved.filter((u) => u.online);
   return { shown: saved.slice(0, 4), more, online, onlineCount: online.length };
-}
-
-function topLinkHTML(item) {
-  return `<a class="top-link${item.selected ? ' selected' : ''}" href="${item.href}">${esc(item.label)}</a>`;
 }
 
 function sectionHeading(title, href, rowId) {
@@ -246,8 +228,6 @@ export function homeView() {
   const me = getUser('me', state);
   const friends = friendsModel(state);
   /* The bell count follows the local updates on the Notifications page. */
-  const unread = unreadLocalEvents();
-  void unreadNotifications;
   const favs = state.favorites || [];
   const stuck = new Set(readHiddenRows());
   const hiddenAttr = (id) => (stuck.has(id) ? ' hidden' : '');
@@ -280,18 +260,6 @@ export function homeView() {
 
   const html = `
   <div class="dashboard-shell fp-dash" id="home" data-nh>
-    <header class="topbar">
-      <a class="brand" href="#/home" aria-label="FlipPlayd home"><span class="brand-icon">${icon('play')}</span><span>FlipPlayd</span></a>
-      <nav class="top-links" aria-label="Main navigation">${TOP_LINKS.map(topLinkHTML).join('')}</nav>
-      <label class="searchbox"><input type="text" data-fp-search value="" placeholder="Search games, people, or tags..." aria-label="Search games, people, or tags" autocomplete="off" spellcheck="false">${icon('search')}<button class="clear-search" type="button" data-fp-clear aria-label="Clear search" hidden>${icon('x')}</button></label>
-      <div class="top-actions">
-        <button class="theme-toggle" type="button" data-action="toggle-theme" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false">${themeButtonInner()}</button>
-        <a class="notification" href="#/notifications" data-fp-bell aria-label="${unread ? `Notifications, ${unread} unread` : 'Notifications'}" title="${unread ? `Notifications (${unread} unread)` : 'Notifications'}">${icon('bell')}<i data-fp-bell-count ${unread ? '' : 'hidden'}>${unread > 99 ? '99+' : unread}</i></a>
-        
-        <a class="profile-avatar" href="#/profile/me" aria-label="Open your profile" title="Open your profile">${fpAvatar(me)}</a>
-      </div>
-    </header>
-
     <main class="main-content">
       <div class="main-wrap">
         <section class="profile-strip" aria-label="Your profile and friends">

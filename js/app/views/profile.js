@@ -8,6 +8,8 @@ import { GAMES, GAME_MAP, HIDDEN_GEM_IDS, ORIGINAL_IDS } from '../data/games.js'
 import { ACHIEVEMENTS, CREATORS, USERS } from '../data/social.js';
 import { store, clearRecent, getRecent } from '../store.js';
 import { toast } from '../toast.js';
+import { refresh } from '../router.js';
+import { readProfileName, saveProfileName, PROFILE_NAME_MAX } from './profile-name.js';
 import { creatorCardHTML, verifiedMark, projectCardHTML, creatorName } from '../components.js';
 import { ratedSectionHTML } from './game-rating.js';
 import { reviewedSectionHTML } from './game-review.js';
@@ -214,7 +216,16 @@ export function profileView(ctx) {
           <div class="profile-name-row">
             <div>
               <p class="eyebrow">${isMe ? 'YOUR PROFILE' : 'PLAYER'}</p>
-              <h1>${esc(user.name)} ${user.level >= 20 ? `<span class="verified" title="Experienced player">${icon('check')}</span>` : ''}</h1>
+              <h1 data-profile-name>${esc(user.name)} ${user.level >= 20 ? `<span class="verified" title="Experienced player">${icon('check')}</span>` : ''}</h1>
+              ${isMe ? `<div class="pn-row">
+                <button class="btn btn-ghost btn-sm pn-edit" type="button" data-profile-name-edit>${icon('edit')} Edit</button>
+                <form class="pn-form" data-profile-name-form novalidate autocomplete="off" hidden>
+                  <label class="sr-only" for="profile-name-input">Display name</label>
+                  <input class="input input-sm pn-input" id="profile-name-input" type="text" maxlength="${PROFILE_NAME_MAX}" value="${esc(user.name)}" data-profile-name-input>
+                  <button class="btn btn-primary btn-sm" type="submit">${icon('check')} Save</button>
+                  <button class="btn btn-ghost btn-sm" type="button" data-profile-name-cancel>Cancel</button>
+                </form>
+              </div>` : ''}
               <p class="profile-handle">@${esc(user.handle)} · <span class="profile-presence">${esc(presenceText)}</span></p>
             </div>
             <div class="profile-head-actions">${actionsHTML}</div>
@@ -377,10 +388,52 @@ function mountOwnProfile(root) {
   const clear = mountClearHistory(root);
   const extras = mountProfileExtras(root);
   const copyLink = mountCopyProfileLink(root);
+  const nameEdit = mountProfileName(root);
   return () => {
     if (typeof clear === 'function') clear();
     if (typeof extras === 'function') extras();
     if (typeof copyLink === 'function') copyLink();
+    if (typeof nameEdit === 'function') nameEdit();
+  };
+}
+
+/* Small Edit button next to the profile heading: a text input and Save, stored as profile.name. */
+function mountProfileName(root) {
+  const btn = root.querySelector('[data-profile-name-edit]');
+  const form = root.querySelector('[data-profile-name-form]');
+  const input = root.querySelector('[data-profile-name-input]');
+  const cancel = root.querySelector('[data-profile-name-cancel]');
+  if (!btn || !form || !input) return undefined;
+  const open = () => {
+    form.hidden = false;
+    btn.hidden = true;
+    input.value = readProfileName(store.state);
+    try { input.focus({ preventScroll: true }); input.select(); } catch (err) { /* ignore */ }
+  };
+  const close = () => { form.hidden = true; btn.hidden = false; };
+  const onEdit = (event) => { event.preventDefault(); open(); };
+  const onCancel = (event) => {
+    event.preventDefault(); close();
+    try { btn.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+  };
+  const onSubmit = (event) => {
+    event.preventDefault();
+    const name = saveProfileName(input.value);
+    if (!name) {
+      toast('Type a display name first.', { type: 'error', icon: 'edit' });
+      try { input.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+      return;
+    }
+    toast(`Display name saved as “${name}”.`, { icon: 'check' });
+    refresh({ preserveFocus: false });
+  };
+  btn.addEventListener('click', onEdit);
+  if (cancel) cancel.addEventListener('click', onCancel);
+  form.addEventListener('submit', onSubmit);
+  return () => {
+    btn.removeEventListener('click', onEdit);
+    if (cancel) cancel.removeEventListener('click', onCancel);
+    form.removeEventListener('submit', onSubmit);
   };
 }
 

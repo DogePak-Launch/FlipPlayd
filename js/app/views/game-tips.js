@@ -5,6 +5,7 @@
 
 import { icon, esc } from '../ui.js';
 import { timeText } from './saved.js';
+import { readProfileName } from './profile-name.js';
 
 export const TIPS_KEY = 'flipplayd:tips:v1';
 export const TIP_MAX = 160;
@@ -28,7 +29,7 @@ function cleanList(value) {
   if (!Array.isArray(value)) return [];
   return value
     .filter((item) => item && typeof item === 'object' && cleanText(item.text))
-    .map((item) => ({ text: cleanText(item.text), at: typeof item.at === 'string' ? item.at : '' }))
+    .map((item) => ({ text: cleanText(item.text), at: typeof item.at === 'string' ? item.at : '', author: typeof item.author === 'string' ? item.author.trim().slice(0, 24) : '' }))
     .slice(0, TIPS_PER_GAME);
 }
 
@@ -46,7 +47,7 @@ export function addTip(gameId, text) {
   if (!gameId || typeof gameId !== 'string') return { ok: false, error: 'That game could not be found.', tips: current };
   if (!clean) return { ok: false, error: 'Type a tip first.', tips: current };
   const all = readAll();
-  const entry = { text: clean, at: new Date().toISOString() };
+  const entry = { text: clean, at: new Date().toISOString(), author: readProfileName() };
   const next = [entry, ...current].slice(0, TIPS_PER_GAME);
   all[gameId] = next;
   try {
@@ -66,7 +67,7 @@ function listHTML(tips) {
       <span class="tip-mark" aria-hidden="true">${icon('sparkles')}</span>
       <div class="tip-body">
         <p>${esc(tip.text)}</p>
-        <small class="tip-by">You${tip.at ? ` · ${esc(timeText(tip.at))}` : ''}</small>
+        <small class="tip-by">${esc(tip.author || readProfileName())}${tip.at ? ` · ${esc(timeText(tip.at))}` : ''}</small>
       </div>
     </li>`).join('')}</ul>`;
 }

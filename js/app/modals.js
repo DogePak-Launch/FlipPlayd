@@ -9,6 +9,7 @@ import { ITEM_MAP } from './data/avatar.js';
 import { suggestionsFor, TRENDING } from './search.js';
 import { recordSearch } from './views/recent-searches.js';
 import { USERS } from './data/social.js';
+import { readProfileName } from './views/profile-name.js';
 
 let active = null;
 
@@ -507,6 +508,7 @@ export function openLauncherModal(gameId) {
 
 export function openProfileEditModal() {
   const user = store.state.user;
+  const profileName = readProfileName(store.state);
   return openModal({
     eyebrow: 'EDIT PROFILE', title: 'Make this profile yours', size: 'md',
     html: `
@@ -514,7 +516,7 @@ export function openProfileEditModal() {
         <div class="form-row">
           <div class="field-group">
             <label class="field-label" for="pe-name">Display name</label>
-            <input class="input" id="pe-name" name="displayName" type="text" maxlength="24" value="${esc(user.displayName)}" required data-autofocus>
+            <input class="input" id="pe-name" name="displayName" type="text" maxlength="24" value="${esc(profileName)}" required data-autofocus>
           </div>
           <div class="field-group">
             <label class="field-label" for="pe-handle">Handle</label>
@@ -557,6 +559,8 @@ export function openProfileEditModal() {
         if (displayName.length < 2 || displayName.length > 24) return showError('Display name must be 2 to 24 characters.');
         if (!/^[a-z0-9_]{3,18}$/.test(handle)) return showError('Handle must be 3 to 18 letters, numbers or underscores.');
         store.update((draft) => {
+          if (!draft.profile || typeof draft.profile !== 'object' || Array.isArray(draft.profile)) draft.profile = {};
+          draft.profile.name = displayName;
           draft.user.displayName = displayName;
           draft.user.handle = handle;
           draft.user.status = status || 'Ready for adventure.';

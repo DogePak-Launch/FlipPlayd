@@ -188,8 +188,8 @@ export function settingsView() {
             <div><dt>Country</dt><dd>${esc(state.user.country)}</dd></div>
             <div><dt>Age band</dt><dd>${esc(state.user.ageBand)}</dd></div>
             <div><dt>Joined</dt><dd>${esc(fmtDate(state.user.joined))}</dd></div>
-            <div><dt>Creator followers (demo)</dt><dd>${fmtInt(creator.followers + state.follows.length * 3)}</dd></div>
-            <div><dt>Flip Coins (demo)</dt><dd>${icon('coin')} ${fmtInt(state.coins)}</dd></div>
+            <div><dt>Followers</dt><dd>${fmtInt(creator.followers + state.follows.length * 3)}</dd></div>
+            <div><dt>Flip Coins</dt><dd>${icon('coin')} ${fmtInt(state.coins)}</dd></div>
           </dl>
           <div class="inline-note">${icon('info')}<div><strong>No real account is connected.</strong> Profiles, sign-in, email verification, parental controls and account recovery are not active in this preview. A real account backend is required before launch; see <button class="link-btn" type="button" data-action="open-info" data-topic="data">what works today</button>.</div></div>
         </section>

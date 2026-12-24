@@ -102,6 +102,8 @@ function clone(value) {
 export function createDefaultState() {
   return {
     version: STATE_VERSION,
+    /* Display name saved as profile.name. Default "You". */
+    profile: { name: 'You' },
     user: {
       displayName: 'You',
       handle: 'you',
@@ -185,6 +187,7 @@ function loadState() {
     const merged = { ...base, ...parsed };
     merged.settings = { ...base.settings, ...(parsed.settings || {}) };
     merged.user = { ...base.user, ...(parsed.user || {}) };
+    merged.profile = { ...base.profile, ...(parsed.profile || {}) };
     merged.avatar = { ...base.avatar, ...(parsed.avatar || {}) };
     return merged;
   } catch (err) {

@@ -45,6 +45,7 @@ import { openResetDataDialog } from './views/settings-reset.js';
 import { allGamesView } from './views/all-games.js';
 import { genreView } from './views/genre-page.js';
 import { leaderboardsView } from './views/leaderboards.js';
+import { whatsNewView } from './views/whats-new.js';
 
 /* ------------------------------------------------------------------ Routes */
 
@@ -96,6 +97,7 @@ const routes = [
   { path: '/categories', name: 'categories', view: categoriesView, title: 'Categories' },
   { path: '/category/:slug', name: 'category', view: categoryView, title: 'Category' },
   { path: '/leaderboards', name: 'leaderboards', view: leaderboardsView, title: 'Leaderboards' },
+  { path: '/whats-new', name: 'whats-new', view: whatsNewView, title: "What's New" },
   { path: '/play-later', name: 'play-later', view: playLaterView, title: 'Play Later' },
   { path: '/collections', name: 'collections', view: collectionsView, title: 'Collections' },
   { path: '/collection/:id', name: 'collection', view: collectionView, title: 'Collection' },
@@ -188,6 +190,7 @@ function shellHTML() {
           <div class="ltop-avatar-wrap" data-avatar-menu-wrap>
             <button class="ltop-avatar" id="topbar-avatar-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="topbar-avatar-menu" aria-label="Open your avatar menu" title="Your account"><span id="topbar-avatar"></span></button>
             <div class="ltop-avatar-menu" id="topbar-avatar-menu" role="menu" aria-label="Account menu" hidden>
+              <div class="ltop-avatar-head"><span class="ltop-avatar-head-icon" aria-hidden="true">${icon('user')}</span><span><strong data-avatar-menu-name>You</strong><small>@you · this device</small></span></div>
               <a class="ltop-avatar-item" role="menuitem" href="#/profile/me">${icon('user')}<span>Your profile</span></a>
               <a class="ltop-avatar-item" role="menuitem" href="#/friends">${icon('users')}<span>Friends</span></a>
               <a class="ltop-avatar-item" role="menuitem" href="#/reviews">${icon('message')}<span>My reviews</span></a>
@@ -234,7 +237,6 @@ function shellHTML() {
               <a href="#/parties">Parties</a>
               <a href="#/groups">Groups</a>
               <a href="#/events">Events</a>
-              <a href="#/avatar">Avatar editor</a>
             </div>
             <div class="footer-col">
               <h3>Creators</h3>
@@ -250,13 +252,13 @@ function shellHTML() {
               <button class="footer-link-btn" type="button" data-action="open-info" data-topic="safety">Safety centre</button>
               <button class="footer-link-btn" type="button" data-action="open-info" data-topic="privacy">Privacy overview</button>
               <button class="footer-link-btn" type="button" data-action="open-info" data-topic="terms">Terms of use</button>
+              <a href="#/whats-new">What's new</a>
               <a href="#/help">Help &amp; feedback</a>
               <a href="landing.html">Launch page</a>
             </div>
           </div>
           <div class="footer-bottom">
             <span>© 2026 FlipPlayd. All rights reserved.</span>
-            <span class="footer-demo">${icon('info')} Official front-end preview · demonstration data only</span>
             <a href="#/home" class="footer-top-link">Back to top ${icon('arrow-up')}</a>
           </div>
       </footer>
@@ -288,6 +290,8 @@ function boot() {
     if (coin) coin.textContent = fmtInt(state.coins);
     const avatarSlot = document.getElementById('topbar-avatar');
     if (avatarSlot) avatarSlot.innerHTML = avatarHTML(me, 'sm');
+    const menuName = document.querySelector('[data-avatar-menu-name]');
+    if (menuName) menuName.textContent = me && me.name ? me.name : 'You';
     updateBellCount(state);
   }
 

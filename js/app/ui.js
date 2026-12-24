@@ -85,7 +85,7 @@ export function getCreator(id, state) {
     const base = AVATAR_BASE_MAP[state.avatar.base] || AVATAR_BASE_MAP.nova;
     const color = AVATAR_COLOR_MAP[state.avatar.color] || AVATAR_COLOR_MAP.lime;
     return {
-      id: 'me', name: user.displayName, handle: user.handle, avatarSrc: base.image, accent: color.hex,
+      id: 'me', name: (state.profile && state.profile.name) || user.displayName || 'You', handle: user.handle, avatarSrc: base.image, accent: color.hex,
       tagline: 'Rising creator · Preview workspace',
       bio: 'Builder of sky islands and cosy corners. Learning in public and sharing every draft along the way. This creator workspace is a local demonstration.',
       followers: 0, joined: user.joined, location: user.country, verified: false, featured: false,
@@ -100,7 +100,7 @@ export function getUser(id, state) {
     const base = AVATAR_BASE_MAP[state.avatar.base] || AVATAR_BASE_MAP.nova;
     const color = AVATAR_COLOR_MAP[state.avatar.color] || AVATAR_COLOR_MAP.lime;
     return {
-      id: 'me', name: state.user.displayName, handle: state.user.handle, avatarSrc: base.image, accent: color.hex,
+      id: 'me', name: (state.profile && state.profile.name) || state.user.displayName || 'You', handle: state.user.handle, avatarSrc: base.image, accent: color.hex,
       online: true, presence: 'Online · Preview workspace', playing: null, level: 7, xp: 2400, nextXp: 4000,
       joined: state.user.joined, bio: state.user.bio, status: state.user.status,
       badges: ['Rising Creator', 'Preview Explorer', 'Founding Explorer'], favoriteGames: state.favorites, lastSeen: 'Online now', isMe: true,

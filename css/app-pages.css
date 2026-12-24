@@ -4247,7 +4247,7 @@ body {
 html.route-home { background: #ffffff; }
 html.route-home body { background-color: #ffffff; background-image: none; }
 html.route-home .app-shell { background: #ffffff; }
-html.route-home .ltop, html.route-home .site-footer { display: none !important; }
+html.route-home .site-footer { display: none !important; }
 html.route-home .lmain { max-width: none; }
 
 .fp-dash {
@@ -6446,4 +6446,74 @@ html[data-theme="dark"] .snm-try-link small { color: #7fe7c4; }
   .sbar-selects { gap: 8px; }
   .sbar-field { flex: 1 1 130px; }
   .sbar-field .search-select { flex: 1 1 auto; min-width: 0; width: 100%; }
+}
+
+/* ==========================================================================
+   Pack 20261224h — profile name edit, avatar menu name, collection picker,
+   All games sort and genre chips, What's new page.
+   ========================================================================== */
+.ltop-avatar-head { display: flex; align-items: center; gap: 10px; padding: 9px 10px 11px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.ltop-avatar-head-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: #e6f8f0; color: #0b7a5c; flex: none; }
+.ltop-avatar-head-icon .icon { width: 17px; height: 17px; }
+.ltop-avatar-head > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.ltop-avatar-head strong { font-size: 0.92rem; color: #18202c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ltop-avatar-head small { font-size: 0.74rem; color: #5b6672; }
+
+.pn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 2px; }
+.pn-form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pn-form[hidden] { display: none; }
+.pn-input { min-width: 0; width: 180px; max-width: 100%; }
+@media (max-width: 560px) {
+  .pn-input { width: 100%; }
+  .pn-form { width: 100%; }
+}
+
+.ag-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.ag-sort-field { display: inline-flex; align-items: center; gap: 6px; }
+.ag-sort { min-width: 110px; width: auto; height: 36px; }
+.ag-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.ag-chips .chip.is-active { background: #16b889; border-color: #16b889; color: #fff; }
+.ag-chips .chip .dsc-chip-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+
+.col-pick-lead { margin: 0 0 8px; color: #3b4753; font-size: 0.9rem; }
+.col-pick-list { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; margin-bottom: 8px; }
+.col-pick { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border: 1px solid #dfeae5; border-radius: 12px; background: #fff; cursor: pointer; }
+.col-pick:hover { border-color: #16b889; background: #f4fbf8; }
+.col-pick input { width: 17px; height: 17px; accent-color: #16b889; flex: none; }
+.col-pick > span { display: flex; flex-direction: column; min-width: 0; }
+.col-pick strong { font-size: 0.9rem; color: #18202c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.col-pick small { font-size: 0.75rem; color: #5b6672; }
+.col-pick-empty { margin: 0; padding: 10px 12px; border: 1px dashed #cfe1da; border-radius: 12px; color: #5b6672; font-size: 0.85rem; }
+.col-pick-err { margin: 0; color: #c0392b; font-size: 0.85rem; font-weight: 600; }
+
+.wn-list { list-style: none; margin: 0; padding: 4px clamp(10px, 2vw, 18px); display: flex; flex-direction: column; }
+.wn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 4px; border-bottom: 1px solid #e6efeb; }
+.wn-row:last-child { border-bottom: 0; }
+.wn-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #e6f8f0; color: #0b7a5c; flex: none; }
+.wn-icon .icon { width: 20px; height: 20px; }
+.wn-copy { flex: 1 1 220px; min-width: 0; }
+.wn-copy h2 { margin: 0 0 2px; font-size: 1rem; color: #18202c; }
+.wn-copy p { margin: 0; font-size: 0.87rem; color: #4c5a66; line-height: 1.45; }
+.wn-link { flex: none; }
+.mr-author { font-weight: 700; }
+
+html[data-theme="dark"] .ltop-avatar-head { border-color: #26394a; }
+html[data-theme="dark"] .ltop-avatar-head strong { color: #eef6f2; }
+html[data-theme="dark"] .ltop-avatar-head small { color: #b5c4ce; }
+html[data-theme="dark"] .ltop-avatar-head-icon { background: #12352f; color: #7fe7c4; }
+html[data-theme="dark"] .ag-sort { background: #12212e; border-color: #26394a; color: #e6f0ec; }
+html[data-theme="dark"] .col-pick { background: #12212e; border-color: #26394a; }
+html[data-theme="dark"] .col-pick strong { color: #eef6f2; }
+html[data-theme="dark"] .col-pick small, html[data-theme="dark"] .col-pick-lead, html[data-theme="dark"] .col-pick-empty { color: #b5c4ce; }
+html[data-theme="dark"] .wn-row { border-color: #26394a; }
+html[data-theme="dark"] .wn-copy h2 { color: #eef6f2; }
+html[data-theme="dark"] .wn-copy p { color: #b5c4ce; }
+html[data-theme="dark"] .wn-icon { background: #12352f; color: #7fe7c4; }
+
+/* Phone: stack the search filters so the labels and selects are never clipped. */
+@media (max-width: 560px) {
+  .sbar-selects { flex-direction: column; align-items: stretch; gap: 10px; }
+  .sbar-field { flex: 0 0 auto; width: 100%; flex-direction: column; align-items: stretch; gap: 4px; }
+  .sbar-field .search-select { width: 100%; min-width: 0; height: 40px; }
+  .sbar-field .sbar-label { display: inline-flex; align-items: center; gap: 5px; }
 }

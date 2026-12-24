@@ -7,6 +7,7 @@
 import { icon, esc } from '../ui.js';
 import { GAME_MAP } from '../data/games.js';
 import { store } from '../store.js';
+import { readProfileName } from './profile-name.js';
 
 export const REVIEW_MAX = 280;
 export const PREVIEW_MAX = 110;
@@ -24,7 +25,7 @@ function cleanRecord(record) {
     if (typeof text !== 'string') text = record.body;
     text = cleanText(text);
     if (!text) return null;
-    return { text, at: typeof record.at === 'string' ? record.at : '' };
+    return { text, at: typeof record.at === 'string' ? record.at : '', author: typeof record.author === 'string' ? record.author.trim().slice(0, 24) : '' };
   } catch (err) {
     return null;
   }
@@ -74,7 +75,7 @@ export function setReview(gameId, text) {
         if (id && id !== gameId && current[id]) next[id] = current[id];
       });
     }
-    if (clean) next[gameId] = { text: clean, at: new Date().toISOString() };
+    if (clean) next[gameId] = { text: clean, at: new Date().toISOString(), author: readProfileName() };
     state.reviews = next;
   }, { silent: true });
   return clean ? (readReviews()[gameId] || null) : null;
@@ -94,7 +95,7 @@ function savedHTML(review) {
             <div class="gd-rev-saved">
               <p class="gd-rev-label">${icon('message')}Your review</p>
               <p class="gd-rev-text" data-rev-text>${esc(review.text)}</p>
-              <p class="gd-rev-meta">${esc(review.at ? `Saved on this device · ${timeText(review.at)}` : 'Saved on this device')}</p>
+              <p class="gd-rev-meta">${esc(review.author || readProfileName())} · ${esc(review.at ? `Saved on this device · ${timeText(review.at)}` : 'Saved on this device')}</p>
               <div class="gd-rev-btns">
                 <button class="gd-rev-btn gd-rev-btn--main" type="button" data-rev-edit>${icon('edit')}Edit</button>
                 <button class="gd-rev-btn gd-rev-btn--danger" type="button" data-rev-delete>${icon('trash')}Delete</button>
