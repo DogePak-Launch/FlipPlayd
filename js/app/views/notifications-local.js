@@ -300,7 +300,7 @@ export function notificationsLocalView() {
     ${pageHead({
       eyebrow: `${icon('bell')} NOTIFICATIONS`,
       title: 'What happened here.',
-      desc: 'Short updates from this device and your demo feed: new quests, friends in games, rewards and likes on your reviews. Saved in this browser.',
+      desc: 'Short updates from this device and your feed: new quests, friends in games, rewards and likes on your reviews. Saved in this browser.',
       actions: `<button class="btn btn-primary" type="button" data-local-mark-all data-action="mark-all-local-read" ${unread ? '' : 'disabled'}>${icon('check')} Mark all read</button><button class="btn btn-ghost btn-danger-ghost" type="button" data-notif-clear ${counts.all ? '' : 'disabled'}>${icon('trash')} Clear all</button>`,
     })}
     <div class="stat-pills">

@@ -222,6 +222,7 @@ export function catalogView(ctx) {
     desc: `${GAMES.length} entries across ${GENRES.length} genres, from quick arcade rounds to slow cosy afternoons. Filter, sort and find your next favorite.`,
     actions: `<button class="btn btn-primary" type="button" data-action="surprise-me">${icon('shuffle')} Surprise me</button>`,
   })}
+    <p class="catalog-all-link"><a class="btn btn-ghost btn-sm" href="#/all">${icon('list')} All games: one A–Z list</a></p>
     <div class="catalog-toolbar-wrap dsc-bar-wrap--catalog">${discoverBarHTML(GENRES.map((g) => ({ ...g, count: GAMES.filter((game) => game.genre === g.slug).length })), { catalog: true, initial: ctx.query })}</div>
     <div id="catalog-grid" class="catalog-grid-wrap"></div>
   </div>`;
@@ -639,6 +640,7 @@ export function categoriesView() {
           ${games.slice(0, 4).map((g) => `<a class="cat-game" role="listitem" href="#/game/${esc(g.id)}"><span class="cat-game-art placeholder-art" aria-hidden="true"></span><span class="cat-game-name">${esc(g.title)}</span></a>`).join('')}
         </div>
         <a class="cat-card-more" href="${filterHref}">See all ${countText} in ${esc(cat.label)} ${icon('arrow-right')}</a>
+        <a class="cat-card-genre" href="#/genre/${esc(cat.slug)}" data-cat-genre="${esc(cat.slug)}">Open the ${esc(cat.label)} genre page</a>
       </article>`;
   }).join('');
   const html = `
@@ -682,6 +684,7 @@ export function categoryView(ctx) {
       <div class="category-hero-copy">
         <p class="eyebrow">CATEGORY</p>
         <h1>${esc(genre.label)}</h1>
+        <p><a class="genre-link" href="#/genre/${esc(slug)}">Open the ${esc(genre.label)} genre page ${icon('arrow-right')}</a></p>
         <p>${esc(genre.blurb)} ${games.length} ${games.length === 1 ? 'game' : 'games'}.</p>
       </div>
       <label class="catalog-sort category-hero-sort">

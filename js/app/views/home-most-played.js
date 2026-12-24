@@ -58,6 +58,44 @@ export function recordPlay(gameId) {
   }
 }
 
+/* Play history by day: { "<gameId>": [{ "d": "YYYY-MM-DD", "t": ISO time }, ...] }, oldest first.
+   It is a new field of the saved device data and keeps up to 366 days. */
+function readPlayLog() {
+  const saved = readSaved();
+  return saved && saved.playLog && typeof saved.playLog === 'object' && !Array.isArray(saved.playLog) ? saved.playLog : {};
+}
+export { readPlayLog };
+
+function localDateKey(date = new Date()) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+/* Add one play for a known game on today's date. Returns the new list, or null. */
+export function recordPlayLog(gameId, now = new Date()) {
+  if (typeof gameId !== 'string' || !GAME_MAP[gameId]) return null;
+  const saved = readSaved();
+  if (!saved) return null;
+  const log = readPlayLog();
+  const day = localDateKey(now);
+  const list = (Array.isArray(log[gameId]) ? log[gameId] : []).filter((e) => e && typeof e.d === 'string');
+  list.push({ d: day, t: now.toISOString() });
+  log[gameId] = list.slice(-500);
+  /* Keep only the last 366 days. */
+  const oldest = localDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 365));
+  Object.keys(log).forEach((id) => {
+    if (!GAME_MAP[id]) { delete log[id]; return; }
+    log[id] = log[id].filter((e) => e.d >= oldest);
+    if (!log[id].length) delete log[id];
+  });
+  try {
+    saved.playLog = log;
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    return log[gameId];
+  } catch (err) {
+    return null;
+  }
+}
+
 /* Up to 4 games with the most plays, highest first. A tie goes to the game
    played most recently (Recently played order). */
 export function mostPlayedGames() {

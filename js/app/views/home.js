@@ -27,15 +27,12 @@ import { syncFromStorage } from '../store.js';
 import { genrePickerHTML, mountGenrePicker, forYouSection } from './genre-picker.js';
 import { spinSectionHTML, mountDailySpin } from './daily-spin.js';
 
-const ART = 'assets/images/home-ui/';
-const REFERENCE_ART = 'assets/images/replica/flipplays-home-reference.jpeg';
-const APP_ICON = 'assets/images/replica/flipplays-app-icon.png';
 
 /* Replica top bar links → real pages. */
 const TOP_LINKS = [
   { label: 'Home', href: '#/home', selected: true },
   { label: 'Discover', href: '#/discover' },
-  { label: 'Games', href: '#/games' },
+  { label: 'Games', href: '#/all' },
   { label: 'Categories', href: '#/categories' },
   { label: 'Marketplace', href: '#/marketplace' },
   { label: 'Community', href: '#/community' },
@@ -283,7 +280,7 @@ export function homeView() {
   const html = `
   <div class="dashboard-shell fp-dash" id="home" data-nh>
     <header class="topbar">
-      <a class="brand" href="#/home" aria-label="FlipPlayd home"><span class="brand-icon"><img src="${APP_ICON}" alt=""></span><span>FlipPlayd</span></a>
+      <a class="brand" href="#/home" aria-label="FlipPlayd home"><span class="brand-icon">${icon('play')}</span><span>FlipPlayd</span></a>
       <nav class="top-links" aria-label="Main navigation">${TOP_LINKS.map(topLinkHTML).join('')}</nav>
       <label class="searchbox"><input type="text" data-fp-search value="" placeholder="Search games, people, or tags..." aria-label="Search games, people, or tags" autocomplete="off" spellcheck="false">${icon('search')}<button class="clear-search" type="button" data-fp-clear aria-label="Clear search" hidden>${icon('x')}</button></label>
       <div class="top-actions">

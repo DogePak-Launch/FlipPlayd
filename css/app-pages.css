@@ -6276,3 +6276,42 @@ html[data-theme="dark"] .ds-pointer { border-top-color: #f1f5f9; }
 @media (max-width: 760px) {
   .fp-dash .main-content { padding-left: 12px; padding-right: 12px; }
 }
+
+/* ---------------------------------------------------------------- FlipPlayd 20261224e — All games, genre pages, play history by day */
+.page--allgames .ag-tools { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+.ag-search { display: flex; align-items: center; gap: 8px; }
+.ag-search .icon { color: #0b7a5c; flex: none; }
+.ag-search .input { width: 100%; min-width: 0; }
+.ag-count { margin: 0; font-size: 0.85rem; color: #4c5a66; }
+.ag-jump { display: flex; flex-wrap: wrap; gap: 4px; }
+.ag-jump-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 9px; border: 1px solid #dfeae5; background: #fff; color: #0b7a5c; font-weight: 800; font-size: 0.8rem; text-decoration: none; }
+.ag-jump-btn:hover, .ag-jump-btn:focus-visible { background: #e6f8f0; border-color: #16b889; }
+.ag-jump-btn.is-off { opacity: 0.35; pointer-events: none; }
+.ag-group { margin-bottom: 18px; scroll-margin-top: 90px; }
+.ag-group[hidden], .ag-item[hidden] { display: none; }
+.ag-letter { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: 0 0 10px; border-radius: 11px; background: #b9ff4b; color: #070b1f; font-size: 1.05rem; font-weight: 800; }
+.ag-grid { margin-top: 0; }
+.cat-card-genre { display: inline-block; padding: 6px 14px 12px; font-size: 0.8rem; font-weight: 800; color: #0b7a5c; text-decoration: none; }
+.cat-card-genre:hover, .cat-card-genre:focus-visible { text-decoration: underline; }
+.catalog-all-link { margin: 0 0 12px; }
+a.gd-tag.genre-link { text-decoration: none; }
+.genre-chips a.chip .tab-count { margin-left: 4px; }
+.pt-history-panel { margin-top: 18px; }
+.pt-history { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.pt-day { padding: 12px 14px; border: 1px solid #dfeae5; border-radius: 14px; background: #f7fbf9; }
+.pt-day.is-today { border-color: rgba(22, 184, 137, 0.5); background: #eefaf4; }
+.pt-day-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.pt-day-title { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 1rem; }
+.pt-day-count { font-weight: 800; font-size: 0.85rem; color: #0b7a5c; }
+.pt-day-count small { font-weight: 600; color: #4c5a66; }
+.pt-day-games { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.pt-day-games li { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.86rem; }
+.pt-day-games a { color: #14313f; font-weight: 700; text-decoration: none; }
+.pt-day-games a:hover, .pt-day-games a:focus-visible { text-decoration: underline; }
+@media (max-width: 640px) {
+  .ag-jump-btn { min-width: 27px; height: 28px; padding: 0 4px; }
+}
+html[data-theme="dark"] .ag-jump-btn { background: #12212e; border-color: #26394a; color: #7fe7c4; }
+html[data-theme="dark"] .ag-count, html[data-theme="dark"] .pt-day-count small { color: #b5c4ce; }
+html[data-theme="dark"] .pt-day { background: #101e2a; border-color: #26394a; }
+html[data-theme="dark"] .pt-day-games a { color: #e6f1f6; }

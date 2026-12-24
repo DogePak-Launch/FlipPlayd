@@ -2,7 +2,7 @@
    Caches the site shell so the landing page and the web app open offline.
    Only FlipPlayd's own cache is touched. Videos are never cached. */
 
-const CACHE_NAME = 'flipplayd-offline-v36';
+const CACHE_NAME = 'flipplayd-offline-v37';
 
 const STATIC_FILES = [
   'index.html',
@@ -12,11 +12,11 @@ const STATIC_FILES = [
 
   'landing.css?v=20261223b',
 
-  'css/app-base.css?v=20261224d',
-  'css/app-shell.css?v=20261224d',
-  'css/app-components.css?v=20261224d',
-  'css/app-pages.css?v=20261224d',
-  'css/placeholder.css?v=20261224d',
+  'css/app-base.css?v=20261224e',
+  'css/app-shell.css?v=20261224e',
+  'css/app-components.css?v=20261224e',
+  'css/app-pages.css?v=20261224e',
+  'css/placeholder.css?v=20261224e',
 
   'sw.js',
   'js/pwa.js',
@@ -66,6 +66,8 @@ const STATIC_FILES = [
   'js/app/views/game-screenshots.js',
   'js/app/views/game.js',
   'js/app/views/home.js',
+  'js/app/views/all-games.js',
+  'js/app/views/genre-page.js',
   'js/app/views/home-behavior.js',
   'js/app/views/home-most-played.js',
   'js/app/views/home-rows.js',
@@ -87,29 +89,6 @@ const STATIC_FILES = [
   'js/app/views/play-later-hub.js',
   'js/app/views/play-streak.js',
   'js/app/views/search-suggest.js',
-  'assets/images/home-ui/featured-hangout.webp',
-  'assets/images/home-ui/featured-home.webp',
-  'assets/images/home-ui/featured-obby.webp',
-  'assets/images/home-ui/featured-pet.webp',
-  'assets/images/home-ui/featured-racers.webp',
-  'assets/images/home-ui/featured-town.webp',
-  'assets/images/home-ui/pvp-builders.webp',
-  'assets/images/home-ui/pvp-defend.webp',
-  'assets/images/home-ui/pvp-hide.webp',
-  'assets/images/home-ui/pvp-parkour.webp',
-  'assets/images/home-ui/pvp-rainbow.webp',
-  'assets/images/home-ui/pvp-sky.webp',
-  'assets/images/home-ui/rec-city.webp',
-  'assets/images/home-ui/rec-farm.webp',
-  'assets/images/home-ui/rec-fashion.webp',
-  'assets/images/home-ui/rec-garden.webp',
-  'assets/images/home-ui/rec-island.webp',
-  'assets/images/home-ui/rec-space.webp',
-  'assets/images/replica/flipplays-home-reference.jpeg',
-  'assets/images/replica/flipplays-app-icon.png',
-  'assets/images/replica/flipplayd-hero.jpeg',
-  'assets/images/replica/flipplayd-event.jpeg',
-  'assets/images/replica/flipplayd-reference.jpeg',
   'js/app/views/library.js',
   'js/app/views/notfound.js',
   'js/app/views/game-scoreboard.js',
