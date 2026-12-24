@@ -9,6 +9,7 @@ import { readRatings } from './game-rating.js';
 import { toast } from '../toast.js';
 import { mountSearchSuggest } from './search-suggest.js';
 import { recordSearch, readSearchHistory, clearSearchHistory, recentSearchesHTML } from './recent-searches.js';
+import { minRatingHTML, readMinRating, meetsMinRating } from './discover-best.js';
 
 /* My rating: highest first. Games the player did not rate go last, then most played first. */
 function byMyRating(a, b, ratings) {
@@ -93,7 +94,8 @@ export function filterDiscover(games, params = {}) {
   const cat = isKnownCat(params.cat) ? params.cat : 'all';
   const sort = SORTS[params.sort] ? params.sort : 'played';
   const q = params.q || '';
-  const list = games.filter((game) => inCategory(game, cat) && matchesQuery(game, q));
+  const min = readMinRating(params.min);
+  const list = games.filter((game) => inCategory(game, cat) && matchesQuery(game, q) && meetsMinRating(game, min));
   if (sort === 'myrating') {
     /* One read of the saved ratings for the whole list. */
     const ratings = readRatings();
@@ -109,7 +111,8 @@ export function readDiscoverParams(query = {}, { catalog = false } = {}) {
   const rawSort = String(query.sort || '').trim().toLowerCase();
   const sort = catalog ? (CATALOG_SORTS[rawSort] ? rawSort : 'popular') : (SORT_ALIASES[rawSort] || (SORTS[rawSort] ? rawSort : 'played'));
   const q = String(query.q || '').trim().slice(0, 80);
-  return { cat, sort, q };
+  const min = readMinRating(query.min);
+  return { cat, sort, q, min };
 }
 const CATALOG_SORTS = { popular: 1, rating: 1, newest: 1, gems: 1, name: 1 };
 
@@ -120,6 +123,8 @@ export function discoverHash(params = {}, { catalog = false } = {}) {
   const qs = new URLSearchParams();
   if (cat !== 'all') qs.set(catalog ? 'genre' : 'cat', cat);
   if (sort !== (catalog ? 'popular' : 'played')) qs.set('sort', sort);
+  const min = readMinRating(params.min);
+  if (!catalog && min) qs.set('min', min);
   const q = String(params.q || '').trim();
   if (q) qs.set('q', q);
   const suffix = qs.toString();
@@ -154,6 +159,7 @@ export function discoverBarHTML(cats = usedCategories(), { catalog = false, init
           <span class="dsc-select-caret" aria-hidden="true">${icon('chevron-down')}</span>
         </span>
       </div>
+      ${catalog ? '' : minRatingHTML(start.min)}
       </div>
     </div>
     <div class="dsc-chips" role="group" aria-label="Filter by category" id="catalog-genres">
@@ -216,7 +222,10 @@ function emptyHTML(params) {
   /* The message names the filter that hid the games: the search word first, then the category. */
   let title = 'No games match your filters';
   let desc = `Pick another sort option, or clear the filters to see all ${GAMES.length} games.`;
-  if (q) {
+  if (params.min) {
+    title = `No games rated ${params.min}+ match your filters`;
+    desc = 'Pick Any rating, another category chip, or clear the filters to see every game.';
+  } else if (q) {
     title = `No games match “${q}”`;
     desc = genre
       ? `No ${genre.label} game has “${q}” in its name or category. Try another word, or clear the filters to see all ${GAMES.length} games.`
@@ -246,7 +255,8 @@ export function mountDiscover(root, ctx, opts = {}) {
   const chips = Array.from(root.querySelectorAll('[data-dsc-cat]'));
   const clearQ = root.querySelector('[data-dsc-clear-q]');
   if (!gridEl || !countEl || !searchEl || !sortEl) return undefined;
-  const DEFAULTS = catalog ? { cat: 'all', sort: 'popular', q: '' } : { cat: 'all', sort: 'played', q: '' };
+  const DEFAULTS = catalog ? { cat: 'all', sort: 'popular', q: '', min: '' } : { cat: 'all', sort: 'played', q: '', min: '' };
+  const minBtns = Array.from(root.querySelectorAll('[data-dsc-min]'));
   let params = readDiscoverParams(opts.query || ctx.query || {}, { catalog });
   const reduced = () => document.documentElement.classList.contains('reduce-motion');
   const pending = String(ctx.query.open || '').trim().toLowerCase();
@@ -288,9 +298,14 @@ export function mountDiscover(root, ctx, opts = {}) {
       /* The button under the finger or the cursor comes first for a screen reader. */
       if (on) chip.setAttribute('aria-current', 'true'); else chip.removeAttribute('aria-current');
     });
+    minBtns.forEach((btn) => {
+      const on = (btn.dataset.dscMin || '') === (params.min || '');
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
     if (sortEl.value !== params.sort) sortEl.value = params.sort;
     if (clearQ) clearQ.hidden = !params.q;
-    const dirty = params.cat !== DEFAULTS.cat || params.sort !== DEFAULTS.sort || params.q.trim() !== '';
+    const dirty = params.cat !== DEFAULTS.cat || params.sort !== DEFAULTS.sort || params.q.trim() !== '' || Boolean(params.min);
     root.querySelectorAll('.dsc-foot [data-dsc-clear-all]').forEach((btn) => { btn.hidden = !dirty; });
   }
 
@@ -298,8 +313,9 @@ export function mountDiscover(root, ctx, opts = {}) {
     const total = GAMES.length;
     if (catalog) return `${shown} of ${total} experiences${params.cat !== 'all' ? ` in ${categoryInfo(params.cat).label}` : ''} · demo catalog`;
     const word = total === 1 ? 'game' : 'games';
-    if (params.cat === 'all' && !params.q.trim()) return `${total} ${word}`;
-    return `${shown} of ${total} ${word}`;
+    const rated = params.min ? ` rated ${params.min}+` : '';
+    if (params.cat === 'all' && !params.q.trim() && !params.min) return `${total} ${word}`;
+    return `${shown} of ${total} ${word}${rated}`;
   }
 
   function listFor(p = params) {
@@ -399,6 +415,9 @@ export function mountDiscover(root, ctx, opts = {}) {
   sortEl.addEventListener('change', () => {
     setParams({ sort: sortEl.value });
   });
+  minBtns.forEach((btn) => btn.addEventListener('click', () => {
+    setParams({ min: btn.dataset.dscMin || '' });
+  }));
   /* The search applies as you type: the link and the result count change at once, and the list
      waits a moment so the cards do not flicker. Enter applies it at once. */
   let timer = null;
@@ -538,7 +557,7 @@ export function mountDiscover(root, ctx, opts = {}) {
     const raw = String(window.location.hash || '').replace(/^#/, '');
     if (raw.split('?')[0] !== ctx.path) return;
     const next = readDiscoverParams(new URLSearchParams(raw.includes('?') ? raw.slice(raw.indexOf('?') + 1) : ''), { catalog });
-    if (next.cat === params.cat && next.sort === params.sort && next.q === params.q) return;
+    if (next.cat === params.cat && next.sort === params.sort && next.q === params.q && next.min === params.min) return;
     params = next;
     if (searchEl.value !== params.q) { searchEl.value = params.q; stopSuggest && stopSuggest.close(); }
     render({ animate: false });
@@ -558,7 +577,7 @@ export function mountDiscover(root, ctx, opts = {}) {
   const onSurpriseClick = () => {
     /* Surprise me never picks the game that is open now. See actions.js. */
     const first = firstCardId();
-    const unfiltered = params.cat === 'all' && !params.q.trim() && params.sort === DEFAULTS.sort;
+    const unfiltered = params.cat === 'all' && !params.q.trim() && params.sort === DEFAULTS.sort && !params.min;
     const avoid = unfiltered && first && first !== '#' ? first : '';
     import('../actions.js').then((actions) => actions.handleAction('surprise-me', surpriseBtn, avoid)).catch(() => {});
   };

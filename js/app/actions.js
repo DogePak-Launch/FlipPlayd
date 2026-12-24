@@ -9,6 +9,7 @@ import { surprisePick } from './views/daily-pick.js';
 import { togglePlayLater, removePlayLater, clearPlayLater, syncPlayLaterButtons } from './views/play-later.js';
 import { toggleTheme, getTheme } from './theme.js';
 import { clearLocalData } from './views/settings.js';
+import { openResetDataDialog } from './views/settings-reset.js';
 import { openCommandPalette, openShortcuts } from './views/command-palette.js';
 import { setAccent } from './theme-accent.js';
 import { openPinModal } from './views/pinned-games.js';
@@ -430,6 +431,11 @@ export async function handleAction(action, el, event) {
     }
     case 'open-profile-edit': {
       modals.openProfileEditModal();
+      break;
+    }
+    /* Settings: "Reset my data" asks first, then clears the flipplayd keys and reloads. */
+    case 'reset-my-data': {
+      openResetDataDialog();
       break;
     }
     case 'open-report': {

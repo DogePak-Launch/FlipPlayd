@@ -16,6 +16,7 @@ import { ratingCardHTML, mountRatingCard } from './game-rating.js';
 import { reviewCardHTML, mountReviewCard } from './game-review.js';
 import { playLaterButtonHTML, playLaterLabelHTML, readPlayLater } from './play-later.js';
 import { screenshotsStripHTML, mountScreenshots } from './game-screenshots.js';
+import { scoreboardHTML, mountScoreboard } from './game-scoreboard.js';
 
 /* Fallback art for games that only have a small SVG badge: a home-page crop from
    the same category, used behind the badge. Built once, the first time it is needed. */
@@ -322,6 +323,8 @@ export function gameView(ctx) {
         </section>
 
         <div class="gd-more-slot">${playersAlsoLikedHTML(game, state.favorites)}</div>
+
+        ${scoreboardHTML(game)}
       </section>
 
       <aside class="gd-side" aria-label="Players and creator">
@@ -388,6 +391,8 @@ export function gameView(ctx) {
       const stopReview = mountReviewCard(scope, game);
       /* Screenshots strip: thumbnails open a full-screen viewer with arrows and Escape. */
       const stopShots = mountScreenshots(scope, game);
+      /* Leaderboard: top 5 local high scores and the "Add your score" form. */
+      const stopScores = mountScoreboard(scope, game);
 
       /* Copy link: copies the full address of this game page. The label shows "Link copied" for 2 seconds. */
       const copyBtn = scope.querySelector('[data-gd-copy]');
@@ -456,6 +461,7 @@ export function gameView(ctx) {
         stopRating();
         stopReview();
         stopShots();
+        if (typeof stopScores === 'function') stopScores();
         setOpenFoot(false);
       };
     },

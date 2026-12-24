@@ -18,6 +18,9 @@ import { readSavedData } from './saved.js';
 import { activeFrameId, frameClass } from './shop.js';
 import { mountProfileExtras } from './profile-extras.js';
 import { pinnedRowHTML } from './pinned-games.js';
+import {
+  badgeShelfHTML, favoriteGamesRowHTML, copyLinkButtonHTML, mountCopyProfileLink,
+} from './profile-upgrade.js';
 
 function journeyAchievements(user, state, isMe) {
   if (isMe) {
@@ -152,6 +155,7 @@ export function profileView(ctx) {
       <a class="btn btn-ghost" href="#/avatar">${icon('user')} Avatar editor</a>
       <a class="btn btn-ghost" href="#/creators/me">${icon('sparkles')} Creator profile</a>
       <button class="btn btn-ghost" type="button" data-share-profile data-profile-url="${esc(profileShareUrl)}">${icon('share')} Share profile</button>
+      ${copyLinkButtonHTML()}
       <a class="btn btn-ghost" href="#/shop" data-shop-link>${icon('gift')} Badge shop</a>
       <button class="btn btn-ghost" type="button" data-progress-save>${icon('copy')} Save progress</button>
       <button class="btn btn-ghost" type="button" data-progress-load>${icon('upload')} Load progress</button>
@@ -233,6 +237,8 @@ export function profileView(ctx) {
     </section>
     ${isMe ? profileStatsHTML() : ''}
     ${isMe ? pinnedRowHTML() : ''}
+    ${isMe ? badgeShelfHTML(state) : ''}
+    ${isMe ? favoriteGamesRowHTML(state.favorites) : ''}
     ${isMe ? profileAchievementsHTML(state) : ''}
 
     <div data-tab-scope>
@@ -357,9 +363,11 @@ export function profileView(ctx) {
 function mountOwnProfile(root) {
   const clear = mountClearHistory(root);
   const extras = mountProfileExtras(root);
+  const copyLink = mountCopyProfileLink(root);
   return () => {
     if (typeof clear === 'function') clear();
     if (typeof extras === 'function') extras();
+    if (typeof copyLink === 'function') copyLink();
   };
 }
 
