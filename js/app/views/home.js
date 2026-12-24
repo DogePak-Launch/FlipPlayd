@@ -22,6 +22,7 @@ import { playStreakHTML } from './play-streak.js';
 import { questsHTML } from './home-quests.js';
 import { mostPlayedSection } from './home-most-played.js';
 import { continuePlayingSection } from './continue-playing.js';
+import { becauseYouPlayedSection } from './home-because.js';
 import { syncFromStorage } from '../store.js';
 
 const ART = 'assets/images/home-ui/';
@@ -385,6 +386,7 @@ export function homeView() {
           ${rowWrap('daily', dailyPickHTML())}
           ${rowWrap('recent', recentSection(getRecent()))}
           ${rowWrap('continue', continuePlayingSection())}
+          ${rowWrap('because', becauseYouPlayedSection())}
           ${rowWrap('upnext', upNextSection())}
           ${rowWrap('mostp', mostPlayedSection())}
           ${rowWrap('favorites', favoritesSection(favs))}

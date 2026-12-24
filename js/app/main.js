@@ -39,6 +39,9 @@ import { playtimeView } from './views/playtime.js';
 import { achievementsView } from './views/achievements.js';
 import { maybeStartTour } from './views/tour.js';
 import { notFoundView } from './views/notfound.js';
+import { mobileNavHTML, updateMobileNav } from './views/mobile-nav.js';
+import { initSoundEffects } from './views/settings-sound.js';
+import { openResetDataDialog } from './views/settings-reset.js';
 
 /* ------------------------------------------------------------------ Routes */
 
@@ -251,6 +254,7 @@ function shellHTML() {
           </div>
       </footer>
     </main>
+    ${mobileNavHTML()}
   </div>`;
 }
 
@@ -263,6 +267,8 @@ function boot() {
   setFavoritesCard(favoriteCard);
   app.innerHTML = shellHTML();
   syncThemeButtons();
+  /* Short click on button presses when "Sound effects" is on in Settings. */
+  initSoundEffects();
 
   const outlet = document.getElementById('view');
   const prefersReduced = () => document.documentElement.classList.contains('reduce-motion') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -378,11 +384,13 @@ function boot() {
     const name = current ? current.name : '';
     const path = String(current && current.path ? current.path : '').replace(/^\//, '').split('/')[0];
     document.querySelectorAll('[data-nav]').forEach((el) => {
-      const keys = (el.dataset.nav || '').split(/\s+/);
-      const on = Boolean(name) && (keys.includes(name) || (Boolean(path) && keys.includes(path)));
-      el.classList.toggle('is-active', on);
-      if (on) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
-    });
+          const keys = (el.dataset.nav || '').split(/\s+/);
+    const on = Boolean(name) && (keys.includes(name) || (Boolean(path) && keys.includes(path)));
+    el.classList.toggle('is-active', on);
+    if (on) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
+  });
+  /* Mobile bottom nav bar (under 700 px): mark the open page. */
+  updateMobileNav(current || getCurrent());
     /* Top bar links: the open section is marked with a class the accent styles use.
        The hash gives the section on first load; the router gives it on every later page. */
     const key = (current && current.name && current.name !== 'home') ? (TOP_LINKS.find((l) => l.nav.includes(name) || l.nav.includes(path)) || {}).href || '' : '';
@@ -567,6 +575,7 @@ function boot() {
     resizeTimer = window.setTimeout(() => {
       updateChrome(store.state);
       updateRails();
+      updateMobileNav(getCurrent());
     }, 100);
   };
   window.addEventListener('resize', onViewportChange, { passive: true });

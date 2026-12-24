@@ -160,6 +160,7 @@ export function createDefaultState() {
       groupActivity: false,
       reduceMotion: false,
       biggerText: false,
+      sfx: false,
     },
     sidebarCollapsed: false,
     searchHistory: [],

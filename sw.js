@@ -2,7 +2,7 @@
    Caches the site shell so the landing page and the web app open offline.
    Only FlipPlayd's own cache is touched. Videos are never cached. */
 
-const CACHE_NAME = 'flipplayd-offline-v31';
+const CACHE_NAME = 'flipplayd-offline-v32';
 
 const STATIC_FILES = [
   'index.html',
@@ -10,12 +10,12 @@ const STATIC_FILES = [
   'offline.html',
   'manifest.webmanifest',
 
-  'landing.css?v=20261223a',
+  'landing.css?v=20261223b',
 
-  'css/app-base.css?v=20261223a',
-  'css/app-shell.css?v=20261223a',
-  'css/app-components.css?v=20261223a',
-  'css/app-pages.css?v=20261223a',
+  'css/app-base.css?v=20261223b',
+  'css/app-shell.css?v=20261223b',
+  'css/app-components.css?v=20261223b',
+  'css/app-pages.css?v=20261223b',
 
   'sw.js',
   'js/pwa.js',
@@ -107,6 +107,13 @@ const STATIC_FILES = [
   'assets/images/replica/flipplayd-reference.jpeg',
   'js/app/views/library.js',
   'js/app/views/notfound.js',
+  'js/app/views/game-scoreboard.js',
+  'js/app/views/home-because.js',
+  'js/app/views/discover-best.js',
+  'js/app/views/profile-upgrade.js',
+  'js/app/views/settings-sound.js',
+  'js/app/views/settings-reset.js',
+  'js/app/views/mobile-nav.js',
   'js/app/views/profile.js',
   'js/app/views/settings.js',
   'js/app/views/social.js',

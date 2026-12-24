@@ -12,6 +12,8 @@ import { readSavedData, copyToClipboard } from './saved.js';
 import { makeProgressCode, parseProgressCode, applyProgressData } from './progress-code.js';
 import { readLocalEvents, unreadLocalEvents } from './notifications-local.js';
 import { openTour } from './tour.js';
+import { soundEffectsRowHTML } from './settings-sound.js';
+import { resetDataRowHTML } from './settings-reset.js';
 
 function switchRow(key, checked, title, desc) {
   return `
@@ -114,6 +116,7 @@ export function settingsView() {
           ${accentRow(readAccent())}
           ${switchRow('reduceMotion', s.reduceMotion, 'Reduce motion', 'Turns off playful bounces, floating badges and animated transitions across the site.')}
           ${switchRow('biggerText', s.biggerText, 'Bigger text', 'Makes text a little larger across every page. Saved on this device.')}
+          ${soundEffectsRowHTML(state)}
           <div class="setting-row">
             <div class="setting-copy"><strong>Signature palette</strong><p>FlipPlayd uses these five colours across the site.</p></div>
             <div class="palette-row">
@@ -145,6 +148,7 @@ export function settingsView() {
             <div class="setting-copy"><strong>Local data</strong><p>${store.storageOk ? 'Favorites, play history, messages, avatar items and settings are saved in this browser. This clears all of it on this device.' : 'Browser storage is unavailable, so changes last only until you close this tab.'}</p></div>
             <button class="btn btn-danger-ghost btn-sm" type="button" data-action="clear-local-data">${icon('trash')} Clear my local data</button>
           </div>
+          ${resetDataRowHTML()}
           <div class="setting-row">
             <div class="setting-copy"><strong>Demo data</strong><p>Reset the demo data back to its starting state. Your theme choice stays.</p></div>
             <button class="btn btn-danger-ghost btn-sm" type="button" data-action="reset-demo">${icon('refresh')} Reset demo data</button>
@@ -266,6 +270,8 @@ export function settingsView() {
         } else if (key === 'biggerText') {
           applyThemeFlags(store.state);
           toast(value ? 'Bigger text is on.' : 'Bigger text is off.', { icon: 'sparkles' });
+        } else if (key === 'sfx') {
+          toast(value ? 'Sound effects are on.' : 'Sound effects are off.', { icon: value ? 'volume-on' : 'volume-off' });
         } else {
           toast('Preference saved in this browser.', { icon: 'check' });
         }
@@ -340,7 +346,7 @@ export function settingsView() {
 /* Every local key this site uses. Clear my local data removes all of them. */
 export const LOCAL_KEYS = [
   'flipplayd:site:v1', 'flipplayd:recent:v1', 'flipplayd:theme', 'flipplayd:tour:v1', 'flipplayd:local-events:v1',
-  'flipplayd:home-hidden:v1',
+  'flipplayd:home-hidden:v1', 'flipplayd:scores:v1', 'flipplayd:accent:v1',
 ];
 
 /* Remove all FlipPlayd local data from this browser. Returns the number of keys removed. */
