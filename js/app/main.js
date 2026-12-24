@@ -1,7 +1,7 @@
 // FlipPlayd — application shell, routing, chrome, delegated interactions.
 
 import { mountSprite, icon, logoMark } from './icons.js';
-import { store, applyThemeFlags } from './store.js';
+import { store, applyThemeFlags, syncFromStorage } from './store.js';
 import { initRouter, navigate } from './router.js';
 import { closeModal, openSearchModal, openLauncherModal } from './modals.js';
 import { handleAction, setGamePageModule, setFavoritesCard } from './actions.js';
@@ -23,7 +23,9 @@ import {
   creatorDashboardView, creatorProjectsView, analyticsView, challengesView,
 } from './views/creator.js';
 import { avatarView, inventoryView, marketplaceView } from './views/avatar.js';
-import { studioView } from './views/studio.js';
+import { recapView } from './views/recap.js';
+import { initCommandPaletteShortcut } from './views/command-palette.js';
+import { initOfflineBanner } from './views/offline-banner.js';
 import { shopView } from './views/shop.js';
 import { helpView } from './views/help.js';
 import { settingsView } from './views/settings.js';
@@ -98,6 +100,7 @@ const routes = [
   { path: '/notifications', name: 'notifications', view: notificationsLocalView, title: 'Notifications' },
   { path: '/playtime', name: 'playtime', view: playtimeView, title: 'Playtime Stats' },
   { path: '/achievements', name: 'achievements', view: achievementsView, title: 'Achievements' },
+  { path: '/recap', name: 'recap', view: recapView, title: 'Your 2026 in FlipPlayd' },
   { path: '/messages', name: 'messages', view: messagesView, title: 'Messages' },
   { path: '/messages/:userId', name: 'messages', view: messagesView, title: 'Messages' },
   { path: '/profile', redirect: '/profile/me' },
@@ -108,7 +111,6 @@ const routes = [
   { path: '/creator/analytics', name: 'analytics', view: analyticsView, title: 'Game Analytics' },
   { path: '/creator/challenges', name: 'challenges', view: challengesView, title: 'Creator Challenges' },
   { path: '/challenges', name: 'challenges', view: challengesView, title: 'Creator Challenges' },
-  { path: '/studio', name: 'studio', view: studioView, title: 'FlipPlayd Studio' },
   { path: '/avatar', name: 'avatar', view: avatarView, title: 'Avatar Editor' },
   { path: '/inventory', name: 'inventory', view: inventoryView, title: 'Inventory' },
   { path: '/marketplace', name: 'marketplace', view: marketplaceView, title: 'Marketplace' },
@@ -150,7 +152,7 @@ function shellHTML() {
         <div class="ltop-actions">
           <a class="ltop-icon" href="#/settings" data-nav="settings" aria-label="Settings" title="Settings">${icon('settings')}</a>
           <button class="ltop-icon ltop-theme" type="button" data-action="toggle-theme" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false">${themeButtonInner()}</button>
-          <button class="ltop-icon" type="button" data-action="open-search" aria-label="Search FlipPlayd" title="Search FlipPlayd">${icon('search')}</button>
+          <button class="ltop-icon" type="button" data-action="open-palette" aria-label="Search FlipPlayd (Ctrl+K)" title="Search FlipPlayd (Ctrl+K)" aria-haspopup="dialog">${icon('search')}</button>
           <a class="ltop-icon ltop-bell" id="ltop-bell" href="#/notifications" aria-label="Notifications" title="Notifications">${icon('bell')}<span class="ltop-bell-count" id="ltop-bell-count" hidden>0</span></a>
           <a class="ltop-coin" href="#/shop" aria-label="Flip Coins (demo). Open the Badge shop." title="Flip Coins (demo)">${icon('coin')}<span id="coin-balance">1,250</span></a>
           <a class="ltop-avatar" href="#/profile/me" aria-label="Open your profile" title="Your profile"><span id="topbar-avatar"></span></a>
@@ -193,7 +195,6 @@ function shellHTML() {
             <div class="footer-col">
               <h3>Creators</h3>
               <a href="#/creator">Creator Dashboard</a>
-              <a href="#/studio">FlipPlayd Studio</a>
               <a href="#/creator/challenges">Creator Challenges</a>
               <a href="#/marketplace?tab=assets">Asset Marketplace</a>
               <a href="#/creator/analytics">Game Analytics</a>
@@ -275,7 +276,10 @@ function boot() {
     try { if (window.localStorage.getItem('flipplayd:site:v1') === null) store.save(); } catch (err) { /* ignore */ }
   });
   window.addEventListener('storage', (event) => {
-    if (!event.key || event.key.indexOf('flipplayd:') === 0) updateBellCount(store.state);
+    if (!event.key || event.key.indexOf('flipplayd:') === 0) {
+      if (event.key === 'flipplayd:site:v1') { syncFromStorage(); applyThemeFlags(store.state); }
+      updateBellCount(store.state);
+    }
   });
 
   function updateNavActive(current) {
@@ -428,6 +432,10 @@ function boot() {
     event.preventDefault();
     activateTab(tabs[next], true);
   });
+
+  /* ---------------- Command palette (Ctrl+K / Cmd+K) and offline banner */
+  initCommandPaletteShortcut();
+  initOfflineBanner();
 
   /* ---------------- Global keyboard shortcuts */
   document.addEventListener('keydown', (event) => {

@@ -551,7 +551,7 @@ function marketplaceAssetsPanel(state) {
           <div class="asset-lib-meta"><span>${icon('user')} ${esc(creator ? creator.name : 'FlipPlayd')}</span><span>${icon('star-fill')} ${a.rating.toFixed(1)} (demo)</span><span>${icon('download')} ${compact(a.downloads)} (demo)</span><span>${esc(a.size)}</span></div>
           <div class="asset-lib-foot">
             ${saved
-    ? `<span class="status-chip status-published">${icon('check')} Saved in your library</span><a class="btn btn-ghost btn-sm" href="#/studio">Use in Studio</a>`
+    ? `<span class="status-chip status-published">${icon('check')} Saved in your library</span>`
     : `<button class="btn btn-primary btn-sm" type="button" data-action="get-asset" data-id="${esc(a.id)}">${icon(a.price === 0 ? 'download' : 'coin')} ${a.price === 0 ? 'Get free asset' : `Get for ${fmtInt(a.price)}`}</button>`}
             <button class="btn btn-ghost btn-sm" type="button" data-action="open-info" data-topic="data" aria-label="About ${esc(a.name)} compatibility">${icon('info')} Info</button>
           </div>

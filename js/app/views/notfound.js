@@ -26,7 +26,6 @@ export function notFoundView(ctx) {
         <a href="#/popular">${icon('flame')} Popular</a>
         <a href="#/collections">${icon('layers')} Collections</a>
         <a href="#/community">${icon('users')} Community</a>
-        <a href="#/studio">${icon('wand')} Studio</a>
         <a href="#/settings">${icon('sliders')} Settings</a>
       </div>
     </section>

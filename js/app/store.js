@@ -32,6 +32,19 @@ function saveRecent() {
 /* The last games the player started, newest first. */
 export function getRecent() { return recent.slice(); }
 
+/* The saved site data in localStorage may be different from the copy in memory.
+   Example: a progress code was loaded from another tab, or the recap test wrote
+   plays and play days directly. This syncs the memory copy with the saved data.
+   It does not save anything and never creates data when storage is empty. */
+export function syncFromStorage() {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || 'null');
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return false;
+    Object.keys(state).forEach((key) => { if (key in parsed) state[key] = parsed[key]; });
+    return true;
+  } catch (err) { return false; }
+}
+
 /* Put a game at the front of the list. A game played again moves to the front; the list keeps 10. */
 export function addRecent(gameId) {
   if (!gameId || typeof gameId !== 'string') return;
@@ -123,6 +136,7 @@ export function createDefaultState() {
       creatorUpdates: true,
       groupActivity: false,
       reduceMotion: false,
+      biggerText: false,
     },
     sidebarCollapsed: false,
     searchHistory: [],
@@ -224,5 +238,6 @@ export function unreadThread(s, userId) {
 
 export function applyThemeFlags(s = state) {
   const root = document.documentElement;
-  root.classList.toggle('reduce-motion', Boolean(s.settings.reduceMotion));
+  root.classList.toggle('reduce-motion', Boolean(s.settings && s.settings.reduceMotion));
+  root.classList.toggle('bigger-text', Boolean(s.settings && s.settings.biggerText));
 }

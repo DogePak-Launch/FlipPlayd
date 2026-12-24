@@ -17,6 +17,7 @@ import { activityFeedHTML } from './profile-activity.js';
 import { readSavedData } from './saved.js';
 import { activeFrameId, frameClass } from './shop.js';
 import { mountProfileExtras } from './profile-extras.js';
+import { pinnedRowHTML } from './pinned-games.js';
 
 function journeyAchievements(user, state, isMe) {
   if (isMe) {
@@ -227,6 +228,7 @@ export function profileView(ctx) {
       </div>
     </section>
     ${isMe ? profileStatsHTML() : ''}
+    ${isMe ? pinnedRowHTML() : ''}
     ${isMe ? profileAchievementsHTML(state) : ''}
 
     <div data-tab-scope>
@@ -338,7 +340,7 @@ export function profileView(ctx) {
     : emptyState({
       iconName: 'wand', title: 'No public creations yet',
       desc: `${esc(user.name)} is exploring FlipPlayd as a player. Their favorite worlds are on the Overview tab, and you can discover creators in the community.`,
-      actions: '<a class="btn btn-primary" href="#/community">Explore creators</a><a class="btn btn-ghost" href="#/studio">Open Studio</a>',
+      actions: '<a class="btn btn-primary" href="#/community">Explore creators</a>',
     })}
         </div>
       </div>
@@ -432,7 +434,7 @@ export function creatorProfileView(ctx) {
   const topGame = games[0];
   const avgRating = games.length ? (games.reduce((sum, g) => sum + (g.rating || 0), 0) / games.length) : 0;
   const totalPlayers = games.reduce((sum, g) => sum + g.players, 0);
-  const heroImage = topGame ? (topGame.heroImage || topGame.image) : 'assets/images/studio-canvas.webp';
+  const heroImage = topGame ? (topGame.heroImage || topGame.image) : 'assets/images/hero-poster.webp';
   const projects = state.projects;
   const otherCreators = CREATORS.filter((c) => c.id !== id && c.featured).slice(0, 3);
 

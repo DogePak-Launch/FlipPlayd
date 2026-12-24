@@ -704,7 +704,7 @@ export function openEditorUnavailableModal(projectId) {
       </div>
       <div class="backend-box"><strong>Required to open a real editor</strong><span>The FlipPlayd Studio engine, cloud project storage, an asset pipeline and a game runtime to preview projects.</span></div>
       <div class="modal-actions">
-        <a class="btn btn-primary" href="#/studio" data-modal-close data-autofocus>Back to Studio ${icon('arrow-right')}</a>
+        <a class="btn btn-primary" href="#/home" data-modal-close data-autofocus>Back to Home ${icon('arrow-right')}</a>
         <button class="btn btn-ghost" type="button" data-modal-close>Close</button>
       </div>`,
   });

@@ -10,7 +10,7 @@ import { store, addRecent } from '../store.js';
 import { navigate } from '../router.js';
 import { openLauncherModal } from '../modals.js';
 import { moreLikeThisHTML } from './more-like-this.js';
-import { quickStatsHTML } from './game-quick-stats.js';
+import { quickStatsHTML, gameQuickStats } from './game-quick-stats.js';
 import { ratingCardHTML, mountRatingCard } from './game-rating.js';
 import { reviewCardHTML, mountReviewCard } from './game-review.js';
 import { playLaterButtonHTML, playLaterLabelHTML, readPlayLater } from './play-later.js';
@@ -284,6 +284,7 @@ export function gameView(ctx) {
           ${playLaterButtonHTML(game, savedForLater)}
           <button class="gd-share" type="button" data-action="gd-share" data-url="${esc(shareUrl(game.id))}">${icon('share')}<span>Share</span></button>
           <button class="gd-copy" type="button" data-gd-copy>${icon('link')}<span data-gd-copy-label>Copy link</span></button>
+          <button class="gd-share gd-card-btn" type="button" data-action="download-game-card" data-game-id="${esc(game.id)}" data-plays="${Number(gameQuickStats(game.id).plays) || 0}" title="Save a 1200 x 630 PNG card with the title, rating and plays">${icon('download')}<span>Download game card</span></button>
           ${typeof navigator !== 'undefined' && typeof navigator.share === 'function'
     ? `<button class="gd-share" type="button" data-gd-web-share>${icon('share')}<span>Share</span></button>` : ''}
         </div>

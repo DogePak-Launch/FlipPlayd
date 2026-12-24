@@ -2,25 +2,32 @@
    Caches the site shell so the landing page and the web app open offline.
    Only FlipPlayd's own cache is touched. Videos are never cached. */
 
-const CACHE_NAME = 'flipplayd-offline-v28';
+const CACHE_NAME = 'flipplayd-offline-v29';
 
 const STATIC_FILES = [
   'index.html',
   'landing.html',
+  'offline.html',
   'manifest.webmanifest',
 
-  'landing.css?v=20261222x',
+  'landing.css?v=20261222y',
 
-  'css/app-base.css?v=20261222x',
-  'css/app-shell.css?v=20261222x',
-  'css/app-components.css?v=20261222x',
-  'css/app-pages.css?v=20261222x',
+  'css/app-base.css?v=20261222y',
+  'css/app-shell.css?v=20261222y',
+  'css/app-components.css?v=20261222y',
+  'css/app-pages.css?v=20261222y',
 
   'sw.js',
   'js/pwa.js',
   'js/landing.js',
 
   'js/app/main.js',
+  'js/app/views/command-palette.js',
+  'js/app/views/recap.js',
+  'js/app/views/custom-collections.js',
+  'js/app/views/pinned-games.js',
+  'js/app/views/game-card.js',
+  'js/app/views/offline-banner.js',
   'js/app/actions.js',
   'js/app/components.js',
   'js/app/icons.js',
@@ -100,7 +107,6 @@ const STATIC_FILES = [
   'js/app/views/playtime.js',
   'js/app/views/achievements.js',
   'js/app/views/tour.js',
-  'js/app/views/studio.js',
 
   'assets/fonts/bricolage-normal.woff2',
   'assets/fonts/manrope-normal.woff2',
@@ -125,7 +131,6 @@ const STATIC_FILES = [
   'assets/images/game-tower.webp',
   'assets/images/hero-poster.webp',
   'assets/images/logo-reveal.webp',
-  'assets/images/studio-canvas.webp',
 
   'assets/characters/kiko.webp',
   'assets/characters/milo.webp',
@@ -200,10 +205,32 @@ function shouldBypass(request, url) {
   return false;
 }
 
+async function offlineFallback(request) {
+  const cache = await caches.open(CACHE_NAME);
+  const offlinePage = await cache.match(new URL('offline.html', scopeUrl).href);
+  if (offlinePage && request.mode === 'navigate') return offlinePage;
+  const shell = await cache.match(new URL('index.html', scopeUrl).href);
+  if (shell && request.mode === 'navigate') return shell;
+  return new Response('', { status: 504, statusText: 'Offline' });
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
-  if (shouldBypass(request, url)) return;
+  if (shouldBypass(request, url)) {
+    /* Navigations normally go straight to the network. When the network is down,
+       the cached offline page answers instead, so a failed page load has a page. */
+    if (request.mode === 'navigate' && url.origin === self.location.origin) {
+      event.respondWith((async () => {
+        try {
+          return await fetch(request);
+        } catch (error) {
+          try { return await offlineFallback(request); } catch (err) { return new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } }); }
+        }
+      })());
+    }
+    return;
+  }
 
   // Static files: serve from cache first, then fill the cache from the network.
   event.respondWith((async () => {
@@ -221,7 +248,7 @@ self.addEventListener('fetch', (event) => {
       }
       return response;
     } catch (error) {
-      return new Response('', { status: 504, statusText: 'Offline' });
+      try { return await offlineFallback(request); } catch (err) { return new Response('', { status: 504, statusText: 'Offline' }); }
     }
   })());
 });
