@@ -3,12 +3,13 @@
 import { GAMES, COLLECTIONS, GENRE_MAP } from './data/games.js';
 import { CREATORS, USER_MAP } from './data/social.js';
 import { getCreator } from './ui.js';
+import { creatorName } from './views/creator.js';
 
 function normalize(value) {
   return String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 }
 
-export const TRENDING = ['hidden gems', 'Skyline Labs', 'cosy', 'racing', 'mystery', 'sports', 'creative'];
+export const TRENDING = ['hidden gems', 'Creator', 'cosy', 'racing', 'mystery', 'sports', 'creative'];
 
 export function searchAll(rawQuery, state) {
   const q = normalize(rawQuery);
@@ -63,7 +64,7 @@ export function suggestionsFor(rawQuery, state, limit = 6) {
   const games = GAMES.filter((g) => normalize([g.title, GENRE_MAP[g.genre] ? GENRE_MAP[g.genre].label : ''].join(' ')).includes(q)).slice(0, 4);
   games.forEach((g) => out.push({ type: 'game', id: g.id, title: g.title, sub: GENRE_MAP[g.genre] ? GENRE_MAP[g.genre].label : '', href: `#/game/${g.id}`, image: '' }));
   const creators = CREATORS.filter((c) => normalize([c.name, c.handle, c.tagline].join(' ')).includes(q)).slice(0, 2);
-  creators.forEach((c) => out.push({ type: 'creator', id: c.id, title: c.name, sub: `Creator · @${c.handle}`, href: `#/creators/${c.id}`, accent: c.accent, initials: c.initials || c.name.slice(0, 2) }));
+  creators.forEach((c) => out.push({ type: 'creator', id: c.id, title: creatorName(c), sub: c.handle && c.handle !== 'creator' ? `Creator · @${c.handle}` : 'Creator', href: `#/creators/${c.id}`, accent: c.accent, initials: c.id === 'me' ? 'ME' : 'CR' }));
   const cols = COLLECTIONS.filter((c) => normalize([c.title, c.tag, c.description].join(' ')).includes(q)).slice(0, 1);
   cols.forEach((c) => out.push({ type: 'collection', id: c.id, title: c.title, sub: 'Featured collection', href: `#/collection/${c.id}`, image: c.image }));
   const users = Object.values(USER_MAP).filter((u) => normalize([u.name, u.handle].join(' ')).includes(q)).slice(0, 1);

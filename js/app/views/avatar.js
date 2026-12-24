@@ -548,7 +548,7 @@ function marketplaceAssetsPanel(state) {
         <div class="asset-lib-body">
           <div class="asset-lib-head"><h3>${esc(a.name)}</h3>${a.price === 0 ? '<span class="rarity-chip rarity-free">Free</span>' : `<span class="rarity-chip rarity-rare">${icon('coin')} ${fmtInt(a.price)}</span>`}</div>
           <p>${esc(a.desc)}</p>
-          <div class="asset-lib-meta"><span>${icon('user')} ${esc(creator ? creator.name : 'FlipPlayd')}</span><span>${icon('star-fill')} ${a.rating.toFixed(1)} (demo)</span><span>${icon('download')} ${compact(a.downloads)} (demo)</span><span>${esc(a.size)}</span></div>
+          <div class="asset-lib-meta"><span>${icon('user')} ${esc(creator && creator.id !== 'c0' ? creator.name : 'Creator')}</span>${a.rating > 0 ? `<span>${icon('star-fill')} ${a.rating.toFixed(1)}</span>` : ''}${a.downloads > 0 ? `<span>${icon('download')} ${compact(a.downloads)}</span>` : ''}<span>${esc(a.size)}</span></div>
           <div class="asset-lib-foot">
             ${saved
     ? `<span class="status-chip status-published">${icon('check')} Saved in your library</span>`

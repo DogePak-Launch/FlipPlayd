@@ -88,7 +88,7 @@ export function getCreator(id, state) {
       id: 'me', name: user.displayName, handle: user.handle, avatarSrc: base.image, accent: color.hex,
       tagline: 'Rising creator · Preview workspace',
       bio: 'Builder of sky islands and cosy corners. Learning in public and sharing every draft along the way. This creator workspace is a local demonstration.',
-      followers: 128, joined: user.joined, location: user.country, verified: false, featured: false,
+      followers: 0, joined: user.joined, location: user.country, verified: false, featured: false,
       badges: ['Rising Creator', 'Preview Explorer', 'Founding Explorer'], isMe: true,
     };
   }

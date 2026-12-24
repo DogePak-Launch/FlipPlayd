@@ -4,6 +4,8 @@ import {
   icon, esc, getPerson, getCreator, avatarHTML, sectionHead, pageHead, emptyState, demoTag, compact, fmtInt, fmtDate, timeAgo, shiftDays,
 } from '../ui.js';
 import { CHALLENGES, CREATOR_ACTIVITY, TEMPLATES } from '../data/creator.js';
+/* Shared with the search, community and creator profile pages so every surface shows one name. */
+export { creatorName } from '../components.js';
 import { GAMES } from '../data/games.js';
 import { store } from '../store.js';
 import { navigate } from '../router.js';
@@ -23,7 +25,7 @@ export function creatorDashboardView(ctx) {
   const totalFavs = published.reduce((sum, p) => sum + ((p.analytics && p.analytics.favorites) || 0), 0);
   const rated = published.filter((p) => p.analytics && p.analytics.rating != null);
   const avgRating = rated.length ? rated.reduce((sum, p) => sum + p.analytics.rating, 0) / rated.length : null;
-  const followers = me.followers + state.follows.length * 3;
+  const followers = 0;
   const spotlight = CHALLENGES.find((c) => c.featured) || CHALLENGES[0];
   const joinedCount = state.joinedChallenges.length;
 
@@ -105,7 +107,7 @@ export function creatorDashboardView(ctx) {
             <div><small>${icon('calendar')} ${esc(spotlight.dates)}</small><strong>${esc(spotlight.title)}</strong></div>
           </div>
           <p>${esc(spotlight.theme)}</p>
-          <div class="challenge-spotlight-meta">${icon('trophy')} <span>${esc(spotlight.prize)}</span></div>
+          ${spotlight.prize ? `<div class="challenge-spotlight-meta">${icon('trophy')} <span>${esc(spotlight.prize)}</span></div>` : ''}
           <div class="side-btn-row">
             <button class="btn btn-primary btn-sm" type="button" data-action="open-challenge" data-id="${esc(spotlight.id)}">View challenge</button>
             <a class="btn btn-ghost btn-sm" href="#/creator/challenges">Open challenges</a>
@@ -115,7 +117,7 @@ export function creatorDashboardView(ctx) {
         <section class="panel creator-side-panel">
           <div class="panel-title-row"><h2>${icon('chart')} Recent activity</h2><span class="demo-tag">Sample</span></div>
           <ul class="activity-list">
-            ${CREATOR_ACTIVITY.map((a) => `<li><span class="activity-icon" style="--ac:#b9ff4b">${icon(a.icon)}</span><div><strong>${esc(a.text)}</strong><small>${esc(timeAgo(a.at))} · demo activity</small></div></li>`).join('')}
+            ${CREATOR_ACTIVITY.filter((a) => a.text).map((a) => `<li><span class="activity-icon" style="--ac:#b9ff4b">${icon(a.icon)}</span><div><strong>${esc(a.text)}</strong><small>${esc(timeAgo(a.at))} · demo activity</small></div></li>`).join('') || '<li class="empty-inline">No activity yet.</li>'}
           </ul>
         </section>
       </aside>
@@ -185,7 +187,7 @@ function buildSeries(base, points, seed, spanDays) {
   for (let i = 0; i < points; i += 1) {
     const t = points === 1 ? 1 : i / (points - 1);
     const wave = 0.68 + 0.18 * Math.sin(i * 1.07 + seed) + 0.1 * Math.sin(i * 2.31 + seed * 0.6) + 0.34 * t;
-    const value = Math.max(1, Math.round((base / points) * (0.55 + wave * 0.7)));
+    const value = Math.max(0, Math.round((base / points) * (0.55 + wave * 0.7)));
     const daysBack = Math.round(spanDays - t * spanDays);
     const date = new Date(Date.now() - daysBack * 86400000);
     const label = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -222,7 +224,7 @@ function analyticsBodyHTML(project, range, seed) {
   const meta = RANGE_META[range] || RANGE_META['30d'];
   const a = project.analytics || {};
   const published = project.status === 'published';
-  const basePlays = Math.max(60, Math.round(((a.plays && a.plays > 0) ? a.plays : 420) * meta.factor));
+  const basePlays = Math.max(0, Math.round(((a.plays || 0)) * meta.factor));
   const series = buildSeries(basePlays, meta.points, seed, meta.span);
   const totalPlays = series.reduce((sum, p) => sum + p.value, 0);
   const maxVal = Math.max(...series.map((p) => p.value));
@@ -237,31 +239,31 @@ function analyticsBodyHTML(project, range, seed) {
   const areaPath = `${linePath} L${points[points.length - 1].x} ${padT + innerH} L${points[0].x} ${padT + innerH} Z`;
   const ticks = [0, 1, 2, 3, 4].map((i) => Math.round((yMax / 4) * i));
   const visits = Math.round(totalPlays * (1.7 + (meta.visitsFactor - 1)));
-  const favs = Math.round(Math.max(1, (a.favorites || 12) * meta.factor * 0.52));
-  const avgSession = (a.avgSession ? a.avgSession * meta.session : (published ? 9.8 * meta.session : 7.4 * meta.session));
-  const completion = Math.round(Math.min(96, (a.completion || (published ? 62 : 48)) + (range === '7d' ? 3 : 0)));
-  const followersGained = Math.max(1, Math.round(Math.max(4, (a.followersGained || 9)) * meta.followers));
+  const favs = Math.round((a.favorites || 0) * meta.factor * 0.52);
+  const avgSession = (a.avgSession || 0) * meta.session;
+  const completion = Math.round(a.completion || 0);
+  const followersGained = 0;
   const rating = a.rating != null ? Number(a.rating).toFixed(1) : '—';
-  const change = (8 + (seed % 9) + (range === '90d' ? 7 : 0)).toFixed(1);
+  const change = '0.0';
 
   const sources = [
-    { label: 'Browse & Discover', pct: 38 + (seed % 4), color: '#b9ff4b' },
-    { label: 'Search', pct: 24, color: '#2fd8ff' },
-    { label: 'Friends & Parties', pct: 19 - (seed % 3), color: '#ff7a3d' },
-    { label: 'Creator profile', pct: 11, color: '#7c6cff' },
-    { label: 'Collections & Events', pct: 8, color: '#ff5fa2' },
+    { label: 'Browse & Discover', pct: 0, color: '#b9ff4b' },
+    { label: 'Search', pct: 0, color: '#2fd8ff' },
+    { label: 'Friends & Parties', pct: 0, color: '#ff7a3d' },
+    { label: 'Creator profile', pct: 0, color: '#7c6cff' },
+    { label: 'Collections & Events', pct: 0, color: '#ff5fa2' },
   ];
   const regions = [
-    { label: 'Europe West', pct: 44, color: '#2fd8ff' },
-    { label: 'US East', pct: 31, color: '#b9ff4b' },
-    { label: 'Asia East', pct: 18, color: '#7c6cff' },
-    { label: 'Other regions', pct: 7, color: '#ff7a3d' },
+    { label: 'Europe West', pct: 0, color: '#2fd8ff' },
+    { label: 'US East', pct: 0, color: '#b9ff4b' },
+    { label: 'Asia East', pct: 0, color: '#7c6cff' },
+    { label: 'Other regions', pct: 0, color: '#ff7a3d' },
   ];
   const devices = [
-    { label: 'Web browser', pct: 46, color: '#2fd8ff' },
-    { label: 'Chromebook', pct: 22, color: '#b9ff4b' },
-    { label: 'Tablet', pct: 18, color: '#7c6cff' },
-    { label: 'Mobile', pct: 14, color: '#ff7a3d' },
+    { label: 'Web browser', pct: 0, color: '#2fd8ff' },
+    { label: 'Chromebook', pct: 0, color: '#b9ff4b' },
+    { label: 'Tablet', pct: 0, color: '#7c6cff' },
+    { label: 'Mobile', pct: 0, color: '#ff7a3d' },
   ];
 
   const kpis = [
@@ -271,7 +273,7 @@ function analyticsBodyHTML(project, range, seed) {
     { icon: 'heart', color: 'pink', label: 'Favorites', value: compact(favs), note: 'Added in this period · sample' },
     { icon: 'check', color: 'orange', label: 'Completion', value: `${completion}%`, note: 'Players reaching the end · sample' },
     { icon: 'users', color: 'green', label: 'Followers gained', value: `+${fmtInt(followersGained)}`, note: 'Creator profile follows · sample' },
-    { icon: 'star', color: 'orange', label: 'Rating', value: rating, note: rating === '—' ? 'No ratings in demo data' : 'Average demo rating' },
+    { icon: 'star', color: 'orange', label: 'Rating', value: '0.0', note: 'No ratings yet' },
   ];
 
   return `

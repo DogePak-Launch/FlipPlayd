@@ -101,8 +101,8 @@ export function createDefaultState() {
   return {
     version: STATE_VERSION,
     user: {
-      displayName: 'PixelPilot',
-      handle: 'pixelpilot',
+      displayName: 'You',
+      handle: 'you',
       bio: 'Preview explorer, part-time builder and full-time snack collector. Looking for friends to try co-op mysteries with.',
       status: 'Building sky islands and chasing high scores.',
       country: 'United Kingdom',

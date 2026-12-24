@@ -10,7 +10,7 @@ import { CREATORS } from '../data/social.js';
 import { TRENDING, searchAll } from '../search.js';
 import { store } from '../store.js';
 import { buildPath } from '../router.js';
-import { creatorCardHTML, collectionCardHTML } from '../components.js';
+import { creatorCardHTML, collectionCardHTML, creatorName } from '../components.js';
 import { usedCategories, discoverBarHTML, mountDiscover, discoverCard } from './discover-filters.js';
 import { recentSearchesHTML, recordSearch, clearSearchHistory } from './recent-searches.js';
 import { readPlays } from './home-most-played.js';
