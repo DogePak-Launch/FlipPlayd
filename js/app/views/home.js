@@ -42,25 +42,6 @@ const TOP_LINKS = [
   { label: 'Create', href: '#/creator' },
 ];
 
-/* Replica sidebar links → real pages. Popular and Events scroll like the replica. */
-const SIDE_LINKS = [
-  { label: 'Home', icon: 'home', href: '#/home', active: true },
-  { label: 'Discover', icon: 'search', href: '#/discover' },
-  { label: 'Popular', icon: 'flame', scroll: 'battles' },
-  { label: 'Categories', icon: 'grid', href: '#/categories' },
-  { label: 'My Library', icon: 'bookmark', href: '#/library' },
-  { label: 'Play Later', icon: 'bookmark-fill', href: '#/play-later' },
-  { label: 'Favorites', icon: 'heart', href: '#/favorites' },
-  { label: 'Messages', icon: 'mail', href: '#/messages' },
-  { label: 'Combat Games', icon: 'zap', href: '#/category/arcade' },
-  { label: 'Groups', icon: 'users', href: '#/groups' },
-  { label: 'Events', icon: 'calendar', scroll: 'events' },
-  { label: 'Avatar & Character', icon: 'shirt', href: '#/avatar' },
-  { label: 'Playtime Stats', icon: 'clock', href: '#/playtime' },
-  { label: 'Achievements', icon: 'trophy', href: '#/achievements' },
-  { label: 'Settings', icon: 'settings', href: '#/settings' },
-];
-
 /* The three replica rows. Each card opens a real game (#/game/<id>). Crops are
    [x, y, width, height] in the 1670 x 940 replica reference image. */
 const FEATURED = [
@@ -148,13 +129,6 @@ function friendsModel(state) {
 
 function topLinkHTML(item) {
   return `<a class="top-link${item.selected ? ' selected' : ''}" href="${item.href}">${esc(item.label)}</a>`;
-}
-
-function sideLinkHTML(item) {
-  const cls = `side-link${item.active ? ' active' : ''}`;
-  const inner = `${icon(item.icon)}<span>${esc(item.label)}</span>`;
-  if (item.scroll) return `<button class="${cls}" type="button" data-fp-scroll="${esc(item.scroll)}">${inner}</button>`;
-  return `<a class="${cls}" href="${item.href}">${inner}</a>`;
 }
 
 function sectionHeading(title, href, rowId) {
@@ -310,7 +284,6 @@ export function homeView() {
   <div class="dashboard-shell fp-dash" id="home" data-nh>
     <header class="topbar">
       <a class="brand" href="#/home" aria-label="FlipPlayd home"><span class="brand-icon"><img src="${APP_ICON}" alt=""></span><span>FlipPlayd</span></a>
-      <button class="mobile-menu" type="button" data-fp-menu aria-label="Toggle navigation" aria-expanded="false" aria-controls="fp-sidebar"><span class="fp-menu-open">${icon('menu')}</span><span class="fp-menu-close">${icon('x')}</span></button>
       <nav class="top-links" aria-label="Main navigation">${TOP_LINKS.map(topLinkHTML).join('')}</nav>
       <label class="searchbox"><input type="text" data-fp-search value="" placeholder="Search games, people, or tags..." aria-label="Search games, people, or tags" autocomplete="off" spellcheck="false">${icon('search')}<button class="clear-search" type="button" data-fp-clear aria-label="Clear search" hidden>${icon('x')}</button></label>
       <div class="top-actions">
@@ -320,11 +293,6 @@ export function homeView() {
         <a class="profile-avatar" href="#/profile/me" aria-label="Open your profile" title="Open your profile">${fpAvatar(me)}</a>
       </div>
     </header>
-
-    <aside class="sidebar" id="fp-sidebar" aria-label="Game navigation">
-      <nav class="side-nav" aria-label="Game navigation">${SIDE_LINKS.map(sideLinkHTML).join('')}</nav>
-      <div class="sidebar-slogan" aria-label="Play, connect, belong"><span>PLAY</span><span>CONNECT</span><span>BELONG</span></div>
-    </aside>
 
     <main class="main-content">
       <div class="main-wrap">
@@ -344,6 +312,12 @@ export function homeView() {
 
         <span class="sr-only" role="status" data-fp-loading-status>Loading games…</span>
 
+        <div class="fp-top-cards">
+          <div class="fp-row" data-home-row="foryou">${forYouSection()}</div>
+          <div class="fp-row" data-home-row="spin">${spinSectionHTML()}</div>
+          ${genrePickerHTML()}
+        </div>
+
         <section id="events" class="content-section" data-home-row="featured" data-row-label="Featured Event Games"${hiddenAttr('featured')}>
           ${sectionHeading('Featured Event Games', '#/events', 'featured')}
           <div class="game-grid featured-grid" data-fp-grid="featured" aria-busy="true">${FEATURED.map((it) => skeletonCard(it, 'featured')).join('')}</div>
@@ -362,9 +336,6 @@ export function homeView() {
         <div class="no-results" data-fp-no-results hidden></div>
 
         <div class="fp-extras">
-          ${rowWrap('foryou', forYouSection())}
-          ${rowWrap('spin', spinSectionHTML())}
-          ${genrePickerHTML()}
           ${rowWrap('streak', playStreakHTML())}
           ${rowWrap('quests', questsHTML())}
           ${rowWrap('daily', dailyPickHTML())}
