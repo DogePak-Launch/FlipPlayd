@@ -7,6 +7,7 @@ import {
 import { store, applyThemeFlags } from '../store.js';
 import { toast } from '../toast.js';
 import { getTheme } from '../theme.js';
+import { ACCENTS, readAccent } from '../theme-accent.js';
 import { readSavedData, copyToClipboard } from './saved.js';
 import { makeProgressCode, parseProgressCode, applyProgressData } from './progress-code.js';
 import { readLocalEvents, unreadLocalEvents } from './notifications-local.js';
@@ -31,6 +32,24 @@ function selectRow(key, value, title, desc, options) {
     <select class="input input-select input-sm" id="set-${key}" data-setting="${key}">
       ${options.map((o) => `<option value="${esc(o.value)}" ${o.value === value ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
     </select>
+  </div>`;
+}
+
+function accentRow(accent) {
+  return `
+  <div class="setting-row setting-row--accent">
+    <div class="setting-copy"><strong id="set-label-accent">Accent colour</strong><p>Pick the colour for buttons, links and highlights across the site. Saved on this device.</p></div>
+    <div class="accent-choice" role="group" aria-labelledby="set-label-accent" data-accent-choice>
+      ${ACCENTS.map((a) => `<button class="accent-choice-btn${a.id === accent ? ' is-active' : ''}" type="button" data-action="set-accent" data-accent-value="${esc(a.id)}" aria-pressed="${a.id === accent}" style="--ax:${esc(a.color)}"><span class="accent-dot" aria-hidden="true"></span><span class="accent-name">${esc(a.label)}</span><span class="accent-check" aria-hidden="true">${icon('check')}</span></button>`).join('')}
+    </div>
+  </div>`;
+}
+
+function shortcutsRow() {
+  return `
+  <div class="setting-row">
+    <div class="setting-copy"><strong id="set-label-shortcuts">Keyboard shortcuts</strong><p>See every shortcut: Ctrl+K for the command palette, “?” for this list and more.</p></div>
+    <button class="btn btn-ghost btn-sm" type="button" data-action="open-shortcuts" aria-labelledby="set-label-shortcuts" aria-haspopup="dialog">${icon('zap')} Keyboard shortcuts</button>
   </div>`;
 }
 
@@ -89,9 +108,10 @@ export function settingsView() {
       <div class="settings-main">
         <section class="panel settings-panel" id="settings-appearance">
           <div class="panel-title-row">
-            <div><h2>${icon('palette')} Theme &amp; motion</h2><p class="panel-sub">Pick the light or dark theme, and turn off motion when you want a calmer page.</p></div>
+            <div><h2>${icon('palette')} Theme &amp; motion</h2><p class="panel-sub">Pick the light or dark theme, choose an accent colour, and turn off motion when you want a calmer page.</p></div>
           </div>
           ${themeRow(theme)}
+          ${accentRow(readAccent())}
           ${switchRow('reduceMotion', s.reduceMotion, 'Reduce motion', 'Turns off playful bounces, floating badges and animated transitions across the site.')}
           ${switchRow('biggerText', s.biggerText, 'Bigger text', 'Makes text a little larger across every page. Saved on this device.')}
           <div class="setting-row">
@@ -100,6 +120,7 @@ export function settingsView() {
               ${palette.map((c) => `<span class="palette-swatch"><i style="background:${c.hex}"></i><span>${esc(c.name)}</span><small>${c.hex}</small></span>`).join('')}
             </div>
           </div>
+          ${shortcutsRow()}
         </section>
 
         <section class="panel settings-panel" id="settings-data">

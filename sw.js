@@ -2,7 +2,7 @@
    Caches the site shell so the landing page and the web app open offline.
    Only FlipPlayd's own cache is touched. Videos are never cached. */
 
-const CACHE_NAME = 'flipplayd-offline-v29';
+const CACHE_NAME = 'flipplayd-offline-v30';
 
 const STATIC_FILES = [
   'index.html',
@@ -10,12 +10,12 @@ const STATIC_FILES = [
   'offline.html',
   'manifest.webmanifest',
 
-  'landing.css?v=20261222y',
+  'landing.css?v=20261222z',
 
-  'css/app-base.css?v=20261222y',
-  'css/app-shell.css?v=20261222y',
-  'css/app-components.css?v=20261222y',
-  'css/app-pages.css?v=20261222y',
+  'css/app-base.css?v=20261222z',
+  'css/app-shell.css?v=20261222z',
+  'css/app-components.css?v=20261222z',
+  'css/app-pages.css?v=20261222z',
 
   'sw.js',
   'js/pwa.js',
@@ -28,6 +28,13 @@ const STATIC_FILES = [
   'js/app/views/pinned-games.js',
   'js/app/views/game-card.js',
   'js/app/views/offline-banner.js',
+  'js/app/views/friends-follow.js',
+  'js/app/views/weekly-challenges.js',
+  'js/app/views/game-requests.js',
+  'js/app/views/my-reviews.js',
+  'js/app/views/continue-playing.js',
+  'js/app/views/players-also-liked.js',
+  'js/app/theme-accent.js',
   'js/app/actions.js',
   'js/app/components.js',
   'js/app/icons.js',

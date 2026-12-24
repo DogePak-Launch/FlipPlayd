@@ -10,6 +10,7 @@ import { store, addRecent } from '../store.js';
 import { navigate } from '../router.js';
 import { openLauncherModal } from '../modals.js';
 import { moreLikeThisHTML } from './more-like-this.js';
+import { playersAlsoLikedHTML } from './players-also-liked.js';
 import { quickStatsHTML, gameQuickStats } from './game-quick-stats.js';
 import { ratingCardHTML, mountRatingCard } from './game-rating.js';
 import { reviewCardHTML, mountReviewCard } from './game-review.js';
@@ -295,7 +296,7 @@ export function gameView(ctx) {
         ${ratingCardHTML(game)}
         ${reviewCardHTML(game)}
       </div>
-      ${moreLikeThisHTML(game, state.favorites)}
+      <div class="gd-more-slot">${moreLikeThisHTML(game, state.favorites)}</div>
     </section>
 
     <div class="gd-layout">
@@ -319,6 +320,8 @@ export function gameView(ctx) {
           </div>
           <p class="gd-fine">${icon('info')} Same category first: ${esc(genre.label)}. ${related.others.length ? 'Other games fill the row because few games share this category.' : 'All of these games are in the same category.'}</p>
         </section>
+
+        <div class="gd-more-slot">${playersAlsoLikedHTML(game, state.favorites)}</div>
       </section>
 
       <aside class="gd-side" aria-label="Players and creator">
@@ -342,6 +345,7 @@ export function gameView(ctx) {
 
         <div class="gd-side-links">
           <button type="button" data-action="open-report" data-context="game: ${esc(game.title)}">${icon('flag')}Report this game</button>
+          <button type="button" class="gd-problem-btn" data-action="report-game-problem" data-game-id="${esc(game.id)}" title="Report a problem with this game">${icon('alert')}Report a problem</button>
           <button type="button" data-action="open-info" data-topic="safety">${icon('shield')}Safety</button>
           <button type="button" data-action="open-info" data-topic="data">${icon('info')}What is real on this site?</button>
         </div>

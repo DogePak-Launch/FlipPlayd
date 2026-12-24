@@ -216,7 +216,7 @@ export function friendsView(ctx) {
     eyebrow: 'FRIENDS',
     title: 'Your crew, one click away.',
     desc: 'Manage friend requests, see who is online and invite friends to your party. Safe defaults keep new accounts friends-only until you choose otherwise.',
-    actions: `<a class="btn btn-ghost" href="#/parties">${icon('gamepad')} Open party</a><a class="btn btn-primary" href="#/messages">${icon('message')} Messages</a>`,
+    actions: `<a class="btn btn-ghost" href="#/community/friends">${icon('gear')} Manage friends &amp; requests</a><a class="btn btn-ghost" href="#/parties">${icon('gamepad')} Open party</a><a class="btn btn-primary" href="#/messages">${icon('message')} Messages</a>`,
   })}
     <div class="inline-note">${icon('info')}<div><strong>Demo social graph.</strong> Friends, requests and online status are sample data saved in this browser. Accepting or declining only changes your local preview.</div></div>
     ${requestsHTML}
