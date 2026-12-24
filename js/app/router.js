@@ -95,6 +95,8 @@ async function renderCurrent(options = {}) {
   const activeBefore = document.activeElement;
   const focusKey = options.preserveFocus && activeBefore && (activeBefore.dataset.focusKey || activeBefore.id) || null;
   const savedScroll = window.scrollY;
+  /* Same view again (the bell on Notifications, an in-page scroll link): keep the scroll position. */
+  const sameViewHash = Boolean(current && `#${current.path}` === String(options.hash != null ? options.hash : window.location.hash).split('?')[0]);
 
   if (typeof cleanup === 'function') {
     try { cleanup(); } catch (err) { /* ignore cleanup errors */ }
@@ -154,7 +156,9 @@ async function renderCurrent(options = {}) {
     name: resolved.route.name || 'page', title: viewResult.title || resolved.route.title || 'FlipPlayd', matched: Boolean(matched),
   };
 
-  if (options.scroll) {
+  /* A link to the page you are on (for example the bell on Notifications, or an in-page
+     data-scroll-to link) keeps the scroll position. */
+  if (options.scroll && !sameViewHash) {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   } else if (options.preserveFocus && focusKey) {
     window.scrollTo({ top: savedScroll, left: 0, behavior: 'auto' });

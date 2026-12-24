@@ -58,20 +58,26 @@ export async function copyToClipboard(text) {
       return true;
     }
   } catch (err) { /* try the fallback below */ }
+  const previous = document.activeElement;
+  let area = null;
   try {
-    const area = document.createElement('textarea');
+    area = document.createElement('textarea');
     area.value = text;
     area.setAttribute('readonly', '');
     area.style.position = 'fixed';
     area.style.top = '-1000px';
     area.style.opacity = '0';
     document.body.appendChild(area);
+    area.focus({ preventScroll: true });
     area.select();
     const ok = document.execCommand('copy');
-    area.remove();
     return ok;
   } catch (err) {
     return false;
+  } finally {
+    if (area && area.parentNode) area.remove();
+    /* Give the keyboard focus back to the button that asked for the copy. */
+    if (previous && previous.focus && previous.isConnected) { try { previous.focus({ preventScroll: true }); } catch (err) { /* ignore */ } }
   }
 }
 

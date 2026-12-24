@@ -2,19 +2,19 @@
    Caches the site shell so the landing page and the web app open offline.
    Only FlipPlayd's own cache is touched. Videos are never cached. */
 
-const CACHE_NAME = 'flipplayd-offline-v27';
+const CACHE_NAME = 'flipplayd-offline-v28';
 
 const STATIC_FILES = [
   'index.html',
   'landing.html',
   'manifest.webmanifest',
 
-  'landing.css?v=20261222w',
+  'landing.css?v=20261222x',
 
-  'css/app-base.css?v=20261222w',
-  'css/app-shell.css?v=20261222w',
-  'css/app-components.css?v=20261222w',
-  'css/app-pages.css?v=20261222w',
+  'css/app-base.css?v=20261222x',
+  'css/app-shell.css?v=20261222x',
+  'css/app-components.css?v=20261222x',
+  'css/app-pages.css?v=20261222x',
 
   'sw.js',
   'js/pwa.js',
@@ -96,6 +96,10 @@ const STATIC_FILES = [
   'js/app/views/profile.js',
   'js/app/views/settings.js',
   'js/app/views/social.js',
+  'js/app/views/notifications-local.js',
+  'js/app/views/playtime.js',
+  'js/app/views/achievements.js',
+  'js/app/views/tour.js',
   'js/app/views/studio.js',
 
   'assets/fonts/bricolage-normal.woff2',
@@ -170,6 +174,14 @@ self.addEventListener('activate', (event) => {
       .map((key) => caches.delete(key)));
     await self.clients.claim();
   })());
+});
+
+/* A new sw.js takes over at once. The page asks for this so the new release shows
+   on the next reload, without clearing the browser cache by hand. */
+self.addEventListener('message', (event) => {
+  if (event.data === 'skip-waiting' || (event.data && event.data.type === 'SKIP_WAITING')) {
+    self.skipWaiting();
+  }
 });
 
 function shouldBypass(request, url) {

@@ -214,6 +214,18 @@
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (registration) {
       // Ask for a fresh sw.js now, on every load, so a new release shows on the next visit.
       if (registration && registration.update) { try { registration.update(); } catch (e) { /* ignore */ } }
+      // When a new service worker installs, tell it to take over at once (skipWaiting + clients.claim).
+      if (registration) {
+        var poke = function (worker) { if (worker) { try { worker.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { /* ignore */ } } };
+        if (registration.waiting) poke(registration.waiting);
+        registration.addEventListener('updatefound', function () {
+          var installing = registration.installing;
+          if (!installing) return;
+          installing.addEventListener('statechange', function () {
+            if (installing.state === 'installed' || installing.state === 'activated') poke(installing);
+          });
+        });
+      }
     }).catch(function (error) {
       // Offline support is optional. The site keeps working when service workers are blocked.
       if (window.console && console.warn) {

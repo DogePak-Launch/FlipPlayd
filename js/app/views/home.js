@@ -9,7 +9,9 @@
 import { icon, esc, getUser, compact, genreOf, myRatingBadge } from '../ui.js';
 import { GAMES, GAME_MAP } from '../data/games.js';
 import { USERS, USER_MAP } from '../data/social.js';
-import { store, getRecent, unreadNotifications } from '../store.js';
+import { store, getRecent } from '../store.js';
+import { unreadLocalEvents } from './notifications-local.js';
+import { unreadNotifications } from '../store.js';
 import { toast } from '../toast.js';
 import { themeButtonInner } from '../theme.js';
 import { initHome } from './home-behavior.js';
@@ -49,7 +51,9 @@ const SIDE_LINKS = [
   { label: 'Groups', icon: 'users', href: '#/groups' },
   { label: 'Events', icon: 'calendar', scroll: 'events' },
   { label: 'Avatar & Character', icon: 'shirt', href: '#/avatar' },
-  { label: 'Playtime Stats', icon: 'clock', href: '#/profile/me' },
+  { label: 'Playtime Stats', icon: 'clock', href: '#/playtime' },
+  { label: 'Achievements', icon: 'trophy', href: '#/achievements' },
+  { label: 'Settings', icon: 'settings', href: '#/settings' },
 ];
 
 /* The three replica rows. Each card opens a real game (#/game/<id>). Crops are
@@ -283,7 +287,9 @@ export function homeView() {
   const state = s || store.state;
   const me = getUser('me', state);
   const friends = friendsModel(state);
-  const unread = unreadNotifications(state);
+  /* The bell count follows the local updates on the Notifications page. */
+  const unread = unreadLocalEvents();
+  void unreadNotifications;
   const favs = state.favorites || [];
   const stuck = new Set(readHiddenRows());
   const hiddenAttr = (id) => (stuck.has(id) ? ' hidden' : '');
@@ -323,7 +329,7 @@ export function homeView() {
       <label class="searchbox"><input type="text" data-fp-search value="" placeholder="Search games, people, or tags..." aria-label="Search games, people, or tags" autocomplete="off" spellcheck="false">${icon('search')}<button class="clear-search" type="button" data-fp-clear aria-label="Clear search" hidden>${icon('x')}</button></label>
       <div class="top-actions">
         <button class="theme-toggle" type="button" data-action="toggle-theme" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false">${themeButtonInner()}</button>
-        <a class="notification" href="#/notifications" aria-label="Notifications" title="Notifications">${icon('bell')}${unread ? `<i>${unread > 99 ? '99+' : unread}</i>` : ''}</a>
+        <a class="notification" href="#/notifications" data-fp-bell aria-label="${unread ? `Notifications, ${unread} unread` : 'Notifications'}" title="${unread ? `Notifications (${unread} unread)` : 'Notifications'}">${icon('bell')}<i data-fp-bell-count ${unread ? '' : 'hidden'}>${unread > 99 ? '99+' : unread}</i></a>
         <span class="online-count" title="Demo player count — not live data">${icon('users')}<span><strong>3,248,763</strong><small>PLAYERS ONLINE</small></span></span>
         <a class="profile-avatar" href="#/profile/me" aria-label="Open your profile" title="Open your profile">${fpAvatar(me)}</a>
       </div>

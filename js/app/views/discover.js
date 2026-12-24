@@ -12,7 +12,9 @@ import { store } from '../store.js';
 import { buildPath } from '../router.js';
 import { creatorCardHTML, collectionCardHTML } from '../components.js';
 import { usedCategories, discoverBarHTML, mountDiscover, discoverCard } from './discover-filters.js';
-import { recentSearchesHTML, recordSearch } from './recent-searches.js';
+import { recentSearchesHTML, recordSearch, clearSearchHistory } from './recent-searches.js';
+import { readPlays } from './home-most-played.js';
+import { categoryInfo, inCategory } from './discover-filters.js';
 import { trendingSectionHTML } from './discover-trending.js';
 
 const SORTS = {
@@ -237,8 +239,61 @@ function searchEmptyQueryHTML(state) {
   </section>`;
 }
 
-function searchResultsHTML(query, state) {
+/* ------------------------------------------------------------------ Search page (#/search)
+   Results can be sorted by name, most played (your plays) and newest, and filtered by
+   category chips. Picks stay in memory for this visit and in the URL (?sort=&cat=). */
+
+const SEARCH_SORTS = [
+  ['relevance', 'Best match'],
+  ['name', 'Name (A–Z)'],
+  ['played', 'Most played by you'],
+  ['newest', 'Newest first'],
+];
+const SEARCH_SORT_KEYS = SEARCH_SORTS.map(([key]) => key);
+
+let searchPicks = { sort: 'relevance', cat: 'all' };
+
+/* Sort the games of a search:
+   'name'    A to Z by title
+   'played'  games with plays saved in this browser first, most plays on top; the rest keep their best-match order
+   'newest'  newest release date first
+   'relevance' the best-match order from the search */
+export function sortSearchGames(games, sort = 'relevance', plays = readPlays()) {
+  const list = games.slice();
+  if (sort === 'name') {
+    return list.sort(function (a, b) { return a.title.localeCompare(b.title) || a.id.localeCompare(b.id); });
+  }
+  if (sort === 'newest') {
+    return list.sort(function (a, b) { return (new Date(b.releaseDate) - new Date(a.releaseDate)) || a.title.localeCompare(b.title); });
+  }
+  if (sort === 'played') {
+    /* Your plays first (most to least), then the games you have not played, in A to Z order. */
+    const mine = [];
+    const rest = [];
+    for (let i = 0; i < list.length; i += 1) {
+      const g = list[i];
+      const n = plays ? Number(plays[g.id]) : 0;
+      if (n > 0) mine.push({ g: g, n: n }); else rest.push(g);
+    }
+    mine.sort(function (a, b) { return b.n - a.n; });
+    rest.sort(function (a, b) { return String(a.title).localeCompare(String(b.title)); });
+    const out = [];
+    for (let i = 0; i < mine.length; i += 1) out.push(mine[i].g);
+    for (let i = 0; i < rest.length; i += 1) out.push(rest[i]);
+    return out;
+  }
+  return list.slice();
+}
+
+function searchResultsHTML(query, state, picks = searchPicks) {
+  const plays = readPlays();
   const res = searchAll(query, state);
+  const sort = SEARCH_SORT_KEYS.includes(picks.sort) ? picks.sort : 'relevance';
+  const cat = picks.cat && categoryInfo(picks.cat) ? picks.cat : 'all';
+  const allGames = res.games;
+  const base = allGames.filter((g) => inCategory(g, cat));
+  const games = sortSearchGames(base, sort, plays);
+  const isDefault = sort === 'relevance' && cat === 'all';
   if (!res.total) {
     return emptyState({
       iconName: 'search', title: `No matches for “${esc(query)}”`,
@@ -246,15 +301,42 @@ function searchResultsHTML(query, state) {
       actions: '<button class="btn btn-primary" type="button" data-search-clear>Clear search</button><a class="btn btn-ghost" href="#/discover">Open Discover</a>',
     });
   }
+  /* Category chips: only the categories that hold at least one game in these results. */
+  const cats = usedCategories().filter((c) => allGames.some((g) => inCategory(g, c.slug)));
+  const sortLabel = (SEARCH_SORTS.find(([key]) => key === sort) || SEARCH_SORTS[0])[1];
+  const catInfo = cat === 'all' ? null : categoryInfo(cat);
+  const countText = cat === 'all'
+    ? `${res.games.length} ${res.games.length === 1 ? 'game' : 'games'}`
+    : `${games.length} of ${res.games.length} ${res.games.length === 1 ? 'game' : 'games'} in ${catInfo ? catInfo.label : 'this category'}`;
   return `
   <div class="search-summary">
     <p class="eyebrow">SEARCH RESULTS</p>
     <h2>Results for “${esc(query)}”</h2>
     <p>${res.total} ${res.total === 1 ? 'match' : 'matches'} in the demo catalog: ${res.games.length} experiences, ${res.creators.length} creators and ${res.collections.length} collections.</p>
   </div>
-  ${res.games.length ? `<section class="search-section" aria-label="Experiences">
-    ${sectionHead('Experiences', { iconName: 'gamepad', color: '#2fd8ff', count: res.games.length })}
-    <div class="game-grid">${res.games.map((g) => gameCard(g, state)).join('')}</div>
+  ${allGames.length ? `<div class="sbar" data-search-bar>
+    <div class="sbar-row">
+      <div class="sbar-sort" role="group" aria-label="Sort results">
+        <span class="sbar-label">${icon('sort')} Sort by</span>
+        <div class="sbar-sort-opts">
+          ${SEARCH_SORTS.map(([key, label]) => `<button class="chip chip-sm sbar-sort-btn${sort === key ? ' is-active' : ''}" type="button" data-search-sort="${key}" aria-pressed="${sort === key}">${esc(label)}</button>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="sbar-cats" role="group" aria-label="Filter results by category">
+      <button class="chip chip-sm sbar-cat${cat === 'all' ? ' is-active' : ''}" type="button" data-search-cat="all" aria-pressed="${cat === 'all'}">${icon('grid')} All</button>
+      ${cats.map((c) => `<button class="chip chip-sm sbar-cat${cat === c.slug ? ' is-active' : ''}" type="button" data-search-cat="${esc(c.slug)}" aria-pressed="${cat === c.slug}"><i class="dsc-chip-dot" style="background:${esc(c.color || '#16b889')}"></i>${esc(c.label)}<span class="sbar-cat-n">${allGames.filter((g) => inCategory(g, c.slug)).length}</span></button>`).join('')}
+    </div>
+    <div class="sbar-foot">
+      <p class="sbar-count" role="status" aria-live="polite">${countText} · ${esc(sortLabel)}${sort === 'played' ? ' (plays saved in this browser)' : ''}</p>
+      <button class="sbar-reset" type="button" data-search-reset ${isDefault ? 'hidden' : ''}>${icon('x')} Reset sort and filter</button>
+    </div>
+  </div>
+  <section class="search-section" aria-label="Experiences">
+    ${sectionHead('Experiences', { iconName: 'gamepad', color: '#2fd8ff', count: games.length })}
+    ${games.length
+    ? `<div class="game-grid" data-search-grid data-search-order="${esc(games.map((g) => g.id).join(' '))}">${games.map((g) => searchGameCard(g, state, plays)).join('')}</div>`
+    : `<div class="mini-empty">${icon('filter')} <span>No games in ${esc(catInfo ? catInfo.label : 'this category')} for “${esc(query)}”. ${res.creators.length || res.collections.length ? 'Creators and collections for this search are below.' : 'Pick another category or press Reset.'}</span></div>`}
   </section>` : ''}
   ${res.creators.length ? `<section class="search-section" aria-label="Creators">
     ${sectionHead('Creators', { iconName: 'sparkles', color: '#7c6cff', count: res.creators.length })}
@@ -266,9 +348,23 @@ function searchResultsHTML(query, state) {
   </section>` : ''}`;
 }
 
+/* A game card for the search results, with a small "Your plays" line when the game was played. */
+function searchGameCard(game, state, plays) {
+  const n = Number(plays && plays[game.id]) || 0;
+  const card = gameCard(game, state);
+  if (!n) return card;
+  const badge = `<span class="sres-plays" title="Plays saved in this browser">${icon('play')} Your plays: ${n}</span>`;
+  return card.replace(/<\/article>\s*$/, `${badge}</article>`);
+}
+
 export function searchView(ctx) {
   const initialQ = (ctx.query.q || '').trim();
   const state = ctx.state;
+  /* Sort and category can come from the address: #/search?q=racing&sort=newest&cat=racing */
+  const qSort = SEARCH_SORT_KEYS.includes(ctx.query.sort) ? ctx.query.sort : null;
+  const qCat = ctx.query.cat && categoryInfo(ctx.query.cat) ? ctx.query.cat : null;
+  if (qSort) searchPicks.sort = qSort;
+  if (qCat) searchPicks.cat = qCat;
   const html = `
   <div class="page page--search">
     <section class="search-hero">
@@ -276,7 +372,7 @@ export function searchView(ctx) {
       <h1>What do you want to play?</h1>
       <form class="search-big" id="search-page-form" role="search" autocomplete="off">
         <span class="search-big-icon">${icon('search')}</span>
-        <input id="search-page-input" type="search" value="${esc(initialQ)}" placeholder="Search games, creators, collections or moods…" aria-label="Search games, creators and collections" data-focus-key="search-page-input">
+        <input id="search-page-input" type="search" value="${esc(initialQ)}" placeholder="Search games, creators, collections or moods…" aria-label="Search games, creators and collections" data-focus-key="search-page-input" autocomplete="off" spellcheck="false" enterkeyhint="search">
         <button class="btn btn-primary" type="submit">Search</button>
       </form>
       <div class="search-trending-line">
@@ -284,6 +380,7 @@ export function searchView(ctx) {
         ${TRENDING.slice(0, 5).map((term) => `<button class="chip chip-sm" type="button" data-search-term="${esc(term)}">${esc(term)}</button>`).join('')}
       </div>
     </section>
+    <div class="dsc-recent-wrap" id="search-recent-wrap">${recentSearchesHTML()}</div>
     <div id="search-results" class="search-results" aria-live="polite">${initialQ.trim() ? searchResultsHTML(initialQ, state) : searchEmptyQueryHTML(state)}</div>
   </div>`;
 
@@ -293,20 +390,29 @@ export function searchView(ctx) {
       const input = root.querySelector('#search-page-input');
       const results = root.querySelector('#search-results');
       const form = root.querySelector('#search-page-form');
+      const recentWrap = root.querySelector('#search-recent-wrap');
       if (!input || !results || !form) return undefined;
       let timer = null;
       let token = 0;
+      let lastQuery = initialQ;
       const reduced = () => document.documentElement.classList.contains('reduce-motion');
 
       const syncUrl = (q) => {
         const clean = q.trim();
-        try { window.history.replaceState(null, '', `#${buildPath('/search', clean ? { q: clean } : {})}`); } catch (err) { /* ignore */ }
+        const query = {};
+        if (clean) query.q = clean;
+        if (clean && searchPicks.sort !== 'relevance') query.sort = searchPicks.sort;
+        if (clean && searchPicks.cat !== 'all') query.cat = searchPicks.cat;
+        try { window.history.replaceState(null, '', `#${buildPath('/search', query)}`); } catch (err) { /* ignore */ }
       };
       const saveHistory = (q) => {
-        if (recordSearch(q)) store.persist();
+        /* recordSearch saves the word itself; the store is kept in step but not written again. */
+        recordSearch(q);
+        if (recentWrap) recentWrap.innerHTML = recentSearchesHTML();
       };
       const render = (q, immediate = true) => {
         const clean = q.trim();
+        lastQuery = clean;
         token += 1;
         window.clearTimeout(timer);
         if (!clean) {
@@ -332,20 +438,65 @@ export function searchView(ctx) {
         window.clearTimeout(inputTimer);
         const value = input.value;
         if (!value.trim()) { render('', true); return; }
+        searchPicks.cat = 'all'; /* a new search starts without the old category filter */
         inputTimer = window.setTimeout(() => render(value, false), 140);
       });
       form.addEventListener('submit', (event) => {
         event.preventDefault();
+        /* A search sent with the button or Enter wins over the typing timer of the last letter. */
+        window.clearTimeout(inputTimer);
+        window.clearTimeout(timer);
+        searchPicks.cat = 'all'; /* a new search starts without the old category filter */
         render(input.value, true);
         saveHistory(input.value);
         if (reduced()) window.scrollTo({ top: 0, behavior: 'auto' });
       });
-      root.addEventListener('click', (event) => {
+      const onResultsClick = (event) => {
+        const sortBtn = event.target.closest('[data-search-sort]');
+        if (sortBtn) {
+          searchPicks.sort = SEARCH_SORT_KEYS.includes(sortBtn.dataset.searchSort) ? sortBtn.dataset.searchSort : 'relevance';
+          render(lastQuery || input.value, true);
+          const again = results.querySelector('[data-search-sort].is-active');
+          if (again) again.focus({ preventScroll: true });
+          return;
+        }
+        const catBtn = event.target.closest('[data-search-cat]');
+        if (catBtn) {
+          searchPicks.cat = catBtn.dataset.searchCat && categoryInfo(catBtn.dataset.searchCat) ? catBtn.dataset.searchCat : 'all';
+          render(lastQuery || input.value, true);
+          const again = results.querySelector('[data-search-cat].is-active');
+          if (again) again.focus({ preventScroll: true });
+          return;
+        }
+        const resetBtn = event.target.closest('[data-search-reset]');
+        if (resetBtn) {
+          searchPicks = { sort: 'relevance', cat: 'all' };
+          render(lastQuery || input.value, true);
+          const again = results.querySelector('[data-search-sort="relevance"]');
+          if (again) again.focus({ preventScroll: true });
+        }
+      };
+      results.addEventListener('click', onResultsClick);
+      const onRootClick = (event) => {
         const termBtn = event.target.closest('[data-search-term]');
         if (termBtn) {
           input.value = termBtn.dataset.searchTerm || '';
           render(input.value, true);
           saveHistory(input.value);
+          input.focus({ preventScroll: true });
+          return;
+        }
+        const recentBtn = event.target.closest('[data-recent-search]');
+        if (recentBtn) {
+          input.value = recentBtn.dataset.recentSearch || '';
+          render(input.value, true);
+          saveHistory(input.value);
+          input.focus({ preventScroll: true });
+          return;
+        }
+        if (event.target.closest('[data-recent-clear]')) {
+          clearSearchHistory();
+          if (recentWrap) recentWrap.innerHTML = recentSearchesHTML();
           input.focus({ preventScroll: true });
           return;
         }
@@ -355,8 +506,9 @@ export function searchView(ctx) {
           render('', true);
           input.focus({ preventScroll: true });
         }
-      });
-      return () => { window.clearTimeout(timer); window.clearTimeout(inputTimer); };
+      };
+      root.addEventListener('click', onRootClick);
+      return () => { window.clearTimeout(timer); window.clearTimeout(inputTimer); results.removeEventListener('click', onResultsClick); root.removeEventListener('click', onRootClick); };
     },
   };
 }

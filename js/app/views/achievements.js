@@ -1,0 +1,126 @@
+// FlipPlayd — Achievements page (#/achievements).
+// Reuses the existing Player Journey badges (ACHIEVEMENTS in data/social.js) and the
+// badge list from the profile card (profile-achievements.js). Every badge comes from
+// data saved in this browser: library, play history, favorites, ratings, reviews,
+// projects, outfits, friends and party.
+
+import { icon, esc, pageHead, fmtInt, fmtDate } from '../ui.js';
+import { GAME_MAP } from '../data/games.js';
+import { ACHIEVEMENTS } from '../data/social.js';
+import { store } from '../store.js';
+import { profileBadgeState } from './profile-achievements.js';
+
+/* The latest saved date (YYYY-MM-DD) among a list of ISO times, or '' when there is none. */
+function latestDate(values) {
+  let best = 0;
+  (values || []).forEach((value) => {
+    const t = Date.parse(value || '');
+    if (Number.isFinite(t) && t > best) best = t;
+  });
+  return best ? new Date(best).toISOString().slice(0, 10) : '';
+}
+
+/* Player Journey badges (ACHIEVEMENTS) with their progress, earned state and date.
+   The date is the newest saved date behind the badge. */
+export function journeyBadgeState(state = store.state) {
+  const library = Array.isArray(state.library) ? state.library : [];
+  const libraryGames = library.map((e) => GAME_MAP[e && e.gameId]).filter(Boolean);
+  const favGames = (state.favorites || []).map((id) => GAME_MAP[id]).filter(Boolean);
+  const gems = new Set([...libraryGames, ...favGames].filter((g) => g.hiddenGem).map((g) => g.id));
+  const projects = Array.isArray(state.projects) ? state.projects : [];
+  const outfits = Array.isArray(state.outfits) ? state.outfits : [];
+  const friends = Array.isArray(state.friends) ? state.friends : [];
+  const libraryDates = library.map((e) => e && e.lastPlayed);
+  const projectDates = projects.map((p) => p && (p.updatedAt || p.createdAt || p.created));
+  const outfitDates = outfits.map((o) => o && (o.updatedAt || o.createdAt || o.savedAt));
+  const rows = [
+    { value: libraryGames.length, goal: 1, dates: libraryDates, earnedDate: latestDate(libraryDates), note: `${libraryGames.length} of 1 experience opened` },
+    { value: friends.length, goal: 3, dates: [], earnedDate: '', note: `${friends.length} of 3 friends added` },
+    { value: gems.size, goal: 3, dates: [...libraryDates, ...favGames.map(() => '')], note: `${gems.size} of 3 Hidden Gems tried` },
+    { value: projects.length, goal: 1, dates: projectDates, earnedDate: latestDate(projectDates), note: `${projects.length} project${projects.length === 1 ? '' : 's'} in your workspace` },
+    { value: state.party ? 1 : 0, goal: 1, dates: [], note: state.party ? 'You are in a party' : 'No party yet' },
+    { value: outfits.length, goal: 2, dates: outfitDates, earnedDate: latestDate(outfitDates), note: `${outfits.length} of 2 outfits saved` },
+  ];
+  return ACHIEVEMENTS.map((ach, i) => {
+    const row = rows[i] || { value: 0, goal: 1, dates: [], note: '' };
+    const earned = row.value >= row.goal;
+    const pct = Math.min(100, Math.round((row.value / row.goal) * 100));
+    return {
+      id: ach.id, name: ach.name, desc: ach.desc, icon: ach.icon, xp: ach.xp,
+      value: row.value, goal: row.goal, note: row.note, pct, earned,
+      date: earned ? (row.earnedDate || latestDate(row.dates)) : '',
+    };
+  });
+}
+
+/* Every badge on the page: the Player Journey badges first, then the profile badges. */
+export function allAchievements(state = store.state) {
+  const journey = journeyBadgeState(state);
+  const profile = profileBadgeState(state).badges;
+  return { journey, profile };
+}
+
+function journeyCard(b) {
+  return `<li class="ach-card${b.earned ? ' is-earned' : ' is-locked'}" data-achievement="${esc(b.id)}" data-earned="${b.earned ? 'true' : 'false'}">
+    <span class="ach-icon">${icon(b.icon)}${b.earned ? `<i class="ach-check" aria-hidden="true">${icon('check')}</i>` : ''}</span>
+    <strong class="ach-name">${esc(b.name)}</strong>
+    <p class="ach-desc">${esc(b.desc)}</p>
+    <span class="ach-progress" aria-hidden="true"><i style="width:${b.pct}%"></i></span>
+    ${b.earned
+    ? `<span class="ach-earned">${icon('trophy')} Earned${b.date ? ` · ${esc(fmtDate(b.date))}` : ''}</span>`
+    : `<span class="ach-hint">${icon('lock')} ${esc(b.note)} · +${b.xp} XP</span>`}
+  </li>`;
+}
+
+function profileCard(b) {
+  return `<li class="ach-card${b.earned ? ' is-earned' : ' is-locked'}" data-achievement="${esc(b.id)}" data-earned="${b.earned ? 'true' : 'false'}">
+    <span class="ach-icon">${icon(b.icon)}${b.earned ? `<i class="ach-check" aria-hidden="true">${icon('check')}</i>` : ''}</span>
+    <strong class="ach-name">${esc(b.name)}</strong>
+    <p class="ach-desc">${esc(b.hint)}</p>
+    <span class="ach-progress" aria-hidden="true"><i style="width:${Math.min(100, Math.round((b.value / b.goal) * 100))}%"></i></span>
+    ${b.earned
+    ? '<span class="ach-earned">' + icon('trophy') + ' Earned</span>'
+    : `<span class="ach-hint">${icon('lock')} ${Math.min(b.value, b.goal)} / ${b.goal} · ${esc(b.hint)}</span>`}
+  </li>`;
+}
+
+export function achievementsView() {
+  const state = store.state;
+  const { journey, profile } = allAchievements(state);
+  const all = [...journey, ...profile];
+  const earned = all.filter((b) => b.earned).length;
+  const total = all.length;
+  const pct = total ? Math.round((earned / total) * 100) : 0;
+  const xp = journey.filter((b) => b.earned).reduce((sum, b) => sum + (b.xp || 0), 0);
+  const html = `
+  <div class="page page--achievements">
+    ${pageHead({
+      eyebrow: `${icon('trophy')} ACHIEVEMENTS`,
+      title: 'Badges you have earned.',
+      desc: 'Every badge comes from data saved in this browser. Locked badges show what to do to earn them.',
+      actions: `<a class="btn btn-ghost" href="#/profile/me">${icon('user')} My profile</a><a class="btn btn-primary" href="#/discover">${icon('compass')} Play to earn more</a>`,
+    })}
+    <section class="ach-summary panel" aria-label="Achievement progress">
+      <div class="ach-summary-copy">
+        <strong data-ach-earned>${earned} / ${total}</strong>
+        <span>badges earned</span>
+      </div>
+      <div class="ach-summary-barwrap">
+        <span class="ach-progress ach-progress--lg" role="progressbar" aria-label="Achievements earned" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${earned}"><i style="width:${pct}%"></i></span>
+        <small>${pct}% complete · ${fmtInt(xp)} XP from Player Journey badges</small>
+      </div>
+    </section>
+
+    <section class="ach-section" aria-labelledby="ach-journey-title">
+      <div class="panel-title-row"><h2 id="ach-journey-title">${icon('trophy')} Player Journey</h2><span class="pach-count">${journey.filter((b) => b.earned).length} of ${journey.length} earned</span></div>
+      <ul class="ach-grid">${journey.map(journeyCard).join('')}</ul>
+    </section>
+
+    <section class="ach-section" aria-labelledby="ach-profile-title">
+      <div class="panel-title-row"><h2 id="ach-profile-title">${icon('star-fill')} Player badges</h2><span class="pach-count">${profile.filter((b) => b.earned).length} of ${profile.length} earned</span></div>
+      <ul class="ach-grid">${profile.map(profileCard).join('')}</ul>
+    </section>
+    <p class="section-fineprint">${icon('info')} Your badge progress is on your profile too. Play games, save favorites, rate and review to earn more.</p>
+  </div>`;
+  return { title: 'Achievements', html };
+}
