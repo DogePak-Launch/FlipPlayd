@@ -37,6 +37,11 @@ export const SHORTCUTS = [
 
 let openPalette = null;
 
+/* True while the command palette is open. */
+export function isPaletteOpen() {
+  return Boolean(openPalette);
+}
+
 function resultsFor(query) {
   const q = String(query || '').trim().toLowerCase();
   const words = q ? q.split(/\s+/).filter(Boolean) : [];
@@ -196,6 +201,13 @@ export function openCommandPalette(initialQuery = '', options = {}) {
   };
 
   const onKey = (event) => {
+    /* Esc closes the palette from either mode, also when the focus is in the search field. */
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      closeModal();
+      return;
+    }
     if (state.shortcuts) return;
     if (event.key === 'ArrowDown') { event.preventDefault(); move(1); }
     else if (event.key === 'ArrowUp') { event.preventDefault(); move(-1); }
@@ -203,10 +215,6 @@ export function openCommandPalette(initialQuery = '', options = {}) {
       event.preventDefault();
       const item = state.items[state.active] || state.items[0];
       if (item) go(item.href);
-    } else if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      closeModal();
     }
   };
 

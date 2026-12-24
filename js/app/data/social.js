@@ -24,7 +24,7 @@ export const CREATOR_MAP = Object.fromEntries(CREATORS.map((c) => [c.id, c]));
 
 export const USERS = [
   {
-    id: 'u1', name: 'NovaRider', handle: 'novarider', avatarSrc: CH + 'nova.webp', accent: '#b9ff4b',
+    id: 'u1', name: 'Player', handle: 'player', avatarSrc: CH + 'nova.webp', accent: '#b9ff4b',
     online: true, presence: 'Online · In a party', playing: null, level: 24, xp: 6400, nextXp: 8000,
     joined: '2026-03-02', bio: 'Speedrunner, tower climber and professional snack collector. Always up for one more round.',
     badges: ['Founding Explorer', 'Tower Climber', 'Party Starter'], favoriteGames: ['tower-rush', 'speed-legends', 'neon-drift', 'byte-brawl'], lastSeen: 'Online now',
@@ -258,7 +258,7 @@ export const EVENTS = [
 export const EVENT_MAP = Object.fromEntries(EVENTS.map((e) => [e.id, e]));
 
 export const INITIAL_NOTIFICATIONS = [
-  { id: 'n1', type: 'party', text: 'NovaRider invited you to the party “Friday Night Crew”.', detail: 'Friends only', at: '2026-12-21T15:40:00Z', read: false, link: '#/parties' },
+  { id: 'n1', type: 'party', text: 'Player invited you to the party “Friday Night Crew”.', detail: 'Friends only', at: '2026-12-21T15:40:00Z', read: false, link: '#/parties' },
   { id: 'n2', type: 'friend', text: 'LunaBytes sent you a friend request.', detail: '12 mutual friends · 2 shared games', at: '2026-12-21T11:20:00Z', read: false, link: '#/friends' },
   { id: 'n3', type: 'game', text: 'Creator published a new experience.', detail: 'Adventure · Featured this week', at: '2026-12-21T09:05:00Z', read: false, link: '#/game/skyforge-saga' },
   { id: 'n4', type: 'update', text: 'A new game update is out.', detail: 'New gauntlet, rematch button and bug fixes.', at: '2026-12-19T16:30:00Z', read: true, link: '#/game/tower-rush' },

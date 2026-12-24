@@ -25,6 +25,7 @@ function eventById(id) {
 }
 import { STUDIO_ASSET_MAP, TEMPLATE_MAP } from './data/creator.js';
 import * as modals from './modals.js';
+import { clearLocalEvents } from './views/notifications-local.js';
 
 function rerender(opts = {}) {
   refresh({ scroll: false, preserveFocus: opts.preserveFocus !== false });
@@ -617,6 +618,20 @@ export async function handleAction(action, el, event) {
       store.update((s) => { s.notifications.forEach((n) => { n.read = true; }); });
       toast('All notifications marked as read.');
       rerender();
+      break;
+    }
+    case 'clear-all-notifications': {
+      modals.confirmDialog({
+        eyebrow: 'NOTIFICATIONS', title: 'Clear all notifications?',
+        message: 'This removes every notification from this browser. It cannot be undone.',
+        confirmLabel: 'Clear all', danger: true, iconName: 'trash',
+        onConfirm: () => {
+          store.update((s) => { s.notifications = []; });
+          clearLocalEvents();
+          toast('All notifications cleared.', { icon: 'check' });
+          rerender({ preserveFocus: false });
+        },
+      });
       break;
     }
     case 'toggle-interest': {

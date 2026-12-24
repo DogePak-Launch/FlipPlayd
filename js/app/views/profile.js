@@ -12,6 +12,7 @@ import { creatorCardHTML, verifiedMark, projectCardHTML, creatorName } from '../
 import { ratedSectionHTML } from './game-rating.js';
 import { reviewedSectionHTML } from './game-review.js';
 import { profileAchievementsHTML } from './profile-achievements.js';
+import { badgeShowcaseHTML } from './badge-showcase.js';
 import { profileStatsHTML } from './profile-stats.js';
 import { activityFeedHTML } from './profile-activity.js';
 import { readSavedData } from './saved.js';
@@ -235,6 +236,7 @@ export function profileView(ctx) {
         <div><span class="profile-stat-icon">${icon('trophy')}</span><strong>${earnedCount} achievements</strong><small>Player Journey badges</small></div>
       </div>
     </section>
+    ${isMe ? badgeShowcaseHTML(state) : ''}
     ${isMe ? profileStatsHTML() : ''}
     ${isMe ? pinnedRowHTML() : ''}
     ${isMe ? badgeShelfHTML(state) : ''}

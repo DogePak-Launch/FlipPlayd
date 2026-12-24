@@ -24,6 +24,8 @@ import { mostPlayedSection } from './home-most-played.js';
 import { continuePlayingSection } from './continue-playing.js';
 import { becauseYouPlayedSection } from './home-because.js';
 import { syncFromStorage } from '../store.js';
+import { genrePickerHTML, mountGenrePicker, forYouSection } from './genre-picker.js';
+import { spinSectionHTML, mountDailySpin } from './daily-spin.js';
 
 const ART = 'assets/images/home-ui/';
 const REFERENCE_ART = 'assets/images/replica/flipplays-home-reference.jpeg';
@@ -360,6 +362,9 @@ export function homeView() {
         <div class="no-results" data-fp-no-results hidden></div>
 
         <div class="fp-extras">
+          ${rowWrap('foryou', forYouSection())}
+          ${rowWrap('spin', spinSectionHTML())}
+          ${genrePickerHTML()}
           ${rowWrap('streak', playStreakHTML())}
           ${rowWrap('quests', questsHTML())}
           ${rowWrap('daily', dailyPickHTML())}
@@ -408,10 +413,14 @@ export function homeView() {
       const stopHome = initHome(root, { realGrids });
       const stopDaily = mountDailyPick(root);
       const stopRows = initHomeRows(root, { toast });
+      const stopPicker = mountGenrePicker(root);
+      const stopSpin = mountDailySpin(root);
       return () => {
         if (stopHome) stopHome();
         if (stopDaily) stopDaily();
         if (stopRows) stopRows();
+        if (stopPicker) stopPicker();
+        if (stopSpin) stopSpin();
       };
     },
   };

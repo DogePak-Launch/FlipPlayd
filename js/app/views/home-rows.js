@@ -11,6 +11,8 @@ export const HOME_ROWS = [
   { id: 'featured', label: 'Featured Event Games' },
   { id: 'battle', label: 'Popular PvP Battles' },
   { id: 'recommended', label: 'Recommended for You' },
+  { id: 'foryou', label: 'For you' },
+  { id: 'spin', label: 'Daily spin' },
   { id: 'streak', label: 'Play streak' },
   { id: 'quests', label: 'Daily quests' },
   { id: 'daily', label: 'Game of the Day' },

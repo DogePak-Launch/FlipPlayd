@@ -141,6 +141,9 @@ export function createDefaultState() {
     owned: ITEMS.filter((item) => item.defaultOwned).map((item) => item.id),
     outfits: clone(INITIAL_OUTFITS),
     follows: ['c1', 'c3'],
+    /* Daily spin: the local date (YYYY-MM-DD) of the last free spin, or "" when not spun yet. */
+    spinDay: '',
+    spinCount: 0,
     collectionsSaved: ['cozy-afternoons'],
     projects: clone(INITIAL_PROJECTS),
     tutorialsDone: [],
