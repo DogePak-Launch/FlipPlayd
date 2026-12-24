@@ -1,7 +1,7 @@
 // FlipPlayd — shared UI helpers and reusable components.
 
 import { icon, logoMark } from './icons.js';
-import { GAMES, GAME_MAP, GENRE_MAP, REVIEW_POOL, ORIGINAL_IDS } from './data/games.js';
+import { GAME_MAP, GENRE_MAP } from './data/games.js';
 import { CREATOR_MAP, USER_MAP, USERS } from './data/social.js';
 import { AVATAR_BASE_MAP, AVATAR_COLOR_MAP } from './data/avatar.js';
 import { isFavorite as favCheck, libraryEntry } from './store.js';
@@ -194,26 +194,17 @@ export function demoTag(label = 'Demo') {
 
 export function gameCard(game, state, opts = {}) {
   if (!game) return '';
-  const creator = getCreator(game.creatorId, state);
   const fav = favCheck(state, game.id);
   const genre = genreOf(game.genre);
   const entry = opts.progress != null ? { progress: opts.progress } : libraryEntry(state, game.id);
   const progress = opts.showProgress && entry ? entry.progress : null;
   const friend = opts.friendId ? getPerson(opts.friendId, state) : null;
-  const isOriginal = ORIGINAL_IDS.includes(game.id);
-  const ratingHtml = game.rating != null
-    ? `<span class="gcard-stat" title="Demonstration rating"><span class="gcard-star">${icon('star-fill')}</span>${game.rating.toFixed(1)} <small>(${compact(game.ratingsCount)})</small></span>`
-    : `<span class="gcard-stat">Not rated yet</span>`;
   return `
   <article class="gcard${progress != null ? ' gcard--progress' : ''}" data-game-card="${esc(game.id)}">
     <div class="gcard-media">
-      <a class="gcard-cover" href="#/game/${esc(game.id)}" aria-label="View ${esc(game.title)} details">
-        <img src="${esc(game.image)}" alt="${esc(game.title)} key art" loading="lazy" decoding="async" width="600" height="400">
-      </a>
+      <a class="gcard-cover" href="#/game/${esc(game.id)}" aria-label="View ${esc(game.title)} details"></a>
       <div class="gcard-badges">
         <span class="badge" style="--badge-color:${esc(genre.color)}">${esc(genre.label)}</span>
-        ${game.isNew ? '<span class="badge badge-new">New</span>' : ''}
-        ${isOriginal && opts.showOriginal !== false ? '<span class="badge badge-original">Original</span>' : ''}
         ${myRatingBadge(game)}
       </div>
       <button class="gcard-fav${fav ? ' is-active' : ''}" type="button" data-action="toggle-favorite" data-id="${esc(game.id)}" data-focus-key="fav-${esc(game.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Remove' : 'Add'} ${esc(game.title)} ${fav ? 'from' : 'to'} favorites" title="${fav ? 'Remove from favorites' : 'Add to favorites'}">${icon(fav ? 'heart-fill' : 'heart')}</button>
@@ -225,17 +216,9 @@ export function gameCard(game, state, opts = {}) {
         <h3><a href="#/game/${esc(game.id)}">${esc(game.title)}</a></h3>
         ${opts.rank ? `<span class="gcard-rank" aria-label="Rank ${opts.rank}">#${opts.rank}</span>` : ''}
       </div>
-      <a class="gcard-creator" href="#/creators/${esc(game.creatorId)}">
-        ${avatarHTML(creator, 'xs')}
-        <span>${esc(creator ? creator.name : 'FlipPlayd Creator')}</span>
-        ${creator && creator.verified ? `<span class="verified" title="Verified creator">${icon('check')}</span>` : ''}
-      </a>
-      <div class="gcard-meta">
-        <span class="gcard-stat gcard-stat--live" title="Demonstration player count"><i class="dot dot-online"></i>${compact(game.players)} playing</span>
-        ${ratingHtml}
-      </div>
+      <p class="gcard-meta">${esc(genre.label)}</p>
       ${friend ? `<div class="gcard-friend">${avatarHTML(friend, 'xs', { status: false })}<span><strong>${esc(friend.name)}</strong> is playing now</span></div>` : ''}
-      ${progress != null ? `<div class="gcard-continue"><span>${progress}% complete · demo save</span><button class="link-btn" type="button" data-action="play-game" data-id="${esc(game.id)}" data-play-key="continue:${esc(game.id)}">Continue ${icon('arrow-right')}</button></div>` : ''}
+      ${progress != null ? `<div class="gcard-continue"><span>${progress}% complete</span><button class="link-btn" type="button" data-action="play-game" data-id="${esc(game.id)}" data-play-key="continue:${esc(game.id)}">Continue ${icon('arrow-right')}</button></div>` : ''}
     </div>
   </article>`;
 }
@@ -308,17 +291,11 @@ function hashString(str) {
 }
 
 export function getReviews(game, state) {
-  const pool = REVIEW_POOL[game.genre] || REVIEW_POOL.adventure;
-  const authors = ['u1', 'u2', 'u3', 'u6', 'u8', 'u10', 'u12'];
-  const offset = hashString(game.id) % authors.length;
-  const base = hashString(game.id);
-  const seeded = pool.map((r, i) => {
-    const authorId = authors[(offset + i * 2) % authors.length];
-    return {
-      id: `seed-${game.id}-${i}`, authorId, rating: r.rating, title: r.title, body: r.body,
-      at: shiftDays(game.updated, 3 + i * 5 + (base % 4)), helpful: 4 + ((base + i * 17) % 38), seeded: true,
-    };
-  });
+  const pool = [];
+  const seeded = pool.map((r, i) => ({
+    id: `seed-${game.id}-${i}`, authorId: 'u1', rating: r.rating, title: r.title, body: r.body,
+    at: game.updated || new Date().toISOString(), helpful: 0, seeded: true,
+  }));
   const saved = state && state.reviews && state.reviews[game.id];
   const mine = saved && typeof saved === 'object' ? saved : null;
   return { seeded, mine };

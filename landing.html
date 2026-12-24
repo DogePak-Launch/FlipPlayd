@@ -30,7 +30,8 @@
   <link rel="preload" href="assets/fonts/bricolage-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="landing.css?v=20261223b">
-  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="css/placeholder.css?v=20261224b">
+  <script>document.documentElement.classList.add('js');document.querySelectorAll('.game-card [data-title]').forEach(function (h) { if (!h.textContent.trim()) h.textContent = 'Untitled'; });</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -206,19 +207,17 @@
         <div class="games-grid" id="games-grid">
           <article class="game-card" data-genre="adventure" data-reveal style="--reveal-delay:0ms">
             <div class="game-media">
-              <img src="assets/images/game-adventure.webp" alt="Adventure Islands key art: a block-style explorer overlooking floating green islands and a small airship." loading="lazy" decoding="async" width="1000" height="667">
+              <span class="game-card-art placeholder-art" aria-hidden="true"></span>
               <span class="game-genre">Adventure</span>
-              <span class="game-players"><i class="live-dot" aria-hidden="true"></i>12.4K playing</span>
-              <button class="game-hit" type="button" data-game="adventure" aria-label="Play Adventure Islands — open concept preview">
+              <button class="game-hit" type="button" data-game="adventure" aria-label="Open game entry">
                 <span class="game-hit-ring"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span>
               </button>
             </div>
             <div class="game-info">
               <div class="game-copy">
-                <h3>Adventure Islands</h3>
-                <p>Chart floating isles, uncover hidden ruins, and sail the clouds with friends.</p>
+                <h3 data-title>Untitled</h3>
               </div>
-              <button class="game-play-btn" type="button" data-game="adventure" aria-label="Play Adventure Islands concept preview">
+              <button class="game-play-btn" type="button" data-game="adventure" aria-label="Open game entry">
                 <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>Play</span>
               </button>
             </div>
@@ -226,19 +225,17 @@
 
           <article class="game-card" data-genre="social" data-reveal style="--reveal-delay:80ms">
             <div class="game-media">
-              <img src="assets/images/game-city.webp" alt="City Life key art: a bright block-style city plaza at dusk with a cafe, Ferris wheel and friendly characters." loading="lazy" decoding="async" width="1000" height="667">
+              <span class="game-card-art placeholder-art" aria-hidden="true"></span>
               <span class="game-genre">Social</span>
-              <span class="game-players"><i class="live-dot" aria-hidden="true"></i>8.9K playing</span>
-              <button class="game-hit" type="button" data-game="city" aria-label="Play City Life — open concept preview">
+              <button class="game-hit" type="button" data-game="social" aria-label="Open game entry">
                 <span class="game-hit-ring"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span>
               </button>
             </div>
             <div class="game-info">
               <div class="game-copy">
-                <h3>City Life</h3>
-                <p>Design your dream block, run a corner café, and meet your neighbors downtown.</p>
+                <h3 data-title>Untitled</h3>
               </div>
-              <button class="game-play-btn" type="button" data-game="city" aria-label="Play City Life concept preview">
+              <button class="game-play-btn" type="button" data-game="social" aria-label="Open game entry">
                 <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>Play</span>
               </button>
             </div>
@@ -246,19 +243,17 @@
 
           <article class="game-card" data-genre="arcade" data-reveal style="--reveal-delay:160ms">
             <div class="game-media">
-              <img src="assets/images/game-tower.webp" alt="Tower Rush key art: a spiraling tower of colorful platforms rising through clouds with tiny block-style climbers." loading="lazy" decoding="async" width="1000" height="667">
+              <span class="game-card-art placeholder-art" aria-hidden="true"></span>
               <span class="game-genre">Arcade</span>
-              <span class="game-players"><i class="live-dot" aria-hidden="true"></i>21.7K playing</span>
-              <button class="game-hit" type="button" data-game="tower" aria-label="Play Tower Rush — open concept preview">
+              <button class="game-hit" type="button" data-game="arcade" aria-label="Open game entry">
                 <span class="game-hit-ring"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span>
               </button>
             </div>
             <div class="game-info">
               <div class="game-copy">
-                <h3>Tower Rush</h3>
-                <p>Climb a twisting tower of traps, jumps, and gloriously unfair surprises.</p>
+                <h3 data-title>Untitled</h3>
               </div>
-              <button class="game-play-btn" type="button" data-game="tower" aria-label="Play Tower Rush concept preview">
+              <button class="game-play-btn" type="button" data-game="arcade" aria-label="Open game entry">
                 <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>Play</span>
               </button>
             </div>
@@ -266,19 +261,17 @@
 
           <article class="game-card" data-genre="racing" data-reveal style="--reveal-delay:0ms">
             <div class="game-media">
-              <img src="assets/images/game-speed.webp" alt="Speed Legends key art: a lime-and-magenta block-style kart drifting along a coastal track at sunset." loading="lazy" decoding="async" width="1000" height="667">
+              <span class="game-card-art placeholder-art" aria-hidden="true"></span>
               <span class="game-genre">Racing</span>
-              <span class="game-players"><i class="live-dot" aria-hidden="true"></i>16.2K playing</span>
-              <button class="game-hit" type="button" data-game="speed" aria-label="Play Speed Legends — open concept preview">
+              <button class="game-hit" type="button" data-game="racing" aria-label="Open game entry">
                 <span class="game-hit-ring"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span>
               </button>
             </div>
             <div class="game-info">
               <div class="game-copy">
-                <h3>Speed Legends</h3>
-                <p>Drift neon coastlines, chain boosts, and leave your rivals in the sparks.</p>
+                <h3 data-title>Untitled</h3>
               </div>
-              <button class="game-play-btn" type="button" data-game="speed" aria-label="Play Speed Legends concept preview">
+              <button class="game-play-btn" type="button" data-game="racing" aria-label="Open game entry">
                 <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>Play</span>
               </button>
             </div>
@@ -286,19 +279,17 @@
 
           <article class="game-card" data-genre="creative" data-reveal style="--reveal-delay:80ms">
             <div class="game-media">
-              <img src="assets/images/game-build.webp" alt="Build &amp; Explore key art: a block-style builder holding a blueprint below a spectacular floating treehouse citadel." loading="lazy" decoding="async" width="1000" height="667">
+              <span class="game-card-art placeholder-art" aria-hidden="true"></span>
               <span class="game-genre">Creative</span>
-              <span class="game-players"><i class="live-dot" aria-hidden="true"></i>9.6K playing</span>
-              <button class="game-hit" type="button" data-game="build" aria-label="Play Build &amp; Explore — open concept preview">
+              <button class="game-hit" type="button" data-game="creative" aria-label="Open game entry">
                 <span class="game-hit-ring"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span>
               </button>
             </div>
             <div class="game-info">
               <div class="game-copy">
-                <h3>Build &amp; Explore</h3>
-                <p>Turn wild ideas into towering worlds, one block at a time.</p>
+                <h3 data-title>Untitled</h3>
               </div>
-              <button class="game-play-btn" type="button" data-game="build" aria-label="Play Build &amp; Explore concept preview">
+              <button class="game-play-btn" type="button" data-game="creative" aria-label="Open game entry">
                 <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>Play</span>
               </button>
             </div>
@@ -306,26 +297,24 @@
 
           <article class="game-card" data-genre="mystery" data-reveal style="--reveal-delay:160ms">
             <div class="game-media">
-              <img src="assets/images/game-mystery.webp" alt="Mystery Mansion key art: a crooked block-style mansion glowing at twilight with a friendly ghost in the window." loading="lazy" decoding="async" width="1000" height="667">
+              <span class="game-card-art placeholder-art" aria-hidden="true"></span>
               <span class="game-genre">Mystery</span>
-              <span class="game-players"><i class="live-dot" aria-hidden="true"></i>5.3K playing</span>
-              <button class="game-hit" type="button" data-game="mystery" aria-label="Play Mystery Mansion — open concept preview">
+              <button class="game-hit" type="button" data-game="mystery" aria-label="Open game entry">
                 <span class="game-hit-ring"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span>
               </button>
             </div>
             <div class="game-info">
               <div class="game-copy">
-                <h3>Mystery Mansion</h3>
-                <p>Solve playful puzzles, befriend shy ghosts, and uncover the manor’s secret.</p>
+                <h3 data-title>Untitled</h3>
               </div>
-              <button class="game-play-btn" type="button" data-game="mystery" aria-label="Play Mystery Mansion concept preview">
+              <button class="game-play-btn" type="button" data-game="mystery" aria-label="Open game entry">
                 <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>Play</span>
               </button>
             </div>
           </article>
         </div>
 
-        <p class="section-note" data-reveal>All titles and player counts are demonstration entries for this concept showcase. These games are not live multiplayer experiences yet.</p>
+        <p class="section-note" data-reveal>Games are not playable yet. Live online play is planned for launch.</p>
       </div>
     </section>
 
@@ -607,7 +596,7 @@
 
         <div class="community-bento">
           <article class="bento-tile bento-friends" data-reveal>
-            <img src="assets/images/community-party.webp" alt="Four original block-style characters celebrate together on a rooftop at night with sparklers, fireworks and a glowing portal." loading="lazy" decoding="async" width="1392" height="752">
+            <span class="bento-bg placeholder-art" aria-hidden="true"></span>
             <div class="bento-shade" aria-hidden="true"></div>
             <div class="bento-content">
               <span class="bento-label"><svg class="icon" aria-hidden="true"><use href="#i-friends"/></svg> FRIENDS</span>
@@ -727,9 +716,9 @@
                   <span class="mini-cta"><svg class="icon"><use href="#i-play"/></svg> Play</span>
                 </div>
                 <div class="browser-cards">
-                  <img class="bc bc-1" src="assets/images/game-adventure.webp" alt="">
-                  <img class="bc bc-2" src="assets/images/game-city.webp" alt="">
-                  <img class="bc bc-3" src="assets/images/game-tower.webp" alt="">
+                  <span class="bc bc-1 placeholder-art" aria-hidden="true"></span>
+                  <span class="bc bc-2 placeholder-art" aria-hidden="true"></span>
+                  <span class="bc bc-3 placeholder-art" aria-hidden="true"></span>
                 </div>
               </div>
             </div>

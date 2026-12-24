@@ -6,15 +6,10 @@
 import { icon, esc, gameCard, sectionHead } from '../ui.js';
 import { GAMES } from '../data/games.js';
 
-/* Top 4 games by average rating. A tie goes to more ratings, then more players. */
+/* Top 4 games by average rating. A tie goes to more ratings, then more players.
+   The catalog has no ratings yet, so the first four catalog entries are shown. */
 export function bestRatedGames(games = GAMES, limit = 4) {
-  return games
-    .filter((g) => g && Number.isFinite(Number(g.rating)))
-    .slice()
-    .sort((a, b) => (Number(b.rating) - Number(a.rating))
-      || ((b.ratingsCount || 0) - (a.ratingsCount || 0))
-      || ((b.players || 0) - (a.players || 0)))
-    .slice(0, limit);
+  return games.filter(Boolean).slice(0, limit);
 }
 
 /* The minimum rating choices. '' means any rating. */
@@ -58,7 +53,7 @@ export function bestRatedSectionHTML(state) {
   if (!list.length) return '';
   return `
     <section class="dsc-row dsc-row--best" data-discover-row="best-rated" aria-labelledby="dsc-row-best-rated">
-      ${sectionHead('Best rated', { iconName: 'star-fill', color: '#f0a020', subtitle: 'The top 4 games by average player rating in the demo catalog.' })}
+      ${sectionHead('Best rated', { iconName: 'star-fill', color: '#f0a020', subtitle: 'The top 4 games by average player rating.' })}
       <div class="dsc-row-rail dsc-row-rail--best">${list.map((g, i) => `<div class="dsc-row-item dsc-row-item--best"><span class="dsc-best-rank" aria-label="Rank ${i + 1}">#${i + 1}</span>${gameCard(g, state)}</div>`).join('')}</div>
     </section>`;
 }

@@ -1,0 +1,61 @@
+/* FlipPlayd — placeholder cards.
+   Catalog entries have no cover art yet: the thumbnail area of every game card, cover and
+   preview shows the same grey loading skeleton used while content loads (same grey, rounded
+   shape and soft shimmer; dark theme colour included). No picture and no text in it. */
+
+@keyframes fp-ph-shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+.placeholder-art { position: relative; display: block; overflow: hidden; background: #dfeae6; }
+.placeholder-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.98) 50%, transparent 70%);
+  animation: fp-ph-shimmer 1.35s ease-in-out infinite;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) { .placeholder-art::after { animation: none; } }
+.reduce-motion .placeholder-art::after { animation: none; }
+
+/* The media box of the older dark game card (Games page, rows): the same grey box. */
+.gcard-media, .gcard-cover { background: #dfeae6; }
+.gcard-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.98) 50%, transparent 70%);
+  animation: fp-ph-shimmer 1.35s ease-in-out infinite;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) { .gcard-cover::after { animation: none; } }
+.reduce-motion .gcard-cover::after { animation: none; }
+
+/* Small sizes for the grey box in card types that show a round or small picture. */
+.gem-pill-art { width: 46px; height: 36px; border-radius: 8px; flex: none; }
+.chart-thumb.placeholder-art { background: #dfeae6; }
+.chart-thumb.placeholder-art::after { border-radius: inherit; }
+.gd-shot .placeholder-art, .bl-shot .placeholder-art { width: 100%; height: 100%; border-radius: inherit; }
+.collection-hero-art { position: absolute; inset: 0; z-index: -2; border-radius: 0; }
+.creator-cover-art, .creator-hero-bg { position: absolute; inset: 0; }
+.collection-cover-art { position: absolute; inset: 0; }
+.collection-card:hover .collection-cover-art { transform: scale(1.05); transition: transform 0.5s var(--ease); }
+.modal-game-media .placeholder-art { width: 100%; aspect-ratio: 3 / 2; border-radius: 16px; }
+.launcher-art { width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; }
+.gd-cover-art { width: 100%; height: 100%; border-radius: inherit; }
+
+/* Dark theme: same dark grey as the dark loading skeleton (css/app-pages.css). */
+html[data-theme="dark"] .placeholder-art,
+html[data-theme="dark"] .gcard-media,
+html[data-theme="dark"] .gcard-cover,
+html[data-theme="dark"] .chart-thumb.placeholder-art { background: #1a2839; }
+html[data-theme="dark"] .placeholder-art::after,
+html[data-theme="dark"] .gcard-cover::after {
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.5) 50%, transparent 70%);
+}
+
+/* Landing page: same grey stand-ins for the game cards, the browser mock-up cards and the community tile. */
+@media (min-width: 1024px) {
+  .bento-friends > .placeholder-art { width: 100%; height: 100%; transform: scale(1.01); transition: transform 0.8s var(--ease); }
+  .bento-friends:hover > .placeholder-art { transform: scale(1.055); }
+}
+.bc.placeholder-art { object-fit: initial; }

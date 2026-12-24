@@ -14,12 +14,11 @@ export function verifiedMark(person, label = 'Verified creator') {
 export function creatorCardHTML(creator, state) {
   if (!creator) return '';
   const followed = state.follows.includes(creator.id);
-  const games = GAMES.filter((g) => g.creatorId === creator.id).sort((a, b) => b.players - a.players);
-  const top = games[0];
+  const games = GAMES.filter((g) => g.creatorId === creator.id);
   return `
   <article class="creator-card">
     <a class="creator-card-cover" href="#/creators/${esc(creator.id)}" style="--cc:${esc(creator.accent)}" tabindex="-1" aria-hidden="true">
-      ${top ? `<img src="${esc(top.image)}" alt="" loading="lazy" decoding="async">` : ''}
+      <span class="placeholder-art creator-cover-art" aria-hidden="true"></span>
       <span class="creator-cover-shade"></span>
       <span class="creator-cover-mark">${icon('sparkles')}</span>
     </a>
@@ -49,7 +48,7 @@ export function collectionCardHTML(col, state) {
   return `
   <article class="collection-card" style="--col-accent:${esc(col.accent)}">
     <a class="collection-cover" href="#/collection/${esc(col.id)}" aria-label="Open collection ${esc(col.title)}">
-      <img src="${esc(col.image)}" alt="" loading="lazy" decoding="async">
+      ${col.image ? `<img src="${esc(col.image)}" alt="" loading="lazy" decoding="async">` : '<span class="placeholder-art collection-cover-art" aria-hidden="true"></span>'}
       <span class="collection-shade"></span>
       <span class="collection-tag">${icon('sparkles')} ${esc(col.tag)}</span>
       <span class="collection-arrow">${icon('arrow-up-right')}</span>
@@ -62,7 +61,7 @@ export function collectionCardHTML(col, state) {
       <p>${esc(col.description)}</p>
       <div class="collection-meta">
         <span>${icon('layers')} ${col.games.length} experiences</span>
-        <span>${icon('bookmark')} ${compact(col.saves)} saves (demo)</span>
+        <span>${icon('bookmark')} ${compact(col.saves)} saves</span>
       </div>
     </div>
   </article>`;

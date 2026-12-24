@@ -47,14 +47,12 @@ export function dailyPickHTML(game = gameOfDay()) {
         <section class="nh-section nh-section--daily" data-nh-daily aria-labelledby="nh-daily-title">
           <div class="nh-head"><h2 id="nh-daily-title">Game of the Day</h2><div class="nh-head-tools"><span class="nh-daily-date">${icon('calendar')}New pick every day</span>${rowMenuHTML('daily', 'Game of the Day')}</div></div>
           <div class="nh-daily-card">
-            <a class="nh-daily-art" href="${href}" aria-label="Open ${esc(game.title)}">
-              <img src="${esc(game.image)}" alt="${esc(game.title)} cover" width="480" height="300" loading="lazy" decoding="async">
+            <a class="nh-daily-art placeholder-art" href="${href}" aria-label="Open ${esc(game.title)}">
             </a>
             <div class="nh-daily-copy">
-              <span class="nh-daily-tag" style="--nh-daily-accent:${esc(game.accent || '#16b889')}">${icon(genre.icon)}${esc(genre.label)}</span>
+              <span class="nh-daily-tag" style="--nh-daily-accent:${esc(genre.color)}">${icon(genre.icon)}${esc(genre.label)}</span>
               <a class="nh-daily-name" href="${href}">${esc(game.title)}</a>
-              <p class="nh-daily-line">${esc(game.tagline)}</p>
-              <p class="nh-daily-meta">${compact(game.players)} playing${game.rating != null ? ` · ${game.rating.toFixed(1)} rating` : ''} · demo data</p>
+              <p class="nh-daily-meta">${esc(genre.label)}</p>
             </div>
             <div class="nh-daily-actions">
               <button class="nh-fav nh-daily-fav${fav ? ' is-active' : ''}" type="button" data-action="toggle-favorite" data-id="${esc(game.id)}" data-focus-key="nh-fav-daily" aria-pressed="${fav}" aria-label="${fav ? 'Remove' : 'Add'} ${esc(game.title)} ${fav ? 'from' : 'to'} favorites" title="${fav ? 'Remove from favorites' : 'Add to favorites'}">${icon(fav ? 'heart-fill' : 'heart')}</button>

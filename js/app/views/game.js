@@ -4,7 +4,7 @@
 // friends come from the demo catalog; favorites and the demo launcher come from the store.
 // The Universal Game Launcher popup stays in modals.js as the fallback.
 
-import { icon, esc, getGame, getCreator, getPerson, compact, genreOf, fmtInt } from '../ui.js';
+import { icon, esc, getGame, genreOf } from '../ui.js';
 import { GAMES, GAME_MAP } from '../data/games.js';
 import { store, addRecent } from '../store.js';
 import { navigate } from '../router.js';
@@ -18,97 +18,10 @@ import { playLaterButtonHTML, playLaterLabelHTML, readPlayLater } from './play-l
 import { screenshotsStripHTML, mountScreenshots } from './game-screenshots.js';
 import { scoreboardHTML, mountScoreboard } from './game-scoreboard.js';
 
-/* Fallback art for games that only have a small SVG badge: a home-page crop from
-   the same category, used behind the badge. Built once, the first time it is needed. */
-const ART = 'assets/images/home-ui/';
-const GENRE_ART = {
-  adventure: ['featured-obby', 'rec-island'],
-  social: ['rec-city', 'featured-hangout'],
-  arcade: ['pvp-rainbow', 'featured-obby'],
-  racing: ['featured-racers', 'pvp-sky'],
-  creative: ['pvp-builders', 'rec-garden'],
-  mystery: ['pvp-hide', 'pvp-defend'],
-  roleplay: ['featured-town', 'rec-fashion'],
-  sports: ['pvp-defend', 'featured-racers'],
-  party: ['pvp-parkour', 'featured-hangout'],
-  horror: ['pvp-hide', 'pvp-defend'],
-};
-
-function gameArt(game) {
-  return game.banner || game.heroImage || game.image;
-}
-
-/* Each category names a home-page card first so that the "More games like this"
-   row is complete for every game (a shared card is never in two rows). */
-const GENRE_CARDS = {
-  adventure: ['Sky Islands Race', 'featured-obby', 'Mega Obby Challenge'],
-  social: ['Social Hangout', 'featured-hangout', 'Roleplay Town'],
-  arcade: ['Mega Obby Challenge', 'featured-obby', 'Rainbow Obby Run'],
-  racing: ['Speed Racers', 'featured-racers', 'Sky Islands Race'],
-  creative: ['Team Builders', 'pvp-builders', 'Dream Home Decor'],
-  mystery: ['Hide and Seek', 'pvp-hide', 'Build & Defend'],
-  roleplay: ['City Roleplay', 'rec-city', 'Roleplay Town'],
-  sports: ['Rainbow Obby Run', 'pvp-rainbow', 'Pet Adventure'],
-  party: ['Parkour Legends', 'pvp-parkour', 'Build & Defend'],
-  horror: ['Build & Defend', 'pvp-defend', 'Mega Obby Challenge'],
-};
-
-function words(title) {
-  return title.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2);
-}
-
-function matchGame(title) {
-  const list = words(title);
-  let best = null;
-  let bestScore = 0;
-  GAMES.forEach((game) => {
-    const hay = `${game.title} ${game.genre} ${(game.tags || []).join(' ')} ${game.tagline}`.toLowerCase();
-    let score = 0;
-    list.forEach((w) => { if (hay.includes(w)) score += 1; });
-    if (score > bestScore) { bestScore = score; best = game; }
-  });
-  return bestScore > 0 ? best : null;
-}
-
-function homeRows() {
-  const out = [];
-  ['adventure', 'social', 'arcade', 'racing', 'creative', 'mystery', 'roleplay', 'sports', 'party', 'horror'].forEach((genre) => {
-    const spec = GENRE_CARDS[genre];
-    if (!spec) return;
-    out.push({ title: spec[0], art: spec[1], type: 'featured' });
-    if (spec[2]) out.push({ title: spec[2], art: spec[1], type: 'battle' });
-  });
-  return out;
-}
-
-let homeIndex = null;
-function homeMap() {
-  if (homeIndex) return homeIndex;
-  homeIndex = new Map();
-  homeRows().forEach((row) => {
-    const game = matchGame(row.title);
-    if (!game) return;
-    if (!homeIndex.has(game.id)) homeIndex.set(game.id, row);
-  });
-  return homeIndex;
-}
-
-function number(i) { return String(i + 1).padStart(2, '0'); }
-
-/* 4 to 6 games from the same category. A game that also has a home-page card shows
-   that card, so the related row keeps the home look. */
+/* 4 to 6 games from the same category, then games from other categories to fill the row. */
 function relatedGames(game) {
   const same = GAMES.filter((g) => g.id !== game.id && g.genre === game.genre);
-  const others = GAMES
-    .filter((g) => g.id !== game.id && g.genre !== game.genre)
-    .map((g) => {
-      let score = g.collections.filter((c) => game.collections.includes(c)).length * 2;
-      if (g.creatorId === game.creatorId) score += 1;
-      score += (g.rating || 0) * 0.1;
-      return { g, score };
-    })
-    .sort((a, b) => b.score - a.score)
-    .map((e) => e.g);
+  const others = GAMES.filter((g) => g.id !== game.id && g.genre !== game.genre);
   return { same: same.slice(0, 6), others: others.slice(0, Math.max(0, 6 - same.length)) };
 }
 
@@ -121,36 +34,19 @@ function favButtonHTML(game, fav, extraClass = '') {
   return `<button class="gd-fav${fav ? ' is-active' : ''}${extraClass ? ' ' + extraClass : ''}" type="button" data-action="toggle-favorite" data-id="${esc(game.id)}" data-focus-key="gd-fav" aria-pressed="${fav}" aria-label="${fav ? 'Remove' : 'Add'} ${esc(game.title)} ${fav ? 'from' : 'to'} favorites" title="${fav ? 'Remove from favorites' : 'Add to favorites'}">${icon(fav ? 'heart-fill' : 'heart')}</button>`;
 }
 
-function relatedCard(game, index, isHomeCard) {
+function relatedCard(game, index) {
   const genre = genreOf(game.genre);
-  if (isHomeCard) {
-    const row = homeMap().get(game.id);
-    const tag = row ? `<span class="nh-pill nh-pill--${genreTone(game.genre)} gd-pill">${icon('heart')}${esc(row.type === 'battle' ? 'PvP' : genre.label)}</span>` : '';
-    return `
-    <article class="nh-card gd-card" style="--i:${index}">
-      <div class="nh-art-button gd-art">
-        <a class="gd-art-link" href="#/game/${esc(game.id)}" aria-label="Open ${esc(game.title)}">
-          <span class="nh-art"><img src="${ART}${row ? row.art : 'pvp-builders'}.webp" alt="${esc((row && row.title) || game.title)} artwork" width="228" height="139" loading="lazy" decoding="async"></span>
-        </a>
-        ${tag}
-      </div>
-      <a class="nh-card-link" href="#/game/${esc(game.id)}"><h3>${icon(genre.icon)}<span>${esc(game.title)}</span></h3></a>
-      <p class="nh-card-detail">${esc(genre.label)} · ${compact(game.players)} playing</p>
-      <button class="nh-join" type="button" data-action="play-game" data-id="${esc(game.id)}">Play ${icon('arrow-right')}</button>
-    </article>`;
-  }
-  const art = GENRE_ART[game.genre] || GENRE_ART.adventure;
   const fav = store.state.favorites.includes(game.id);
   return `
     <article class="nh-card gd-card" style="--i:${index}">
-      <div class="nh-art-button gd-art gd-art--badge" style="--gd-accent:${esc(game.accent)}">
+      <div class="nh-art-button gd-art gd-art--badge placeholder-art">
         <a class="gd-art-link" href="#/game/${esc(game.id)}" aria-label="Open ${esc(game.title)}">
-          <span class="nh-art"><img class="gd-art-back" src="${ART}${art[index % 2]}.webp" alt="" width="228" height="139" loading="lazy" decoding="async"><img class="gd-art-mark" src="${esc(game.image)}" alt="${esc(game.title)} key art" width="228" height="139" loading="lazy" decoding="async"></span>
+          <span class="nh-art placeholder-art"></span>
         </a>
         <span class="nh-pill nh-pill--${genreTone(game.genre)} gd-pill">${icon(genre.icon)}${esc(genre.label)}</span>
       </div>
       <a class="nh-card-link" href="#/game/${esc(game.id)}"><h3>${icon(genre.icon)}<span>${esc(game.title)}</span></h3></a>
-      <p class="nh-card-detail">${esc(game.tagline)}</p>
+      <p class="nh-card-detail">${esc(genre.label)}</p>
       <div class="gd-card-actions">
         <button class="nh-join" type="button" data-action="play-game" data-id="${esc(game.id)}">Play ${icon('arrow-right')}</button>
         ${favButtonHTML(game, fav, 'gd-fav--card')}
@@ -165,7 +61,7 @@ function missingHTML(id) {
       <span class="gd-missing-icon">${icon('gamepad')}</span>
       <p class="gd-eyebrow">GAME NOT FOUND</p>
       <h1>We could not find that game.</h1>
-      <p>There is no demo game with the id “${esc(id)}”. It may have been renamed, or the link may be broken.</p>
+      <p>There is no game with the id “${esc(id)}”. It may have been renamed, or the link may be broken.</p>
       <div class="gd-missing-actions">
         <a class="btn btn-primary" href="#/games">Browse all games</a>
         <a class="btn btn-ghost" href="#/home">Back to Home</a>
@@ -231,21 +127,13 @@ export function gameView(ctx) {
     return { title: 'Game not found', html: missingHTML(ctx.params.id) };
   }
   const genre = genreOf(game.genre);
-  const creator = getCreator(game.creatorId, state);
   const fav = state.favorites.includes(game.id);
   const inLibrary = state.library.some((e) => e.gameId === game.id);
-  const art = gameArt(game);
-  const home = homeMap();
   const related = relatedGames(game);
-  const friendsPlaying = state.friends
-    .map((fid) => getPerson(fid, state))
-    .filter((p) => p && p.playing === game.id);
-  const tags = (game.tags || []).slice(0, 4);
-  const likeCount = (game.favoritesCount || 0) + (fav ? 1 : 0);
   const savedForLater = readPlayLater((id) => Boolean(GAME_MAP[id])).includes(game.id);
 
   const html = `
-  <div class="page page--game-detail gd-page" data-gd style="--gd-accent:${esc(game.accent || '#16b889')}">
+  <div class="page page--game-detail gd-page" data-gd style="--gd-accent:${esc(genre.color || '#16b889')}">
     <div class="gd-head">
       <button class="gd-back" type="button" data-gd-back aria-label="Go back to the previous page">${icon('arrow-left')}<span>Back</span></button>
       <nav class="gd-crumbs" aria-label="Breadcrumb">
@@ -257,27 +145,18 @@ export function gameView(ctx) {
     </div>
 
     <section class="gd-hero" aria-labelledby="gd-title">
-      <div class="gd-cover${game.banner && game.banner !== game.image ? ' gd-cover--split' : ''}">
-        ${game.banner && game.banner !== game.image
-    ? `<img class="gd-cover-bg" src="${esc(game.banner)}" alt="" width="1200" height="560" decoding="async"><img class="gd-cover-front" src="${esc(game.image)}" alt="${esc(game.title)} cover art" width="600" height="400" decoding="async">`
-    : `<img class="gd-cover-img" src="${esc(art)}" alt="${esc(game.title)} cover art" width="1200" height="560" fetchpriority="high" decoding="async">`}
+      <div class="gd-cover gd-cover--placeholder">
+        <span class="gd-cover-art placeholder-art" role="img" aria-label="${esc(game.title)} cover"></span>
         <div class="gd-cover-tags">
           <span class="nh-pill nh-pill--${genreTone(game.genre)} gd-tag">${icon(genre.icon)}${esc(genre.label)}</span>
-          ${game.isNew ? '<span class="nh-pill nh-pill--pink gd-tag">NEW</span>' : ''}
-          ${game.hiddenGem ? `<span class="nh-pill nh-pill--amber gd-tag">${icon('sparkles')}HIDDEN GEM</span>` : ''}
-          <span class="nh-pill nh-pill--mint gd-tag gd-tag--demo">${icon('info')}DEMO</span>
         </div>
       </div>
 
       <div class="gd-card">
-        <p class="gd-eyebrow">${icon(game.isOriginal ? 'sparkles' : 'gamepad')}${game.isOriginal ? 'FLIPPLAYD ORIGINAL' : 'PLAYER-MADE WORLD'} · GAME DETAIL</p>
+        <p class="gd-eyebrow">${icon('gamepad')}GAME DETAIL</p>
         <h1 id="gd-title">${esc(game.title)}</h1>
-        <p class="gd-lede">${esc(game.tagline)}</p>
         <ul class="gd-facts" aria-label="Game facts">
           <li class="gd-fact gd-fact--genre" title="Category">${icon(genre.icon)}<span>${esc(genre.label)}</span></li>
-          <li class="gd-fact" title="Players playing now (demo figure)"><i class="gd-dot" aria-hidden="true"></i><strong>${fmtInt(game.players)}</strong><span>playing · demo</span></li>
-          <li class="gd-fact" title="Sample player rating">${icon('star-fill')}<strong>${game.rating != null ? game.rating.toFixed(1) : '—'}</strong><span>${game.ratingsCount ? `(${compact(game.ratingsCount)} ratings · demo)` : 'not rated yet'}</span></li>
-          <li class="gd-fact" title="Demo likes from the demo catalog">${icon('heart')}<strong data-gd-likes>${fmtInt(likeCount)}</strong><span>likes · demo</span></li>
         </ul>
 
         <div class="gd-actions">
@@ -286,7 +165,7 @@ export function gameView(ctx) {
           ${playLaterButtonHTML(game, savedForLater)}
           <button class="gd-share" type="button" data-action="gd-share" data-url="${esc(shareUrl(game.id))}">${icon('share')}<span>Share</span></button>
           <button class="gd-copy" type="button" data-gd-copy>${icon('link')}<span data-gd-copy-label>Copy link</span></button>
-          <button class="gd-share gd-card-btn" type="button" data-action="download-game-card" data-game-id="${esc(game.id)}" data-plays="${Number(gameQuickStats(game.id).plays) || 0}" title="Save a 1200 x 630 PNG card with the title, rating and plays">${icon('download')}<span>Download game card</span></button>
+          <button class="gd-share gd-card-btn" type="button" data-action="download-game-card" data-game-id="${esc(game.id)}" data-plays="${Number(gameQuickStats(game.id).plays) || 0}" title="Save a 1200 x 630 PNG card with the title">${icon('download')}<span>Download game card</span></button>
           ${typeof navigator !== 'undefined' && typeof navigator.share === 'function'
     ? `<button class="gd-share" type="button" data-gd-web-share>${icon('share')}<span>Share</span></button>` : ''}
         </div>
@@ -304,8 +183,7 @@ export function gameView(ctx) {
       <section class="gd-main" aria-labelledby="gd-about-title">
         <h2 class="gd-h2" id="gd-about-title">About this game</h2>
         <div class="gd-panel gd-about">
-          <p>${esc(game.description)}</p>
-          ${tags.length ? `<div class="gd-chips">${tags.map((tag) => `<span class="gd-chip">${icon('tag')}${esc(tag)}</span>`).join('')}</div>` : ''}
+          <p>There is no description for this game yet. It has no cover art, rating, reviews or play count. They will show up here when real game data is connected.</p>
         </div>
 
         ${screenshotsStripHTML(game)}
@@ -316,8 +194,8 @@ export function gameView(ctx) {
             <a class="nh-see-all" href="#/category/${esc(game.genre)}">All ${esc(genre.label)} games ${icon('chevron-right')}</a>
           </div>
           <div class="nh-grid nh-grid--related gd-related-grid">
-            ${related.same.map((g, i) => relatedCard(g, i, home.has(g.id))).join('')}
-            ${related.others.map((g, i) => relatedCard(g, related.same.length + i, home.has(g.id))).join('')}
+            ${related.same.map((g, i) => relatedCard(g, i)).join('')}
+            ${related.others.map((g, i) => relatedCard(g, related.same.length + i)).join('')}
           </div>
           <p class="gd-fine">${icon('info')} Same category first: ${esc(genre.label)}. ${related.others.length ? 'Other games fill the row because few games share this category.' : 'All of these games are in the same category.'}</p>
         </section>
@@ -327,24 +205,7 @@ export function gameView(ctx) {
         ${scoreboardHTML(game)}
       </section>
 
-      <aside class="gd-side" aria-label="Players and creator">
-        <section class="gd-panel gd-side-card">
-          <h2 class="gd-side-title">${icon('users')}Players</h2>
-          ${friendsPlaying.length
-    ? `<ul class="gd-friends">${friendsPlaying.map((p) => `<li><span class="nh-avatar">${p.avatarSrc ? `<img src="${esc(p.avatarSrc)}" alt="">` : esc(p.initials || 'FP')}</span><span><strong>${esc(p.name)}</strong><small>${esc(p.presence || 'Playing now')}</small></span><i class="gd-dot" aria-hidden="true"></i></li>`).join('')}</ul>`
-    : '<p class="gd-side-text">None of your friends are playing this game right now. Friend lists are demo data.</p>'}
-          <p class="gd-side-text">${fmtInt(game.players)} players are in this world (demo figure, not live data).</p>
-        </section>
-
-        <section class="gd-panel gd-side-card">
-          <h2 class="gd-side-title">${icon('sparkles')}Creator</h2>
-          <a class="gd-creator" href="#/creators/${esc(creator ? creator.id : game.creatorId)}">
-            <span class="nh-avatar nh-avatar--lg" style="--av-accent:${esc((creator && creator.accent) || '#16b889')}">${creator && creator.avatarSrc ? `<img src="${esc(creator.avatarSrc)}" alt="">` : esc((creator && creator.initials) || 'FP')}</span>
-            <span><strong>${esc(creator ? creator.name : 'FlipPlayd Creator')}</strong><small>@${esc(creator ? creator.handle : 'creator')}</small></span>
-            ${icon('chevron-right')}
-          </a>
-          ${creator && creator.tagline ? `<p class="gd-side-text">${esc(creator.tagline)}</p>` : ''}
-        </section>
+      <aside class="gd-side" aria-label="More about this game">
 
         <div class="gd-side-links">
           <button type="button" data-action="open-report" data-context="game: ${esc(game.title)}">${icon('flag')}Report this game</button>
