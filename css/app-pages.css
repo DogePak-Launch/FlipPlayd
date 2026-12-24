@@ -6315,3 +6315,21 @@ html[data-theme="dark"] .ag-jump-btn { background: #12212e; border-color: #26394
 html[data-theme="dark"] .ag-count, html[data-theme="dark"] .pt-day-count small { color: #b5c4ce; }
 html[data-theme="dark"] .pt-day { background: #101e2a; border-color: #26394a; }
 html[data-theme="dark"] .pt-day-games a { color: #e6f1f6; }
+
+/* Launcher: the preview note, device picks and Start button fit the dialog without scrolling. */
+.modal-launcher .launcher-hero { margin-bottom: 10px; }
+.modal-launcher .launcher-hero .launcher-art { height: 92px; min-height: 0; }
+.modal-launcher .launcher-note { margin: 0 0 10px; padding: 9px 12px; }
+.modal-launcher .launcher-grid { gap: 12px; }
+.modal-launcher .choice-btn { padding: 7px 8px; }
+.modal-launcher .launcher-footnote { display: none; }
+.modal-launcher .modal-actions { margin-top: 10px; }
+@media (max-width: 640px) {
+  .modal-launcher .launcher-hero { display: none; }
+  .modal-launcher .launcher-note { margin-bottom: 8px; }
+  .modal-launcher .launcher-grid { gap: 8px; }
+  .modal-launcher .field-hint { display: none; }
+  .modal-launcher .choice-grid { gap: 6px; }
+  .modal-launcher .choice-btn { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; padding: 6px 4px; font-size: 0.78rem; }
+  .modal-launcher .modal-actions { margin-top: 8px; }
+}
