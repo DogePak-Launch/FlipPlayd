@@ -54,7 +54,7 @@ export function helpView() {
     eyebrow: 'HELP',
     title: 'Help and feedback.',
     desc: 'Short answers to common questions. If something is unclear, save a note below. Feedback stays on this device.',
-    actions: `<a class="btn btn-ghost" href="#/all">${icon('gamepad')} All games</a><a class="btn btn-ghost" href="#/home">${icon('home')} Back to Home</a>`,
+    actions: `<a class="btn btn-ghost" href="#/all">${icon('gamepad')} All games</a><a class="btn btn-ghost" href="#/whats-new">${icon('sparkles')} What's new</a><a class="btn btn-ghost" href="#/home">${icon('home')} Back to Home</a>`,
   })}
     <section class="home-section" aria-labelledby="help-faq-title">
       <div class="section-head"><div class="section-head-copy"><h2 id="help-faq-title"><span class="section-head-icon" style="--sh-color:#16b889">${icon('info')}</span>Common questions</h2></div></div>

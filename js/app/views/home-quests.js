@@ -102,6 +102,6 @@ export function questsHTML() {
         <div class="nh-head-tools"><span class="dq-meta">${doneCount} of ${QUESTS.length} done today · <span data-quests-coins>${icon('coin')} ${fmtInt(coins)}</span></span>${rowMenuHTML('quests', 'Daily quests')}</div>
       </div>
       <ul class="dq-list">${QUESTS.map((q) => questRowHTML(q, state)).join('')}</ul>
-      <p class="dq-fine">${icon('info')} Quests reset each day. Coins are demo coins saved in this browser.</p>
+      <p class="dq-fine">${icon('info')} Quests reset each day. Coins are saved in this browser.</p>
     </section>`;
 }

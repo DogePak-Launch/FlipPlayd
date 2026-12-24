@@ -342,10 +342,6 @@ function searchResultsHTML(query, state, picks = searchPicks) {
   const base = allGames.filter((g) => inCategory(g, cat) && (genre === 'all' || g.genre === genre) && meetsMinRating({ ...g, rating: Number(ratings[g.id]) || 0 }, min));
   const games = sortSearchGames(base, sort, plays);
   const isDefault = sort === 'relevance' && cat === 'all' && genre === 'all' && !min;
-  if (!res.total) {
-    const close = (genre !== 'all' ? GAMES.filter((g) => g.genre === genre) : []).slice(0, 3);
-    return noMatchHTML(close.length ? close : GAMES.slice(0, 3), state);
-  }
   /* Category chips: only the categories that hold at least one game in these results. */
   const cats = usedCategories().filter((c) => allGames.some((g) => inCategory(g, c.slug)));
   const sortLabel = (SEARCH_SORTS.find(([key]) => key === sort) || SEARCH_SORTS[0])[1];
@@ -361,7 +357,7 @@ function searchResultsHTML(query, state, picks = searchPicks) {
     <h2>Results for “${esc(query)}”</h2>
     <p>${res.total} ${res.total === 1 ? 'match' : 'matches'}: ${res.games.length} games, ${res.creators.length} creators and ${res.collections.length} collections.</p>
   </div>
-  ${allGames.length ? `<div class="sbar" data-search-bar>
+  <div class="sbar" data-search-bar>
     <div class="sbar-selects" data-search-selects>
       <label class="sbar-field"><span class="sbar-label">${icon('tag')} Genre</span>
         <select class="input input-select input-sm search-select" data-search-select="genre" aria-label="Genre">
@@ -401,15 +397,15 @@ function searchResultsHTML(query, state, picks = searchPicks) {
     </div>
     <div class="sbar-foot">
       <p class="sbar-count" role="status" aria-live="polite">${countText} · ${esc(sortLabel)}${sort === 'played' ? ' (plays saved in this browser)' : ''}</p>
-      <button class="sbar-reset" type="button" data-search-reset ${isDefault ? 'hidden' : ''}>${icon('x')} Reset sort and filter</button>
+      <button class="sbar-reset" type="button" data-search-reset ${isDefault && games.length ? 'hidden' : ''}>${icon('x')} Reset sort and filter</button>
     </div>
   </div>
   <section class="search-section" aria-label="Experiences">
     ${sectionHead('Experiences', { iconName: 'gamepad', color: '#2fd8ff', count: games.length })}
     ${games.length
     ? `<div class="game-grid" data-search-grid data-search-order="${esc(games.map((g) => g.id).join(' '))}">${games.map((g) => searchGameCard(g, state, plays)).join('')}</div>`
-    : noMatchHTML((genre !== 'all' ? GAMES.filter((g) => g.genre === genre) : allGames).slice(0, 3), state)}
-  </section>` : ''}
+    : noMatchHTML((genre !== 'all' ? GAMES.filter((g) => g.genre === genre) : (allGames.length ? allGames : GAMES)).slice(0, 3), state)}
+  </section>
   ${res.creators.length ? `<section class="search-section" aria-label="Creators">
     ${sectionHead('Creators', { iconName: 'sparkles', color: '#7c6cff', count: res.creators.length })}
     <div class="creator-grid">${res.creators.map((c) => creatorCardHTML(c, state)).join('')}</div>

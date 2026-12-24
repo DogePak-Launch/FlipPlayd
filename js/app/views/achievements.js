@@ -102,8 +102,7 @@ export function achievementsView() {
     })}
     <section class="ach-summary panel" aria-label="Achievement progress">
       <div class="ach-summary-copy">
-        <strong data-ach-earned>${earned} / ${total}</strong>
-        <span>badges earned</span>
+        <strong data-ach-earned>${earned} of ${total} badges earned</strong>
       </div>
       <div class="ach-summary-barwrap">
         <span class="ach-progress ach-progress--lg" role="progressbar" aria-label="Achievements earned" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${earned}"><i style="width:${pct}%"></i></span>

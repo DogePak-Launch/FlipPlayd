@@ -17,7 +17,7 @@ export function myReviewEntries() {
   const ratings = readRatings();
   return Object.keys(reviews)
     .filter((id) => GAME_MAP[id])
-    .map((id) => ({ id, game: GAME_MAP[id], text: reviews[id].text, at: reviews[id].at || '', stars: ratings[id] || 0 }))
+    .map((id) => ({ id, game: GAME_MAP[id], text: reviews[id].text, at: reviews[id].at || '', author: reviews[id].author || 'You', stars: ratings[id] || 0 }))
     .reverse();
 }
 
@@ -41,7 +41,7 @@ function cardHTML(e, index) {
       <div class="mr-body">
         <div class="mr-top">
           <a class="mr-game" href="#/game/${esc(e.game.id)}">${esc(e.game.title)}</a>
-          <span class="mr-meta">${starsHTML(e.stars, title)}${e.stars ? `<span class="mr-stars-text">${esc(title)}</span>` : '<span class="mr-stars-text">Not rated</span>'}<span class="mr-dot" aria-hidden="true">·</span><time datetime="${esc(e.at)}">${esc(dateText(e.at))}</time></span>
+          <span class="mr-meta">${starsHTML(e.stars, title)}${e.stars ? `<span class="mr-stars-text">${esc(title)}</span>` : '<span class="mr-stars-text">Not rated</span>'}<span class="mr-dot" aria-hidden="true">·</span><span class="mr-author" data-review-author>${esc(e.author)}</span><span class="mr-dot" aria-hidden="true">·</span><time datetime="${esc(e.at)}">${esc(dateText(e.at))}</time></span>
         </div>
         <p class="mr-text" data-review-text>${esc(e.text)}</p>
         <form class="mr-edit" data-review-edit-form hidden>

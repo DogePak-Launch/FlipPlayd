@@ -19,6 +19,8 @@ import { screenshotsStripHTML, mountScreenshots } from './game-screenshots.js';
 import { scoreboardHTML, mountScoreboard } from './game-scoreboard.js';
 import { howToPlayHTML } from './game-how-to-play.js';
 import { tipsSectionHTML, mountTips } from './game-tips.js';
+import { openAddToCollection } from './game-collections.js';
+import { readPlays } from './home-most-played.js';
 
 /* 4 to 6 games from the same category, then games from other categories to fill the row. */
 function relatedGames(game) {
@@ -133,6 +135,7 @@ export function gameView(ctx) {
   const inLibrary = state.library.some((e) => e.gameId === game.id);
   const related = relatedGames(game);
   const savedForLater = readPlayLater((id) => Boolean(GAME_MAP[id])).includes(game.id);
+  const playsCount = Number((readPlays() || {})[game.id]) || 0;
 
   const html = `
   <div class="page page--game-detail gd-page" data-gd style="--gd-accent:${esc(genre.color || '#16b889')}">
@@ -162,9 +165,11 @@ export function gameView(ctx) {
         </ul>
 
         <div class="gd-actions">
-          <button class="gd-play" type="button" data-action="play-game" data-id="${esc(game.id)}">${icon('play')}<span>Play</span><small>${inLibrary ? 'Demo launcher · in your library' : 'Start the demo'}</small></button>
+          <button class="gd-play" type="button" data-action="play-game" data-id="${esc(game.id)}">${icon('play')}<span>${playsCount > 0 ? 'Play again' : 'Play now'}</span></button>
           ${favButtonHTML(game, fav, 'gd-fav--hero')}
           ${playLaterButtonHTML(game, savedForLater)}
+          <button class="gd-share gd-col-btn" type="button" data-gd-add-collection>${icon('layers')}<span>Add to collection</span></button>
+          <button class="gd-share gd-shuffle-btn" type="button" data-gd-shuffle>${icon('shuffle')}<span>Shuffle</span></button>
           <button class="gd-share" type="button" data-action="gd-share" data-url="${esc(shareUrl(game.id))}">${icon('share')}<span>Share</span></button>
           <button class="gd-copy" type="button" data-gd-copy>${icon('link')}<span data-gd-copy-label>Copy link</span></button>
           <button class="gd-share gd-card-btn" type="button" data-action="download-game-card" data-game-id="${esc(game.id)}" data-plays="${Number(gameQuickStats(game.id).plays) || 0}" title="Save a 1200 x 630 PNG card with the title">${icon('download')}<span>Download game card</span></button>
@@ -172,7 +177,7 @@ export function gameView(ctx) {
     ? `<button class="gd-share" type="button" data-gd-web-share>${icon('share')}<span>Share</span></button>` : ''}
         </div>
         <div class="gd-copy-fallback" data-gd-copy-fallback hidden><label for="gd-copy-input-${esc(game.id)}">Copy the link by hand:</label><input id="gd-copy-input-${esc(game.id)}" type="text" readonly value="${esc(shareUrl(game.id))}" data-gd-copy-input></div>
-        <p class="gd-note" data-gd-note>${inLibrary ? 'This game is in your library and Continue Playing list.' : 'Play opens the demo launcher. It saves this game to your library. No live game starts.'}</p>
+        <p class="gd-note" data-gd-note>${inLibrary ? 'This game is in your library and Continue Playing list.' : 'Play opens the launcher and saves this game to your library. No live game starts yet.'}</p>
         ${playLaterLabelHTML(savedForLater)}
         ${quickStatsHTML(game.id)}
         ${ratingCardHTML(game)}
@@ -264,6 +269,21 @@ export function gameView(ctx) {
       const stopTips = mountTips(scope, game);
 
       /* Copy link: copies the full address of this game page. The label shows "Link copied" for 2 seconds. */
+      /* Add to collection: a small dialog with checkboxes and a new-collection name field. */
+      const colBtn = scope.querySelector('[data-gd-add-collection]');
+      const onAddCollection = (event) => { event.preventDefault(); openAddToCollection(game); };
+      if (colBtn) colBtn.addEventListener('click', onAddCollection);
+      /* Shuffle: open another random game from the catalog. */
+      const shuffleBtn = scope.querySelector('[data-gd-shuffle]');
+      const onShuffle = (event) => {
+        event.preventDefault();
+        const others = GAMES.filter((g) => g.id !== game.id);
+        if (!others.length) return;
+        const pick = others[Math.floor(Math.random() * others.length)];
+        navigate(`/game/${pick.id}`);
+      };
+      if (shuffleBtn) shuffleBtn.addEventListener('click', onShuffle);
+
       const copyBtn = scope.querySelector('[data-gd-copy]');
       const copyLabel = scope.querySelector('[data-gd-copy-label]');
       const copyBox = scope.querySelector('[data-gd-copy-fallback]');
@@ -324,6 +344,8 @@ export function gameView(ctx) {
 
       return () => {
         if (back) back.removeEventListener('click', onBack);
+        if (colBtn) colBtn.removeEventListener('click', onAddCollection);
+        if (shuffleBtn) shuffleBtn.removeEventListener('click', onShuffle);
         if (copyBtn) copyBtn.removeEventListener('click', onCopy);
         if (webShareBtn) webShareBtn.removeEventListener('click', onWebShare);
         window.clearTimeout(copyTimer);

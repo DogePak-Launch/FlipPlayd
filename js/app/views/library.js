@@ -147,7 +147,7 @@ export function libraryView(ctx) {
       <span class="stat-pill">${icon('bookmark-fill')} <strong>${later.length}</strong> saved for later</span>
       <span class="stat-pill">${icon('layers')} <strong>${collectionCount}</strong> collections</span>
       <span class="stat-pill">${icon('library')} <strong>${entries.length}</strong> in library</span>
-      ${demoTag('Local demo data')}
+      ${demoTag('Saved on this device')}
     </div>
     <div class="lib-sections">${savedSections}</div>
     <section class="lib-opened" aria-labelledby="lib-opened-title">
