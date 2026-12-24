@@ -1,9 +1,9 @@
 // FlipPlayd — home page behaviour for Mr.Doge's replica layout.
-// Search filters the three replica rows as you type and the X clears it. The
-// hamburger opens the sidebar drawer under 1100px. "+8" and the friends summary
-// open replica dialogs built from the templates in the view. Popular and Events
-// scroll to their sections. The three game rows use the real game data at once; a short
-// skeleton shimmer runs first, then the full cards take their place.
+// Search filters the three replica rows as you type and the X clears it.
+// "+8" and the friends summary open replica dialogs built from the templates in the view.
+// Home has no side menu: the top bar links and the page links are the only navigation.
+// The three game rows use the real game data at once; a short skeleton shimmer runs
+// first, then the full cards take their place.
 
 import { icon } from '../ui.js';
 
@@ -91,50 +91,13 @@ export function initHome(root, options = {}) {
   }
   applyFilter();
 
-  /* ---------------- Sidebar drawer (under 1100px) ---------------- */
-  const menuBtn = scope.querySelector('[data-fp-menu]');
-  const sidebar = scope.querySelector('.sidebar');
-  const setMenu = (open) => {
-    if (!menuBtn || !sidebar) return;
-    sidebar.classList.toggle('sidebar-open', open);
-    scope.classList.toggle('menu-open', open);
-    menuBtn.setAttribute('aria-expanded', String(open));
-    menuBtn.setAttribute('aria-label', open ? 'Close navigation' : 'Toggle navigation');
-  };
-  if (menuBtn && sidebar) {
-    on(menuBtn, 'click', () => setMenu(!sidebar.classList.contains('sidebar-open')));
-    on(document, 'click', (event) => {
-      if (!sidebar.classList.contains('sidebar-open')) return;
-      const t = event.target;
-      if (t && t.closest && t.closest('.sidebar, [data-fp-menu]')) return;
-      setMenu(false);
-    });
-  }
-  if (sidebar) {
-    on(sidebar, 'click', (event) => {
-      const target = event.target && event.target.closest ? event.target.closest('a, button') : null;
-      if (target) setMenu(false);
-    });
-  }
-  on(document, 'keydown', (event) => {
-    if (event.key === 'Escape' && sidebar && sidebar.classList.contains('sidebar-open')) setMenu(false);
-  });
-
-  /* ---------------- Scroll links (Popular, Events) + Home-to-top ---------------- */
+  /* ---------------- Home-to-top ---------------- */
   on(scope, 'click', (event) => {
     const t = event.target;
     if (!t || !t.closest) return;
-    const scrollBtn = t.closest('[data-fp-scroll]');
-    if (scrollBtn) {
-      event.preventDefault();
-      const target = document.getElementById(scrollBtn.dataset.fpScroll);
-      if (target) target.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
-      return;
-    }
     const homeLink = t.closest('a[href="#/home"]');
     if (homeLink && window.location.hash === '#/home') {
       event.preventDefault();
-      setMenu(false);
       window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
     }
   });
