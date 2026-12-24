@@ -164,7 +164,7 @@ export function projectCardHTML(project, state, opts = {}) {
       <span class="project-cover-glow"></span>
       <span class="project-cover-icon">${icon(project.icon)}</span>
       <div class="project-cover-top">
-        <span class="status-chip status-${published ? 'published' : 'draft'}">${published ? `${icon('globe')} Published demo` : `${icon('lock')} Draft`}</span>
+        <span class="status-chip status-${published ? 'published' : 'draft'}">${published ? `${icon('globe')} Published` : `${icon('lock')} Draft`}</span>
         <button class="icon-chip" type="button" data-action="edit-project" data-id="${esc(project.id)}" aria-label="Edit ${esc(project.title)} details" title="Edit details">${icon('edit')}</button>
       </div>
       <div class="project-cover-bottom">
@@ -181,7 +181,7 @@ export function projectCardHTML(project, state, opts = {}) {
       <div class="chip-row chip-row--sm">${(project.tags || []).map((tag) => `<span class="chip chip-static chip-sm">${esc(tag)}</span>`).join('')}</div>
       ${published
     ? `<div class="project-stats">
-          <span title="Demonstration analytics">${icon('play')} ${compact(a.plays || 0)} demo plays</span>
+          <span>${icon('play')} ${fmtInt(a.plays || 0)} ${Number(a.plays) === 1 ? 'play' : 'plays'}</span>
           <span>${icon('heart')} ${compact(a.favorites || 0)}</span>
           <span>${icon('star-fill')} ${a.rating != null ? Number(a.rating).toFixed(1) : 'No ratings'}</span>
         </div>`
@@ -190,7 +190,7 @@ export function projectCardHTML(project, state, opts = {}) {
           <span>${icon('clock')} Updated ${esc(timeAgo(project.updatedAt))}</span>
         </div>`}
       ${latest
-    ? `<div class="project-latest"><span class="project-latest-icon">${icon('megaphone')}</span><div><strong>v${esc(latest.version)}${latest.title ? ` · ${esc(latest.title)}` : ''}</strong><small>${esc(timeAgo(latest.at))} · demo update note</small></div></div>`
+    ? `<div class="project-latest"><span class="project-latest-icon">${icon('megaphone')}</span><div><strong>v${esc(latest.version)}${latest.title ? ` · ${esc(latest.title)}` : ''}</strong><small>${esc(timeAgo(latest.at))} · update note</small></div></div>`
     : '<div class="project-latest project-latest--empty">' + icon('info') + '<span>No updates posted yet.</span></div>'}
       <div class="project-actions">
         ${!published ? `<button class="btn btn-ghost btn-sm" type="button" data-action="publish-project" data-id="${esc(project.id)}">${icon('upload')} Publish…</button>` : ''}
