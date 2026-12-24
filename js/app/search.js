@@ -8,7 +8,7 @@ function normalize(value) {
   return String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 }
 
-export const TRENDING = ['Skyforge Saga', 'Tower Rush', 'Cozy Cafe', 'hidden gems', 'Skyline Labs', 'obstacle courses', 'racing'];
+export const TRENDING = ['hidden gems', 'Skyline Labs', 'cosy', 'racing', 'mystery', 'sports', 'creative'];
 
 export function searchAll(rawQuery, state) {
   const q = normalize(rawQuery);
@@ -30,15 +30,10 @@ export function searchAll(rawQuery, state) {
   };
 
   const games = GAMES.map((game) => {
-    const creator = getCreator(game.creatorId, state);
     const genre = GENRE_MAP[game.genre];
-    const hay = normalize([game.title, game.tagline, game.description, game.tags.join(' '), creator ? creator.name : '', genre ? genre.label : ''].join(' '));
+    const hay = normalize([game.title, genre ? genre.label : ''].join(' '));
     if (!matchesAll(hay)) return null;
-    let score = scoreText(game.title, [game.tagline, game.tags.join(' '), creator ? creator.name : '', genre ? genre.label : ''].join(' '));
-    if (normalize(game.tags.join(' ')).includes(q)) score += 25;
-    if (creator && normalize(creator.name).includes(q)) score += 30;
-    if (genre && normalize(genre.label) === q) score += 28;
-    score += Math.min(10, Math.log10((game.players || 1) + 1) * 2);
+    const score = scoreText(game.title, genre ? genre.label : '');
     return { game, score };
   }).filter(Boolean).sort((a, b) => b.score - a.score).map((entry) => entry.game);
 
@@ -65,8 +60,8 @@ export function suggestionsFor(rawQuery, state, limit = 6) {
   const q = normalize(rawQuery);
   if (!q) return [];
   const out = [];
-  const games = GAMES.filter((g) => normalize([g.title, g.tags.join(' '), g.genre].join(' ')).includes(q)).slice(0, 4);
-  games.forEach((g) => out.push({ type: 'game', id: g.id, title: g.title, sub: g.tagline, href: `#/game/${g.id}`, image: g.image }));
+  const games = GAMES.filter((g) => normalize([g.title, GENRE_MAP[g.genre] ? GENRE_MAP[g.genre].label : ''].join(' ')).includes(q)).slice(0, 4);
+  games.forEach((g) => out.push({ type: 'game', id: g.id, title: g.title, sub: GENRE_MAP[g.genre] ? GENRE_MAP[g.genre].label : '', href: `#/game/${g.id}`, image: '' }));
   const creators = CREATORS.filter((c) => normalize([c.name, c.handle, c.tagline].join(' ')).includes(q)).slice(0, 2);
   creators.forEach((c) => out.push({ type: 'creator', id: c.id, title: c.name, sub: `Creator · @${c.handle}`, href: `#/creators/${c.id}`, accent: c.accent, initials: c.initials || c.name.slice(0, 2) }));
   const cols = COLLECTIONS.filter((c) => normalize([c.title, c.tag, c.description].join(' ')).includes(q)).slice(0, 1);

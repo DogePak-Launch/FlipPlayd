@@ -3,7 +3,7 @@
 // The games to choose from are the ones you played (plays in flipplayd:site:v1, plus
 // your recently played list). Nothing else in the saved data changes.
 
-import { icon, esc } from '../ui.js';
+import { icon, esc, genreOf } from '../ui.js';
 import { GAME_MAP } from '../data/games.js';
 import { getRecent } from '../store.js';
 import { readPlays } from './home-most-played.js';
@@ -64,8 +64,8 @@ export function pinnedRowHTML() {
     ${pinned.length
     ? `<div class="pp-pinned-row">${pinned.map((g, i) => `
         <a class="pp-pin" href="#/game/${esc(g.id)}" data-pinned-game="${esc(g.id)}" style="--pin-accent:${esc(g.accent || '#16b889')}">
-          <span class="pp-pin-art"><img src="${esc(g.image)}" alt="" loading="lazy" decoding="async"><i class="pp-pin-rank">${i + 1}</i></span>
-          <span class="pp-pin-copy"><strong>${esc(g.title)}</strong><small>${icon('star-fill')} ${Number(g.rating || 0).toFixed(1)} · ${esc(g.genre || '')}</small></span>
+          <span class="pp-pin-art placeholder-art"><i class="pp-pin-rank">${i + 1}</i></span>
+          <span class="pp-pin-copy"><strong>${esc(g.title)}</strong><small>${esc(genreOf(g.genre).label)}</small></span>
         </a>`).join('')}</div>`
     : `<div class="mini-empty">${icon('pin')} <span>${playedGames().length ? `Pin up to ${PIN_LIMIT} favorite games to show them at the top of your profile.` : 'Play a game first. Then you can pin up to 3 favorites here.'}</span></div>`}
   </section>`;
@@ -89,7 +89,7 @@ function pickerHTML(pinned) {
         ${list.map(({ id, plays, game }) => `
         <label class="pin-pick${set.has(id) ? ' is-picked' : ''}">
           <input type="checkbox" name="pin" value="${esc(id)}" ${set.has(id) ? 'checked' : ''}>
-          <img src="${esc(game.image)}" alt="" loading="lazy" decoding="async">
+          <span class="pick-thumb-art placeholder-art" aria-hidden="true"></span>
           <span class="pin-pick-copy"><strong>${esc(game.title)}</strong><small>${plays ? `${plays} ${plays === 1 ? 'play' : 'plays'}` : 'Not played yet'}</small></span>
           <i class="pin-pick-check" aria-hidden="true">${icon('check')}</i>
         </label>`).join('')}

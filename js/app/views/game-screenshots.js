@@ -1,29 +1,12 @@
 // FlipPlayd — game page screenshots strip and full-screen viewer.
-// 3 to 4 thumbnail tiles from the game's real art open a simple viewer with
-// Previous / Next arrows, a counter and Escape to close.
+// Three placeholder tiles (the same grey loading skeleton shape) open a simple viewer
+// with Previous / Next arrows, a counter and Escape to close. No pictures yet.
 
 import { icon, esc } from '../ui.js';
 
-const ART = 'assets/images/home-ui/';
-const GENRE_ART = {
-  adventure: ['featured-obby', 'rec-island'], social: ['rec-city', 'featured-hangout'], arcade: ['pvp-rainbow', 'featured-obby'],
-  racing: ['featured-racers', 'pvp-sky'], creative: ['pvp-builders', 'rec-garden'], mystery: ['pvp-hide', 'pvp-defend'],
-  roleplay: ['featured-town', 'rec-fashion'], sports: ['pvp-defend', 'featured-racers'], party: ['pvp-parkour', 'featured-hangout'],
-  horror: ['pvp-hide', 'pvp-defend'],
-};
-
-/* 3 or 4 different art files for a game: cover, banner, category art and the hero poster. */
 export function screenshotList(game) {
   if (!game) return [];
-  const art = GENRE_ART[game.genre] || GENRE_ART.adventure;
-  const candidates = [
-    game.banner, game.heroImage, game.image,
-    `${ART}${art[0]}.webp`, `${ART}${art[1]}.webp`,
-    'assets/images/hero-poster.webp',
-  ];
-  const out = [];
-  candidates.forEach((src) => { if (src && !out.includes(src)) out.push(src); });
-  return out.slice(0, 4);
+  return ['', '', ''];
 }
 
 function shotLabel(game, index) {
@@ -37,10 +20,10 @@ export function screenshotsStripHTML(game) {
         <section class="gd-shots" data-gd-shots aria-labelledby="gd-shots-title">
           <div class="gd-shots-head">
             <h2 class="gd-h2" id="gd-shots-title">Screenshots</h2>
-            <span class="gd-shots-hint">${icon('image')} ${shots.length} images · press one to view</span>
+            <span class="gd-shots-hint">${icon('image')} ${shots.length} tiles · press one to view</span>
           </div>
           <div class="gd-shots-grid">
-            ${shots.map((src, i) => `<button class="gd-shot" type="button" data-gd-shot="${i}" aria-label="Open screenshot ${i + 1} of ${shots.length} for ${esc(game.title)}"><img src="${esc(src)}" alt="${esc(shotLabel(game, i))}" loading="lazy" decoding="async" width="600" height="338"><span class="gd-shot-num" aria-hidden="true">${i + 1}</span></button>`).join('')}
+            ${shots.map((src, i) => `<button class="gd-shot" type="button" data-gd-shot="${i}" aria-label="Open screenshot ${i + 1} of ${shots.length} for ${esc(game.title)}"><span class="gd-shot-art placeholder-art" aria-hidden="true"></span><span class="gd-shot-num" aria-hidden="true">${i + 1}</span></button>`).join('')}
           </div>
         </section>`;
 }
@@ -76,10 +59,7 @@ export function mountScreenshots(scope, game) {
     if (!viewer) return;
     const img = viewer.querySelector('.shot-viewer-img');
     const count = viewer.querySelector('[data-shot-count]');
-    if (img) {
-      img.src = shots[index];
-      img.alt = shotLabel(game, index);
-    }
+    if (img) img.setAttribute('aria-label', shotLabel(game, index));
     if (count) count.textContent = `${index + 1} / ${shots.length}`;
   }
 
@@ -113,7 +93,7 @@ export function mountScreenshots(scope, game) {
         <button class="shot-viewer-btn shot-viewer-close" type="button" data-shot-close aria-label="Close screenshots" title="Close (Escape)">${icon('x')}</button>
         <button class="shot-viewer-btn shot-viewer-prev" type="button" data-shot-prev aria-label="Previous screenshot" title="Previous (Left arrow)">${icon('chevron-left')}</button>
         <figure class="shot-viewer-figure">
-          <img class="shot-viewer-img" src="${esc(shots[index])}" alt="${esc(shotLabel(game, index))}" decoding="async">
+          <span class="shot-viewer-img placeholder-art" role="img" aria-label="${esc(shotLabel(game, index))}"></span>
           <figcaption class="shot-viewer-cap"><strong>${esc(game.title)}</strong><span data-shot-count>${index + 1} / ${shots.length}</span><span class="shot-viewer-tip">Use the arrow keys to move. Press Escape to close.</span></figcaption>
         </figure>
         <button class="shot-viewer-btn shot-viewer-next" type="button" data-shot-next aria-label="Next screenshot" title="Next (Right arrow)">${icon('chevron-right')}</button>

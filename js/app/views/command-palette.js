@@ -4,7 +4,7 @@
 // "?" and the "Keyboard shortcuts" button open the same overlay on its shortcuts list.
 
 import { icon, esc } from '../ui.js';
-import { GAMES } from '../data/games.js';
+import { GAMES, GENRE_MAP } from '../data/games.js';
 import { closeModal, openModal } from '../modals.js';
 import { navigate } from '../router.js';
 
@@ -42,7 +42,7 @@ function resultsFor(query) {
   const words = q ? q.split(/\s+/).filter(Boolean) : [];
   const pageHits = PAGES.filter((p) => !words.length || words.every((w) => `${p.label} ${p.keys}`.toLowerCase().includes(w)))
     .map((p) => ({ type: 'page', label: p.label, hint: p.hint, href: p.href, iconName: p.iconName, hay: `${p.label} ${p.keys}`.toLowerCase() }));
-  const gameHits = GAMES.map((g) => ({ type: 'game', label: g.title, hint: g.tagline || g.genre, href: `#/game/${g.id}`, image: g.image, hay: `${g.title} ${g.genre} ${(g.tags || []).join(' ')}`.toLowerCase() }))
+  const gameHits = GAMES.map((g) => ({ type: 'game', label: g.title, hint: (GENRE_MAP[g.genre] || {}).label || '', href: `#/game/${g.id}`, image: '', hay: `${g.title} ${g.genre} ${(GENRE_MAP[g.genre] || {}).label || ''}`.toLowerCase() }))
     .filter((g) => words.every((w) => g.hay.includes(w)))
     .sort((a, b) => {
       const at = a.label.toLowerCase().startsWith(q) ? 0 : 1;
@@ -54,7 +54,7 @@ function resultsFor(query) {
 
 function rowHTML(item, index) {
   const thumb = item.type === 'game'
-    ? `<img class="cp-thumb" src="${esc(item.image)}" alt="" loading="lazy" decoding="async">`
+    ? '<span class="cp-thumb placeholder-art" aria-hidden="true"></span>'
     : `<span class="cp-ico">${icon(item.iconName)}</span>`;
   return `<li role="option" id="cp-opt-${index}" class="cp-row${index === 0 ? ' is-active' : ''}" data-cp-row data-cp-href="${esc(item.href)}" aria-selected="${index === 0 ? 'true' : 'false'}">
     ${thumb}

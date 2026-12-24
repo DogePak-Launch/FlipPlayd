@@ -1,7 +1,7 @@
 // FlipPlayd — discovery, catalog, search, charts, categories and collections.
 
 import {
-  icon, esc, gameCard, gameGrid, sectionHead, pageHead, emptyState, demoTag, getCreator, compact, fmtInt, listGames,
+  icon, esc, gameCard, gameGrid, sectionHead, pageHead, emptyState, genreOf, compact, listGames,
 } from '../ui.js';
 import {
   GAMES, GAME_MAP, GENRES, GENRE_MAP, HIDDEN_GEM_IDS, COLLECTIONS, COLLECTION_MAP, CATEGORIES, CATEGORY_MAP,
@@ -19,12 +19,13 @@ import { trendingSectionHTML } from './discover-trending.js';
 import { bestRatedSectionHTML, meetsMinRating } from './discover-best.js';
 import { readCustomCollections, customCollectionCardHTML, bindCustomCollectionActions } from './custom-collections.js';
 
+const byName = (a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id);
 const SORTS = {
-  popular: (a, b) => b.players - a.players,
-  rating: (a, b) => (b.rating || 0) - (a.rating || 0) || b.ratingsCount - a.ratingsCount,
-  newest: (a, b) => new Date(b.releaseDate) - new Date(a.releaseDate),
-  name: (a, b) => a.title.localeCompare(b.title),
-  gems: (a, b) => (Number(b.hiddenGem) - Number(a.hiddenGem)) || (b.rating || 0) - (a.rating || 0),
+  popular: byName,
+  rating: byName,
+  newest: byName,
+  name: byName,
+  gems: byName,
 };
 
 const SORT_LABELS = [
@@ -42,9 +43,8 @@ function normalize(value) {
 function matchesCatalogQuery(game, query, state) {
   const q = normalize(query).trim();
   if (!q) return true;
-  const creator = getCreator(game.creatorId, state);
   const genre = GENRE_MAP[game.genre];
-  const hay = normalize([game.title, game.tagline, game.description, game.tags.join(' '), creator ? creator.name : '', genre ? genre.label : ''].join(' '));
+  const hay = normalize([game.title, genre ? genre.label : '', CATEGORIES.filter((c) => c.games.includes(game.id)).map((c) => c.label).join(' ')].join(' '));
   return q.split(/\s+/).every((term) => hay.includes(term));
 }
 
@@ -108,33 +108,21 @@ function moodStripHTML(state) {
     </section>`;
 }
 
-/* Two extra Discover rows: "New this week" (newest release first) and
-   "Hidden gems" (low player count, high rating). Both use the demo catalog. */
+/* Two extra Discover rows: "New this week" and "Hidden gems".
+   The catalog has no release dates, play counts or ratings yet, so both rows just
+   take the first eight catalog entries. */
 export function discoverRowsHTML(state = store.state) {
-  const newest = [...GAMES]
-    .filter((g) => g.releaseDate)
-    .sort((a, b) => String(b.releaseDate).localeCompare(String(a.releaseDate)) || (b.rating || 0) - (a.rating || 0))
-    .slice(0, 8);
-  const lowest = [...GAMES].sort((a, b) => (a.players || 0) - (b.players || 0));
-  const cutoff = lowest.length > 10 ? (lowest[9].players || 0) : Infinity;
-  const gems = [...GAMES]
-    .filter((g) => (g.players || 0) <= cutoff && (g.rating || 0) >= 4.5)
-    .sort((a, b) => (b.rating || 0) - (a.rating || 0) || (a.players || 0) - (b.players || 0))
-    .slice(0, 8);
+  const newest = GAMES.slice(0, 8);
+  const gems = GAMES.filter((g) => HIDDEN_GEM_IDS.includes(g.id)).slice(0, 8);
   const row = (key, title, sub, iconName, color, list) => `
     <section class="dsc-row" data-discover-row="${key}" aria-labelledby="dsc-row-${key}">
       ${sectionHead(title, { iconName, color, subtitle: sub })}
       <div class="dsc-row-rail">${list.map((g) => `<div class="dsc-row-item">${gameCard(g, state)}</div>`).join('')}</div>
     </section>`;
-  const dateText = (iso) => {
-    const d = new Date(`${iso}T00:00:00`);
-    if (Number.isNaN(d.getTime())) return '';
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  };
   return `
-    ${row('new-this-week', 'New this week', 'Fresh releases, newest first. Sorted by release date in the demo catalog.', 'sparkles', '#2fd8ff', newest)}
-    ${row('hidden-gems', 'Hidden gems', 'Low play count, high rating. Small worlds that players love.', 'gem', '#ffb84d', gems)}
-    <p class="dsc-row-meta" data-dsc-row-meta>Latest release: ${esc(newest.length ? `${newest[0].title} (${esc(dateText(newest[0].releaseDate))})` : 'none yet')} · ${gems.length} hidden gems rated 4.5 or more</p>`;
+    ${row('new-this-week', 'New this week', 'Fresh releases from the catalog.', 'sparkles', '#2fd8ff', newest)}
+    ${row('hidden-gems', 'Hidden gems', 'Small worlds worth a closer look.', 'gem', '#ffb84d', gems)}
+    <p class="dsc-row-meta" data-dsc-row-meta>${esc(newest.length ? `${newest.length} new this week` : 'Nothing new yet')} · ${gems.length} hidden gems</p>`;
 }
 
 export function discoverView(ctx) {
@@ -148,7 +136,7 @@ export function discoverView(ctx) {
     ${pageHead({
     eyebrow: 'DISCOVER',
     title: 'Find something unforgettable.',
-    desc: 'Fresh picks, underrated worlds and a daily rotation that gives every experience a turn in the spotlight. Every listing is demonstration data until the live catalog connects.',
+    desc: 'Fresh picks, underrated worlds and a daily rotation that gives every experience a turn in the spotlight.',
     actions: `<button class="btn btn-ghost" type="button" data-dsc-copy-link aria-label="Copy filters link" title="Copy a link that opens Discover with the filters in use now"><span data-icon>${icon('link')}</span><span class="dsc-copy-label">Copy filters link</span></button><button class="btn btn-primary" type="button" data-action="surprise-me" data-surprise-current>${icon('sparkles')} Surprise me</button>`,
   })}
 
@@ -203,7 +191,7 @@ export function discoverView(ctx) {
         <a class="btn btn-ghost btn-sm" href="#/collection/hidden-gems">Open collection ${icon('arrow-right')}</a>
       </div>
       <div class="gems-strip-list">
-        ${gems.map((g) => `<a class="gem-pill" href="#/game/${esc(g.id)}"><img src="${esc(g.image)}" alt="" loading="lazy"><span><strong>${esc(g.title)}</strong><small>${esc(g.tagline)}</small></span>${icon('chevron-right')}</a>`).join('')}
+        ${gems.map((g) => `<a class="gem-pill" href="#/game/${esc(g.id)}"><span class="gem-pill-art placeholder-art" aria-hidden="true"></span><span><strong>${esc(g.title)}</strong><small>${esc(genreOf(g.genre).label)}</small></span>${icon('chevron-right')}</a>`).join('')}
       </div>
     </section>
 
@@ -231,12 +219,11 @@ export function catalogView(ctx) {
     ${pageHead({
     eyebrow: 'GAMES',
     title: 'Browse every experience.',
-    desc: `${GAMES.length} original worlds across ${GENRES.length} categories, from quick arcade rounds to slow cosy afternoons. Filter, sort and find your next favorite.`,
+    desc: `${GAMES.length} entries across ${GENRES.length} genres, from quick arcade rounds to slow cosy afternoons. Filter, sort and find your next favorite.`,
     actions: `<button class="btn btn-primary" type="button" data-action="surprise-me">${icon('shuffle')} Surprise me</button>`,
   })}
     <div class="catalog-toolbar-wrap dsc-bar-wrap--catalog">${discoverBarHTML(GENRES.map((g) => ({ ...g, count: GAMES.filter((game) => game.genre === g.slug).length })), { catalog: true, initial: ctx.query })}</div>
     <div id="catalog-grid" class="catalog-grid-wrap"></div>
-    <div class="inline-note">${icon('info')}<div><strong>Demo catalog.</strong> These ${GAMES.length} experiences, their creators, ratings and player counts are sample entries. Live playable builds will appear here when the game catalog and runtime are connected.</div></div>
   </div>`;
 
   return {
@@ -261,11 +248,11 @@ function searchEmptyQueryHTML(state) {
     <div class="search-trending-panel">
       <p class="eyebrow">${icon('flame')} TRENDING SEARCHES <span class="demo-tag">Demo</span></p>
       <div class="chip-row">${TRENDING.map((term) => `<button class="chip" type="button" data-search-term="${esc(term)}">${icon('search')} ${esc(term)}</button>`).join('')}</div>
-      <p class="search-hint">Search by game title, creator, genre, feature or mood — try “cosy”, “racing”, “co-op” or “Skyline Labs”.</p>
+      <p class="search-hint">Search by game title, creator, genre or collection — try “racing”, “cosy”, “mystery” or “hidden gems”.</p>
     </div>
   </section>
   <section class="search-section">
-    ${sectionHead('Popular right now', { iconName: 'flame', color: '#ff7a3d', subtitle: 'Not sure what to search for? Start with what players are enjoying.', href: '#/popular', linkLabel: 'See the chart' })}
+    ${sectionHead('Popular right now', { iconName: 'flame', color: '#ff7a3d', subtitle: 'Not sure what to search for? Start with these games.', href: '#/popular', linkLabel: 'See the chart' })}
     <div class="game-grid">${popular.map((g) => gameCard(g, state)).join('')}</div>
   </section>
   <section class="search-section">
@@ -306,7 +293,7 @@ export function sortSearchGames(games, sort = 'relevance', plays = readPlays()) 
     return list.sort(function (a, b) { return a.title.localeCompare(b.title) || a.id.localeCompare(b.id); });
   }
   if (sort === 'newest') {
-    return list.sort(function (a, b) { return (new Date(b.releaseDate) - new Date(a.releaseDate)) || a.title.localeCompare(b.title); });
+    return list.sort(function (a, b) { return a.title.localeCompare(b.title) || a.id.localeCompare(b.id); });
   }
   if (sort === 'played') {
     /* Your plays first (most to least), then the games you have not played, in A to Z order. */
@@ -357,7 +344,7 @@ function searchResultsHTML(query, state, picks = searchPicks) {
   <div class="search-summary">
     <p class="eyebrow">SEARCH RESULTS</p>
     <h2>Results for “${esc(query)}”</h2>
-    <p>${res.total} ${res.total === 1 ? 'match' : 'matches'} in the demo catalog: ${res.games.length} experiences, ${res.creators.length} creators and ${res.collections.length} collections.</p>
+    <p>${res.total} ${res.total === 1 ? 'match' : 'matches'}: ${res.games.length} games, ${res.creators.length} creators and ${res.collections.length} collections.</p>
   </div>
   ${allGames.length ? `<div class="sbar" data-search-bar>
     <div class="sbar-row">
@@ -473,7 +460,7 @@ export function searchView(ctx) {
           return;
         }
         if (!immediate) {
-          results.innerHTML = `<div class="search-loading" role="status"><span class="spinner"></span> Searching the demo catalog for “${esc(clean)}”…</div>${catalogSkeleton(4)}`;
+          results.innerHTML = `<div class="search-loading" role="status"><span class="spinner"></span> Searching for “${esc(clean)}”…</div>${catalogSkeleton(4)}`;
           const my = token;
           timer = window.setTimeout(() => {
             if (my !== token) return;
@@ -581,37 +568,30 @@ export function popularView(ctx) {
   const state = ctx.state;
   const ranked = sortGames(GAMES, 'popular');
   const top5 = ranked.slice(0, 5);
-  const trends = [18, 12, 9, 6, 4];
   const html = `
   <div class="page page--popular">
     ${pageHead({
     eyebrow: 'POPULAR',
-    title: 'What everyone is playing.',
-    desc: 'The busiest experiences in the FlipPlayd demo catalog, ranked by sample player counts. Try something new or see why the top worlds keep pulling people back.',
+    title: 'Popular right now.',
+    desc: 'The top entries from the FlipPlayd catalog. Try something new or open a game to see its page.',
     actions: `<a class="btn btn-ghost" href="#/discover">${icon('shuffle')} Open Discover</a><button class="btn btn-primary" type="button" data-action="surprise-me">${icon('sparkles')} Surprise me</button>`,
   })}
     <div class="chart-panel">
       <div class="chart-head">
         <div><p class="eyebrow">${icon('flame')} TRENDING CHART</p><h2>Top 5 right now</h2></div>
-        <span class="demo-tag">Sample ranking</span>
+        
       </div>
       <ol class="chart-list">
         ${top5.map((g, i) => {
-    const creator = getCreator(g.creatorId, state);
+    const genre = genreOf(g.genre);
     return `
         <li class="chart-row">
           <span class="chart-rank${i < 3 ? ' is-top' : ''}">${i + 1}</span>
-          <a class="chart-thumb" href="#/game/${esc(g.id)}" aria-label="View ${esc(g.title)}"><img src="${esc(g.image)}" alt="" loading="lazy" decoding="async"></a>
+          <a class="chart-thumb placeholder-art" href="#/game/${esc(g.id)}" aria-label="View ${esc(g.title)}"></a>
           <div class="chart-info">
             <h3><a href="#/game/${esc(g.id)}">${esc(g.title)}</a></h3>
-            <a class="chart-creator" href="#/creators/${esc(g.creatorId)}">${esc(creator ? creator.name : 'Creator')}</a>
-            <div class="chart-tags">${g.tags.slice(0, 2).map((tag) => `<span class="chip chip-static chip-sm">${esc(tag)}</span>`).join('')}</div>
+            <div class="chart-tags"><span class="chip chip-static chip-sm">${icon(genre.icon)}${esc(genre.label)}</span></div>
           </div>
-          <div class="chart-stats">
-            <span class="chart-players"><i class="dot dot-online"></i>${compact(g.players)} <small>playing · demo</small></span>
-            <small class="chart-rating">${icon('star-fill')} ${g.rating != null ? g.rating.toFixed(1) : 'New'} · ${compact(g.ratingsCount)} ratings</small>
-          </div>
-          <div class="chart-trend">${icon('arrow-up')} ${trends[i]}%<small>demo trend</small></div>
           <div class="chart-actions">
             <button class="btn btn-primary btn-sm" type="button" data-action="play-game" data-id="${esc(g.id)}">${icon('play')} Play</button>
             <a class="btn btn-ghost btn-sm" href="#/game/${esc(g.id)}">Details</a>
@@ -619,16 +599,16 @@ export function popularView(ctx) {
         </li>`;
   }).join('')}
       </ol>
-      <p class="chart-footnote">${icon('info')} Rankings, player counts, ratings and trends are demonstration data. Live charts will use real presence and play events.</p>
+      <p class="chart-footnote">${icon('info')} This chart lists catalog entries. Player counts, ratings and trends show up here when live data is connected.</p>
     </div>
 
     <section class="home-section">
-      ${sectionHead('Popular experiences', { iconName: 'gamepad', color: '#b9ff4b', subtitle: 'The top six worlds by demo player count.' })}
+      ${sectionHead('Popular experiences', { iconName: 'gamepad', color: '#b9ff4b', subtitle: 'The first six entries in the catalog.' })}
       <div class="game-grid">${ranked.slice(0, 6).map((g, i) => gameCard(g, state, { rank: i + 1 })).join('')}</div>
     </section>
 
     <section class="home-section">
-      ${sectionHead('More to explore', { iconName: 'compass', color: '#2fd8ff', subtitle: 'Rising worlds outside the top six.', href: '#/games', linkLabel: 'Browse all games' })}
+      ${sectionHead('More to explore', { iconName: 'compass', color: '#2fd8ff', subtitle: 'More entries from the catalog.', href: '#/games', linkLabel: 'Browse all games' })}
       <div class="game-grid">${ranked.slice(6, 12).map((g, i) => gameCard(g, state, { rank: i + 7 })).join('')}</div>
     </section>
   </div>`;
@@ -641,7 +621,7 @@ export function popularView(ctx) {
    The card head and the "See all" link open Discover filtered to that category. */
 export function categoriesView() {
   const cards = CATEGORIES.map((cat) => {
-    const games = cat.games.map((id) => GAME_MAP[id]).filter(Boolean).sort((a, b) => b.players - a.players);
+    const games = cat.games.map((id) => GAME_MAP[id]).filter(Boolean);
     const total = games.length;
     const countText = `${total} ${total === 1 ? 'game' : 'games'}`;
     const filterHref = `#/discover?cat=${esc(cat.slug)}`;
@@ -656,7 +636,7 @@ export function categoriesView() {
           <span class="cat-card-meta"><span class="cat-card-count">${countText}</span><span class="cat-card-go" aria-hidden="true">${icon('arrow-right')}</span></span>
         </a>
         <div class="cat-card-games" role="list" aria-label="${esc(cat.label)} games">
-          ${games.slice(0, 4).map((g) => `<a class="cat-game" role="listitem" href="#/game/${esc(g.id)}"><span class="cat-game-art"><img src="${esc(g.image)}" alt="" loading="lazy" decoding="async" width="240" height="150"></span><span class="cat-game-name">${esc(g.title)}</span></a>`).join('')}
+          ${games.slice(0, 4).map((g) => `<a class="cat-game" role="listitem" href="#/game/${esc(g.id)}"><span class="cat-game-art placeholder-art" aria-hidden="true"></span><span class="cat-game-name">${esc(g.title)}</span></a>`).join('')}
         </div>
         <a class="cat-card-more" href="${filterHref}">See all ${countText} in ${esc(cat.label)} ${icon('arrow-right')}</a>
       </article>`;
@@ -666,7 +646,7 @@ export function categoriesView() {
     ${pageHead({
     eyebrow: 'CATEGORIES',
     title: 'Pick a category. Find your game.',
-    desc: 'Eight categories, real games in each. Pick a category to open Discover filtered to it, or open a game from its row.',
+    desc: 'Eight categories, each with its games. Pick a category to open Discover filtered to it, or open a game from its row.',
     actions: `<a class="btn btn-ghost" href="#/games">${icon('gamepad')} All games</a><a class="btn btn-primary" href="#/discover">${icon('compass')} Open Discover</a>`,
   })}
     <div class="cat-grid">${cards}</div>
@@ -684,7 +664,7 @@ export function categoryView(ctx) {
       title: 'Category not found',
       html: `<div class="page">${emptyState({
         heading: 'h1', iconName: 'alert', title: 'That category does not exist',
-        desc: `There is no category called “${esc(slug)}” in the demo catalog. Try browsing all categories instead.`,
+        desc: `There is no category called “${esc(slug)}”. Try browsing all categories instead.`,
         actions: '<a class="btn btn-primary" href="#/categories">All categories</a><a class="btn btn-ghost" href="#/games">Browse all games</a>',
       })}</div>`,
     };
@@ -692,7 +672,7 @@ export function categoryView(ctx) {
   const baseGames = () => (siteCat
     ? siteCat.games.map((id) => GAME_MAP[id]).filter(Boolean)
     : GAMES.filter((g) => g.genre === genre.slug));
-  const games = sortGames(baseGames(), 'popular');
+  const games = sortGames(baseGames(), 'name');
   const chips = siteCat ? CATEGORIES : GENRES;
   const html = `
   <div class="page page--category" style="--cat-color:${esc(genre.color)}">
@@ -702,7 +682,7 @@ export function categoryView(ctx) {
       <div class="category-hero-copy">
         <p class="eyebrow">CATEGORY</p>
         <h1>${esc(genre.label)}</h1>
-        <p>${esc(genre.blurb)} ${games.length} ${games.length === 1 ? 'game' : 'games'} in the demo catalog.</p>
+        <p>${esc(genre.blurb)} ${games.length} ${games.length === 1 ? 'game' : 'games'}.</p>
       </div>
       <label class="catalog-sort category-hero-sort">
         <span class="sr-only">Sort experiences</span>${icon('sort')}
@@ -752,7 +732,7 @@ export function collectionsView(ctx) {
     ? `<div class="collection-grid cc-grid">${customs.map(customCollectionCardHTML).join('')}</div>`
     : `<div class="mini-empty">${icon('layers')} <span>No collections of your own yet. Name one, tick a few games and save it on this device. <button class="link-btn" type="button" data-cc-new>Create collection</button></span></div>`}
     </section>
-    <div class="inline-note">${icon('info')}<div><strong>Curated by the FlipPlayd team (demo).</strong> Collections are editable starting points. Community-made collections will arrive with accounts and sharing tools.</div></div>
+    <div class="inline-note">${icon('info')}<div><strong>Curated by the FlipPlayd team.</strong> Collections are editable starting points. Community-made collections will arrive with accounts and sharing tools.</div></div>
   </div>`;
   return { title: 'Collections', html, mount(root) { return bindCustomCollectionActions(root); } };
 }
@@ -764,7 +744,7 @@ function customCollectionView(col, state) {
   <div class="page page--collection page--custom-collection" style="--col-accent:#16b889">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#/home">Home</a>${icon('chevron-right')}<a href="#/collections">Collections</a>${icon('chevron-right')}<span aria-current="page">${esc(col.name)}</span></nav>
     <section class="collection-hero cc-hero">
-      <img src="${esc((games[0] && games[0].image) || 'assets/images/game-adventure.webp')}" alt="" class="collection-hero-bg" loading="eager" decoding="async">
+      <span class="placeholder-art collection-hero-art" aria-hidden="true"></span>
       <span class="collection-hero-shade" aria-hidden="true"></span>
       <div class="collection-hero-content">
         <span class="hero-flag">${icon('user')} My collection</span>
@@ -801,7 +781,7 @@ export function collectionView(ctx) {
       title: 'Collection not found',
       html: `<div class="page">${emptyState({
         heading: 'h1', iconName: 'layers', title: 'Collection not found',
-        desc: 'This featured collection is not in the demo catalog. It may have been renamed or removed.',
+        desc: 'This featured collection is not in the catalog. It may have been renamed or removed.',
         actions: '<a class="btn btn-primary" href="#/collections">All collections</a><a class="btn btn-ghost" href="#/discover">Open Discover</a>',
       })}</div>`,
     };
@@ -812,7 +792,7 @@ export function collectionView(ctx) {
   <div class="page page--collection" style="--col-accent:${esc(col.accent)}">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#/home">Home</a>${icon('chevron-right')}<a href="#/collections">Collections</a>${icon('chevron-right')}<span aria-current="page">${esc(col.title)}</span></nav>
     <section class="collection-hero">
-      <img src="${esc(col.image)}" alt="" class="collection-hero-bg" loading="eager" decoding="async">
+      <span class="placeholder-art collection-hero-art" aria-hidden="true"></span>
       <span class="collection-hero-shade" aria-hidden="true"></span>
       <div class="collection-hero-content">
         <span class="hero-flag">${icon('sparkles')} ${esc(col.tag)}</span>
@@ -820,9 +800,7 @@ export function collectionView(ctx) {
         <p>${esc(col.description)}</p>
         <div class="collection-hero-meta">
           <span>${icon('layers')} ${games.length} experiences</span>
-          <span>${icon('bookmark')} ${compact(col.saves)} saves (demo)</span>
-          <span>${icon('clock')} Updated ${esc(new Date(col.updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))}</span>
-          ${demoTag()}
+          <span>${icon('bookmark')} ${compact(col.saves)} saves</span>
         </div>
         <div class="collection-hero-actions">
           <button class="btn ${saved ? 'btn-primary' : 'btn-hero-ghost'} btn-lg" type="button" data-action="save-collection" data-id="${esc(col.id)}" aria-pressed="${saved}">${icon(saved ? 'bookmark-fill' : 'bookmark')} ${saved ? 'Saved to your collections' : 'Save collection'}</button>

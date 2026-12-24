@@ -265,13 +265,13 @@ export function profileView(ctx) {
             <section class="panel profile-panel">
               <div class="panel-title-row"><h2>${icon('heart')} Favorite experiences</h2><a class="see-all" href="#/favorites">${isMe ? 'Manage' : 'All favorites'} ${icon('arrow-right')}</a></div>
               ${favoriteGames.length
-    ? `<div class="mini-games">${favoriteGames.slice(0, 4).map((g) => `<a class="mini-game" href="#/game/${esc(g.id)}"><img src="${esc(g.image)}" alt="" loading="lazy"><span><strong>${esc(g.title)}</strong><small>${icon('star-fill')} ${g.rating != null ? g.rating.toFixed(1) : 'New'} · ${esc((g.tags || [])[0] || '')}</small></span></a>`).join('')}</div>`
+    ? `<div class="mini-games">${favoriteGames.slice(0, 4).map((g) => `<a class="mini-game" href="#/game/${esc(g.id)}"><span class="mini-game-art placeholder-art" aria-hidden="true"></span><span><strong>${esc(g.title)}</strong><small>${esc(g.genreLabel || 'Game')}</small></span></a>`).join('')}</div>`
     : `<div class="mini-empty">${icon('heart')} <span>No favorite experiences yet. Tap a heart on any game card.</span></div>`}
             </section>
             ${isMe ? `<section class="panel profile-panel" aria-labelledby="profile-recent-title">
               <div class="panel-title-row"><h2 id="profile-recent-title">${icon('clock')} Recently played</h2>${recentGames.length ? '<span class="demo-tag">Last 10 games · saved in this browser</span>' : ''}</div>
               <div data-profile-recent>${recentGames.length
-    ? `<div class="mini-games">${recentGames.map((g) => `<a class="mini-game" href="#/game/${esc(g.id)}"><img src="${esc(g.image)}" alt="" loading="lazy"><span><strong>${esc(g.title)}</strong><small>${icon('gamepad')} ${esc(g.genreLabel || g.genre)} · ${compact(g.players)} playing</small></span></a>`).join('')}</div>`
+    ? `<div class="mini-games">${recentGames.map((g) => `<a class="mini-game" href="#/game/${esc(g.id)}"><span class="mini-game-art placeholder-art" aria-hidden="true"></span><span><strong>${esc(g.title)}</strong><small>${icon('gamepad')} ${esc(g.genreLabel || g.genre)}</small></span></a>`).join('')}</div>`
     : recentEmptyHTML('never')}</div>
               <p class="section-fineprint">${icon('info')} Clear history removes only this list. Your favorites stay saved.</p>
             </section>` : ''}
@@ -446,7 +446,6 @@ export function creatorProfileView(ctx) {
   const topGame = games[0];
   const avgRating = games.length ? (games.reduce((sum, g) => sum + (g.rating || 0), 0) / games.length) : 0;
   const totalPlayers = games.reduce((sum, g) => sum + g.players, 0);
-  const heroImage = topGame ? (topGame.heroImage || topGame.image) : 'assets/images/hero-poster.webp';
   const projects = state.projects;
   const otherCreators = CREATORS.filter((c) => c.id !== id && c.featured).slice(0, 3);
 
@@ -458,7 +457,7 @@ export function creatorProfileView(ctx) {
   <div class="page page--creator-profile" style="--creator-accent:${esc(creator.accent)}">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#/home">Home</a>${icon('chevron-right')}<a href="#/community">Community</a>${icon('chevron-right')}<span aria-current="page">${esc(creator.name)}</span></nav>
     <section class="creator-hero">
-      <img class="creator-hero-bg" src="${esc(heroImage)}" alt="" decoding="async">
+      <span class="creator-hero-bg placeholder-art" aria-hidden="true"></span>
       <span class="creator-hero-shade" aria-hidden="true"></span>
       <div class="creator-hero-inner">
         <div class="creator-hero-top">

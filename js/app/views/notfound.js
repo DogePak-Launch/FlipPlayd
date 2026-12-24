@@ -31,7 +31,7 @@ export function notFoundView(ctx) {
     </section>
 
     <section class="section">
-      ${pageHead({ heading: 'h2', eyebrow: 'WHILE YOU ARE HERE', title: 'Popular demo experiences', desc: 'A few sample worlds other players are exploring. All game data on this site is demonstration data.' })}
+      ${pageHead({ heading: 'h2', eyebrow: 'WHILE YOU ARE HERE', title: 'Games to explore', desc: 'A few games from the catalog.' })}
       ${gameGrid(picks, ctx.state, { cols: 4 })}
     </section>
   </div>`;

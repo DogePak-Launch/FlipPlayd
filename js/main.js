@@ -14,60 +14,12 @@
      Content data
      ------------------------------------------------------------------------ */
   const GAME_DATA = {
-    adventure: {
-      title: 'Adventure Islands',
-      genre: 'Adventure',
-      players: '12.4K playing',
-      image: 'assets/images/game-adventure.webp',
-      alt: 'Adventure Islands key art: a block-style explorer overlooking floating green islands and a small airship.',
-      long: 'Climb crystal peaks, cross rope bridges and uncover the secrets of a world that never stops floating. Built for curious explorers and the friends who join the ride.',
-      tags: ['Co-op exploration', 'Floating worlds', 'Treasure hunts']
-    },
-    city: {
-      title: 'City Life',
-      genre: 'Social',
-      players: '8.9K playing',
-      image: 'assets/images/game-city.webp',
-      alt: 'City Life key art: a bright block-style city plaza at dusk with a cafe, Ferris wheel and friendly characters.',
-      long: 'Create a home that feels like you, decorate every corner, and bump into friends on streets that change with every season.',
-      tags: ['Life sim', 'Player homes', 'Social hangouts']
-    },
-    tower: {
-      title: 'Tower Rush',
-      genre: 'Arcade',
-      players: '21.7K playing',
-      image: 'assets/images/game-tower.webp',
-      alt: 'Tower Rush key art: a spiraling tower of colorful platforms rising through clouds with tiny block-style climbers.',
-      long: 'Every floor is a new test of timing. Dodge swinging beams, bounce off pads and race your friends to the top — then watch them try.',
-      tags: ['Obstacle courses', 'Party chaos', 'Speed runs']
-    },
-    speed: {
-      title: 'Speed Legends',
-      genre: 'Racing',
-      players: '16.2K playing',
-      image: 'assets/images/game-speed.webp',
-      alt: 'Speed Legends key art: a lime-and-magenta block-style kart drifting along a coastal track at sunset.',
-      long: 'Pick a kart, tune its style and tear along sunset tracks where every shortcut is worth the risk.',
-      tags: ['Arcade racing', 'Time trials', 'Custom karts']
-    },
-    build: {
-      title: 'Build & Explore',
-      genre: 'Creative',
-      players: '9.6K playing',
-      image: 'assets/images/game-build.webp',
-      alt: 'Build and Explore key art: a block-style builder holding a blueprint below a floating treehouse citadel.',
-      long: 'Start with a patch of sky and finish with a kingdom. Stack, sculpt and share places that other players can explore.',
-      tags: ['Sandbox building', 'Share worlds', 'Creative tools']
-    },
-    mystery: {
-      title: 'Mystery Mansion',
-      genre: 'Mystery',
-      players: '5.3K playing',
-      image: 'assets/images/game-mystery.webp',
-      alt: 'Mystery Mansion key art: a crooked block-style mansion glowing at twilight with a friendly ghost in the window.',
-      long: 'Every creaking door hides a clue. Team up, think sideways and piece together a mystery that changes each time you play.',
-      tags: ['Co-op puzzles', 'Hidden clues', 'Spooky-cute']
-    }
+    adventure: { title: 'Untitled', genre: 'Adventure', card: 'adventure' },
+    city: { title: 'Untitled', genre: 'Social', card: 'social' },
+    tower: { title: 'Untitled', genre: 'Arcade', card: 'arcade' },
+    speed: { title: 'Untitled', genre: 'Racing', card: 'racing' },
+    build: { title: 'Untitled', genre: 'Creative', card: 'creative' },
+    mystery: { title: 'Untitled', genre: 'Mystery', card: 'mystery' }
   };
   const GAME_KEYS = Object.keys(GAME_DATA);
 
@@ -530,20 +482,16 @@
     const saved = isFavorite(key);
     return `
       <div class="modal-game-media">
-        <img src="${g.image}" alt="${g.alt}" width="1000" height="667">
+        <span class="modal-game-placeholder placeholder-art" aria-hidden="true"></span>
         <div class="modal-game-badges">
           <span>${g.genre}</span>
-          <span><i class="live-dot" aria-hidden="true"></i>${g.players}</span>
-          <span>Demo count</span>
         </div>
       </div>
-      <p class="modal-eyebrow">CONCEPT PREVIEW · DEMO ENTRY</p>
+      <p class="modal-eyebrow">GAME ENTRY</p>
       <h2 class="modal-title" id="modal-title">${g.title}</h2>
-      <p class="modal-text">${g.long}</p>
-      <div class="modal-tags">${g.tags.map((tag) => `<span>${tag}</span>`).join('')}</div>
       <div class="modal-note">
         <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
-        <span><strong>Not playable yet.</strong> ${g.title} is a demonstration entry for the FlipPlayd concept. Live online play is planned for launch.</span>
+        <span><strong>Not playable yet.</strong> This game has no cover art, description, rating or play count yet. Live online play is planned for launch.</span>
       </div>
       <div class="modal-actions">
         <button class="btn btn-volt${saved ? ' is-saved' : ''}" type="button" data-action="favorite" aria-pressed="${saved}">
@@ -576,6 +524,13 @@
   const gameCards = $$('.game-card');
   const gamesCount = $('#games-count');
   const FILTER_LABELS = { adventure: 'Adventure', social: 'Social', arcade: 'Arcade', racing: 'Racing', creative: 'Creative', mystery: 'Mystery' };
+  /* Card titles are not in the HTML: they come from the catalog so the page never shows an old game name. */
+  gameCards.forEach((card) => {
+    const genre = card.dataset.genre;
+    card.querySelectorAll('[data-title]').forEach((el) => { el.textContent = 'Untitled'; });
+    const entry = GAME_KEYS.map((k) => GAME_DATA[k]).find((g) => g.card === genre);
+    if (entry) card.querySelectorAll('[data-game]').forEach((el) => { el.dataset.game = GAME_KEYS.find((k) => GAME_DATA[k] === entry); });
+  });
 
   function applyFilter(filter) {
     const activeFilter = filter || 'all';

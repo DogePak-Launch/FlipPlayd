@@ -178,7 +178,7 @@ export function ratedSectionHTML() {
   return `
             <section class="panel profile-panel" aria-labelledby="profile-rated-title" data-profile-rated>
               <div class="panel-title-row"><h2 id="profile-rated-title">${icon('star-fill')} Games you rated</h2><span class="demo-tag">${entries.length} game${entries.length === 1 ? '' : 's'} · saved in this browser</span></div>
-              <div class="mini-games">${entries.map(({ game, stars }) => `<a class="mini-game mini-rated" href="#/game/${esc(game.id)}" data-rated-game="${esc(game.id)}"><img src="${esc(game.image)}" alt="${esc(game.title)} cover" loading="lazy"><span><strong>${esc(game.title)}</strong><small class="mini-rated-stars" title="${esc(starsText(stars))}">${starRowHTML(stars)}<span class="mini-rated-text">${esc(starsText(stars))}</span></small></span></a>`).join('')}</div>
+              <div class="mini-games">${entries.map(({ game, stars }) => `<a class="mini-game mini-rated" href="#/game/${esc(game.id)}" data-rated-game="${esc(game.id)}"><span class="mini-game-art placeholder-art" aria-hidden="true"></span><span><strong>${esc(game.title)}</strong><small class="mini-rated-stars" title="${esc(starsText(stars))}">${starRowHTML(stars)}<span class="mini-rated-text">${esc(starsText(stars))}</span></small></span></a>`).join('')}</div>
               <p class="section-fineprint">${icon('info')} Your ratings stay in this browser. Tap a game to open its page and change or remove its rating.</p>
             </section>`;
 }

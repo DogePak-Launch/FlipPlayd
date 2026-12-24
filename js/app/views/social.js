@@ -2,7 +2,7 @@
 
 import {
   icon, esc, getPerson, getCreator, getUser, avatarHTML, gameCard, sectionHead, pageHead, emptyState, demoTag,
-  compact, fmtInt, fmtDate, timeAgo, timeShort, fmtDateShort, personLink,
+  compact, fmtInt, fmtDate, timeAgo, timeShort, fmtDateShort, personLink, genreOf,
 } from '../ui.js';
 import { GAME_MAP, GAMES } from '../data/games.js';
 import { USERS, USER_MAP, GROUPS, GROUP_MAP, INITIAL_GROUP_POSTS, EVENTS, EVENT_MAP } from '../data/social.js';
@@ -30,7 +30,7 @@ export function communityView(ctx) {
   const html = `
   <div class="page page--community">
     <section class="community-hero">
-      <img src="assets/images/community-party.webp" alt="" class="community-hero-bg" fetchpriority="high" decoding="async">
+      <span class="community-hero-bg placeholder-art" aria-hidden="true"></span>
       <span class="community-hero-shade" aria-hidden="true"></span>
       <div class="community-hero-content">
         <div class="hero-flags"><span class="hero-flag">${icon('sparkles')} FlipPlayd Events · Live now (demo)</span>${demoTag()}</div>
@@ -67,7 +67,7 @@ export function communityView(ctx) {
         <div class="panel-title-row"><h2>${icon('gamepad')} Your party</h2><a class="see-all" href="#/parties">${party ? 'Open party' : 'Parties'} ${icon('arrow-right')}</a></div>
         ${party && partyGame
     ? `<div class="community-party-card">
-            <a class="community-party-art" href="#/parties"><img src="${esc(partyGame.image)}" alt="" loading="lazy"></a>
+            <a class="community-party-art placeholder-art" href="#/parties" aria-label="${esc(partyGame.title)}"></a>
             <div class="community-party-copy">
               <span class="status-chip status-soft">${icon('lock')} Friends only</span>
               <h3>${esc(party.name)}</h3>
@@ -97,7 +97,7 @@ export function communityView(ctx) {
         ${suggestedGroups.length
     ? `<div class="community-group-list">${suggestedGroups.map((g) => `
             <div class="community-group-row">
-              <a class="community-group-thumb" href="#/group/${esc(g.id)}">${g.image ? `<img src="${esc(g.image)}" alt="" loading="lazy">` : `<span class="group-cover-fallback" style="--ga:${esc(g.colors[0])};--gb:${esc(g.colors[1])}">${icon('users')}</span>`}</a>
+              <a class="community-group-thumb" href="#/group/${esc(g.id)}">${g.image ? `<img src="${esc(g.image)}" alt="" loading="lazy">` : `<span class="group-cover-fallback" style="--ga:${esc((g.colors && g.colors[0]) || g.accent || '#7c6cff')};--gb:${esc((g.colors && g.colors[1]) || '#2fd8ff')}">${icon('users')}</span>`}</a>
               <div class="community-group-copy"><a href="#/group/${esc(g.id)}"><strong>${esc(g.name)}</strong></a><small>${esc(g.categoryLabel)} · ${compact(g.members)} members (demo)</small></div>
               <button class="btn btn-ghost btn-sm" type="button" data-action="join-group" data-id="${esc(g.id)}">${icon('plus')} Join</button>
             </div>`).join('')}</div>`
@@ -280,7 +280,6 @@ export function partiesView(ctx) {
     </div>`;
   } else {
     const game = GAME_MAP[party.gameId] || GAME_MAP['tower-rush'];
-    const creator = getCreator(game.creatorId, state);
     const members = party.memberIds.map((id) => getPerson(id, state)).filter(Boolean);
     const invited = party.invitedIds.map((id) => getPerson(id, state)).filter(Boolean);
     const candidates = state.friends.filter((id) => !party.memberIds.includes(id) && !party.invitedIds.includes(id)).map((id) => getPerson(id, state)).filter(Boolean);
@@ -299,7 +298,7 @@ export function partiesView(ctx) {
     <div class="party-layout">
       <div class="party-main">
         <section class="party-hero">
-          <img src="${esc(game.image)}" alt="" class="party-hero-bg" loading="lazy" decoding="async">
+          <span class="party-hero-bg placeholder-art" aria-hidden="true"></span>
           <span class="party-hero-shade" aria-hidden="true"></span>
           <div class="party-hero-content">
             <div class="hero-flags"><span class="hero-flag">${icon('users')} Party room</span><span class="badge badge-soft">${icon('lock')} Friends only</span>${demoTag()}</div>
@@ -312,11 +311,10 @@ export function partiesView(ctx) {
         <section class="panel party-panel">
           <div class="panel-title-row"><h2>${icon('gamepad')} Party game queue</h2><span class="demo-tag">Demo suggestion</span></div>
           <div class="party-game-row">
-            <a class="party-game-thumb" href="#/game/${esc(game.id)}"><img src="${esc(game.image)}" alt="${esc(game.title)} key art" loading="lazy" decoding="async"></a>
+            <a class="party-game-thumb placeholder-art" href="#/game/${esc(game.id)}" aria-label="${esc(game.title)}"></a>
             <div class="party-game-copy">
               <h3><a href="#/game/${esc(game.id)}">${esc(game.title)}</a></h3>
-              <p>${esc(game.tagline)}</p>
-              <small>${esc(creator ? creator.name : 'Creator')} · ${compact(game.players)} playing (demo) · ${esc(game.genreLabel || '')}</small>
+              <small>${esc(genreOf(game.genre).label)}</small>
             </div>
             <div class="party-game-actions">
               <button class="btn btn-primary" type="button" data-action="play-game" data-id="${esc(game.id)}">${icon('play')} Launch party session</button>
@@ -504,14 +502,14 @@ export function groupView(ctx) {
   const memberPool = [owner, ...USERS.slice(0, 5).map((u) => getPerson(u.id, state))].filter((p, i, arr) => p && arr.findIndex((x) => x && x.id === p.id) === i).slice(0, 6);
   if (joined && !memberPool.some((p) => p.id === 'me')) memberPool.push(getPerson('me', state));
   const related = allGroups(state).filter((g) => g.id !== id && (g.category === group.category || g.categoryLabel === group.categoryLabel)).slice(0, 2);
-  const coverStyle = group.image ? '' : `style="--ga:${esc(group.colors[0])};--gb:${esc(group.colors[1])}"`;
+  const coverStyle = group.image ? '' : `style="--ga:${esc((group.colors && group.colors[0]) || group.accent || '#7c6cff')};--gb:${esc((group.colors && group.colors[1]) || '#2fd8ff')}"`;
   const canJoin = joined || group.privacy !== 'invite';
 
   const html = `
   <div class="page page--group" style="--group-accent:${esc(group.accent)}">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#/home">Home</a>${icon('chevron-right')}<a href="#/groups">Groups</a>${icon('chevron-right')}<span aria-current="page">${esc(group.name)}</span></nav>
     <section class="group-hero">
-      <div class="group-hero-cover">${group.image ? `<img src="${esc(group.image)}" alt="" decoding="async">` : `<span class="group-cover-fallback group-cover-fallback--hero" style="--ga:${esc(group.colors[0])};--gb:${esc(group.colors[1])}">${icon('users')}</span>`}<span class="group-hero-shade" aria-hidden="true"></span></div>
+      <div class="group-hero-cover">${group.image ? `<img src="${esc(group.image)}" alt="" decoding="async">` : `<span class="group-cover-fallback group-cover-fallback--hero" style="--ga:${esc((group.colors && group.colors[0]) || group.accent || '#7c6cff')};--gb:${esc((group.colors && group.colors[1]) || '#2fd8ff')}">${icon('users')}</span>`}<span class="group-hero-shade" aria-hidden="true"></span></div>
       <div class="group-hero-inner">
         <span class="group-hero-avatar" ${coverStyle}>${group.image ? `<img src="${esc(group.image)}" alt="" loading="lazy">` : icon('users')}</span>
         <div class="group-hero-copy">

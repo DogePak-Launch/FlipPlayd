@@ -12,7 +12,6 @@ import { refresh, navigate } from '../router.js';
 
 export const CUSTOM_COLLECTIONS_KEY = 'flipplayd:collections:v1';
 const MAX_NAME = 40;
-const COVERS = ['assets/images/game-adventure.webp', 'assets/images/game-skyforge.webp', 'assets/images/game-city.webp', 'assets/images/game-range.webp', 'assets/images/game-tower.webp'];
 const ACCENTS = ['#16b889', '#7c6cff', '#2fd8ff', '#ff7a3d', '#ff5fa2', '#ffb84d'];
 
 function cleanName(value) {
@@ -84,11 +83,10 @@ export function deleteCustomCollection(id) {
 export function customCollectionCardHTML(col) {
   if (!col) return '';
   const accent = ACCENTS[col.games.length % ACCENTS.length];
-  const cover = (GAME_MAP[col.games[0]] && GAME_MAP[col.games[0]].image) || COVERS[col.games.length % COVERS.length];
   return `
   <article class="collection-card cc-card" style="--col-accent:${accent}" data-custom-collection="${esc(col.id)}">
     <a class="collection-cover" href="#/collection/${esc(col.id)}" aria-label="Open collection ${esc(col.name)}">
-      <img src="${esc(cover)}" alt="" loading="lazy" decoding="async">
+      <span class="collection-cover-art placeholder-art" aria-hidden="true"></span>
       <span class="collection-shade"></span>
       <span class="collection-tag">${icon('user')} My collection</span>
       <span class="collection-arrow">${icon('arrow-up-right')}</span>
@@ -126,7 +124,7 @@ function pickerHTML(col) {
         ${GAMES.map((g) => `
         <label class="cc-pick">
           <input type="checkbox" name="game" value="${esc(g.id)}" ${picked.has(g.id) ? 'checked' : ''}>
-          <img src="${esc(g.image)}" alt="" loading="lazy" decoding="async">
+          <span class="pick-thumb-art placeholder-art" aria-hidden="true"></span>
           <span>${esc(g.title)}</span>
         </label>`).join('')}
       </div>

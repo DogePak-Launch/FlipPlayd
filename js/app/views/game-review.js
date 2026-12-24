@@ -289,7 +289,7 @@ export function reviewedSectionHTML() {
   return `
             <section class="panel profile-panel" aria-labelledby="profile-reviews-title" data-profile-reviews>
               <div class="panel-title-row"><h2 id="profile-reviews-title">${icon('message')} Your reviews</h2><span class="demo-tag">${entries.length} review${entries.length === 1 ? '' : 's'} · saved in this browser</span></div>
-              <div class="mini-games">${entries.map(({ game, text }) => `<a class="mini-game mini-review" href="#/game/${esc(game.id)}" data-reviewed-game="${esc(game.id)}"><img src="${esc(game.image)}" alt="${esc(game.title)} cover" loading="lazy"><span><strong>${esc(game.title)}</strong><small class="mini-review-text" data-review-preview>${esc(shorten(text))}</small></span></a>`).join('')}</div>
+              <div class="mini-games">${entries.map(({ game, text }) => `<a class="mini-game mini-review" href="#/game/${esc(game.id)}" data-reviewed-game="${esc(game.id)}"><span class="mini-game-art placeholder-art" aria-hidden="true"></span><span><strong>${esc(game.title)}</strong><small class="mini-review-text" data-review-preview>${esc(shorten(text))}</small></span></a>`).join('')}</div>
               <p class="section-fineprint">${icon('info')} Your reviews stay in this browser. Tap a game to open its page and edit or delete your review.</p>
             </section>`;
 }

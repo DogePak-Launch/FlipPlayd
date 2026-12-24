@@ -51,7 +51,7 @@ function cardHTML(row) {
   const when = timeText(row.lastPlayed);
   return `
       <a class="trw-card" href="#/game/${esc(game.id)}" data-trending-game="${esc(game.id)}" data-plays="${row.plays}">
-        <span class="trw-art"><img src="${esc(game.image)}" alt="${title} cover art" width="228" height="139" loading="lazy" decoding="async"></span>
+        <span class="trw-art placeholder-art" aria-hidden="true"></span>
         <span class="trw-copy">
           <strong class="trw-name">${title}</strong>
           <small class="trw-meta">${icon('gamepad')} ${row.plays} play${row.plays === 1 ? '' : 's'}${when ? ` · ${esc(when)}` : ''}</small>

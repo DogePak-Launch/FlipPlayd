@@ -325,7 +325,8 @@ export function openInsufficientCoinsModal(needed, balance) {
 
 function suggestionRow(s) {
   let visual;
-  if (s.image) visual = `<img class="suggest-thumb" src="${esc(s.image)}" alt="" loading="lazy">`;
+  if (s.type === 'game' && !s.image) visual = '<span class="suggest-thumb placeholder-art" aria-hidden="true"></span>';
+  else if (s.image) visual = `<img class="suggest-thumb" src="${esc(s.image)}" alt="" loading="lazy">`;
   else visual = `<span class="suggest-avatar" style="--sg-accent:${esc(s.accent || '#7c6cff')}">${esc(s.initials || 'FP')}</span>`;
   return `<a class="suggest-item" href="${esc(s.href)}" data-modal-close>${visual}<span class="suggest-copy"><strong>${esc(s.title)}</strong><small>${esc(s.sub || '')}</small></span><span class="suggest-type">${esc(s.type)}</span></a>`;
 }
@@ -390,20 +391,26 @@ export function openSearchModal() {
 
 /* ------------------------------------------------------------------ Universal Game Launcher */
 
+/* Server regions for the launcher. They are not live servers yet, so no ping or status shows. */
+const LAUNCHER_REGIONS = [
+  { id: 'eu-west', name: 'Europe West' },
+  { id: 'us-east', name: 'US East' },
+  { id: 'asia-east', name: 'Asia East' },
+];
+
 export function openLauncherModal(gameId) {
   const game = getGame(gameId);
   if (!game) return null;
-  let selectedDevice = game.devices[0] || 'web';
-  let selectedRegion = game.servers[0].id;
+  let selectedDevice = 'web';
+  let selectedRegion = 'region-1';
 
   const setupHTML = () => `
     <div class="launcher">
       <div class="launcher-hero">
-        <img src="${esc(game.image)}" alt="${esc(game.title)} key art" loading="lazy">
+        <span class="launcher-art placeholder-art" aria-hidden="true"></span>
         <div class="launcher-hero-copy">
           <span class="badge badge-new">Universal Game Launcher · Demo</span>
           <h3>${esc(game.title)}</h3>
-          <p>${esc(game.tagline)}</p>
         </div>
       </div>
       <div class="inline-note">${icon('info')}<div><strong>No live session will start.</strong> This launcher checks your choices and saves the experience to your demo library. Playable game builds and servers are not connected yet.</div></div>
@@ -411,18 +418,18 @@ export function openLauncherModal(gameId) {
         <div class="field-group">
           <span class="field-label">Choose a device</span>
           <div class="choice-grid" role="group" aria-label="Choose a device">
-            ${game.devices.map((key) => `<button class="choice-btn${key === selectedDevice ? ' is-active' : ''}" type="button" data-launcher-device="${esc(key)}" aria-pressed="${key === selectedDevice}">${icon(DEVICE_META[key].icon)}<span>${esc(DEVICE_META[key].label)}</span></button>`).join('')}
+            ${Object.keys(DEVICE_META).map((key) => `<button class="choice-btn${key === selectedDevice ? ' is-active' : ''}" type="button" data-launcher-device="${esc(key)}" aria-pressed="${key === selectedDevice}">${icon(DEVICE_META[key].icon)}<span>${esc(DEVICE_META[key].label)}</span></button>`).join('')}
           </div>
         </div>
         <div class="field-group">
           <label class="field-label" for="launcher-region">Demo server region</label>
           <select id="launcher-region" class="input">
-            ${game.servers.map((srv) => `<option value="${esc(srv.id)}" ${srv.id === selectedRegion ? 'selected' : ''}>${esc(srv.name)} · ${srv.ping} ms (demo)</option>`).join('')}
+            ${LAUNCHER_REGIONS.map((r) => `<option value="${esc(r.id)}" ${r.id === selectedRegion ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}
           </select>
-          <p class="field-hint">${icon('server')} Regions, ping and server status are sample values.</p>
+          <p class="field-hint">${icon('server')} Server regions open when the game servers are connected.</p>
         </div>
       </div>
-      <div class="launcher-footnote"><span>${icon('users')} ${compact(game.players)} players (demo count)</span><span>${icon('gamepad')} ${esc(game.genreLabel || '')} ${esc(game.version || '')}</span></div>
+      <div class="launcher-footnote"><span>${icon('gamepad')} ${esc((DEVICE_META[selectedDevice] || {}).label || '')}</span></div>
       <div class="modal-actions">
         <button class="btn btn-primary btn-lg" type="button" id="launcher-start" data-autofocus>${icon('play')} <span>Test demo launch</span></button>
         <button class="btn btn-ghost" type="button" data-modal-close>Cancel</button>
@@ -430,16 +437,16 @@ export function openLauncherModal(gameId) {
     </div>`;
 
   const resultHTML = () => {
-    const srv = game.servers.find((srvItem) => srvItem.id === selectedRegion) || game.servers[0];
+    const srv = LAUNCHER_REGIONS.find((r) => r.id === selectedRegion) || LAUNCHER_REGIONS[0];
     return `
       <div class="launcher launcher-result">
-        <div class="launcher-result-art"><img src="${esc(game.image)}" alt="" loading="lazy"><span class="result-check">${icon('check')}</span></div>
+        <div class="launcher-result-art placeholder-art"><span class="result-check">${icon('check')}</span></div>
         <p class="eyebrow">LAUNCHER PREVIEW READY</p>
         <h3>No live session started — and that is expected.</h3>
         <p class="launcher-result-copy">FlipPlayd does not have a playable game runtime yet, so the Universal Game Launcher stops here in the preview. We still added <strong>${esc(game.title)}</strong> to My Library and Continue Playing as a saved demo entry.</p>
         <dl class="summary-list">
           <div><dt>Selected device</dt><dd>${icon(DEVICE_META[selectedDevice].icon)} ${esc(DEVICE_META[selectedDevice].label)}</dd></div>
-          <div><dt>Demo region</dt><dd>${icon('server')} ${esc(srv ? srv.name : 'Europe West')} · ${srv ? srv.ping : 24} ms</dd></div>
+          <div><dt>Region</dt><dd>${icon('server')} ${esc(srv ? srv.name : LAUNCHER_REGIONS[0].name)}</dd></div>
           <div><dt>Saved to</dt><dd>${icon('library')} My Library · Continue Playing (demo)</dd></div>
         </dl>
         <div class="backend-box"><strong>Required for a real launch</strong><span>Game runtime and hosting, account sessions, presence and matchmaking services, cloud saves, and moderation tools for online play.</span></div>

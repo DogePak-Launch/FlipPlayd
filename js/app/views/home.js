@@ -6,8 +6,8 @@
 // Game of the Day, Recently played, Up next, Your most played, Favorites) and the footer.
 // Every game, link, friend and count is real site data.
 
-import { icon, esc, getUser, compact, genreOf, myRatingBadge } from '../ui.js';
-import { GAMES, GAME_MAP } from '../data/games.js';
+import { icon, esc, getUser, genreOf, myRatingBadge } from '../ui.js';
+import { GAME_MAP } from '../data/games.js';
 import { USERS, USER_MAP } from '../data/social.js';
 import { store, getRecent } from '../store.js';
 import { unreadLocalEvents } from './notifications-local.js';
@@ -101,18 +101,6 @@ const DEMO_MORE = [
   { initials: 'MS', name: 'Mia S.', activity: 'Last online 4h ago' },
 ];
 
-/* Background art for games that only have a small SVG badge (same crops as the game page). */
-const GENRE_ART = {
-  adventure: ['featured-obby', 'rec-island'], social: ['rec-city', 'featured-hangout'], arcade: ['pvp-rainbow', 'featured-obby'],
-  racing: ['featured-racers', 'pvp-sky'], creative: ['pvp-builders', 'rec-garden'], mystery: ['pvp-hide', 'pvp-defend'],
-  roleplay: ['featured-town', 'rec-fashion'], sports: ['pvp-defend', 'featured-racers'], party: ['pvp-hide', 'featured-hangout'],
-  horror: ['pvp-hide', 'pvp-defend'],
-};
-
-function cropStyle([x, y, width, height]) {
-  return `background-image:url('${REFERENCE_ART}');background-size:${(1670 / width) * 100}% auto;background-position:${(x / (1670 - width)) * 100}% ${(y / (940 - height)) * 100}%`;
-}
-
 function initialsOf(name) {
   const words = String(name || '?').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[^A-Za-z ]/g, ' ').split(/\s+/).filter(Boolean);
   const first = words[0] || '?';
@@ -176,17 +164,13 @@ function gameCard(item, type) {
   if (!game) return '';
   const genre = genreOf(game.genre);
   const href = `#/game/${esc(game.id)}`;
-  const detail = type === 'featured'
-    ? game.tagline
-    : type === 'battle'
-      ? `PvP · ${compact(game.players)} Playing`
-      : `${compact(game.players)} Playing`;
+  const detail = genre.label;
   const label = type === 'featured' ? 'Join Event' : type === 'battle' ? 'Join Match' : '';
   const cardIcon = type === 'battle' ? 'flame' : item.icon;
-  const hay = `${game.title} ${detail} ${genre.label} ${(game.tags || []).join(' ')}`.toLowerCase();
+  const hay = `${game.title} ${detail}`.toLowerCase();
   return `
     <article class="game-card ${type}" data-game-card="${esc(game.id)}" data-search="${esc(hay)}">
-      <a class="art-button" href="${href}" aria-label="Open ${esc(game.title)}"><span class="game-art" style="${cropStyle(item.crop)}"></span></a>
+      <a class="art-button" href="${href}" aria-label="Open ${esc(game.title)}"><span class="game-art placeholder-art"></span></a>
       <div class="game-title-row">${icon(cardIcon)}<h3><a href="${href}">${esc(game.title)}</a></h3></div>
       <p class="game-detail">${esc(detail)}</p>
       ${label ? `<a class="join-button" href="${href}">${label} <span aria-hidden="true">→</span></a>` : ''}
@@ -201,18 +185,14 @@ function skeletonCard(item, type) {
   if (!game) return '';
   const genre = genreOf(game.genre);
   const href = `#/game/${esc(game.id)}`;
-  const detail = type === 'featured'
-    ? game.tagline
-    : type === 'battle'
-      ? `PvP · ${compact(game.players)} Playing`
-      : `${compact(game.players)} Playing`;
+  const detail = genre.label;
   const label = type === 'featured' ? 'Join Event' : type === 'battle' ? 'Join Match' : '';
   const cardIcon = type === 'battle' ? 'flame' : item.icon;
   return `
     <article class="game-card ${type} is-skeleton" aria-hidden="true">
       <span class="art-button"><span class="game-art"></span></span>
       <div class="game-title-row">${icon(cardIcon)}<h3><a href="${href}" tabindex="-1">${esc(game.title)}</a></h3></div>
-      <p class="game-detail">${esc(genre.label)} · ${esc(detail)}</p>
+      <p class="game-detail">${esc(detail)}</p>
       ${label ? `<span class="join-button">${label} <span aria-hidden="true">→</span></span>` : ''}
     </article>`;
 }
@@ -226,19 +206,18 @@ function favButton(game) {
 export { favoriteCard };
 function favoriteCard(game, variant = 'favorite') {
   const genre = genreOf(game.genre);
-  const art = GENRE_ART[game.genre] || GENRE_ART.adventure;
   const recent = variant === 'recent';
   return `
     <article class="nh-card nh-card--favorite${recent ? ' nh-card--recent' : ''}" data-game-card="${esc(game.id)}">
-      <div class="nh-art-button nh-art-wrap nh-art-wrap--badge" style="--gd-accent:${esc(game.accent)}">
+      <div class="nh-art-button nh-art-wrap nh-art-wrap--badge placeholder-art">
         <a class="nh-art-link" href="#/game/${esc(game.id)}" aria-label="Open ${esc(game.title)}">
-          <span class="nh-art"><img class="nh-art-back" src="${ART}${art[0]}.webp" alt="" width="228" height="139" loading="lazy" decoding="async"><img class="nh-art-mark" src="${esc(game.image)}" alt="${esc(game.title)} key art" width="228" height="139" loading="lazy" decoding="async"></span>
+          <span class="nh-art placeholder-art"></span>
         </a>
         ${favButton(game)}
         ${myRatingBadge(game)}
       </div>
       <a class="nh-card-link" href="#/game/${esc(game.id)}"><h3>${icon(genre.icon)}<span>${esc(game.title)}</span></h3></a>
-      <p class="nh-card-detail">${esc(genre.label)} · ${compact(game.players)} playing</p>
+      <p class="nh-card-detail">${esc(genre.label)}</p>
     </article>`;
 }
 
@@ -335,7 +314,7 @@ export function homeView() {
       <div class="top-actions">
         <button class="theme-toggle" type="button" data-action="toggle-theme" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false">${themeButtonInner()}</button>
         <a class="notification" href="#/notifications" data-fp-bell aria-label="${unread ? `Notifications, ${unread} unread` : 'Notifications'}" title="${unread ? `Notifications (${unread} unread)` : 'Notifications'}">${icon('bell')}<i data-fp-bell-count ${unread ? '' : 'hidden'}>${unread > 99 ? '99+' : unread}</i></a>
-        <span class="online-count" title="Demo player count — not live data">${icon('users')}<span><strong>3,248,763</strong><small>PLAYERS ONLINE</small></span></span>
+        
         <a class="profile-avatar" href="#/profile/me" aria-label="Open your profile" title="Open your profile">${fpAvatar(me)}</a>
       </div>
     </header>

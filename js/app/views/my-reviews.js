@@ -37,7 +37,7 @@ function dateText(iso) {
 function cardHTML(e, index) {
   const title = starsText(e.stars);
   return `<li class="mr-card panel" data-review="${esc(e.id)}">
-      <a class="mr-thumb" href="#/game/${esc(e.game.id)}" aria-label="Open ${esc(e.game.title)}"><img src="${esc(e.game.image)}" alt="" loading="lazy" decoding="async"></a>
+      <a class="mr-thumb placeholder-art" href="#/game/${esc(e.game.id)}" aria-label="Open ${esc(e.game.title)}"></a>
       <div class="mr-body">
         <div class="mr-top">
           <a class="mr-game" href="#/game/${esc(e.game.id)}">${esc(e.game.title)}</a>

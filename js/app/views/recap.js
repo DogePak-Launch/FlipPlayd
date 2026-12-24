@@ -70,7 +70,7 @@ function statCard(key, value, label, sub, iconName, accent) {
 function topRow(rank, item) {
   const g = item.game;
   const title = g ? g.title : item.id;
-  const img = g && g.image ? `<img src="${esc(g.image)}" alt="" loading="lazy" decoding="async">` : '';
+  const img = '<span class="recap-art placeholder-art" aria-hidden="true"></span>';
   const link = g ? `<a class="rc-top-title" href="#/game/${esc(g.id)}">${esc(title)}</a>` : `<span class="rc-top-title">${esc(title)}</span>`;
   return `<li class="rc-top-row" data-recap-top="${esc(item.id)}">
     <span class="rc-top-rank">#${rank}</span>

@@ -12,14 +12,6 @@ import { rowMenuHTML } from './home-rows.js';
 
 const STORAGE_KEY = 'flipplayd:site:v1';
 const TOP = 4;
-const ART = 'assets/images/home-ui/';
-const GENRE_ART = {
-  adventure: ['featured-obby', 'rec-island'], social: ['rec-city', 'featured-hangout'], arcade: ['pvp-rainbow', 'featured-obby'],
-  racing: ['featured-racers', 'pvp-sky'], creative: ['pvp-builders', 'rec-garden'], mystery: ['pvp-hide', 'pvp-defend'],
-  roleplay: ['featured-town', 'rec-fashion'], sports: ['pvp-defend', 'featured-racers'], party: ['pvp-parkour', 'featured-hangout'],
-  horror: ['pvp-hide', 'pvp-defend'],
-};
-
 function readSaved() {
   try {
     const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || 'null');
@@ -80,20 +72,19 @@ export function mostPlayedGames() {
 
 function cardHTML(game, count) {
   const genre = genreOf(game.genre);
-  const art = GENRE_ART[game.genre] || GENRE_ART.adventure;
   const fav = (store.state.favorites || []).includes(game.id);
   const title = esc(game.title);
   return `
     <article class="nh-card nh-card--favorite nh-card--mostp" data-game-card="${esc(game.id)}" data-plays="${count}">
-      <div class="nh-art-button nh-art-wrap nh-art-wrap--badge" style="--gd-accent:${esc(game.accent)}">
+      <div class="nh-art-button nh-art-wrap nh-art-wrap--badge placeholder-art">
         <a class="nh-art-link" href="#/game/${esc(game.id)}" aria-label="Open ${title}">
-          <span class="nh-art"><img class="nh-art-back" src="${ART}${art[0]}.webp" alt="" width="228" height="139" loading="lazy" decoding="async"><img class="nh-art-mark" src="${esc(game.image)}" alt="${title} key art" width="228" height="139" loading="lazy" decoding="async"></span>
+          <span class="nh-art placeholder-art"></span>
         </a>
         <button class="nh-fav${fav ? ' is-active' : ''}" type="button" data-action="toggle-favorite" data-id="${esc(game.id)}" data-focus-key="nh-fav-${esc(game.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Remove' : 'Add'} ${title} ${fav ? 'from' : 'to'} favorites" title="${fav ? 'Remove from favorites' : 'Add to favorites'}">${icon(fav ? 'heart-fill' : 'heart')}</button>
       </div>
       <div class="mp-meta"><a class="nh-card-link" href="#/game/${esc(game.id)}"><h3>${icon(genre.icon)}<span>${esc(game.title)}</span></h3></a>${myRatingBadge(game)}</div>
       <span class="mp-plays">${count} play${count === 1 ? '' : 's'}</span>
-      <p class="nh-card-detail">${esc(genre.label)} · ${compact(game.players)} playing</p>
+      <p class="nh-card-detail">${esc(genre.label)}</p>
     </article>`;
 }
 

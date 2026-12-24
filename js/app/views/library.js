@@ -27,12 +27,11 @@ export function continueView(ctx) {
     })
     : `<div class="continue-list">${entries.map((entry) => {
       const game = GAME_MAP[entry.gameId];
-      const creator = getCreator(game.creatorId, state);
       const genre = genreOf(game.genre);
       return `
       <article class="continue-card">
         <a class="continue-thumb" href="#/game/${esc(game.id)}" aria-label="View ${esc(game.title)} details">
-          <img src="${esc(game.image)}" alt="${esc(game.title)} key art" loading="lazy" decoding="async">
+          <span class="continue-thumb-art placeholder-art" aria-hidden="true"></span>
           <span class="continue-thumb-badge">${entry.progress}%</span>
           ${myRatingBadge(game)}
         </a>
@@ -43,9 +42,8 @@ export function continueView(ctx) {
             ${entry.progress >= 90 ? '<span class="badge badge-new">Almost finished</span>' : ''}
           </div>
           <h2><a href="#/game/${esc(game.id)}">${esc(game.title)}</a></h2>
-          <a class="gcard-creator" href="#/creators/${esc(game.creatorId)}">${avatarHTML(creator, 'xs')}<span>${esc(creator ? creator.name : 'Creator')}</span>${creator && creator.verified ? `<span class="verified">${icon('check')}</span>` : ''}</a>
           ${progressBar(entry.progress, `${game.title} demo progress`)}
-          <p class="continue-meta">${icon('clock')} Last opened ${esc(timeAgo(entry.lastPlayed))} · ${compact(game.players)} playing now (demo)</p>
+          <p class="continue-meta">${icon('clock')} Last opened ${esc(timeAgo(entry.lastPlayed))}</p>
           <div class="continue-actions">
             <button class="btn btn-primary" type="button" data-action="play-game" data-id="${esc(game.id)}">${icon('play')} Continue</button>
             <a class="btn btn-ghost" href="#/game/${esc(game.id)}">View details</a>
@@ -86,14 +84,12 @@ export function libraryView(ctx) {
         <div class="library-head-row" aria-hidden="true"><span>Experience</span><span>Progress</span><span>Last opened</span><span>Actions</span></div>
         ${entries.map((entry) => {
       const game = GAME_MAP[entry.gameId];
-      const creator = getCreator(game.creatorId, state);
       return `
           <article class="library-row">
-            <a class="library-thumb" href="#/game/${esc(game.id)}" aria-label="View ${esc(game.title)}"><img src="${esc(game.image)}" alt="" loading="lazy" decoding="async"></a>
+            <a class="library-thumb placeholder-art" href="#/game/${esc(game.id)}" aria-label="View ${esc(game.title)}"></a>
             <div class="library-info">
               <h3><a href="#/game/${esc(game.id)}">${esc(game.title)}</a>${myRatingBadge(game)}</h3>
-              <a class="library-creator" href="#/creators/${esc(game.creatorId)}">${avatarHTML(creator, 'xs')}<span>${esc(creator ? creator.name : 'Creator')}</span></a>
-              <span class="library-genre">${esc(genreOf(game.genre).label)} · ${compact(game.players)} playing (demo)</span>
+              <span class="library-genre">${esc(genreOf(game.genre).label)}</span>
             </div>
             <div class="library-progress">
               ${progressBar(entry.progress, `${game.title} demo progress`)}

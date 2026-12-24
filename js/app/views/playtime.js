@@ -2,7 +2,7 @@
 // Every number comes from the saved data in this browser: the play counts (plays),
 // the play days (playDays) and the play history (flipplayd:recent:v1).
 
-import { icon, esc, pageHead, genreOf, compact } from '../ui.js';
+import { icon, esc, pageHead, genreOf } from '../ui.js';
 import { GAME_MAP } from '../data/games.js';
 import { readPlays } from './home-most-played.js';
 import { readPlayDays, streakStats, dateKey } from './play-streak.js';
@@ -130,8 +130,8 @@ export function playtimeView() {
         <div class="panel-title-row"><h2 id="pt-most-title">${icon('trophy')} Most played game</h2></div>
         ${most
     ? `<a class="pt-most-card" href="#/game/${esc(most.game.id)}">
-            <img src="${esc(most.game.image)}" alt="" width="120" height="80" loading="lazy" decoding="async">
-            <span><strong>${esc(most.game.title)}</strong><small>${esc(genreOf(most.game.genre).label)} · ${esc(compact(most.game.players))} playing</small><em>${most.count} ${most.count === 1 ? 'play' : 'plays'} · ${esc(durationText(most.count * MINUTES_PER_PLAY))}</em></span>
+            <span class="pt-most-art placeholder-art" aria-hidden="true"></span>
+            <span><strong>${esc(most.game.title)}</strong><small>${esc(genreOf(most.game.genre).label)}</small><em>${most.count} ${most.count === 1 ? 'play' : 'plays'} · ${esc(durationText(most.count * MINUTES_PER_PLAY))}</em></span>
           </a>`
     : `<div class="mini-empty">${icon('gamepad')} <span>No plays yet. Start a game and your most played game shows up here.</span></div>`}
         ${stats.top.length > 1 ? `<ol class="pt-top" aria-label="Games by plays">${stats.top.slice(1).map((row, i) => `<li><span class="pt-top-rank">${i + 2}</span><a href="#/game/${esc(row.game.id)}">${esc(row.game.title)}</a><span class="pt-top-count">${row.count} ${row.count === 1 ? 'play' : 'plays'}</span></li>`).join('')}</ol>` : ''}

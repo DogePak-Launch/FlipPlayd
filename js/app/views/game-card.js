@@ -144,13 +144,12 @@ export function drawGameCard(canvas, game, opts = {}) {
   ctx.fillStyle = '#ffffff';
   ctx.fillText(title, 76, 286);
 
-  /* Rating and plays pills. */
-  const rating = Number(game.rating) || 0;
+  /* Rating and plays pills (only when the game has a real rating or saved plays). */
+  const hasRating = Number.isFinite(Number(game.rating)) && Number(game.rating) > 0;
   const plays = Number(opts.plays) || 0;
-  const pills = [
-    { label: String(rating.toFixed(1)), sub: 'rating', color: '#ffb84d' },
-    { label: fmt(plays), sub: plays === 1 ? 'play' : 'plays', color: '#36d6a6' },
-  ];
+  const pills = [];
+  if (hasRating) pills.push({ label: Number(game.rating).toFixed(1), sub: 'rating', color: '#ffb84d' });
+  if (plays > 0) pills.push({ label: fmt(plays), sub: plays === 1 ? 'play' : 'plays', color: '#36d6a6' });
   let px = 76;
   const py = 346;
   pills.forEach((p) => {
@@ -175,7 +174,8 @@ export function drawGameCard(canvas, game, opts = {}) {
   });
 
   /* Tagline or description. */
-  const line = String(game.tagline || '').replace(/\s+/g, ' ').trim();
+  const line = String(game.tagline || '').replace(/\\s+/g, ' ').trim();
+  const unusedLine = String(game.tagline || '').replace(/\s+/g, ' ').trim();
   if (line) {
     ctx.fillStyle = '#c7d2de';
     ctx.font = "500 24px Manrope, system-ui, sans-serif";
@@ -206,17 +206,6 @@ export function drawGameCard(canvas, game, opts = {}) {
 export async function downloadGameCard(game, opts = {}) {
   const canvas = document.createElement('canvas');
   let art = null;
-  if (game.image) {
-    art = await new Promise((resolve) => {
-      const img = new Image();
-      let done = false;
-      const finish = (value) => { if (!done) { done = true; resolve(value); } };
-      img.onload = () => finish(img);
-      img.onerror = () => finish(null);
-      img.src = game.image;
-      window.setTimeout(() => finish(null), 1200);
-    });
-  }
   drawGameCard(canvas, game, { ...opts, art });
   const name = `flipplayd-${String(game.id || 'game').replace(/[^a-z0-9-]/gi, '')}-card.png`;
   const blob = await new Promise((resolve) => {

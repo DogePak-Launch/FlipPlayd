@@ -1,7 +1,7 @@
 // FlipPlayd — Discover filters: category chips, sort control, games search and the result grid.
 // The chosen category, sort and search live in the link: #/discover?cat=racing&sort=played&q=car
 
-import { icon, esc, compact, myRatingBadge } from '../ui.js';
+import { icon, esc, myRatingBadge } from '../ui.js';
 import { GAMES, GENRES, GENRE_MAP, CATEGORIES, CATEGORY_MAP } from '../data/games.js';
 import { store } from '../store.js';
 import { surprisePick } from './daily-pick.js';
@@ -15,12 +15,12 @@ import { minRatingHTML, readMinRating, meetsMinRating } from './discover-best.js
 function byMyRating(a, b, ratings) {
   const ra = ratings[a.id] || 0;
   const rb = ratings[b.id] || 0;
-  return (rb - ra) || (b.players || 0) - (a.players || 0) || a.title.localeCompare(b.title);
+  return (rb - ra) || a.title.localeCompare(b.title);
 }
 
 const SORTS = {
-  played: (a, b) => (b.players || 0) - (a.players || 0) || a.title.localeCompare(b.title),
-  newest: (a, b) => String(b.releaseDate || '').localeCompare(String(a.releaseDate || '')) || (b.players || 0) - (a.players || 0),
+  played: (a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id),
+  newest: (a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id),
   az: (a, b) => a.title.localeCompare(b.title, 'en', { sensitivity: 'base' }),
   myrating: (a, b) => byMyRating(a, b, readRatings()),
 };
@@ -176,7 +176,7 @@ export function discoverBarHTML(cats = usedCategories(), { catalog = false, init
 
 /* Loading skeleton card: the same shape and classes as a real Discover card. The image
    area holds a moving shimmer (see css/app-pages.css). The name and meta come from the
-   real game data of the list that is about to show, so no placeholder text shows. */
+   catalog entry of the list that is about to show. */
 function discoverSkeletonCard(game) {
   const genre = GENRE_MAP[game.genre] || { label: '' };
   const href = `#/game/${esc(game.id)}`;
@@ -184,7 +184,7 @@ function discoverSkeletonCard(game) {
     <article class="dsc-card is-skeleton" aria-hidden="true">
       <div class="dsc-art dsc-art--skeleton"></div>
       <h3 class="dsc-name"><a href="${href}" tabindex="-1">${esc(game.title)}</a></h3>
-      <p class="dsc-meta"><span>${esc(genre.label)}</span><span class="dsc-meta-dot" aria-hidden="true"></span><span>${compact(game.players)} playing</span></p>
+      <p class="dsc-meta"><span>${esc(genre.label)}</span></p>
     </article>`;
 }
 
@@ -201,17 +201,13 @@ export function discoverCard(game, state) {
   const fav = (state.favorites || []).includes(game.id);
   return `
     <article class="dsc-card">
-      <div class="dsc-art" style="--dsc-cat:${esc(genre.color)}">
-        <a class="dsc-art-link" href="#/game/${esc(game.id)}" tabindex="-1" aria-hidden="true">
-          <img src="${esc(game.image)}" alt="" width="600" height="400" loading="lazy" decoding="async">
-        </a>
-        <span class="dsc-art-tag" aria-hidden="true">${esc(genre.label)}</span>
-        ${game.isNew ? '<span class="dsc-art-new" aria-hidden="true">New</span>' : ''}
+      <div class="dsc-art placeholder-art" style="--dsc-cat:${esc(genre.color)}">
+        <a class="dsc-art-link" href="#/game/${esc(game.id)}" tabindex="-1" aria-hidden="true"></a>
         ${myRatingBadge(game)}
         <button class="dsc-fav${fav ? ' is-active' : ''}" type="button" data-action="toggle-favorite" data-id="${esc(game.id)}" data-focus-key="dsc-fav-${esc(game.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Remove' : 'Add'} ${esc(game.title)} ${fav ? 'from' : 'to'} favorites" title="${fav ? 'Remove from favorites' : 'Add to favorites'}">${icon(fav ? 'heart-fill' : 'heart')}</button>
       </div>
       <h3 class="dsc-name"><a href="#/game/${esc(game.id)}">${esc(game.title)}</a></h3>
-      <p class="dsc-meta"><span>${esc(genre.label)}</span><span class="dsc-meta-dot" aria-hidden="true"></span><span>${compact(game.players)} playing</span></p>
+      <p class="dsc-meta"><span>${esc(genre.label)}</span></p>
     </article>`;
 }
 

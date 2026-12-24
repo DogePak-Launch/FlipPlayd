@@ -14,14 +14,6 @@ import { toast } from '../toast.js';
 /* The public profile link the button copies. */
 export const PROFILE_LINK = 'https://dogepak-launch.github.io/FlipPlayd/index.html#/profile/me';
 
-const ART = 'assets/images/home-ui/';
-const GENRE_ART = {
-  adventure: ['featured-obby', 'rec-island'], social: ['rec-city', 'featured-hangout'], arcade: ['pvp-rainbow', 'featured-obby'],
-  racing: ['featured-racers', 'pvp-sky'], creative: ['pvp-builders', 'rec-garden'], mystery: ['pvp-hide', 'pvp-defend'],
-  roleplay: ['featured-town', 'rec-fashion'], sports: ['pvp-defend', 'featured-racers'], party: ['pvp-rainbow', 'featured-hangout'],
-  horror: ['pvp-hide', 'pvp-defend'],
-};
-
 /* Every earned achievement: the Player Journey badges first, then the player badges. */
 export function earnedShelfBadges(state) {
   const journey = journeyBadgeState(state).filter((b) => b.earned).map((b) => ({ id: b.id, name: b.name, desc: b.desc, icon: b.icon }));
@@ -49,19 +41,18 @@ export function badgeShelfHTML(state) {
 
 function favCard(game, favorite) {
   const genre = genreOf(game.genre);
-  const art = GENRE_ART[game.genre] || GENRE_ART.adventure;
   const fav = favorite.includes(game.id);
   return `
     <article class="nh-card nh-card--favorite" data-game-card="${esc(game.id)}">
-      <div class="nh-art-button nh-art-wrap nh-art-wrap--badge" style="--gd-accent:${esc(game.accent)}">
+      <div class="nh-art-button nh-art-wrap nh-art-wrap--badge placeholder-art">
         <a class="nh-art-link" href="#/game/${esc(game.id)}" aria-label="Open ${esc(game.title)}">
-          <span class="nh-art"><img class="nh-art-back" src="${ART}${art[0]}.webp" alt="" width="228" height="139" loading="lazy" decoding="async"><img class="nh-art-mark" src="${esc(game.image)}" alt="${esc(game.title)} key art" width="228" height="139" loading="lazy" decoding="async"></span>
+          <span class="nh-art placeholder-art"></span>
         </a>
         <button class="nh-fav${fav ? ' is-active' : ''}" type="button" data-action="toggle-favorite" data-id="${esc(game.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Remove' : 'Add'} ${esc(game.title)} ${fav ? 'from' : 'to'} favorites" title="${fav ? 'Remove from favorites' : 'Add to favorites'}">${icon(fav ? 'heart-fill' : 'heart')}</button>
         ${myRatingBadge(game)}
       </div>
       <a class="nh-card-link" href="#/game/${esc(game.id)}"><h3>${icon(genre.icon)}<span>${esc(game.title)}</span></h3></a>
-      <p class="nh-card-detail">${esc(genre.label)} · ${compact(game.players)} playing</p>
+      <p class="nh-card-detail">${esc(genre.label)}</p>
     </article>`;
 }
 
