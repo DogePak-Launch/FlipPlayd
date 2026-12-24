@@ -15,6 +15,7 @@ export const HOME_ROWS = [
   { id: 'quests', label: 'Daily quests' },
   { id: 'daily', label: 'Game of the Day' },
   { id: 'recent', label: 'Recently played' },
+  { id: 'continue', label: 'Continue playing' },
   { id: 'upnext', label: 'Up next' },
   { id: 'mostp', label: 'Your most played' },
   { id: 'favorites', label: 'Favorites' },

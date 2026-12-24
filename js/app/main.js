@@ -1,8 +1,8 @@
 // FlipPlayd — application shell, routing, chrome, delegated interactions.
 
 import { mountSprite, icon, logoMark } from './icons.js';
-import { store, applyThemeFlags, syncFromStorage } from './store.js';
-import { initRouter, navigate } from './router.js';
+import { store, applyThemeFlags, syncFromStorage, storageHasUnknownFields } from './store.js';
+import { initRouter, navigate, getCurrent } from './router.js';
 import { closeModal, openSearchModal, openLauncherModal } from './modals.js';
 import { handleAction, setGamePageModule, setFavoritesCard } from './actions.js';
 import { avatarHTML, getPerson, esc, fmtInt } from './ui.js';
@@ -20,8 +20,13 @@ import {
   communityView, friendsView, partiesView, groupsView, groupView, eventsView, eventView, notificationsView, messagesView,
 } from './views/social.js';
 import {
-  creatorDashboardView, creatorProjectsView, analyticsView, challengesView,
+  creatorDashboardView, creatorProjectsView, analyticsView, challengesView as creatorChallengesView,
 } from './views/creator.js';
+import { friendsPageView } from './views/friends-follow.js';
+import { weeklyPageView } from './views/weekly-challenges.js';
+import { requestsPageView } from './views/game-requests.js';
+import { reviewsView } from './views/my-reviews.js';
+import { applyAccent, readAccent } from './theme-accent.js';
 import { avatarView, inventoryView, marketplaceView } from './views/avatar.js';
 import { recapView } from './views/recap.js';
 import { initCommandPaletteShortcut } from './views/command-palette.js';
@@ -91,7 +96,11 @@ const routes = [
   { path: '/game/:id', name: 'game', view: gameRouteView, title: 'Game' },
   { path: '/search', name: 'search', view: searchView, title: 'Search' },
   { path: '/community', name: 'community', view: communityView, title: 'Community' },
-  { path: '/friends', name: 'friends', view: friendsView, title: 'Friends' },
+  { path: '/community/friends', name: 'community-friends', view: friendsView, title: 'Manage Friends' },
+  { path: '/friends', name: 'friends', view: friendsPageView, title: 'Friends' },
+  { path: '/challenges', name: 'challenges', view: weeklyPageView, title: 'Weekly Challenges' },
+  { path: '/requests', name: 'requests', view: requestsPageView, title: 'Request a Game' },
+  { path: '/reviews', name: 'reviews', view: reviewsView, title: 'My Reviews' },
   { path: '/parties', name: 'parties', view: partiesView, title: 'Parties' },
   { path: '/groups', name: 'groups', view: groupsView, title: 'Groups' },
   { path: '/group/:id', name: 'group', view: groupView, title: 'Group' },
@@ -109,8 +118,7 @@ const routes = [
   { path: '/creator', name: 'creator', view: creatorDashboardView, title: 'Creator Dashboard' },
   { path: '/creator/projects', name: 'creator-projects', view: creatorProjectsView, title: 'My Creations' },
   { path: '/creator/analytics', name: 'analytics', view: analyticsView, title: 'Game Analytics' },
-  { path: '/creator/challenges', name: 'challenges', view: challengesView, title: 'Creator Challenges' },
-  { path: '/challenges', name: 'challenges', view: challengesView, title: 'Creator Challenges' },
+  { path: '/creator/challenges', name: 'creator-challenges', view: creatorChallengesView, title: 'Creator Challenges' },
   { path: '/avatar', name: 'avatar', view: avatarView, title: 'Avatar Editor' },
   { path: '/inventory', name: 'inventory', view: inventoryView, title: 'Inventory' },
   { path: '/marketplace', name: 'marketplace', view: marketplaceView, title: 'Marketplace' },
@@ -125,13 +133,26 @@ const TOP_LINKS = [
   { key: 'discover', label: 'Discover', icon: 'compass', href: '#/discover', nav: ['discover', 'popular', 'games', 'game', 'search'] },
   { key: 'categories', label: 'Categories', icon: 'grid', href: '#/categories', nav: ['categories', 'category'] },
   { key: 'collections', label: 'Collections', icon: 'layers', href: '#/collections', nav: ['collections', 'collection'] },
+  { key: 'friends', label: 'Friends', icon: 'users', href: '#/friends', nav: ['friends', 'community-friends'] },
+  { key: 'challenges', label: 'Challenges', icon: 'trophy', href: '#/challenges', nav: ['challenges'] },
   { key: 'profile', label: 'Profile', icon: 'user', href: '#/profile/me', nav: ['profile', 'creator-profile'] },
   { key: 'shop', label: 'Shop', icon: 'gift', href: '#/shop', nav: ['shop'] },
   { key: 'help', label: 'Help', icon: 'info', href: '#/help', nav: ['help'] },
 ];
 
-function topLinkHTML(link) {
-  return `<a class="ltop-link" href="${link.href}" data-nav="${link.nav.join(' ')}">${icon(link.icon)}<span>${esc(link.label)}</span></a>`;
+/* Name of the top bar link that matches the open page, from the hash. */
+function activeTopKey() {
+  const seg = String(window.location.hash || '').replace(/^#\/?/, '').split('?')[0].split('/')[0] || 'home';
+  if (seg === 'profile' || seg === 'creators' || seg === 'creator-profile') return 'profile';
+  if (seg === 'game' || seg === 'popular' || seg === 'games' || seg === 'search') return 'discover';
+  if (seg === 'categories' || seg === 'category') return 'categories';
+  if (seg === 'collections' || seg === 'collection') return 'collections';
+  if (seg === 'friends' || seg === 'community-friends') return 'friends';
+  return seg;
+}
+function topLinkHTML(link, active) {
+  const on = Boolean(active) && link.nav.includes(active);
+  return `<a class="ltop-link${on ? ' is-active' : ''}" href="${link.href}" data-nav="${link.nav.join(' ')}"${on ? ' aria-current="page"' : ''}>${icon(link.icon)}<span>${esc(link.label)}</span></a>`;
 }
 
 /* ------------------------------------------------------------------ Shell markup */
@@ -150,12 +171,22 @@ function shellHTML() {
           ${TOP_LINKS.map(topLinkHTML).join('')}
         </nav>
         <div class="ltop-actions">
-          <a class="ltop-icon" href="#/settings" data-nav="settings" aria-label="Settings" title="Settings">${icon('settings')}</a>
+          <a class="ltop-icon" href="#/settings" aria-label="Settings" title="Settings">${icon('settings')}</a>
           <button class="ltop-icon ltop-theme" type="button" data-action="toggle-theme" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false">${themeButtonInner()}</button>
           <button class="ltop-icon" type="button" data-action="open-palette" aria-label="Search FlipPlayd (Ctrl+K)" title="Search FlipPlayd (Ctrl+K)" aria-haspopup="dialog">${icon('search')}</button>
           <a class="ltop-icon ltop-bell" id="ltop-bell" href="#/notifications" aria-label="Notifications" title="Notifications">${icon('bell')}<span class="ltop-bell-count" id="ltop-bell-count" hidden>0</span></a>
           <a class="ltop-coin" href="#/shop" aria-label="Flip Coins (demo). Open the Badge shop." title="Flip Coins (demo)">${icon('coin')}<span id="coin-balance">1,250</span></a>
-          <a class="ltop-avatar" href="#/profile/me" aria-label="Open your profile" title="Your profile"><span id="topbar-avatar"></span></a>
+          <div class="ltop-avatar-wrap" data-avatar-menu-wrap>
+            <button class="ltop-avatar" id="topbar-avatar-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="topbar-avatar-menu" aria-label="Open your avatar menu" title="Your account"><span id="topbar-avatar"></span></button>
+            <div class="ltop-avatar-menu" id="topbar-avatar-menu" role="menu" aria-label="Account menu" hidden>
+              <a class="ltop-avatar-item" role="menuitem" href="#/profile/me">${icon('user')}<span>Your profile</span></a>
+              <a class="ltop-avatar-item" role="menuitem" href="#/friends">${icon('users')}<span>Friends</span></a>
+              <a class="ltop-avatar-item" role="menuitem" href="#/reviews">${icon('message')}<span>My reviews</span></a>
+              <a class="ltop-avatar-item" role="menuitem" href="#/challenges">${icon('trophy')}<span>Weekly challenges</span></a>
+              <a class="ltop-avatar-item" role="menuitem" href="#/requests">${icon('send')}<span>Request a game</span></a>
+              <a class="ltop-avatar-item" role="menuitem" href="#/settings">${icon('settings')}<span>Settings</span></a>
+            </div>
+          </div>
         </div>
       </div>
     </header>
@@ -187,6 +218,9 @@ function shellHTML() {
             <div class="footer-col">
               <h3>Players</h3>
               <a href="#/friends">Friends</a>
+              <a href="#/challenges">Weekly challenges</a>
+              <a href="#/requests">Request a game</a>
+              <a href="#/reviews">My reviews</a>
               <a href="#/parties">Parties</a>
               <a href="#/groups">Groups</a>
               <a href="#/events">Events</a>
@@ -278,18 +312,80 @@ function boot() {
   window.addEventListener('storage', (event) => {
     if (!event.key || event.key.indexOf('flipplayd:') === 0) {
       if (event.key === 'flipplayd:site:v1') { syncFromStorage(); applyThemeFlags(store.state); }
+      /* A field this copy does not know (a newer version saved it): start again from the saved data. */
+      if ((event.key === 'flipplayd:site:v1' || event.key === null) && storageHasUnknownFields()) reloadFromSaved();
+      if (event.key === 'flipplayd:accent:v1' || event.key === null) applyAccent(readAccent());
       updateBellCount(store.state);
     }
   });
 
+  /* ---------------- Top bar avatar menu: Friends, profile, reviews, challenges, requests, settings */
+  const avatarBtn = document.getElementById('topbar-avatar-btn');
+  const avatarMenu = document.getElementById('topbar-avatar-menu');
+  const setAvatarMenu = (open, focusFirst = false) => {
+    if (!avatarBtn || !avatarMenu) return;
+    avatarMenu.hidden = !open;
+    avatarBtn.setAttribute('aria-expanded', String(open));
+    if (open && focusFirst) {
+      const first = avatarMenu.querySelector('[role="menuitem"]');
+      if (first) try { first.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+    }
+  };
+  if (avatarBtn && avatarMenu) {
+    avatarBtn.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      setAvatarMenu(avatarMenu.hidden, true);
+    });
+    avatarBtn.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown') { event.preventDefault(); setAvatarMenu(true, true); }
+    });
+    avatarMenu.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      const items = Array.from(avatarMenu.querySelectorAll('[role="menuitem"]'));
+      const i = items.indexOf(document.activeElement);
+      if (!items.length) return;
+      event.preventDefault();
+      const next = event.key === 'ArrowDown' ? (i + 1) % items.length : (i - 1 + items.length) % items.length;
+      items[next].focus();
+    });
+    avatarMenu.addEventListener('click', (event) => {
+      const item = event.target.closest('[role="menuitem"]');
+      if (item) setAvatarMenu(false);
+    });
+    document.addEventListener('click', (event) => {
+      if (avatarMenu.hidden) return;
+      if (event.target.closest && event.target.closest('[data-avatar-menu-wrap]')) return;
+      setAvatarMenu(false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !avatarMenu.hidden) { setAvatarMenu(false); try { avatarBtn.focus({ preventScroll: true }); } catch (err) { /* ignore */ } }
+    });
+  }
+
+  /* Start again from the saved data when it holds fields this copy does not know
+     (for example a list saved by another tab or a newer version). It is done once. */
+  let reloading = false;
+  function reloadFromSaved() {
+    if (reloading) return;
+    reloading = true;
+    /* The page that wrote the data may still be in the middle of its own navigation:
+       start again a moment later, from the saved data as it is then. */
+    window.setTimeout(() => { window.location.reload(); }, 300);
+  }
+
   function updateNavActive(current) {
     const name = current ? current.name : '';
+    const path = String(current && current.path ? current.path : '').replace(/^\//, '').split('/')[0];
     document.querySelectorAll('[data-nav]').forEach((el) => {
       const keys = (el.dataset.nav || '').split(/\s+/);
-      const on = Boolean(name) && keys.includes(name);
+      const on = Boolean(name) && (keys.includes(name) || (Boolean(path) && keys.includes(path)));
       el.classList.toggle('is-active', on);
       if (on) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
     });
+    /* Top bar links: the open section is marked with a class the accent styles use.
+       The hash gives the section on first load; the router gives it on every later page. */
+    const key = (current && current.name && current.name !== 'home') ? (TOP_LINKS.find((l) => l.nav.includes(name) || l.nav.includes(path)) || {}).href || '' : '';
   }
 
   /* ---------------- Rails */
@@ -488,6 +584,7 @@ function boot() {
     hooks: {
       onHashChange() {
         closeModal({ restoreFocus: false });
+        setAvatarMenu(false);
       },
       beforeRender() {
         /* Nothing to clean up globally; views return their own cleanup. */
@@ -501,10 +598,11 @@ function boot() {
       routeChange(current) {
         /* The Home page uses Mr.Doge's replica top bar and footer; the light site shell
            top bar and footer hide there, and come back on every other page. */
+        if (storageHasUnknownFields()) { reloadFromSaved(); return; }
         document.documentElement.classList.toggle('route-home', Boolean(current && current.name === 'home'));
         document.title = current && current.title ? `${current.title} · FlipPlayd` : 'FlipPlayd — Discover. Play. Create.';
         updateChrome(store.state);
-        updateNavActive(current);
+        updateNavActive(current || getCurrent());
         queueRails();
       },
     },
@@ -516,6 +614,7 @@ function boot() {
   });
 
   /* Initial chrome paint before the first view resolves. */
+  applyAccent(readAccent());
   updateChrome(store.state);
   window.addEventListener('load', queueRails, { once: true });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueRails).catch(() => {});

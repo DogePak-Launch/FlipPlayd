@@ -1,15 +1,17 @@
-// FlipPlayd — "Play streak" card on Home.
+// FlipPlayd — "Play streak" card on Home and the play-days store.
 // The days the player opened a game are kept in one new field of the saved device
-// data: playDays: ["YYYY-MM-DD", ...] (local dates, last 30 days). Every change
-// reads the full saved data, changes only playDays, then saves it, so favorites,
-// library, ratings, reviews, playLater and history are never lost.
+// data: playDays: ["YYYY-MM-DD", ...] (local dates). The list keeps up to 366 days:
+// all days of the current year plus today, so "Days played" and "Best streak" can use
+// every day the site has saved. Old saved lists (the last 30 days) merge in as they are.
+// Every change reads the full saved data, changes only playDays, then saves it, so
+// favorites, library, ratings, reviews, playLater and history are never lost.
 // Bad data is ignored and the rest of the page keeps working.
 
 import { esc, icon } from '../ui.js';
 import { rowMenuHTML } from './home-rows.js';
 
 const STORAGE_KEY = 'flipplayd:site:v1';
-const KEEP_DAYS = 30;
+export const MAX_PLAY_DAYS = 366;
 const DAY_MS = 86400000;
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -23,7 +25,7 @@ export function dateKey(date = new Date()) {
 }
 
 /* Day number (days since 1970-01-01) for a date key. NaN for a bad key or a date that does not exist. */
-function dayNumber(key) {
+export function dayNumber(key) {
   if (typeof key !== 'string') return NaN;
   const m = DATE_RE.exec(key);
   if (!m) return NaN;
@@ -35,12 +37,12 @@ function dayNumber(key) {
 }
 
 /* Day number of the local date (today when called with no date). */
-function localDayNumber(date = new Date()) {
+export function localDayNumber(date = new Date()) {
   return Math.round(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS);
 }
 
 /* "YYYY-MM-DD" for a day number. */
-function keyFromNumber(n) {
+export function keyFromNumber(n) {
   return new Date(n * DAY_MS).toISOString().slice(0, 10);
 }
 
@@ -60,35 +62,48 @@ function readSaved() {
 }
 
 /* Valid date keys, no duplicates, sorted oldest to newest. */
-function cleanDays(value) {
+export function cleanDays(value) {
   if (!Array.isArray(value)) return [];
+  const seen = new Set();
   const out = [];
   value.forEach((key) => {
-    if (Number.isNaN(dayNumber(key)) || out.includes(key)) return;
+    if (Number.isNaN(dayNumber(key)) || seen.has(key)) return;
+    seen.add(key);
     out.push(key);
   });
   return out.sort();
 }
 
-/* The saved play days, oldest to newest. Bad data gives an empty list. */
-export function readPlayDays() {
-  const saved = readSaved();
-  return saved ? cleanDays(saved.playDays) : [];
+/* Keep the newest MAX_PLAY_DAYS (366) days. Bad dates are dropped. */
+export function capDays(days) {
+  const clean = cleanDays(days);
+  return clean.length > MAX_PLAY_DAYS ? clean.slice(clean.length - MAX_PLAY_DAYS) : clean;
 }
 
-/* Record a play for today. Adds today when it is missing and keeps only the last 30 days.
+/* The saved play days, oldest to newest. Every valid saved day is kept (up to 366).
+   The playDays list and the older playDaysLong list (if any) are merged, so data
+   saved by an earlier version still counts. Bad data gives an empty list. */
+export function readPlayDays() {
+  const saved = readSaved();
+  if (!saved) return [];
+  return capDays([...cleanDays(saved.playDays), ...cleanDays(saved.playDaysLong)]);
+}
+
+/* Record a play for today. Adds today when it is missing and keeps the last 366 days.
    Returns the new list, or null when storage has no saved data or is not usable. */
 export function recordPlayDay(today = localDayNumber()) {
   const saved = readSaved();
   if (!saved) return null;
-  const first = today - (KEEP_DAYS - 1);
-  const keep = cleanDays(saved.playDays).filter((key) => {
+  const first = today - (MAX_PLAY_DAYS - 1);
+  const keep = capDays([...cleanDays(saved.playDays), ...cleanDays(saved.playDaysLong)]).filter((key) => {
     const n = dayNumber(key);
     return n >= first && n <= today;
   });
   if (!keep.includes(keyFromNumber(today))) keep.push(keyFromNumber(today));
   try {
+    /* One list only after this save: playDays holds every day (year to date plus today). */
     saved.playDays = keep;
+    delete saved.playDaysLong;
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
     return keep;
   } catch (err) {
@@ -97,7 +112,7 @@ export function recordPlayDay(today = localDayNumber()) {
 }
 
 /* Current streak: count back from today, or from yesterday when today has no play yet.
-   Best streak: the longest run of consecutive days. */
+   Best streak: the longest run of consecutive days over the whole list given. */
 export function streakStats(days, today = localDayNumber()) {
   const nums = [...new Set(cleanDays(days).map(dayNumber).filter((n) => !Number.isNaN(n)))].sort((a, b) => a - b);
   const has = new Set(nums);

@@ -1072,6 +1072,73 @@ export function openAssetListingModal() {
   });
 }
 
+export function openGameProblemModal(game) {
+  if (!game || !game.id) return null;
+  const types = [
+    { value: 'does-not-load', label: 'The game does not load or start' },
+    { value: 'broken-feature', label: 'Something in the game is broken' },
+    { value: 'wrong-info', label: 'The page has wrong information' },
+    { value: 'unsafe-content', label: 'Something is not safe or not kind' },
+    { value: 'other', label: 'Something else' },
+  ];
+  const MAX = 200;
+  return openModal({
+    eyebrow: 'REPORT A PROBLEM', title: `Report a problem with ${esc(game.title)}`, size: 'sm', className: 'gp-modal',
+    html: `
+      <form class="gp-form" data-gp-form novalidate>
+        <p class="gp-lead">${icon('info')} <span>Tell us what is wrong. Your report is saved in this browser only and is not sent to anyone.</span></p>
+        <div class="gp-field">
+          <label class="field-label" for="gp-type">What is wrong?</label>
+          <select class="input input-select" id="gp-type" name="type">
+            ${types.map((t) => `<option value="${esc(t.value)}">${esc(t.label)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="gp-field">
+          <label class="field-label" for="gp-text">More details <small>(optional)</small></label>
+          <textarea class="input gp-textarea" id="gp-text" name="details" rows="3" maxlength="${MAX}" placeholder="For example: the Play button does nothing."></textarea>
+        </div>
+        <p class="gp-err" data-gp-error role="alert" hidden></p>
+        <p class="gp-thanks" data-gp-thanks role="status" aria-live="polite" hidden></p>
+        <div class="modal-actions gp-actions" data-gp-actions>
+          <button class="btn btn-primary" type="submit">${icon('flag')} Send report</button>
+          <button class="btn btn-ghost" type="button" data-modal-close>Cancel</button>
+        </div>
+      </form>`,
+    onMount(body) {
+      const form = body.querySelector('[data-gp-form]');
+      const typeSel = body.querySelector('#gp-type');
+      const textArea = body.querySelector('#gp-text');
+      const err = body.querySelector('[data-gp-error]');
+      const thanks = body.querySelector('[data-gp-thanks]');
+      const actions = body.querySelector('[data-gp-actions]');
+      if (!form) return;
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const type = types.some((t) => t.value === (typeSel ? typeSel.value : '')) ? typeSel.value : 'other';
+        const details = String(textArea ? textArea.value : '').replace(/\s+/g, ' ').trim().slice(0, MAX);
+        const record = {
+          id: uid('gp'), kind: 'game-problem', gameId: game.id, gameTitle: game.title, type,
+          label: (types.find((t) => t.value === type) || {}).label || type,
+          details, context: `game: ${game.title}`, at: new Date().toISOString(),
+        };
+        try { store.update((draft) => { if (!Array.isArray(draft.reports)) draft.reports = []; draft.reports.push(record); }); } catch (e) { /* storage full */ }
+        let ok = false;
+        try { const savedNow = JSON.parse(window.localStorage.getItem('flipplayd:site:v1') || 'null'); ok = Boolean(savedNow && Array.isArray(savedNow.reports) && savedNow.reports.some((r) => r.id === record.id)); } catch (e) { ok = false; }
+        if (!ok) { if (err) { err.textContent = 'The report could not be saved in this browser.'; err.hidden = false; } return; }
+        if (err) err.hidden = true;
+        form.querySelectorAll('select, textarea, button[type="submit"]').forEach((el) => { el.disabled = true; });
+        if (actions) actions.hidden = true;
+        if (thanks) {
+          thanks.innerHTML = `${icon('check')} <span><strong>Thank you!</strong> Your report is saved on this device. The FlipPlayd team will look into it.</span>`;
+          thanks.hidden = false;
+        }
+        const closeBtn = body.querySelector('.modal-close');
+        if (closeBtn) try { closeBtn.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+      });
+    },
+  });
+}
+
 export function openReportModal(context = 'this page') {
   return openModal({
     eyebrow: 'SAFETY TOOLS', title: 'Report a concern', size: 'sm',

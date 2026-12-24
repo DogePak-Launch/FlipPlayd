@@ -45,9 +45,26 @@ export function syncFromStorage() {
   } catch (err) { return false; }
 }
 
+/* True when the saved data has fields the live copy does not list yet (for example a field
+   another tab or a newer version saved). Those fields would be lost on the next save, so
+   the caller starts again from the saved data. */
+export function storageHasUnknownFields() {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || 'null');
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return false;
+    /* "reports" is the only field with no slot of its own: the report forms keep the
+       reports in the saved data only. It is not a reason to reload the page. */
+    return Object.keys(parsed).some((key) => key !== 'reports' && !(key in state));
+  } catch (err) { return false; }
+}
+
 /* Put a game at the front of the list. A game played again moves to the front; the list keeps 10. */
 export function addRecent(gameId) {
   if (!gameId || typeof gameId !== 'string') return;
+  /* The play counters below save the full data again. Read the saved data into the live
+     copy first, so a field saved a moment ago (library, reviews, Play Later, ratings)
+     is never written back with an older value. */
+  syncFromStorage();
   /* Read the list again so two open tabs do not overwrite each other. */
   recent = [gameId, ...loadRecent().filter((id) => id !== gameId)].slice(0, RECENT_MAX);
   saveRecent();
@@ -114,6 +131,12 @@ export function createDefaultState() {
     reviews: {},
     reviewHelpful: {},
     ratings: {},
+    /* Play counters written by addRecent (home-most-played.js): plays { gameId: number },
+       playLater [gameId, ...] (play-later.js) and playDays [YYYY-MM-DD, ...] (play-streak.js).
+       They are listed here so the live copy knows them; they start empty, as before. */
+    plays: {},
+    playLater: [],
+    playDays: [],
     avatar: clone(INITIAL_AVATAR),
     owned: ITEMS.filter((item) => item.defaultOwned).map((item) => item.id),
     outfits: clone(INITIAL_OUTFITS),
@@ -165,10 +188,36 @@ let state = loadState();
 const listeners = new Set();
 let storageOk = true;
 
+/* Saved fields the live copy does not list (for example "reports": the report forms save
+   notes there). They are read back and kept on every save. Nothing is read here when this
+   browser has no working storage (for example in a test that only checks the pick rules). */
+function savedExtraFields() {
+  try {
+    if (!window.localStorage || typeof window.localStorage.getItem !== 'function' || !window.localStorage.getItem(STORAGE_KEY)) return null;
+    const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || 'null');
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const extra = {};
+    Object.keys(parsed).forEach((key) => {
+      if (key in state) return;
+      if (key === '__proto__' || key === 'constructor' || key === 'prototype') return;
+      extra[key] = parsed[key];
+    });
+    return extra;
+  } catch (err) {
+    return null;
+  }
+}
+
 function persist() {
   if (!storageOk) return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    /* Read the saved data first and keep fields the live copy does not list, so a save
+       never drops them (for example the report notes saved by a game page form). */
+    const extra = savedExtraFields();
+    const out = Object.keys(extra || {}).length ? { ...state, ...extra } : state;
+    /* Fields that are listed in the live copy always win (anything changed in this tab). */
+    if (out !== state) Object.keys(state).forEach((key) => { out[key] = state[key]; });
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(out));
   } catch (err) {
     storageOk = false;
   }
@@ -240,4 +289,11 @@ export function applyThemeFlags(s = state) {
   const root = document.documentElement;
   root.classList.toggle('reduce-motion', Boolean(s.settings && s.settings.reduceMotion));
   root.classList.toggle('bigger-text', Boolean(s.settings && s.settings.biggerText));
+  /* Set the accent CSS variable when the saved site data is not readable yet (for example
+     before the first write), so the chosen accent stays after a reload. */
+  const accent = s && s.settings && s.settings.accent;
+  if (root.style.getPropertyValue('--fl-accent') === '' && typeof accent === 'string' && ACCENT_HEX[accent]) {
+    root.style.setProperty('--fl-accent', ACCENT_HEX[accent]);
+  }
 }
+const ACCENT_HEX = { blue: '#2f7cf6', green: '#16b889', purple: '#7c5cf6', orange: '#f06a24' };

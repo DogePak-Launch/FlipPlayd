@@ -111,8 +111,8 @@ export function recapView() {
     <section class="rc-grid" aria-label="Recap numbers">
       ${statCard('total-plays', fmtInt(s.totalPlays), s.totalPlays === 1 ? 'Total play' : 'Total plays', `${durationText(s.totalMinutes)} of playtime`, 'gamepad', '#16b889')}
       ${statCard('games-played', fmtInt(s.gamesPlayed), s.gamesPlayed === 1 ? 'Game played' : 'Games played', 'Different games started', 'grid', '#7c6cff')}
-      ${statCard('days-played', fmtInt(s.daysPlayed), s.daysPlayed === 1 ? 'Day played' : 'Days played', 'Play days saved in the last 30 days', 'calendar', '#2fd8ff')}
-      ${statCard('best-streak', fmtInt(s.bestStreak), 'Best streak', s.bestStreak === 1 ? 'day in a row' : 'days in a row', 'flame', '#ff7a3d')}
+      ${statCard('days-played', fmtInt(s.daysPlayed), s.daysPlayed === 1 ? 'Day played' : 'Days played', 'All play days saved on this device', 'calendar', '#2fd8ff')}
+      ${statCard('best-streak', fmtInt(s.bestStreak), 'Best streak', s.bestStreak === 1 ? 'day in a row · all saved days' : 'days in a row · all saved days', 'flame', '#ff7a3d')}
       ${statCard('badges-earned', fmtInt(s.badgesEarned), s.badgesEarned === 1 ? 'Badge earned' : 'Badges earned', `of ${fmtInt(s.badgesTotal)} available badges`, 'trophy', '#ffb84d')}
     </section>
 

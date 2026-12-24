@@ -21,6 +21,8 @@ import { upNextSection } from './home-up-next.js';
 import { playStreakHTML } from './play-streak.js';
 import { questsHTML } from './home-quests.js';
 import { mostPlayedSection } from './home-most-played.js';
+import { continuePlayingSection } from './continue-playing.js';
+import { syncFromStorage } from '../store.js';
 
 const ART = 'assets/images/home-ui/';
 const REFERENCE_ART = 'assets/images/replica/flipplays-home-reference.jpeg';
@@ -283,6 +285,8 @@ function recentSection(ids) {
 }
 
 export function homeView() {
+  /* Read the saved data again: plays, Play Later and the recent list may have changed in this tab or another. */
+  syncFromStorage();
   const s = arguments[0] ? arguments[0].state : null;
   const state = s || store.state;
   const me = getUser('me', state);
@@ -380,6 +384,7 @@ export function homeView() {
           ${rowWrap('quests', questsHTML())}
           ${rowWrap('daily', dailyPickHTML())}
           ${rowWrap('recent', recentSection(getRecent()))}
+          ${rowWrap('continue', continuePlayingSection())}
           ${rowWrap('upnext', upNextSection())}
           ${rowWrap('mostp', mostPlayedSection())}
           ${rowWrap('favorites', favoritesSection(favs))}

@@ -1,0 +1,211 @@
+// FlipPlayd — My reviews page (#/reviews).
+// Every review you left (state.reviews in flipplayd:site:v1) with the game, your stars
+// (state.ratings), the date and the text. Each one has Edit and Delete buttons.
+// A count sits at the top. With no reviews, an empty state links to Discover.
+// Reviews and ratings are saved with the same helpers the game page uses.
+
+import { esc, icon, pageHead, fmtDate, plural } from '../ui.js';
+import { syncFromStorage } from '../store.js';
+import { GAME_MAP } from '../data/games.js';
+import { readReviews, setReview, REVIEW_MAX } from './game-review.js';
+import { readRatings, starsText } from './game-rating.js';
+import { toast } from '../toast.js';
+
+/* Every saved review with its game and rating, newest first (the saved order, last first). */
+export function myReviewEntries() {
+  const reviews = readReviews();
+  const ratings = readRatings();
+  return Object.keys(reviews)
+    .filter((id) => GAME_MAP[id])
+    .map((id) => ({ id, game: GAME_MAP[id], text: reviews[id].text, at: reviews[id].at || '', stars: ratings[id] || 0 }))
+    .reverse();
+}
+
+function starsHTML(stars, title) {
+  let out = '';
+  for (let n = 1; n <= 5; n += 1) out += `<span class="mr-star${n <= stars ? ' is-on' : ''}" aria-hidden="true">${icon(n <= stars ? 'star-fill' : 'star')}</span>`;
+  return stars ? `<span class="mr-stars" title="${esc(title)}" aria-label="${esc(title)}">${out}</span>` : '';
+}
+
+function dateText(iso) {
+  if (!iso) return 'Saved on this device';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return 'Saved on this device';
+  return `Written ${fmtDate(iso)}`;
+}
+
+function cardHTML(e, index) {
+  const title = starsText(e.stars);
+  return `<li class="mr-card panel" data-review="${esc(e.id)}">
+      <a class="mr-thumb" href="#/game/${esc(e.game.id)}" aria-label="Open ${esc(e.game.title)}"><img src="${esc(e.game.image)}" alt="" loading="lazy" decoding="async"></a>
+      <div class="mr-body">
+        <div class="mr-top">
+          <a class="mr-game" href="#/game/${esc(e.game.id)}">${esc(e.game.title)}</a>
+          <span class="mr-meta">${starsHTML(e.stars, title)}${e.stars ? `<span class="mr-stars-text">${esc(title)}</span>` : '<span class="mr-stars-text">Not rated</span>'}<span class="mr-dot" aria-hidden="true">·</span><time datetime="${esc(e.at)}">${esc(dateText(e.at))}</time></span>
+        </div>
+        <p class="mr-text" data-review-text>${esc(e.text)}</p>
+        <form class="mr-edit" data-review-edit-form hidden>
+          <label class="sr-only" for="mr-edit-${esc(e.id)}">Edit your review for ${esc(e.game.title)}</label>
+          <textarea class="input gr-textarea" id="mr-edit-${esc(e.id)}" rows="3" maxlength="${REVIEW_MAX}" data-review-edit-input>${esc(e.text)}</textarea>
+          <div class="mr-edit-row">
+            <span class="mr-count" data-review-edit-count>${e.text.length}/${REVIEW_MAX}</span>
+            <span class="mr-edit-btns"><button class="btn btn-primary btn-sm" type="submit">${icon('check')} Save</button><button class="btn btn-ghost btn-sm" type="button" data-review-cancel>${icon('x')} Cancel</button></span>
+          </div>
+        </form>
+        <p class="mr-err" data-review-err role="alert" hidden></p>
+        <div class="mr-actions">
+          <button class="btn btn-ghost btn-sm" type="button" data-review-edit>${icon('edit')} Edit</button>
+          <button class="btn btn-danger-ghost btn-sm" type="button" data-review-delete>${icon('trash')} Delete</button>
+          <span class="mr-undo" data-review-undo hidden>${icon('check')} Review deleted.</span>
+        </div>
+      </div>
+    </li>`;
+}
+
+/* Shared header: title, count, empty state, list. */
+export function reviewsView() {
+  /* Read the saved data again, so a review written on a game page or in another tab shows here. */
+  syncFromStorage();
+  const entries = myReviewEntries();
+  const count = entries.length;
+  const head = pageHead({
+    eyebrow: `${icon('message')} MY REVIEWS`,
+    title: 'My reviews',
+    desc: 'Every rating and review you left, saved in this browser. Edit or delete any of them here.',
+    actions: `<a class="btn btn-ghost" href="#/discover">${icon('compass')} Discover games</a>`,
+  });
+  const countHTML = `<p class="mr-count-line" data-review-count-line>${icon('message')} <strong data-review-count>${count}</strong> ${count === 1 ? 'review' : 'reviews'} written · ${plural(count, 'game', 'games')} reviewed</p>`;
+  const listWrap = (list, n) => (n
+    ? `<ul class="mr-list" data-review-list>${list.map(cardHTML).join('')}</ul>`
+    : `<div class="empty-state mr-empty" data-review-empty>
+        <span class="empty-icon">${icon('message')}</span>
+        <h2>No reviews yet</h2>
+        <p>You have not rated or reviewed a game yet. Open a game you played, tap the stars and write a short review. It shows up here.</p>
+        <div class="empty-actions"><a class="btn btn-primary" href="#/discover">${icon('compass')} Go to Discover</a></div>
+      </div>`);
+  const html = `
+  <div class="page page--mr">
+    ${head}
+    <div data-review-count-wrap>${countHTML}</div>
+    <div data-review-list-wrap>${listWrap(entries, count)}</div>
+  </div>`;
+
+  return {
+    title: 'My Reviews',
+    html,
+    mount(root) {
+      const countWrap = root && root.querySelector('[data-review-count-wrap]');
+      const listWrapEl = root && root.querySelector('[data-review-list-wrap]');
+      if (!countWrap || !listWrapEl) return undefined;
+      const paint = () => {
+        const list = myReviewEntries();
+        countWrap.innerHTML = `<p class="mr-count-line" data-review-count-line>${icon('message')} <strong data-review-count>${list.length}</strong> ${list.length === 1 ? 'review' : 'reviews'} written · ${plural(list.length, 'game', 'games')} reviewed</p>`;
+        listWrapEl.innerHTML = listWrap(list, list.length);
+      };
+      const onEdit = (card) => {
+        const id = card.dataset.review;
+        const entry = myReviewEntries().find((e) => e.id === id);
+        if (!entry) return;
+        const text = card.querySelector('[data-review-text]');
+        const form = card.querySelector('[data-review-edit-form]');
+        const input = card.querySelector('[data-review-edit-input]');
+        if (!form || !input) return;
+        input.value = entry.text;
+        if (text) text.hidden = true;
+        form.hidden = false;
+        card.classList.add('is-editing');
+        const countEl = form.querySelector('[data-review-edit-count]');
+        if (countEl) countEl.textContent = `${entry.text.length}/${REVIEW_MAX}`;
+        try { input.focus({ preventScroll: true }); input.setSelectionRange(input.value.length, input.value.length); } catch (err) { /* ignore */ }
+      };
+      const onCancel = (card) => {
+        const text = card.querySelector('[data-review-text]');
+        const form = card.querySelector('[data-review-edit-form]');
+        if (form) form.hidden = true;
+        if (text) text.hidden = false;
+        card.classList.remove('is-editing');
+        const err = card.querySelector('[data-review-err]');
+        if (err) err.hidden = true;
+        const btn = card.querySelector('[data-review-edit]');
+        if (btn) try { btn.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+      };
+      const onSave = (card) => {
+        const id = card.dataset.review;
+        const form = card.querySelector('[data-review-edit-form]');
+        const input = card.querySelector('[data-review-edit-input]');
+        const err = card.querySelector('[data-review-err]');
+        const value = input ? String(input.value || '').replace(/\r\n?/g, '\n').trim() : '';
+        if (!value) {
+          if (err) { err.textContent = 'Write something first. A review cannot be empty.'; err.hidden = false; }
+          if (input) try { input.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+          return;
+        }
+        setReview(id, value);
+        /* Redraw, then mark the saved review and put focus on its Edit button. */
+        paint();
+        const savedCard = listWrapEl.querySelector(`[data-review="${CSS.escape(id)}"]`);
+        if (savedCard) {
+          const savedText = savedCard.querySelector('[data-review-text]');
+          if (savedText) savedText.textContent = value;
+          savedCard.classList.add('is-just-saved');
+          const btn = savedCard.querySelector('[data-review-edit]');
+          if (btn) try { btn.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+        }
+        toast('Your review is updated.', { icon: 'check' });
+      };
+      const onDelete = (card) => {
+        const id = card.dataset.review;
+        const entry = myReviewEntries().find((e) => e.id === id);
+        setReview(id, '');
+        paint();
+        const list = myReviewEntries();
+        const nextBtn = listWrapEl.querySelector('[data-review-edit]');
+        if (nextBtn) try { nextBtn.focus({ preventScroll: true }); } catch (e) { /* ignore */ } else {
+          const link = listWrapEl.querySelector('a[href="#/discover"]');
+          if (link) try { link.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+        }
+        toast(entry ? `Deleted your review of ${entry.game.title}.` : 'Your review is deleted.', { icon: 'trash' });
+      };
+      const onClick = (event) => {
+        const t = event.target;
+        if (!t || !t.closest) return;
+        const card = t.closest('[data-review]');
+        if (!card) return;
+        const btn = t.closest('[data-review-edit], [data-review-delete], [data-review-cancel]');
+        if (!btn) return;
+        if (btn.hasAttribute('data-review-edit')) onEdit(card);
+        else if (btn.hasAttribute('data-review-delete')) onDelete(card);
+        else if (btn.hasAttribute('data-review-cancel')) onCancel(card);
+      };
+      const onInput = (event) => {
+        const input = event.target.closest ? event.target.closest('[data-review-edit-input]') : null;
+        if (!input) return;
+        const card = input.closest('[data-review]');
+        const countEl = card ? card.querySelector('[data-review-edit-count]') : null;
+        if (countEl) countEl.textContent = `${input.value.length}/${REVIEW_MAX}`;
+        const err = card ? card.querySelector('[data-review-err]') : null;
+        if (err) err.hidden = true;
+      };
+      const onSubmit = (event) => {
+        const form = event.target.closest ? event.target.closest('[data-review-edit-form]') : null;
+        if (!form) return;
+        event.preventDefault();
+        const card = form.closest('[data-review]');
+        if (card) onSave(card);
+      };
+      listWrapEl.addEventListener('click', onClick);
+      listWrapEl.addEventListener('input', onInput);
+      listWrapEl.addEventListener('submit', onSubmit);
+      return () => {
+        listWrapEl.removeEventListener('click', onClick);
+        listWrapEl.removeEventListener('input', onInput);
+        listWrapEl.removeEventListener('submit', onSubmit);
+      };
+    },
+  };
+}
+
+/* Used by other views: the number of saved reviews. */
+export function reviewCount() {
+  return myReviewEntries().length;
+}
