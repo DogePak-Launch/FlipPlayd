@@ -18,6 +18,7 @@ import { playLaterButtonHTML, playLaterLabelHTML, readPlayLater } from './play-l
 import { screenshotsStripHTML, mountScreenshots } from './game-screenshots.js';
 import { scoreboardHTML, mountScoreboard } from './game-scoreboard.js';
 import { howToPlayHTML } from './game-how-to-play.js';
+import { tipsSectionHTML, mountTips } from './game-tips.js';
 
 /* 4 to 6 games from the same category, then games from other categories to fill the row. */
 function relatedGames(game) {
@@ -191,6 +192,8 @@ export function gameView(ctx) {
 
         ${howToPlayHTML(game)}
 
+        ${tipsSectionHTML(game)}
+
         <section class="gd-related" aria-labelledby="gd-related-title">
           <div class="nh-head">
             <h2 id="gd-related-title">More games like this</h2>
@@ -257,6 +260,8 @@ export function gameView(ctx) {
       const stopShots = mountScreenshots(scope, game);
       /* Leaderboard: top 5 local high scores and the "Add your score" form. */
       const stopScores = mountScoreboard(scope, game);
+      /* Tips: the small "Add a tip" form and the saved list for this game. */
+      const stopTips = mountTips(scope, game);
 
       /* Copy link: copies the full address of this game page. The label shows "Link copied" for 2 seconds. */
       const copyBtn = scope.querySelector('[data-gd-copy]');
@@ -326,6 +331,7 @@ export function gameView(ctx) {
         stopReview();
         stopShots();
         if (typeof stopScores === 'function') stopScores();
+        if (typeof stopTips === 'function') stopTips();
         setOpenFoot(false);
       };
     },

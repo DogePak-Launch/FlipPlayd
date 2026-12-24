@@ -94,7 +94,7 @@ export function settingsView() {
     eyebrow: 'ACCOUNT & PREFERENCES',
     title: 'Settings',
     desc: 'Control your profile, privacy, theme and local data. Every setting on this page is saved in this browser only — account sync and message delivery need a backend.',
-    actions: `<a class="btn btn-ghost" href="#/profile/me">${icon('user')} View my profile</a><button class="btn btn-ghost" type="button" data-action="reset-demo">${icon('refresh')} Reset demo data</button>`,
+    actions: `<a class="btn btn-ghost" href="#/profile/me">${icon('user')} View my profile</a>`,
   })}
 
     <div class="settings-layout">
@@ -119,6 +119,11 @@ export function settingsView() {
           ${switchRow('reduceMotion', s.reduceMotion, 'Reduce motion', 'Turns off playful bounces, floating badges and animated transitions across the site.')}
           ${switchRow('biggerText', s.biggerText, 'Bigger text', 'Makes text a little larger across every page. Saved on this device.')}
           ${soundEffectsRowHTML(state)}
+          ${selectRow('dailyGoal', String(s.dailyGoal || 30), 'Daily goal', 'Pick a daily play goal. Home shows the minutes you played today against this goal. One play counts as about six minutes.', [
+    { value: '15', label: '15 minutes' },
+    { value: '30', label: '30 minutes' },
+    { value: '60', label: '60 minutes' },
+  ])}
           <div class="setting-row">
             <div class="setting-copy"><strong>Signature palette</strong><p>FlipPlayd uses these five colours across the site.</p></div>
             <div class="palette-row">
@@ -151,16 +156,8 @@ export function settingsView() {
           </div>
           ${resetDataRowHTML()}
           <div class="setting-row">
-            <div class="setting-copy"><strong>Demo data</strong><p>Reset the demo data back to its starting state. Your theme choice stays.</p></div>
-            <button class="btn btn-danger-ghost btn-sm" type="button" data-action="reset-demo">${icon('refresh')} Reset demo data</button>
-          </div>
-          <div class="setting-row">
             <div class="setting-copy"><strong>Saved local updates</strong><p>${localEvents} ${localEvents === 1 ? 'update' : 'updates'} from this device are saved, ${localUnread} unread.</p></div>
             <a class="btn btn-ghost btn-sm" href="#/notifications">${icon('bell')} Open notifications</a>
-          </div>
-          <div class="setting-row">
-            <div class="setting-copy"><strong>What works today?</strong><p>See which features are real local interfaces and which need a backend or the Studio engine.</p></div>
-            <button class="btn btn-ghost btn-sm" type="button" data-action="open-info" data-topic="data">${icon('info')} Data &amp; backend status</button>
           </div>
         </section>
 
@@ -261,10 +258,14 @@ export function settingsView() {
       const onSettingChange = (input) => {
         const key = input.dataset.setting;
         if (!key) return;
-        const value = input.type === 'checkbox' ? input.checked : input.value;
+        const raw = input.type === 'checkbox' ? input.checked : input.value;
+        const value = key === 'dailyGoal' ? (Number(raw) || 30) : raw;
         /* Storage may be empty after "Clear my local data": make sure the save works again. */
         store.save();
         store.update((draft) => { draft.settings[key] = value; });
+        if (key === 'dailyGoal') {
+          toast(`Daily goal set to ${value} minutes.`, { icon: 'check' });
+        } else
         if (key === 'reduceMotion') {
           applyThemeFlags(store.state);
           toast(value ? 'Reduced motion is on.' : 'Reduced motion is off.', { icon: 'sparkles' });

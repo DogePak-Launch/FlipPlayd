@@ -16,7 +16,8 @@ import { recentSearchesHTML, recordSearch, clearSearchHistory } from './recent-s
 import { readPlays } from './home-most-played.js';
 import { categoryInfo, inCategory } from './discover-filters.js';
 import { trendingSectionHTML } from './discover-trending.js';
-import { bestRatedSectionHTML, meetsMinRating } from './discover-best.js';
+import { bestRatedSectionHTML, meetsMinRating, MIN_RATING_OPTIONS, readMinRating } from './discover-best.js';
+import { readRatings } from './game-rating.js';
 import { readCustomCollections, customCollectionCardHTML, bindCustomCollectionActions } from './custom-collections.js';
 
 const byName = (a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id);
@@ -274,7 +275,7 @@ const SEARCH_SORTS = [
 ];
 const SEARCH_SORT_KEYS = SEARCH_SORTS.map(([key]) => key);
 
-let searchPicks = { sort: 'relevance', cat: 'all', genre: 'all' };
+let searchPicks = { sort: 'relevance', cat: 'all', genre: 'all', min: '' };
 const GENRE_CHIPS = GENRES.map((g) => ({ slug: g.slug, label: g.label, icon: g.icon, color: g.color }));
 function genreChipInfo(slug) {
   return GENRE_CHIPS.find((g) => g.slug === slug) || GENRE_MAP[slug] || null;
@@ -315,22 +316,35 @@ export function sortSearchGames(games, sort = 'relevance', plays = readPlays()) 
   return list.slice();
 }
 
+/* Three titles to try when nothing matches. The catalog titles are all "Untitled", so each
+   title also shows its genre to tell them apart. */
+function noMatchHTML(games, state) {
+  const list = games.slice(0, 3);
+  return `
+  <div class="empty-state search-no-match" data-search-no-match>
+    <span class="empty-icon">${icon('search')}</span>
+    <h2>No games match</h2>
+    <p>${list.length ? 'No games match your search and filters. Try one of these titles:' : 'No games match your search. Clear the search or try a broader word.'}</p>
+    ${list.length ? `<ul class="snm-try" aria-label="Titles to try">${list.map((g) => `<li><a class="snm-try-link" href="#/game/${esc(g.id)}">${icon('gamepad')}<span>${esc(g.title)}</span><small>${esc(genreOf(g.genre).label)}</small></a></li>`).join('')}</ul>` : ''}
+    <div class="empty-actions"><button class="btn btn-primary" type="button" data-search-clear>Clear search</button><button class="btn btn-ghost" type="button" data-search-reset>Reset filters</button></div>
+  </div>`;
+}
+
 function searchResultsHTML(query, state, picks = searchPicks) {
   const plays = readPlays();
+  const ratings = readRatings();
   const res = searchAll(query, state);
   const sort = SEARCH_SORT_KEYS.includes(picks.sort) ? picks.sort : 'relevance';
   const cat = picks.cat && categoryInfo(picks.cat) ? picks.cat : 'all';
   const allGames = res.games;
   const genre = readGenreChip(picks.genre);
-  const base = allGames.filter((g) => inCategory(g, cat) && (genre === 'all' || g.genre === genre));
+  const min = readMinRating(picks.min);
+  const base = allGames.filter((g) => inCategory(g, cat) && (genre === 'all' || g.genre === genre) && meetsMinRating({ ...g, rating: Number(ratings[g.id]) || 0 }, min));
   const games = sortSearchGames(base, sort, plays);
-  const isDefault = sort === 'relevance' && cat === 'all' && genre === 'all';
+  const isDefault = sort === 'relevance' && cat === 'all' && genre === 'all' && !min;
   if (!res.total) {
-    return emptyState({
-      iconName: 'search', title: `No matches for “${esc(query)}”`,
-      desc: 'Check the spelling or try a broader word like “racing”, “cosy”, “puzzle”, “arcade” or a creator name.',
-      actions: '<button class="btn btn-primary" type="button" data-search-clear>Clear search</button><a class="btn btn-ghost" href="#/discover">Open Discover</a>',
-    });
+    const close = (genre !== 'all' ? GAMES.filter((g) => g.genre === genre) : []).slice(0, 3);
+    return noMatchHTML(close.length ? close : GAMES.slice(0, 3), state);
   }
   /* Category chips: only the categories that hold at least one game in these results. */
   const cats = usedCategories().filter((c) => allGames.some((g) => inCategory(g, c.slug)));
@@ -348,6 +362,24 @@ function searchResultsHTML(query, state, picks = searchPicks) {
     <p>${res.total} ${res.total === 1 ? 'match' : 'matches'}: ${res.games.length} games, ${res.creators.length} creators and ${res.collections.length} collections.</p>
   </div>
   ${allGames.length ? `<div class="sbar" data-search-bar>
+    <div class="sbar-selects" data-search-selects>
+      <label class="sbar-field"><span class="sbar-label">${icon('tag')} Genre</span>
+        <select class="input input-select input-sm search-select" data-search-select="genre" aria-label="Genre">
+          <option value="all"${genre === 'all' ? ' selected' : ''}>All genres</option>
+          ${GENRES.map((g) => `<option value="${esc(g.slug)}"${genre === g.slug ? ' selected' : ''}>${esc(g.label)}</option>`).join('')}
+        </select>
+      </label>
+      <label class="sbar-field"><span class="sbar-label">${icon('star-fill')} Min rating</span>
+        <select class="input input-select input-sm search-select" data-search-select="rating" aria-label="Minimum rating">
+          ${MIN_RATING_OPTIONS.map(([value, label]) => `<option value="${esc(value)}"${min === value ? ' selected' : ''}>${esc(value ? `${label} stars` : label)}</option>`).join('')}
+        </select>
+      </label>
+      <label class="sbar-field"><span class="sbar-label">${icon('sort')} Sort</span>
+        <select class="input input-select input-sm search-select" data-search-select="sort" aria-label="Sort results">
+          ${SEARCH_SORTS.map(([key, label]) => `<option value="${key}"${sort === key ? ' selected' : ''}>${esc(label)}</option>`).join('')}
+        </select>
+      </label>
+    </div>
     <div class="sbar-row">
       <div class="sbar-sort" role="group" aria-label="Sort results">
         <span class="sbar-label">${icon('sort')} Sort by</span>
@@ -376,7 +408,7 @@ function searchResultsHTML(query, state, picks = searchPicks) {
     ${sectionHead('Experiences', { iconName: 'gamepad', color: '#2fd8ff', count: games.length })}
     ${games.length
     ? `<div class="game-grid" data-search-grid data-search-order="${esc(games.map((g) => g.id).join(' '))}">${games.map((g) => searchGameCard(g, state, plays)).join('')}</div>`
-    : `<div class="mini-empty">${icon('filter')} <span>No games${genreInfo ? ` in ${esc(genreInfo.label)}` : ''}${catInfo ? ` in ${esc(catInfo.label)}` : ''} for “${esc(query)}”. ${res.creators.length || res.collections.length ? 'Creators and collections for this search are below.' : 'Pick another genre or category, or press Reset.'}</span></div>`}
+    : noMatchHTML((genre !== 'all' ? GAMES.filter((g) => g.genre === genre) : allGames).slice(0, 3), state)}
   </section>` : ''}
   ${res.creators.length ? `<section class="search-section" aria-label="Creators">
     ${sectionHead('Creators', { iconName: 'sparkles', color: '#7c6cff', count: res.creators.length })}
@@ -403,8 +435,12 @@ export function searchView(ctx) {
   /* Sort and category can come from the address: #/search?q=racing&sort=newest&cat=racing */
   const qSort = SEARCH_SORT_KEYS.includes(ctx.query.sort) ? ctx.query.sort : null;
   const qCat = ctx.query.cat && categoryInfo(ctx.query.cat) ? ctx.query.cat : null;
+  const qGenre = ctx.query.genre ? readGenreChip(ctx.query.genre) : null;
+  const qMin = ctx.query.min != null ? readMinRating(ctx.query.min) : null;
   if (qSort) searchPicks.sort = qSort;
   if (qCat) searchPicks.cat = qCat;
+  if (qGenre) searchPicks.genre = qGenre;
+  if (qMin != null) searchPicks.min = qMin;
   const html = `
   <div class="page page--search">
     <section class="search-hero">
@@ -443,6 +479,8 @@ export function searchView(ctx) {
         if (clean) query.q = clean;
         if (clean && searchPicks.sort !== 'relevance') query.sort = searchPicks.sort;
         if (clean && searchPicks.cat !== 'all') query.cat = searchPicks.cat;
+        if (clean && searchPicks.genre !== 'all') query.genre = searchPicks.genre;
+        if (clean && searchPicks.min) query.min = searchPicks.min;
         try { window.history.replaceState(null, '', `#${buildPath('/search', query)}`); } catch (err) { /* ignore */ }
       };
       const saveHistory = (q) => {
@@ -480,6 +518,7 @@ export function searchView(ctx) {
         if (!value.trim()) { render('', true); return; }
         searchPicks.cat = 'all'; /* a new search starts without the old category filter */
         searchPicks.genre = 'all'; /* and without the old genre chip */
+        searchPicks.min = ''; /* and without the old minimum rating */
         inputTimer = window.setTimeout(() => render(value, false), 140);
       });
       form.addEventListener('submit', (event) => {
@@ -489,6 +528,7 @@ export function searchView(ctx) {
         window.clearTimeout(timer);
         searchPicks.cat = 'all'; /* a new search starts without the old category filter */
         searchPicks.genre = 'all'; /* and without the old genre chip */
+        searchPicks.min = ''; /* and without the old minimum rating */
         render(input.value, true);
         saveHistory(input.value);
         if (reduced()) window.scrollTo({ top: 0, behavior: 'auto' });
@@ -520,13 +560,25 @@ export function searchView(ctx) {
         }
         const resetBtn = event.target.closest('[data-search-reset]');
         if (resetBtn) {
-          searchPicks = { sort: 'relevance', cat: 'all', genre: 'all' };
+          searchPicks = { sort: 'relevance', cat: 'all', genre: 'all', min: '' };
           render(lastQuery || input.value, true);
           const again = results.querySelector('[data-search-sort="relevance"]');
           if (again) again.focus({ preventScroll: true });
         }
       };
       results.addEventListener('click', onResultsClick);
+      const onResultsChange = (event) => {
+        const sel = event.target.closest ? event.target.closest('[data-search-select]') : null;
+        if (!sel) return;
+        const which = sel.dataset.searchSelect;
+        if (which === 'genre') searchPicks.genre = readGenreChip(sel.value);
+        else if (which === 'rating') searchPicks.min = readMinRating(sel.value);
+        else if (which === 'sort') searchPicks.sort = SEARCH_SORT_KEYS.includes(sel.value) ? sel.value : 'relevance';
+        render(lastQuery || input.value, true);
+        const again = results.querySelector(`[data-search-select="${which}"]`);
+        if (again) again.focus({ preventScroll: true });
+      };
+      results.addEventListener('change', onResultsChange);
       const onRootClick = (event) => {
         const termBtn = event.target.closest('[data-search-term]');
         if (termBtn) {
@@ -558,7 +610,7 @@ export function searchView(ctx) {
         }
       };
       root.addEventListener('click', onRootClick);
-      return () => { window.clearTimeout(timer); window.clearTimeout(inputTimer); results.removeEventListener('click', onResultsClick); root.removeEventListener('click', onRootClick); };
+      return () => { window.clearTimeout(timer); window.clearTimeout(inputTimer); results.removeEventListener('click', onResultsClick); results.removeEventListener('change', onResultsChange); root.removeEventListener('click', onRootClick); };
     },
   };
 }
