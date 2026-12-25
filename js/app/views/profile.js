@@ -34,12 +34,11 @@ function journeyAchievements(user, state, isMe) {
       { pct: libraryGames.length > 0 ? 100 : 0, note: `${libraryGames.length} of 1 experience opened` },
       { pct: Math.min(100, Math.round((state.friends.length / 3) * 100)), note: `${state.friends.length} of 3 friends added` },
       { pct: Math.min(100, Math.round((gemIds.size / 3) * 100)), note: `${gemIds.size} of 3 Hidden Gems tried` },
-      { pct: state.projects.length > 0 ? 100 : 0, note: `${state.projects.length} project${state.projects.length === 1 ? '' : 's'} in your workspace` },
       { pct: state.party ? 100 : 0, note: state.party ? 'You are in a party' : 'No party yet' },
       { pct: state.outfits.length >= 2 ? 100 : (state.outfits.length ? 50 : 0), note: `${state.outfits.length} of 2 outfits saved` },
     ];
   }
-  const base = [{ pct: 100, note: 'Has opened experiences' }, { pct: 100, note: 'Friends added' }, { pct: 80, note: 'Trying Hidden Gems' }, { pct: 60, note: 'Workspace project' }, { pct: 100, note: 'In a party' }, { pct: 55, note: 'Saving outfits' }];
+  const base = [{ pct: 100, note: 'Has opened experiences' }, { pct: 100, note: 'Friends added' }, { pct: 80, note: 'Trying Hidden Gems' }, { pct: 100, note: 'In a party' }, { pct: 55, note: 'Saving outfits' }];
   const rotate = (user.id.charCodeAt(1) || 0) % 3;
   return base.map((b, i) => ({ ...b, pct: Math.max(20, Math.min(100, b.pct - ((i + rotate) % 2 ? 20 : 0))) }));
 }

@@ -2,7 +2,7 @@
 // Reuses the existing Player Journey badges (ACHIEVEMENTS in data/social.js) and the
 // badge list from the profile card (profile-achievements.js). Every badge comes from
 // data saved in this browser: library, play history, favorites, ratings, reviews,
-// projects, outfits, friends and party.
+// outfits, friends and party.
 
 import { icon, esc, pageHead, fmtInt, fmtDate } from '../ui.js';
 import { GAME_MAP } from '../data/games.js';
@@ -28,17 +28,14 @@ export function journeyBadgeState(state = store.state) {
   const libraryGames = library.map((e) => GAME_MAP[e && e.gameId]).filter(Boolean);
   const favGames = (state.favorites || []).map((id) => GAME_MAP[id]).filter(Boolean);
   const gems = new Set([...libraryGames, ...favGames].filter((g) => g.hiddenGem).map((g) => g.id));
-  const projects = Array.isArray(state.projects) ? state.projects : [];
   const outfits = Array.isArray(state.outfits) ? state.outfits : [];
   const friends = Array.isArray(state.friends) ? state.friends : [];
   const libraryDates = library.map((e) => e && e.lastPlayed);
-  const projectDates = projects.map((p) => p && (p.updatedAt || p.createdAt || p.created));
   const outfitDates = outfits.map((o) => o && (o.updatedAt || o.createdAt || o.savedAt));
   const rows = [
     { value: libraryGames.length, goal: 1, dates: libraryDates, earnedDate: latestDate(libraryDates), note: `${libraryGames.length} of 1 experience opened` },
     { value: friends.length, goal: 3, dates: [], earnedDate: '', note: `${friends.length} of 3 friends added` },
     { value: gems.size, goal: 3, dates: [...libraryDates, ...favGames.map(() => '')], note: `${gems.size} of 3 Hidden Gems tried` },
-    { value: projects.length, goal: 1, dates: projectDates, earnedDate: latestDate(projectDates), note: `${projects.length} project${projects.length === 1 ? '' : 's'} in your workspace` },
     { value: state.party ? 1 : 0, goal: 1, dates: [], note: state.party ? 'You are in a party' : 'No party yet' },
     { value: outfits.length, goal: 2, dates: outfitDates, earnedDate: latestDate(outfitDates), note: `${outfits.length} of 2 outfits saved` },
   ];
