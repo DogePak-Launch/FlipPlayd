@@ -15,6 +15,7 @@ import { quickStatsHTML, gameQuickStats } from './game-quick-stats.js';
 import { ratingCardHTML, mountRatingCard } from './game-rating.js';
 import { reviewCardHTML, mountReviewCard } from './game-review.js';
 import { playLaterButtonHTML, playLaterLabelHTML, readPlayLater } from './play-later.js';
+import { queuePageButtonHTML, isQueued } from './play-queue.js';
 import { screenshotsStripHTML, mountScreenshots } from './game-screenshots.js';
 import { scoreboardHTML, mountScoreboard } from './game-scoreboard.js';
 import { howToPlayHTML } from './game-how-to-play.js';
@@ -136,6 +137,7 @@ export function gameView(ctx) {
   const inLibrary = state.library.some((e) => e.gameId === game.id);
   const related = relatedGames(game);
   const savedForLater = readPlayLater((id) => Boolean(GAME_MAP[id])).includes(game.id);
+  const queued = isQueued(game.id);
   const playsCount = Number((readPlays() || {})[game.id]) || 0;
 
   const html = `
@@ -169,6 +171,7 @@ export function gameView(ctx) {
           <button class="gd-play" type="button" data-action="play-game" data-id="${esc(game.id)}">${icon('play')}<span>${playsCount > 0 ? 'Play again' : 'Play now'}</span></button>
           ${favButtonHTML(game, fav, 'gd-fav--hero')}
           ${playLaterButtonHTML(game, savedForLater)}
+          ${queuePageButtonHTML(game, queued)}
           <button class="gd-share gd-col-btn" type="button" data-gd-add-collection>${icon('layers')}<span>Add to collection</span></button>
           <button class="gd-share gd-shuffle-btn" type="button" data-gd-shuffle>${icon('shuffle')}<span>Shuffle</span></button>
           <button class="gd-share" type="button" data-action="gd-share" data-url="${esc(shareUrl(game.id))}">${icon('share')}<span>Share</span></button>
@@ -226,7 +229,7 @@ export function gameView(ctx) {
 
         <div class="gd-side-links">
           <button type="button" data-action="open-report" data-context="game: ${esc(game.title)}">${icon('flag')}Report this game</button>
-          <button type="button" class="gd-problem-btn" data-action="report-game-problem" data-game-id="${esc(game.id)}" title="Report a problem with this game">${icon('alert')}Report a problem</button>
+          <a class="gd-problem-btn" href="#/help?topic=game&game=${esc(game.id)}" data-report-game-link="${esc(game.id)}" title="Report a problem with this game">${icon('alert')}Report a problem</a>
           <button type="button" data-action="open-info" data-topic="safety">${icon('shield')}Safety</button>
           <button type="button" data-action="open-info" data-topic="data">${icon('info')}What is real on this site?</button>
         </div>

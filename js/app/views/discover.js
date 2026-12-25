@@ -14,12 +14,14 @@ import { creatorCardHTML, collectionCardHTML, creatorName } from '../components.
 import { usedCategories, discoverBarHTML, mountDiscover, discoverCard } from './discover-filters.js';
 import { recentSearchesHTML, recordSearch, clearSearchHistory } from './recent-searches.js';
 import { readPlays } from './home-most-played.js';
+import { getRecent } from '../store.js';
 import { categoryInfo, inCategory } from './discover-filters.js';
 import { trendingSectionHTML } from './discover-trending.js';
 import { bestRatedSectionHTML, meetsMinRating, MIN_RATING_OPTIONS, readMinRating } from './discover-best.js';
 import { readRatings } from './game-rating.js';
 import { readCustomCollections, customCollectionCardHTML, bindCustomCollectionActions } from './custom-collections.js';
 import { genreSpotlightBandHTML } from './genre-spotlight.js';
+import { discoverBecauseSection } from './discover-because.js';
 
 const byName = (a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id);
 const SORTS = {
@@ -158,6 +160,8 @@ export function discoverView(ctx) {
     ${genreSpotlightBandHTML(state)}
 
     ${bestRatedSectionHTML(state)}
+
+    ${discoverBecauseSection(getRecent(), state)}
 
     ${moodStripHTML(state)}
 

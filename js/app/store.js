@@ -172,6 +172,7 @@ export function createDefaultState() {
       groupActivity: false,
       reduceMotion: false,
       biggerText: false,
+      highContrast: false,
       sfx: false,
       /* Daily play goal in minutes (15, 30 or 60). The Home card shows today's minutes from playLog. */
       dailyGoal: 30,
@@ -306,6 +307,7 @@ export function applyThemeFlags(s = state) {
   const root = document.documentElement;
   root.classList.toggle('reduce-motion', Boolean(s.settings && s.settings.reduceMotion));
   root.classList.toggle('bigger-text', Boolean(s.settings && s.settings.biggerText));
+  root.classList.toggle('high-contrast', Boolean(s.settings && s.settings.highContrast));
   /* Set the accent CSS variable when the saved site data is not readable yet (for example
      before the first write), so the chosen accent stays after a reload. */
   const accent = s && s.settings && s.settings.accent;

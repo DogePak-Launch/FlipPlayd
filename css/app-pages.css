@@ -6649,3 +6649,189 @@ html[data-theme="dark"] .fp-dash .hw-card .nh-head h2 { color: #eef6f2; }
   .ltop-link { padding: 8px 8px; font-size: 13px; gap: 4px; }
   .ltop-link .icon { display: none; }
 }
+
+/* ======================================================================
+   Pack 20261225c: play queue, help search + feedback topics, high contrast,
+   collection cover game, profile favorite genre, Discover "Because you liked".
+   ====================================================================== */
+
+/* ---------- Play queue ---------- */
+.gcard-queue {
+  position: absolute; top: 50px; right: 10px; z-index: 3;
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(7, 11, 32, 0.62); border: 1px solid rgba(255, 255, 255, 0.22); color: #fff;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: background 0.18s, transform 0.18s, border-color 0.18s;
+}
+.gcard-queue .icon { width: 16px; height: 16px; }
+.gcard-queue:hover { background: rgba(22, 184, 137, 0.55); transform: scale(1.08); }
+.gcard-queue.is-active { background: #16b889; border-color: transparent; color: #fff; }
+.gd-queue.is-active .icon { fill: none; }
+.page--queue .pq-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px;
+  padding: 16px 18px; margin-bottom: 16px; border-radius: 18px;
+}
+.page--queue .pq-bar-copy strong { display: block; font-size: 1rem; font-weight: 800; color: #18202c; }
+.page--queue .pq-bar-copy p { margin: 2px 0 0; font-size: 0.84rem; color: #5b6672; }
+.page--queue .pq-bar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pq-list {
+  list-style: none; margin: 0; padding: 0; display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px 16px;
+}
+.pq-item { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pq-num {
+  position: absolute; top: -9px; left: -7px; z-index: 4; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; background: #16b889; color: #fff; font-weight: 800; font-size: 12px;
+  box-shadow: 0 4px 10px rgba(22, 184, 137, 0.35);
+}
+.pq-card { min-width: 0; }
+.pq-item .pq-remove { align-self: flex-start; }
+html[data-theme="dark"] .page--queue .pq-bar-copy strong { color: #f1f5f9; }
+html[data-theme="dark"] .page--queue .pq-bar-copy p { color: #a9b6c4; }
+
+/* ---------- Help: FAQ search + feedback topics ---------- */
+.help-search { position: relative; display: flex; align-items: center; margin-bottom: 10px; }
+.help-search-icon { position: absolute; left: 14px; display: inline-flex; color: #0f8a66; pointer-events: none; }
+.help-search-icon .icon { width: 18px; height: 18px; }
+.help-search-input {
+  width: 100%; padding: 11px 44px 11px 42px !important; border-radius: 14px !important;
+  border: 1px solid rgba(22, 184, 137, 0.4) !important; background: #f8fcfb !important; color: #18202c !important;
+  font: inherit; font-size: 14px;
+}
+.help-search-input:focus { outline: 2px solid rgba(22, 184, 137, 0.45); outline-offset: 1px; }
+.help-search-clear {
+  position: absolute; right: 8px; display: grid; place-items: center; width: 30px; height: 30px;
+  border-radius: 50%; border: 1px solid #cfe6dd; background: #fff; color: #0b7a5c; cursor: pointer;
+}
+.help-search-clear[hidden] { display: none; }
+.help-search-clear .icon { width: 14px; height: 14px; }
+.help-search-note { margin: 0 0 8px; font-size: 0.82rem; font-weight: 700; color: #0b7a5c; }
+.help-q[hidden] { display: none !important; }
+.help-form-row { display: flex; flex-direction: column; gap: 4px; }
+.help-input-select { min-height: 42px; padding: 9px 12px !important; border-radius: 12px; border: 1px solid rgba(22, 184, 137, 0.4); background: #f8fcfb; color: #18202c; font: inherit; font-size: 13.5px; }
+.help-about {
+  display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 12px;
+  background: #eef8f4; border: 1px solid rgba(22, 184, 137, 0.35); color: #18202c; font-size: 13px; font-weight: 700;
+}
+.help-about .icon { width: 16px; height: 16px; color: #0f8a66; flex: none; }
+.help-saved-title { display: flex; align-items: center; gap: 7px; margin: 14px 0 0; font-size: 15px; font-weight: 800; color: #18202c; }
+.help-saved-title .icon { width: 16px; height: 16px; color: #16b889; }
+.help-topic-chip {
+  display: inline-block; margin: 0 0 5px; padding: 2px 8px; border-radius: 999px;
+  background: #e8f8f0; border: 1px solid #bfe6d8; color: #0b7a5c; font-size: 11px; font-weight: 800;
+}
+.help-note-game { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; font-size: 11.5px; font-weight: 700; color: #0b7a5c; }
+.help-note-game .icon { width: 12px; height: 12px; }
+html[data-theme="dark"] .help-saved-title { color: #f1f5f9; }
+html[data-theme="dark"] .help-input-select { background: #0f1826 !important; color: #eef3f8 !important; border-color: #263548 !important; }
+html[data-theme="dark"] .help-about { background: #123128; color: #cfe9df; }
+html[data-theme="dark"] .help-topic-chip { background: #123128; border-color: rgba(54, 214, 166, 0.4); color: #7fe7c4; }
+
+/* ---------- Collections: cover game + dialog check ---------- */
+.collection-cover-art.cc-cover-game {
+  display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 6px;
+  padding: 14px; background: linear-gradient(180deg, rgba(6, 10, 28, 0.8) 0%, rgba(6, 10, 28, 0.42) 50%, rgba(8, 12, 34, 0.86) 100%) !important;
+}
+.collection-cover-art.cc-cover-game::after { display: none; }
+.cc-cover-badge {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+  background: rgba(7, 11, 32, 0.7); color: #fff; font-size: 11px; font-weight: 800;
+}
+.cc-cover-badge .icon { width: 12px; height: 12px; }
+.cc-cover-name { font-size: 1.05rem; font-weight: 800; color: #ffffff !important; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55); }
+.col-pick.is-in { border-color: #16b889; }
+.col-pick-in {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 4px; flex: none;
+  padding: 3px 8px; border-radius: 999px; background: #e8f8f0; border: 1px solid #bfe6d8;
+  color: #0b7a5c; font-size: 11px; font-weight: 800;
+}
+.col-pick-in .icon { width: 12px; height: 12px; }
+
+/* ---------- Profile: favorite genre line ---------- */
+.profile-fav-genre {
+  display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 0;
+  font-size: 0.86rem; font-weight: 700; color: #3b4753;
+}
+.profile-fav-genre .icon { width: 15px; height: 15px; color: #0f8a66; }
+
+/* ---------- Discover: "Because you liked" fine print ---------- */
+.dsc-because-grid { margin-top: 4px; }
+.page--discover .nh-continue-fine, .dsc-section .nh-continue-fine {
+  display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 0.8rem; font-weight: 600; color: #5b6672;
+}
+.dsc-section .nh-continue-fine .icon { width: 14px; height: 14px; flex: none; }
+
+/* ---------- Accessibility: High contrast (class on <html>) ---------- */
+html.high-contrast body { background: #ffffff !important; color: #000000 !important; }
+html.high-contrast .app-shell { background: #ffffff !important; }
+html.high-contrast .ltop { background: #ffffff !important; border-bottom: 2px solid #000000 !important; }
+html.high-contrast .ltop-link { color: #000000 !important; font-weight: 800; }
+html.high-contrast .ltop-link:hover { background: #e6e6e6 !important; color: #000000 !important; }
+html.high-contrast .ltop-link.is-active { background: #000000 !important; color: #ffffff !important; }
+html.high-contrast .ltop-brand .brand-word, html.high-contrast .brand-word { color: #000000 !important; }
+html.high-contrast .ltop-icon, html.high-contrast .ltop-coin { background: #ffffff !important; border: 2px solid #000000 !important; color: #000000 !important; }
+html.high-contrast .panel, html.high-contrast .panel--flat, html.high-contrast .help-feedback,
+html.high-contrast .help-note-item, html.high-contrast .sbar, html.high-contrast .modal-dialog,
+html.high-contrast .gcard, html.high-contrast .collection-card, html.high-contrast .gd-panel,
+html.high-contrast .gd-card, html.high-contrast .nh-card, html.high-contrast .pq-bar {
+  background: #ffffff !important; border: 2px solid #000000 !important; box-shadow: none !important;
+}
+html.high-contrast h1, html.high-contrast h2, html.high-contrast h3, html.high-contrast h4,
+html.high-contrast p, html.high-contrast li, html.high-contrast dt, html.high-contrast dd,
+html.high-contrast small, html.high-contrast span, html.high-contrast label, html.high-contrast strong,
+html.high-contrast .panel p, html.high-contrast .panel small, html.high-contrast .panel li,
+html.high-contrast .panel h1, html.high-contrast .panel h2, html.high-contrast .panel h3,
+html.high-contrast .profile-about, html.high-contrast .gcard-meta, html.high-contrast .gcard-title-row a {
+  color: #000000 !important;
+}
+html.high-contrast a, html.high-contrast .link-btn, html.high-contrast .genre-link, html.high-contrast .nh-see-all,
+html.high-contrast .settings-nav-link, html.high-contrast .site-footer .footer-col a, html.high-contrast .site-footer .footer-link-btn {
+  color: #0033a0 !important; text-decoration: underline !important;
+}
+html.high-contrast .btn { border: 2px solid #000000 !important; color: #000000 !important; background: #ffffff !important; box-shadow: none !important; }
+html.high-contrast .btn-primary, html.high-contrast .btn-danger { background: #000000 !important; color: #ffffff !important; border-color: #000000 !important; }
+html.high-contrast .btn-danger-ghost, html.high-contrast .btn-danger-ghost .icon { color: #8b0000 !important; border-color: #8b0000 !important; }
+html.high-contrast .btn-sm, html.high-contrast .chip, html.high-contrast .badge, html.high-contrast .stat-pill,
+html.high-contrast .tab, html.high-contrast .demo-tag, html.high-contrast .tab-count {
+  color: #000000 !important; border: 1.5px solid #000000 !important; background: #ffffff !important;
+}
+html.high-contrast .chip.is-active, html.high-contrast .tab.is-active, html.high-contrast .chip.is-on,
+html.high-contrast .sbar-sort-btn.is-active, html.high-contrast .sbar-genre.is-active, html.high-contrast .sbar-cat.is-active {
+  background: #000000 !important; color: #ffffff !important;
+}
+html.high-contrast .input, html.high-contrast textarea, html.high-contrast select,
+html.high-contrast .help-input, html.high-contrast .help-search-input, html.high-contrast .help-input-select {
+  background: #ffffff !important; color: #000000 !important; border: 2px solid #000000 !important;
+}
+html.high-contrast .eyebrow, html.high-contrast .panel-sub, html.high-contrast .section-fineprint,
+html.high-contrast .nh-card-detail, html.high-contrast .help-lead, html.high-contrast .help-label {
+  color: #1a1a1a !important;
+}
+html.high-contrast .site-footer { background: #ffffff !important; border-top: 2px solid #000000 !important; color: #000000 !important; }
+html.high-contrast .inline-note, html.high-contrast .mini-empty, html.high-contrast .empty-state {
+  background: #ffffff !important; border: 2px solid #000000 !important; color: #000000 !important;
+}
+html.high-contrast :focus-visible { outline: 3px solid #0033a0 !important; outline-offset: 2px !important; }
+
+html.high-contrast .settings-nav-link { color: #0033a0 !important; }
+html.high-contrast .settings-nav-link.is-active, html.high-contrast .settings-nav-link[aria-current="true"] { background: #000000 !important; color: #ffffff !important; text-decoration: none !important; }
+html.high-contrast .theme-choice-btn { border: 2px solid #000000 !important; background: #ffffff !important; color: #000000 !important; box-shadow: none !important; }
+html.high-contrast .theme-choice-btn.is-active { background: #000000 !important; color: #ffffff !important; }
+html.high-contrast .accent-choice-btn { border: 2px solid #000000 !important; background: #ffffff !important; color: #000000 !important; }
+html.high-contrast .accent-choice-btn.is-active { outline: 3px solid #0033a0 !important; background: #e6eeff !important; }
+html.high-contrast .switch-track { border: 2px solid #000000 !important; background: #ffffff !important; }
+html.high-contrast .switch input:checked + .switch-track { background: #000000 !important; }
+html.high-contrast .switch-thumb { background: #000000 !important; }
+html.high-contrast .switch input:checked + .switch-track .switch-thumb { background: #ffffff !important; }
+html.high-contrast .settings-panel { border: 2px solid #000000 !important; }
+html.high-contrast .toast-item { background: #000000 !important; color: #ffffff !important; border: 2px solid #000000 !important; }
+html.high-contrast .toast-item * { color: #ffffff !important; }
+
+html.high-contrast .dsc-card, html.high-contrast .mood-block, html.high-contrast .rotation-panel,
+html.high-contrast .chart-panel, html.high-contrast .cat-card, html.high-contrast .search-trending-panel,
+html.high-contrast .collection-hub-row { border: 2px solid #000000 !important; box-shadow: none !important; background: #ffffff !important; color: #000000 !important; }
+html.high-contrast .dsc-chip { border: 2px solid #000000 !important; background: #ffffff !important; color: #000000 !important; }
+html.high-contrast .dsc-chip.is-active { background: #000000 !important; color: #ffffff !important; }
+html.high-contrast .rotation-panel h2, html.high-contrast .rotation-copy p, html.high-contrast .rotation-legend span,
+html.high-contrast .gems-strip h2, html.high-contrast .gems-strip p { color: #000000 !important; }
+html.high-contrast .gems-strip, html.high-contrast .rotation-panel { background: #ffffff !important; border: 2px solid #000000 !important; }

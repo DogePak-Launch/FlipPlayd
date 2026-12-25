@@ -15,11 +15,15 @@ function cleanName(value) {
 
 function dialogHTML(game, cols) {
   const list = cols.length
-    ? cols.map((col) => `
-        <label class="col-pick">
-          <input type="checkbox" name="col" value="${esc(col.id)}"${col.games.includes(game.id) ? ' checked' : ''}>
+    ? cols.map((col) => {
+      const has = col.games.includes(game.id);
+      return `
+        <label class="col-pick${has ? ' is-in' : ''}" data-col-in="${has ? '1' : '0'}">
+          <input type="checkbox" name="col" value="${esc(col.id)}"${has ? ' checked' : ''}>
           <span><strong>${esc(col.name)}</strong><small>${col.games.length} ${col.games.length === 1 ? 'game' : 'games'}</small></span>
-        </label>`).join('')
+          ${has ? `<span class="col-pick-in">${icon('check')} Already added</span>` : ''}
+        </label>`;
+    }).join('')
     : '<p class="col-pick-empty">No collections yet. Type a name below to make your first one.</p>';
   return `
     <form class="form-stack col-pick-form" id="col-pick-form" novalidate autocomplete="off">

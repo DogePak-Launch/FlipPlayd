@@ -118,6 +118,7 @@ export function settingsView() {
           ${accentRow(readAccent())}
           ${switchRow('reduceMotion', s.reduceMotion, 'Reduce motion', 'Turns off playful bounces, floating badges and animated transitions across the site.')}
           ${switchRow('biggerText', s.biggerText, 'Bigger text', 'Makes text a little larger across every page. Saved on this device.')}
+          ${switchRow('highContrast', s.highContrast, 'High contrast', 'Uses stronger text, borders and focus rings across every page. Saved on this device.')}
           ${soundEffectsRowHTML(state)}
           ${selectRow('dailyGoal', String(s.dailyGoal || 30), 'Daily goal', 'Pick a daily play goal. Home shows the minutes you played today against this goal. One play counts as about six minutes.', [
     { value: '15', label: '15 minutes' },
@@ -273,6 +274,9 @@ export function settingsView() {
         } else if (key === 'biggerText') {
           applyThemeFlags(store.state);
           toast(value ? 'Bigger text is on.' : 'Bigger text is off.', { icon: 'sparkles' });
+        } else if (key === 'highContrast') {
+          applyThemeFlags(store.state);
+          toast(value ? 'High contrast is on.' : 'High contrast is off.', { icon: 'sparkles' });
         } else if (key === 'sfx') {
           toast(value ? 'Sound effects are on.' : 'Sound effects are off.', { icon: value ? 'volume-on' : 'volume-off' });
         } else {

@@ -7,6 +7,7 @@ import { AVATAR_BASE_MAP, AVATAR_COLOR_MAP } from './data/avatar.js';
 import { isFavorite as favCheck, libraryEntry } from './store.js';
 import { ratingFor } from './views/game-rating.js';
 import { statusChipHTML } from './views/game-status.js';
+import { isQueued, queueCardButtonHTML } from './views/play-queue.js';
 
 export { icon, logoMark };
 
@@ -196,6 +197,7 @@ export function demoTag(label = 'Demo') {
 export function gameCard(game, state, opts = {}) {
   if (!game) return '';
   const fav = favCheck(state, game.id);
+  const queued = isQueued(game.id);
   const genre = genreOf(game.genre);
   const entry = opts.progress != null ? { progress: opts.progress } : libraryEntry(state, game.id);
   const progress = opts.showProgress && entry ? entry.progress : null;
@@ -210,6 +212,7 @@ export function gameCard(game, state, opts = {}) {
         ${statusChipHTML(game.id)}
       </div>
       <button class="gcard-fav${fav ? ' is-active' : ''}" type="button" data-action="toggle-favorite" data-id="${esc(game.id)}" data-focus-key="fav-${esc(game.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Remove' : 'Add'} ${esc(game.title)} ${fav ? 'from' : 'to'} favorites" title="${fav ? 'Remove from favorites' : 'Add to favorites'}">${icon(fav ? 'heart-fill' : 'heart')}</button>
+      ${queueCardButtonHTML(game.id, queued)}
       <button class="gcard-play" type="button" data-action="play-game" data-id="${esc(game.id)}" data-play-key="card:${esc(game.id)}" aria-label="Open ${esc(game.title)} game page">${icon('play')}<span>Play</span></button>
       ${progress != null ? `<div class="gcard-progress" role="progressbar" aria-label="Demo progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><i style="width:${Math.max(2, Math.min(100, progress))}%"></i></div>` : ''}
     </div>
