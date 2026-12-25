@@ -171,6 +171,7 @@ export function profileView(ctx) {
       <button class="btn btn-ghost" type="button" data-share-profile data-profile-url="${esc(profileShareUrl)}">${icon('share')} Share profile</button>
       ${copyLinkButtonHTML()}
       <a class="btn btn-ghost" href="#/shop" data-shop-link>${icon('gift')} Badge shop</a>
+      <button class="btn btn-ghost" type="button" data-action="download-profile-card" title="Save a 1200 x 630 PNG card with your name, badges, plays and top genre">${icon('download')} Download profile card</button>
       <button class="btn btn-ghost" type="button" data-progress-save>${icon('copy')} Save progress</button>
       <button class="btn btn-ghost" type="button" data-progress-load>${icon('upload')} Load progress</button>
       <button class="btn btn-ghost" type="button" id="profile-clear-history" data-clear-history${getRecent().length ? '' : ' disabled aria-disabled="true"'} title="${getRecent().length ? 'Clear your Recently played list. Favorites stay saved.' : 'No play history yet.'}">${icon('trash')} Clear history</button>`;

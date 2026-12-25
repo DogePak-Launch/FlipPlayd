@@ -7184,3 +7184,54 @@ html[data-skin]:not([data-theme="dark"]) .fp-dash .hw-card { background: var(--s
 .gcard .gd-follow--card { margin-top: 6px; }
 html[data-theme="dark"] .gd-follow--card { background: #131e2e; border-color: #16b889; color: #7fe7c4; }
 html[data-theme="dark"] .gd-follow--card.is-active { background: #123128; }
+/* ==========================================================================
+   FlipPlayd — Pack 20261225g: collection Play all, library sort, game notes,
+   top bar avatar frame, achievements progress, profile card button.
+   ========================================================================== */
+.collection-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.collection-actions .btn { min-height: 34px; }
+.lib-section-tools { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
+.lib-sort { display: inline-flex; align-items: center; }
+.lib-sort .input-select { min-height: 32px; padding-top: 4px; padding-bottom: 4px; font-size: 0.8rem; font-weight: 700; }
+.lib-notes { margin-top: 18px; }
+.lib-notes-list { display: flex; flex-direction: column; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.lib-note-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 11px 12px; border: 1px solid #e3ece8; border-radius: 12px; background: #fbfdfc; }
+.lib-note-copy { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.lib-note-copy strong { font-size: 0.92rem; color: #18202c; }
+.lib-note-copy strong a { color: #18202c; text-decoration: none; }
+.lib-note-copy strong a:hover { text-decoration: underline; }
+.lib-note-text { margin: 0; font-size: 0.86rem; line-height: 1.5; color: #3a4652; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lib-note-meta { font-size: 0.74rem; font-weight: 700; color: #6b7783; }
+.lib-note-open { flex: none; }
+@media (max-width: 560px) { .lib-note-row { flex-direction: column; align-items: stretch; } .lib-note-open { align-self: flex-start; } }
+
+/* Game page: Your notes box */
+.gd-notes { margin-top: 14px; }
+.gd-notes-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 8px; }
+.gd-notes-head .gd-h2 { margin: 0; display: inline-flex; align-items: center; gap: 7px; }
+.gd-notes-head .gd-h2 .icon { width: 18px; height: 18px; color: var(--gd-accent, #16b889); }
+.gd-notes-meta { font-size: 12px; font-weight: 700; color: #5b6672; }
+.gd-notes-input { display: block; width: 100%; min-height: 88px; padding: 11px 13px; border: 1px solid var(--gd-line, #dfeae5); border-radius: 12px; font: inherit; font-size: 14px; line-height: 1.55; color: var(--gd-ink, #18202c); background: #ffffff; resize: vertical; }
+.gd-notes-input::placeholder { color: #8a97a3; }
+.gd-notes-input:focus { outline: 2px solid #16b889; outline-offset: 1px; border-color: #16b889; }
+.gd-notes-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+html[data-theme="dark"] .gd-notes-meta { color: #a9b6c4; }
+html[data-theme="dark"] .gd-notes-input { background: #101b2c; border-color: #26394a; color: #e6edf5; }
+html[data-theme="dark"] .lib-note-row { background: #101b2c; border-color: #223247; }
+html[data-theme="dark"] .lib-note-copy strong, html[data-theme="dark"] .lib-note-copy strong a { color: #eef3f8; }
+html[data-theme="dark"] .lib-note-text { color: #c3cfd9; }
+html[data-theme="dark"] .lib-note-meta { color: #9fb0c0; }
+
+/* Top bar avatar frame: the owned active frame shows around the top bar avatar. */
+.ltop-avatar .avatar.ltop-avf { border-radius: 50%; }
+.ltop-avatar .avatar.ltop-avf.avf-mint-ring { box-shadow: 0 0 0 2px #16b889; }
+.ltop-avatar .avatar.ltop-avf.avf-mint-dash { box-shadow: 0 0 0 2px #16b889; outline: 2px dashed #6fe0bb; outline-offset: 1px; }
+.ltop-avatar .avatar.ltop-avf.avf-mint-glow { box-shadow: 0 0 0 2px #16b889, 0 0 10px 3px rgba(22, 184, 137, 0.6); }
+.ltop-avatar .avatar.ltop-avf.avf-mint-double { box-shadow: 0 0 0 2px #16b889, 0 0 0 3px #ffffff, 0 0 0 5px #16b889; }
+.ltop-avatar .avatar.ltop-avf.avf-mint-halo { box-shadow: 0 0 0 2px #16b889, 0 0 0 4px #ffe08a, 0 0 0 6px #16b889; }
+.ltop-avatar .avatar.ltop-avf.avf-sun-gold { box-shadow: 0 0 0 2px #f0a63a, 0 0 0 4px #ffe9bd, 0 0 10px 3px rgba(240, 166, 58, 0.6); }
+.ltop-avatar .avatar.ltop-avf.avf-ocean-wave { box-shadow: 0 0 0 2px #1f6feb; outline: 2px dashed #6fc0ff; outline-offset: 1px; }
+
+/* Achievements page: progress bar on locked real badges */
+.ach-card--real .ach-progress--badge { height: 7px; }
+.ach-card--real .ach-hint { overflow-wrap: anywhere; }

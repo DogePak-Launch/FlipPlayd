@@ -9,7 +9,8 @@ import { GAME_MAP } from '../data/games.js';
 import { ACHIEVEMENTS } from '../data/social.js';
 import { store } from '../store.js';
 import { profileBadgeState } from './profile-achievements.js';
-import { realBadgeState } from './badge-engine.js';
+import { realBadgeState, progressCounts } from './badge-engine.js';
+import { todayMinutes, readDailyGoal } from './home-daily-goal.js';
 
 /* The latest saved date (YYYY-MM-DD) among a list of ISO times, or '' when there is none. */
 function latestDate(values) {
@@ -58,13 +59,40 @@ export function allAchievements(state = store.state) {
   return { journey, profile };
 }
 
-function realCard(b) {
-  return `<li class="ach-card ach-card--real${b.earned ? ' is-earned' : ' is-locked'}" data-real-badge="${esc(b.id)}" data-earned="${b.earned ? 'true' : 'false'}"${b.earned ? ` data-date="${esc(b.date)}"` : ''}>
+/* Numbers behind each real badge, from saved data. null means this badge has no number target. */
+function realProgress(state) {
+  let c;
+  try { c = progressCounts(state); } catch (err) { c = {}; }
+  let goalMinutes = 30;
+  let minutes = 0;
+  try { goalMinutes = readDailyGoal(state); minutes = todayMinutes(); } catch (err) { /* keep defaults */ }
+  return {
+    'first-play': { value: c.plays || 0, goal: 1, unit: 'play' },
+    'five-plays': { value: c.plays || 0, goal: 5, unit: 'plays' },
+    'plays-25': { value: c.plays || 0, goal: 25, unit: 'plays' },
+    'three-favorites': { value: c.favorites || 0, goal: 3, unit: 'favorites' },
+    'first-collection': { value: c.collections || 0, goal: 1, unit: 'collection' },
+    'queue-five': { value: c.queue || 0, goal: 5, unit: 'in queue' },
+    'first-review': { value: c.reviews || 0, goal: 1, unit: 'review' },
+    'first-tip': { value: c.tips || 0, goal: 1, unit: 'tip' },
+    'daily-goal': { value: minutes, goal: goalMinutes, unit: 'min' },
+    'streak-3': { value: c.streak || 0, goal: 3, unit: 'days' },
+  };
+}
+
+function realCard(b, p) {
+  const hasBar = !b.earned && p && p.goal > 0;
+  const now = hasBar ? Math.min(p.value, p.goal) : 0;
+  const pct = hasBar ? Math.max(0, Math.min(100, Math.round((now / p.goal) * 100))) : 0;
+  return `<li class="ach-card ach-card--real${b.earned ? ' is-earned' : ' is-locked'}" data-real-badge="${esc(b.id)}" data-earned="${b.earned ? 'true' : 'false'}"${b.earned ? ` data-date="${esc(b.date)}"` : ''}${hasBar ? ` data-badge-have="${now}" data-badge-goal="${p.goal}"` : ''}>
     <span class="ach-icon">${icon(b.icon)}${b.earned ? `<i class="ach-check" aria-hidden="true">${icon('check')}</i>` : ''}</span>
     <strong class="ach-name">${esc(b.name)}</strong>
+    ${hasBar
+    ? `<span class="ach-progress ach-progress--badge" role="progressbar" aria-label="${esc(b.name)} progress" aria-valuemin="0" aria-valuemax="${p.goal}" aria-valuenow="${now}"><i style="width:${pct}%"></i></span>`
+    : ''}
     ${b.earned
     ? `<span class="ach-earned">${icon('trophy')} Earned${b.date ? ` · ${esc(fmtDate(b.date))}` : ''}</span>`
-    : `<span class="ach-hint">${icon('lock')} How to earn: ${esc(b.how)}</span>`}
+    : `<span class="ach-hint">${icon('lock')} ${hasBar ? `${now} / ${p.goal} ${esc(p.unit)} · ` : ''}How to earn: ${esc(b.how)}</span>`}
   </li>`;
 }
 
@@ -95,6 +123,7 @@ function profileCard(b) {
 export function achievementsView() {
   const state = store.state;
   const real = realBadgeState(state);
+  const realProg = realProgress(state);
   const realEarned = real.filter((b) => b.earned).length;
   const { journey, profile } = allAchievements(state);
   const all = [...journey, ...profile];
@@ -122,7 +151,7 @@ export function achievementsView() {
 
     <section class="ach-section" aria-labelledby="ach-real-title" data-real-achievements>
       <div class="panel-title-row"><h2 id="ach-real-title">${icon('trophy')} Your badges</h2><span class="pach-count">${realEarned} of ${real.length} earned</span></div>
-      <ul class="ach-grid">${real.map(realCard).join('')}</ul>
+      <ul class="ach-grid">${real.map((b) => realCard(b, realProg[b.id])).join('')}</ul>
     </section>
 
     <section class="ach-section" aria-labelledby="ach-journey-title">

@@ -16,6 +16,7 @@ import { openCommandPalette, openShortcuts } from './views/command-palette.js';
 import { setAccent } from './theme-accent.js';
 import { openPinModal } from './views/pinned-games.js';
 import { downloadGameCard } from './views/game-card.js';
+import { downloadProfileCard } from './views/profile-card.js';
 import { openTour } from './views/tour.js';
 import { syncUpNextRow } from './views/home-up-next.js';
 import { ITEM_MAP, BUNDLES } from './data/avatar.js';
@@ -373,6 +374,19 @@ export async function handleAction(action, el, event) {
           syncUpNextRow();
         },
       });
+      break;
+    }
+    /* Collections: "Play all" adds every game in the collection to the play queue (no duplicates) and opens the queue. */
+    case 'play-collection': {
+      const ids = String(el.dataset.games || '').split(',').map((g) => g.trim()).filter((g) => GAME_MAP[g]);
+      if (!ids.length) { toast('This collection has no games yet.', { icon: 'info' }); break; }
+      let added = 0;
+      ids.forEach((gid) => { if (addToQueue(gid).added) added += 1; });
+      const skipped = ids.length - added;
+      if (added && skipped) toast(`${added} ${added === 1 ? 'game' : 'games'} added to your queue. ${skipped} already in the queue.`, { icon: 'list' });
+      else if (added) toast(`${added} ${added === 1 ? 'game' : 'games'} added to your queue.`, { icon: 'list' });
+      else toast('All games in this collection are already in your queue.', { icon: 'list' });
+      navigate('/queue');
       break;
     }
     /* Play queue: add or take out one game from cards and game pages. */
@@ -971,6 +985,14 @@ export async function handleAction(action, el, event) {
         toast(`Game card saved: ${info.name} (${info.width} x ${info.height} PNG).`, { icon: 'download' });
       }).catch(() => {
         toast('The game card could not be saved here. Please try again.', { type: 'error', icon: 'alert' });
+      });
+      break;
+    }
+    case 'download-profile-card': {
+      downloadProfileCard(store.state).then((info) => {
+        toast(`Profile card saved: ${info.name} (${info.width} x ${info.height} PNG).`, { icon: 'download' });
+      }).catch(() => {
+        toast('The profile card could not be saved here. Please try again.', { type: 'error', icon: 'alert' });
       });
       break;
     }
