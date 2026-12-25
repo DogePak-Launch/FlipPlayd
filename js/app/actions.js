@@ -390,6 +390,19 @@ export async function handleAction(action, el, event) {
       navigate('/queue');
       break;
     }
+    /* Collections: "Play unplayed" adds only the games not played yet to the play queue and opens the queue. */
+    case 'play-unplayed': {
+      const ids = String(el.dataset.games || '').split(',').map((g) => g.trim()).filter((g) => GAME_MAP[g]);
+      if (!ids.length) { toast('You have played every game in this collection.', { icon: 'check' }); break; }
+      let added = 0;
+      ids.forEach((gid) => { if (addToQueue(gid).added) added += 1; });
+      const skipped = ids.length - added;
+      if (added && skipped) toast(`${added} unplayed ${added === 1 ? 'game' : 'games'} added to your queue. ${skipped} already in the queue.`, { icon: 'list' });
+      else if (added) toast(`${added} unplayed ${added === 1 ? 'game' : 'games'} added to your queue.`, { icon: 'list' });
+      else toast('The unplayed games are already in your queue.', { icon: 'list' });
+      navigate('/queue');
+      break;
+    }
     /* Play queue: add or take out one game from cards and game pages. */
     case 'toggle-queue': {
       const qGame = GAME_MAP[id];

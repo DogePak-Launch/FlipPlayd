@@ -5,6 +5,7 @@ import {
   esc, avatarHTML, getPerson, getCreator, compact, fmtInt, timeAgo, starsHTML, helpfulCount,
 } from './ui.js';
 import { GAMES } from './data/games.js';
+import { collectionProgressHTML } from './views/collection-progress.js';
 
 /* Creator names shown on cards, lists and page titles are the same for every profile. */
 export function creatorName(creator) {
@@ -64,6 +65,7 @@ export function collectionCardHTML(col, state) {
         ${saved ? `<span class="saved-flag" title="Saved collection">${icon('bookmark-fill')} Saved</span>` : ''}
       </div>
       <p>${esc(col.description)}</p>
+      ${collectionProgressHTML(col.games)}
       <div class="collection-meta">
         <span>${icon('layers')} ${col.games.length} experiences</span>
         <span>${icon('bookmark')} ${compact(col.saves)} saves</span>

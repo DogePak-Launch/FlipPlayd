@@ -52,6 +52,7 @@ import { leaderboardsView } from './views/leaderboards.js';
 import { whatsNewView } from './views/whats-new.js';
 import { pulseView } from './views/pulse.js';
 import { historyView } from './views/history.js';
+import { compareView } from './views/compare.js';
 import { readQueue } from './views/play-queue.js';
 
 /* ------------------------------------------------------------------ Routes */
@@ -97,6 +98,7 @@ const routes = [
   { path: '/', redirect: '/home' },
   { path: '/home', name: 'home', view: homeView, title: 'Home' },
   { path: '/discover', name: 'discover', view: discoverView, title: 'Discover' },
+  { path: '/compare', name: 'compare', view: compareView, title: 'Compare games' },
   { path: '/games', name: 'games', view: catalogView, title: 'All Games' },
   { path: '/all', name: 'all-games', view: allGamesView, title: 'All Games' },
   { path: '/genre/:slug', name: 'genre', view: genreView, title: 'Genre' },
@@ -244,6 +246,7 @@ function shellHTML() {
               <a href="#/popular">Popular now</a>
               <a href="#/leaderboards">Leaderboards</a>
               <a href="#/collections">Collections</a>
+              <a href="#/compare">Compare games</a>
               <a href="#/marketplace">Marketplace</a>
             </div>
             <div class="footer-col">

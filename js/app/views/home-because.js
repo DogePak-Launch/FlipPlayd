@@ -1,43 +1,87 @@
 // FlipPlayd — "Because you played <game>" row on Home.
-// Sits under "Continue playing". Four games: the same category as the last game the
-// player started first (best rating, then players, then A to Z), then other top games
-// from any category to fill to 4 cards (best rating, then players). Never the game
-// that was played, never twice. The row hides itself when the player has no recent game.
-// Read-only: it never changes saved data.
+// Sits under "Continue playing". The last game the player played is the base. The row
+// shows 3 to 4 other games the player has NOT played yet: the same genre first, then
+// related genres, then other unplayed games to fill to 4 cards. Games the player has
+// already played never show here. The row hides itself when the player has no play
+// history yet. Read-only: it never changes saved data.
 
 import { esc, icon, compact, genreOf, myRatingBadge } from '../ui.js';
 import { GAMES, GAME_MAP } from '../data/games.js';
 import { getRecent } from '../store.js';
+import { readPlays, readPlayLog } from './home-most-played.js';
 import { rowMenuHTML } from './home-rows.js';
 
-function bestFirst(a, b) {
-  return String(a.title).localeCompare(String(b.title), 'en', { sensitivity: 'base' });
+/* Genres that sit close to each other. Used after the base game's own genre. */
+const RELATED_GENRES = {
+  adventure: ['mystery', 'roleplay', 'creative'],
+  social: ['party', 'roleplay', 'creative'],
+  arcade: ['party', 'racing', 'sports'],
+  racing: ['sports', 'arcade', 'party'],
+  creative: ['roleplay', 'adventure', 'social'],
+  mystery: ['adventure', 'horror', 'roleplay'],
+  roleplay: ['social', 'creative', 'adventure'],
+  sports: ['arcade', 'racing', 'party'],
+  party: ['social', 'arcade', 'sports'],
+  horror: ['mystery', 'adventure'],
+};
+
+export function relatedGenres(genre) {
+  return RELATED_GENRES[genre] || [];
 }
 
-/* The last game the player started (the newest entry of the recently played list), or null. */
+function bestFirst(a, b) {
+  return String(a.title).localeCompare(String(b.title), 'en', { sensitivity: 'base' }) || String(a.id).localeCompare(String(b.id), 'en');
+}
+
+/* Every known game id with any play history on this device, as a Set. */
+export function playedBefore() {
+  const played = new Set();
+  getRecent().forEach((id) => { if (GAME_MAP[id]) played.add(id); });
+  const plays = readPlays();
+  Object.keys(plays).forEach((id) => { if (GAME_MAP[id] && plays[id] > 0) played.add(id); });
+  const log = readPlayLog();
+  Object.keys(log).forEach((id) => { if (GAME_MAP[id] && Array.isArray(log[id]) && log[id].length) played.add(id); });
+  return played;
+}
+
+/* The last game the player played: the newest entry of the recently played list.
+   If that list is empty, the newest play in the saved play log. Else null. */
 export function becauseBaseGame(recent = getRecent()) {
   for (const id of recent || []) {
     if (GAME_MAP[id]) return GAME_MAP[id];
   }
-  return null;
+  const log = readPlayLog();
+  let bestId = '';
+  let bestTime = -Infinity;
+  Object.keys(log).forEach((id) => {
+    if (!GAME_MAP[id] || !Array.isArray(log[id])) return;
+    log[id].forEach((entry) => {
+      if (!entry) return;
+      const t = Date.parse(entry.t || (entry.d ? `${entry.d}T12:00:00` : ''));
+      if (Number.isFinite(t) && t > bestTime) { bestTime = t; bestId = id; }
+    });
+  });
+  return bestId ? GAME_MAP[bestId] : null;
 }
 
-/* Four games for the row: [{ game, same }]. Same category first, then other top games. */
-export function becauseYouPlayedPicks(base, games = GAMES) {
+/* 3 to 4 unplayed games for the row: [{ game, same, related }].
+   Same genre first, then related genres, then other unplayed games. */
+export function becauseYouPlayedPicks(base, games = GAMES, played = playedBefore()) { 
   if (!base || !base.id) return [];
-  const pool = games.filter((g) => g && g.id !== base.id);
-  const seen = new Set([base.id]);
+  const related = relatedGenres(base.genre);
+  const pool = games.filter((g) => g && g.id !== base.id && !played.has(g.id));
+  const seen = new Set();
   const picks = [];
-  pool.filter((g) => g.genre === base.genre).sort(bestFirst).forEach((g) => {
-    if (picks.length >= 4 || seen.has(g.id)) return;
-    seen.add(g.id);
-    picks.push({ game: g, same: true });
-  });
-  pool.filter((g) => !seen.has(g.id)).sort(bestFirst).forEach((g) => {
-    if (picks.length >= 4 || seen.has(g.id)) return;
-    seen.add(g.id);
-    picks.push({ game: g, same: false });
-  });
+  const add = (list, same, isRelated) => {
+    list.sort(bestFirst).forEach((g) => {
+      if (picks.length >= 4 || seen.has(g.id)) return;
+      seen.add(g.id);
+      picks.push({ game: g, same, related: isRelated });
+    });
+  };
+  add(pool.filter((g) => g.genre === base.genre), true, false);
+  add(pool.filter((g) => related.includes(g.genre)), false, true);
+  add(pool.filter((g) => g.genre !== base.genre && !related.includes(g.genre)), false, false);
   return picks;
 }
 
@@ -61,13 +105,14 @@ function cardHTML(g) {
 export function becauseYouPlayedSection(recent = getRecent()) {
   const base = becauseBaseGame(recent);
   if (!base) return '';
-  const picks = becauseYouPlayedPicks(base);
-  if (!picks.length) return '';
+  const played = playedBefore();
+  const picks = becauseYouPlayedPicks(base, GAMES, played);
+  if (picks.length < 3) return '';
   const sameCount = picks.filter((p) => p.same).length;
   const genre = genreOf(base.genre);
   const fine = sameCount
-    ? `${sameCount} of ${picks.length} games ${sameCount === 1 ? 'is' : 'are'} from the same category (${genre.label}). The rest are games from other categories.`
-    : `All ${picks.length} games are from other categories (${genre.label} has no other game yet).`;
+    ? `${sameCount} of ${picks.length} games ${sameCount === 1 ? 'is' : 'are'} from the same genre (${genre.label}). All of them are games you have not played yet.`
+    : `None of the other ${genre.label} games are unplayed yet, so these are from related genres. All of them are games you have not played yet.`;
   return `
         <section class="nh-section nh-section--because" data-nh-because data-because-base="${esc(base.id)}" aria-labelledby="nh-because-title">
           <div class="nh-head"><h2 id="nh-because-title">Because you played ${esc(base.title)}</h2><div class="nh-head-tools"><a class="nh-see-all" href="#/discover?cat=${esc(base.genre)}">${esc(genre.label)} games ${icon('chevron-right')}</a>${rowMenuHTML('because', 'Because you played')}</div></div>

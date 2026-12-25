@@ -49,7 +49,7 @@ export function resetSettingsRowHTML() {
 }
 
 /* Default values for the settings this reset changes. */
-export const DEFAULT_SETTINGS = { reduceMotion: false, biggerText: false, highContrast: false, sfx: false, dailyGoal: 30 };
+export const DEFAULT_SETTINGS = { reduceMotion: false, biggerText: false, textSize: 'normal', highContrast: false, sfx: false, dailyGoal: 30 };
 
 /* Put theme, accent colour, text size, motion, sound and daily goal back to defaults.
    Other saved data is not changed. */
