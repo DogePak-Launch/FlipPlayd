@@ -9,6 +9,7 @@ import { GAME_MAP } from '../data/games.js';
 import { ACHIEVEMENTS } from '../data/social.js';
 import { store } from '../store.js';
 import { profileBadgeState } from './profile-achievements.js';
+import { realBadgeState } from './badge-engine.js';
 
 /* The latest saved date (YYYY-MM-DD) among a list of ISO times, or '' when there is none. */
 function latestDate(values) {
@@ -60,6 +61,16 @@ export function allAchievements(state = store.state) {
   return { journey, profile };
 }
 
+function realCard(b) {
+  return `<li class="ach-card ach-card--real${b.earned ? ' is-earned' : ' is-locked'}" data-real-badge="${esc(b.id)}" data-earned="${b.earned ? 'true' : 'false'}"${b.earned ? ` data-date="${esc(b.date)}"` : ''}>
+    <span class="ach-icon">${icon(b.icon)}${b.earned ? `<i class="ach-check" aria-hidden="true">${icon('check')}</i>` : ''}</span>
+    <strong class="ach-name">${esc(b.name)}</strong>
+    ${b.earned
+    ? `<span class="ach-earned">${icon('trophy')} Earned${b.date ? ` · ${esc(fmtDate(b.date))}` : ''}</span>`
+    : `<span class="ach-hint">${icon('lock')} How to earn: ${esc(b.how)}</span>`}
+  </li>`;
+}
+
 function journeyCard(b) {
   return `<li class="ach-card${b.earned ? ' is-earned' : ' is-locked'}" data-achievement="${esc(b.id)}" data-earned="${b.earned ? 'true' : 'false'}">
     <span class="ach-icon">${icon(b.icon)}${b.earned ? `<i class="ach-check" aria-hidden="true">${icon('check')}</i>` : ''}</span>
@@ -86,6 +97,8 @@ function profileCard(b) {
 
 export function achievementsView() {
   const state = store.state;
+  const real = realBadgeState(state);
+  const realEarned = real.filter((b) => b.earned).length;
   const { journey, profile } = allAchievements(state);
   const all = [...journey, ...profile];
   const earned = all.filter((b) => b.earned).length;
@@ -108,6 +121,11 @@ export function achievementsView() {
         <span class="ach-progress ach-progress--lg" role="progressbar" aria-label="Achievements earned" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${earned}"><i style="width:${pct}%"></i></span>
         <small>${pct}% complete · ${fmtInt(xp)} XP from Player Journey badges</small>
       </div>
+    </section>
+
+    <section class="ach-section" aria-labelledby="ach-real-title" data-real-achievements>
+      <div class="panel-title-row"><h2 id="ach-real-title">${icon('trophy')} Your badges</h2><span class="pach-count">${realEarned} of ${real.length} earned</span></div>
+      <ul class="ach-grid">${real.map(realCard).join('')}</ul>
     </section>
 
     <section class="ach-section" aria-labelledby="ach-journey-title">

@@ -11,8 +11,8 @@ import { TRENDING, searchAll } from '../search.js';
 import { store } from '../store.js';
 import { buildPath } from '../router.js';
 import { creatorCardHTML, collectionCardHTML, creatorName } from '../components.js';
-import { usedCategories, discoverBarHTML, mountDiscover, discoverCard } from './discover-filters.js';
-import { recentSearchesHTML, recordSearch, clearSearchHistory } from './recent-searches.js';
+import { usedCategories, discoverBarHTML, mountDiscover, discoverCard, readFilterPatch, saveSearchFilters } from './discover-filters.js';
+import { recentSearchesHTML, recordSearch, removeSearch, clearSearchHistory } from './recent-searches.js';
 import { readPlays } from './home-most-played.js';
 import { getRecent } from '../store.js';
 import { categoryInfo, inCategory } from './discover-filters.js';
@@ -435,6 +435,15 @@ function searchGameCard(game, state, plays) {
 export function searchView(ctx) {
   const initialQ = (ctx.query.q || '').trim();
   const state = ctx.state;
+  /* The saved genre, minimum rating and sort come back after a reload. */
+  const savedRaw = readFilterPatch().search;
+  const saved = savedRaw && typeof savedRaw === 'object' && !Array.isArray(savedRaw) ? savedRaw : {};
+  searchPicks = {
+    sort: SEARCH_SORT_KEYS.includes(saved.sort) ? saved.sort : 'relevance',
+    cat: saved.cat && categoryInfo(saved.cat) ? saved.cat : 'all',
+    genre: readGenreChip(saved.genre),
+    min: readMinRating(saved.min),
+  };
   /* Sort and category can come from the address: #/search?q=racing&sort=newest&cat=racing */
   const qSort = SEARCH_SORT_KEYS.includes(ctx.query.sort) ? ctx.query.sort : null;
   const qCat = ctx.query.cat && categoryInfo(ctx.query.cat) ? ctx.query.cat : null;
@@ -478,6 +487,7 @@ export function searchView(ctx) {
 
       const syncUrl = (q) => {
         const clean = q.trim();
+        saveSearchFilters(searchPicks);
         const query = {};
         if (clean) query.q = clean;
         if (clean && searchPicks.sort !== 'relevance') query.sort = searchPicks.sort;
@@ -486,10 +496,18 @@ export function searchView(ctx) {
         if (clean && searchPicks.min) query.min = searchPicks.min;
         try { window.history.replaceState(null, '', `#${buildPath('/search', query)}`); } catch (err) { /* ignore */ }
       };
+      /* Recent searches show only while the search box is empty. */
+      const syncRecent = () => {
+        if (!recentWrap) return;
+        recentWrap.innerHTML = recentSearchesHTML();
+        const card = recentWrap.querySelector('[data-recent-searches]');
+        const has = Boolean(card && card.querySelector('[data-recent-search]'));
+        if (card) card.hidden = !has || input.value.trim() !== '';
+      };
       const saveHistory = (q) => {
-        /* recordSearch saves the word itself; the store is kept in step but not written again. */
+        /* recordSearch saves the word itself in flipplayd:searches:v1. */
         recordSearch(q);
-        if (recentWrap) recentWrap.innerHTML = recentSearchesHTML();
+        syncRecent();
       };
       const render = (q, immediate = true) => {
         const clean = q.trim();
@@ -518,6 +536,7 @@ export function searchView(ctx) {
       input.addEventListener('input', () => {
         window.clearTimeout(inputTimer);
         const value = input.value;
+        syncRecent();
         if (!value.trim()) { render('', true); return; }
         searchPicks.cat = 'all'; /* a new search starts without the old category filter */
         searchPicks.genre = 'all'; /* and without the old genre chip */
@@ -591,17 +610,25 @@ export function searchView(ctx) {
           input.focus({ preventScroll: true });
           return;
         }
+        const removeBtn = event.target.closest('[data-recent-remove]');
+        if (removeBtn) {
+          removeSearch(removeBtn.dataset.recentRemove || '');
+          syncRecent();
+          input.focus({ preventScroll: true });
+          return;
+        }
         const recentBtn = event.target.closest('[data-recent-search]');
         if (recentBtn) {
           input.value = recentBtn.dataset.recentSearch || '';
           render(input.value, true);
           saveHistory(input.value);
+          syncRecent();
           input.focus({ preventScroll: true });
           return;
         }
         if (event.target.closest('[data-recent-clear]')) {
           clearSearchHistory();
-          if (recentWrap) recentWrap.innerHTML = recentSearchesHTML();
+          syncRecent();
           input.focus({ preventScroll: true });
           return;
         }
@@ -609,10 +636,12 @@ export function searchView(ctx) {
         if (clearBtn) {
           input.value = '';
           render('', true);
+          syncRecent();
           input.focus({ preventScroll: true });
         }
       };
       root.addEventListener('click', onRootClick);
+      syncRecent();
       return () => { window.clearTimeout(timer); window.clearTimeout(inputTimer); results.removeEventListener('click', onResultsClick); results.removeEventListener('change', onResultsChange); root.removeEventListener('click', onRootClick); };
     },
   };

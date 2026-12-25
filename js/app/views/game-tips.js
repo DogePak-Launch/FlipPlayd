@@ -40,6 +40,12 @@ export function readTips(gameId) {
   return cleanList(all[gameId]);
 }
 
+/* The number of tips saved on this device across all games. */
+export function readTipCount() {
+  const all = readAll();
+  return Object.keys(all).reduce((sum, id) => sum + cleanList(all[id]).length, 0);
+}
+
 /* Save one tip for a game. Returns { ok, tips, error }. */
 export function addTip(gameId, text) {
   const current = readTips(gameId);
@@ -55,6 +61,8 @@ export function addTip(gameId, text) {
   } catch (err) {
     return { ok: false, error: 'This browser could not save the tip.', tips: current };
   }
+  /* A new tip can unlock the "First tip" badge. */
+  import('./badge-engine.js').then((m) => m.syncAchievements()).catch(() => {});
   return { ok: true, tips: next };
 }
 

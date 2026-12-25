@@ -23,6 +23,7 @@ const KINDS = {
   friend: { icon: 'users', label: 'Friend played' },
   like: { icon: 'heart-fill', label: 'Review like' },
   spin: { icon: 'gift', label: 'Daily spin' },
+  badge: { icon: 'trophy', label: 'Badge earned' },
 };
 
 function dayKey(date = new Date()) {
@@ -112,6 +113,23 @@ export function addLocalEvent(kind, text, detail = '', href = '') {
     try { if (window.localStorage.getItem('flipplayd:site:v1') === null) store.save(); } catch (err) { /* ignore */ }
     notifyCount();
   }
+  return ok ? event : null;
+}
+
+/* Add one notification for a newly unlocked badge. There is one per badge, so
+   two badges can unlock on the same day. Returns the new event or null. */
+export function addBadgeNotification(badgeId, name) {
+  if (typeof badgeId !== 'string' || !badgeId || !name) return null;
+  const id = `le-badge-${badgeId}`;
+  const raw = readRaw();
+  const events = cleanEvents(raw.events);
+  if (events.some((e) => e.id === id)) return null;
+  const event = {
+    id, kind: 'badge', text: `Badge earned: ${name}`, detail: 'Open Achievements to see your badges.',
+    at: Date.now(), read: false, href: '#/achievements',
+  };
+  const ok = writeAll([event, ...events], cleanSeen(raw.seen));
+  if (ok) notifyCount();
   return ok ? event : null;
 }
 
@@ -219,10 +237,10 @@ export function filterFor(type) {
   }
 }
 
-/* The filter for a local event. Quests and spins give coins, so they sit under Rewards. */
+/* The filter for a local event. Quests, spins, likes and badges sit under Rewards. */
 function localFilter(event) {
   if (event.kind === 'friend') return 'friends';
-  if (event.kind === 'quest' || event.kind === 'spin' || event.kind === 'like') return 'rewards';
+  if (event.kind === 'quest' || event.kind === 'spin' || event.kind === 'like' || event.kind === 'badge') return 'rewards';
   return 'games';
 }
 
@@ -317,6 +335,15 @@ export function notificationsLocalView() {
   return {
     title: 'Notifications', html,
     mount(root) {
+      /* Opening the page clears the unread count on the bell: every notification is
+         marked read once. The page is drawn again, so the rows and the count match. */
+      const anyLocalUnread = unreadLocalEvents() > 0;
+      const anySavedUnread = (store.state.notifications || []).some((n) => !n.read);
+      if (anyLocalUnread || anySavedUnread) {
+        markLocalEventsRead();
+        store.update((st) => { (st.notifications || []).forEach((n) => { n.read = true; }); }, { silent: true });
+        refresh({ scroll: false });
+      }
       const onMarkAll = (event) => {
         if (!event.target.closest('[data-local-mark-all]')) return;
         markLocalEventsRead();

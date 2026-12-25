@@ -8,7 +8,7 @@ import { surprisePick } from './daily-pick.js';
 import { readRatings } from './game-rating.js';
 import { toast } from '../toast.js';
 import { mountSearchSuggest } from './search-suggest.js';
-import { recordSearch, readSearchHistory, clearSearchHistory, recentSearchesHTML } from './recent-searches.js';
+import { recordSearch, readSearchHistory, removeSearch, clearSearchHistory, recentSearchesHTML } from './recent-searches.js';
 import { minRatingHTML, readMinRating, meetsMinRating } from './discover-best.js';
 
 /* My rating: highest first. Games the player did not rate go last, then most played first. */
@@ -105,6 +105,45 @@ export function filterDiscover(games, params = {}) {
 }
 
 /* Read the filter from a link query. Unknown values fall back to the defaults. */
+/* Saved filter choices on this device: { discover: { cat, sort, min }, search: { sort, cat, genre, min } }.
+   They stay after a reload, so Discover and Search open with the last choices. */
+export const FILTERS_KEY = 'flipplayd:filters:v1';
+
+function readFilterStore() {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(FILTERS_KEY) || '{}');
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch (err) {
+    return {};
+  }
+}
+
+function writeFilterStore(patch) {
+  try {
+    const next = { ...readFilterStore(), ...patch };
+    window.localStorage.setItem(FILTERS_KEY, JSON.stringify(next));
+  } catch (err) { /* storage unavailable */ }
+}
+
+export { readFilterStore as readFilterPatch };
+
+/* Keep the Discover category, minimum rating and sort after a reload. */
+export function saveDiscoverFilters(params = {}) {
+  writeFilterStore({ discover: { cat: params.cat || 'all', sort: params.sort || 'played', min: readMinRating(params.min) } });
+}
+
+/* Keep the Search genre, minimum rating and sort after a reload. */
+export function saveSearchFilters(params = {}) {
+  writeFilterStore({ search: { sort: params.sort || 'relevance', cat: params.cat || 'all', genre: params.genre || 'all', min: readMinRating(params.min) } });
+}
+
+/* The saved Discover choices, in the same shape as a link query. */
+export function readSavedDiscoverFilters() {
+  const saved = readFilterStore().discover;
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return {};
+  return { cat: saved.cat, sort: saved.sort, min: saved.min };
+}
+
 export function readDiscoverParams(query = {}, { catalog = false } = {}) {
   const rawCat = String((catalog ? (query.genre || query.cat) : (query.cat || query.genre)) || 'all').trim().toLowerCase();
   const cat = catalog ? (GENRE_MAP[rawCat] ? rawCat : 'all') : (isKnownCat(rawCat) ? rawCat : 'all');
@@ -253,7 +292,10 @@ export function mountDiscover(root, ctx, opts = {}) {
   if (!gridEl || !countEl || !searchEl || !sortEl) return undefined;
   const DEFAULTS = catalog ? { cat: 'all', sort: 'popular', q: '', min: '' } : { cat: 'all', sort: 'played', q: '', min: '' };
   const minBtns = Array.from(root.querySelectorAll('[data-dsc-min]'));
-  let params = readDiscoverParams(opts.query || ctx.query || {}, { catalog });
+  const urlQuery = opts.query || ctx.query || {};
+  /* A link with filter values wins. With no filter in the link, the saved choices apply. */
+  const hasUrlFilter = ['cat', 'genre', 'sort', 'min'].some((key) => urlQuery[key] != null && String(urlQuery[key]).trim() !== '');
+  let params = readDiscoverParams((!catalog && !hasUrlFilter) ? readSavedDiscoverFilters() : urlQuery, { catalog });
   const reduced = () => document.documentElement.classList.contains('reduce-motion');
   const pending = String(ctx.query.open || '').trim().toLowerCase();
   let focusFirst = false;
@@ -267,6 +309,7 @@ export function mountDiscover(root, ctx, opts = {}) {
 
   /* The link always shows the filter. replaceState keeps the router out of it, so the page is not drawn again. */
   function syncUrl() {
+    if (!catalog) saveDiscoverFilters(params);
     const hash = catalog ? `#${ctx.path}${hashSuffix(params)}` : discoverHash(params);
     if (window.location.hash === hash) return;
     writingUrl = true;
@@ -494,9 +537,15 @@ export function mountDiscover(root, ctx, opts = {}) {
   if (recentWrap) {
     recentWrap.addEventListener('click', (event) => {
       const chip = event.target.closest('[data-recent-search]');
+      const remove = event.target.closest('[data-recent-remove]');
       const clear = event.target.closest('[data-recent-clear]');
-      if (!chip && !clear) return;
+      if (!chip && !clear && !remove) return;
       event.stopPropagation();
+      if (remove) {
+        removeSearch(remove.dataset.recentRemove || '');
+        showRecent();
+        return;
+      }
       if (clear) {
         clearSearchHistory();
         showRecent();

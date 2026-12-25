@@ -78,7 +78,24 @@ export function setReview(gameId, text) {
     if (clean) next[gameId] = { text: clean, at: new Date().toISOString(), author: readProfileName() };
     state.reviews = next;
   }, { silent: true });
+  /* A new review can unlock the "First review" badge. */
+  if (clean) import('./badge-engine.js').then((m) => m.syncAchievements()).catch(() => {});
   return clean ? (readReviews()[gameId] || null) : null;
+}
+
+/* True when this device marked the saved review of a game as helpful. One vote per review. */
+export function isReviewHelpful(gameId) {
+  try {
+    const map = store.state && store.state.reviewHelpful;
+    return Boolean(gameId && map && typeof map === 'object' && map[gameId]);
+  } catch (err) {
+    return false;
+  }
+}
+
+/* The helpful count of a saved review: 1 when this device voted, otherwise 0. */
+export function reviewHelpfulCount(gameId) {
+  return isReviewHelpful(gameId) ? 1 : 0;
 }
 
 /* Short text for the profile list: long text is cut and ends with "...". */
@@ -90,13 +107,14 @@ export function shorten(text, max = PREVIEW_MAX) {
 
 /* ---------- Game page card ---------- */
 
-function savedHTML(review) {
+function savedHTML(review, helped = false) {
   return `
             <div class="gd-rev-saved">
               <p class="gd-rev-label">${icon('message')}Your review</p>
               <p class="gd-rev-text" data-rev-text>${esc(review.text)}</p>
               <p class="gd-rev-meta">${esc(displayAuthor(review.author))} · ${esc(review.at ? `Saved on this device · ${timeText(review.at)}` : 'Saved on this device')}</p>
               <div class="gd-rev-btns">
+                <button class="gd-rev-btn gd-rev-helpful${helped ? ' is-active' : ''}" type="button" data-rev-helpful aria-pressed="${helped}" aria-label="Mark this review as helpful">${icon('check')} Helpful <span data-rev-helpful-count>${helped ? 1 : 0}</span></button>
                 <button class="gd-rev-btn gd-rev-btn--main" type="button" data-rev-edit>${icon('edit')}Edit</button>
                 <button class="gd-rev-btn gd-rev-btn--danger" type="button" data-rev-delete>${icon('trash')}Delete</button>
               </div>
@@ -157,6 +175,7 @@ export function mountReviewCard(scope, game) {
   const confirmBox = card.querySelector('[data-rev-confirm]');
   const msg = card.querySelector('[data-rev-msg]');
   let saved = reviewFor(game.id);
+  let helped = isReviewHelpful(game.id);
   let editing = false;
 
   const length = () => cleanText(input ? input.value : '').length;
@@ -178,7 +197,7 @@ export function mountReviewCard(scope, game) {
     const showSaved = Boolean(saved) && !editing;
     if (savedBox) {
       savedBox.hidden = !showSaved;
-      savedBox.innerHTML = showSaved ? savedHTML(saved).trim() : '';
+      savedBox.innerHTML = showSaved ? savedHTML(saved, helped).trim() : '';
     }
     if (form) form.hidden = Boolean(saved) && !editing;
     if (confirmBox) confirmBox.hidden = true;
@@ -237,8 +256,25 @@ export function mountReviewCard(scope, game) {
     try { if (input) input.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
   };
   const onClick = (event) => {
-    const t = event.target && event.target.closest ? event.target.closest('[data-rev-edit], [data-rev-delete], [data-rev-yes], [data-rev-no]') : null;
+    const t = event.target && event.target.closest ? event.target.closest('[data-rev-edit], [data-rev-delete], [data-rev-yes], [data-rev-no], [data-rev-helpful]') : null;
     if (!t || !card.contains(t)) return;
+    if (t.hasAttribute('data-rev-helpful')) {
+      /* One Helpful vote per review on this device. Press again to take it back. */
+      store.update((s) => {
+        if (!s.reviewHelpful || typeof s.reviewHelpful !== 'object') s.reviewHelpful = {};
+        if (s.reviewHelpful[game.id]) delete s.reviewHelpful[game.id];
+        else s.reviewHelpful[game.id] = true;
+      }, { silent: true });
+      helped = isReviewHelpful(game.id);
+      const btn = card.querySelector('[data-rev-helpful]');
+      if (btn) {
+        btn.classList.toggle('is-active', helped);
+        btn.setAttribute('aria-pressed', String(helped));
+        const countEl = btn.querySelector('[data-rev-helpful-count]');
+        if (countEl) countEl.textContent = helped ? '1' : '0';
+      }
+      return;
+    }
     if (t.hasAttribute('data-rev-edit')) {
       editing = true;
       setMsg('');

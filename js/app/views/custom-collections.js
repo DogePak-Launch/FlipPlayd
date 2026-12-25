@@ -65,11 +65,16 @@ export function saveCustomCollection(id, name, games) {
     if (!found) return null;
     found.name = clean;
     found.games = picked;
-    return writeCustomCollections(list) ? found : null;
+    if (!writeCustomCollections(list)) return null;
+    import('./badge-engine.js').then((m) => m.syncAchievements()).catch(() => {});
+    return found;
   }
   const created = { id: uid('col'), name: clean, games: picked, createdAt: Date.now() };
   list.push(created);
-  return writeCustomCollections(list) ? created : null;
+  if (!writeCustomCollections(list)) return null;
+  /* A new collection can unlock the "First collection" badge. */
+  import('./badge-engine.js').then((m) => m.syncAchievements()).catch(() => {});
+  return created;
 }
 
 export function deleteCustomCollection(id) {

@@ -38,6 +38,7 @@ import { settingsView } from './views/settings.js';
 import { notificationsLocalView, unreadLocalEvents } from './views/notifications-local.js';
 import { playtimeView } from './views/playtime.js';
 import { achievementsView } from './views/achievements.js';
+import { syncAchievements } from './views/badge-engine.js';
 import { maybeStartTour } from './views/tour.js';
 import { notFoundView } from './views/notfound.js';
 import { mobileNavHTML, updateMobileNav } from './views/mobile-nav.js';
@@ -300,9 +301,11 @@ function boot() {
     updateBellCount(state);
   }
 
-  /* The bell in the top bar shows the number of unread local updates on this device. */
+  /* The bell in the top bar shows the number of unread updates: local events, badge
+     notifications and saved notifications. Opening Notifications marks them all read. */
   function updateBellCount(state) {
-    const count = unreadLocalEvents();
+    const savedUnread = state && Array.isArray(state.notifications) ? state.notifications.filter((n) => !n.read).length : 0;
+    const count = unreadLocalEvents() + savedUnread;
     const badge = document.getElementById('ltop-bell-count');
     const bell = document.getElementById('ltop-bell');
     if (badge) {
@@ -667,6 +670,8 @@ function boot() {
   /* ---------------- Store subscription */
   store.subscribe((state) => {
     updateChrome(state);
+    /* Favorites, reviews and other saved data can unlock a badge. */
+    syncAchievements(state);
   });
 
   /* ---------------- Router */
@@ -680,7 +685,8 @@ function boot() {
         setAvatarMenu(false);
       },
       beforeRender() {
-        /* Nothing to clean up globally; views return their own cleanup. */
+        /* Old saved data unlocks its badges at once (on load and on each page draw). */
+        syncAchievements();
       },
       afterRender(info) {
         bindRails(info.root);

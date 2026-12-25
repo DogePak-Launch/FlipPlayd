@@ -1,14 +1,14 @@
-// FlipPlayd — "Recent searches" chips on Discover.
-// The searches the player ran are kept in one field of the saved device data:
-// searchHistory: ["rac", "neon", ...] (newest first, no duplicates, at most 8).
-// Every change reads the full saved data, changes only searchHistory, then saves it,
-// so favorites, library, ratings, reviews, playLater, playDays and plays are never lost.
+// FlipPlayd — "Recent searches" chips on Discover and the Search page.
+// The searches the player ran are kept in flipplayd:searches:v1:
+//   ["rac", "neon", ...] (newest first, no duplicates, at most 8).
+// Older saved searches in flipplayd:site:v1 (searchHistory) are read until the new
+// key has a list, so old data still shows. No other saved data is changed.
 // Bad data is ignored and the rest of the page keeps working.
 
 import { esc, icon } from '../ui.js';
-import { store } from '../store.js';
 
-const STORAGE_KEY = 'flipplayd:site:v1';
+const SEARCHES_KEY = 'flipplayd:searches:v1';
+const SITE_KEY = 'flipplayd:site:v1';
 export const MAX_RECENT_SEARCHES = 8;
 
 /* Lower case, no accents: "Neon" and "neon" are the same search. */
@@ -43,79 +43,73 @@ function cleanHistory(value) {
   return out.slice(0, MAX_RECENT_SEARCHES);
 }
 
-function readSaved() {
+/* Searches from the older site data, used only when the new key has no list yet. */
+function readLegacy() {
   try {
-    const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || 'null');
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+    const parsed = JSON.parse(window.localStorage.getItem(SITE_KEY) || 'null');
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? cleanHistory(parsed.searchHistory) : [];
   } catch (err) {
-    return null;
+    return [];
   }
 }
 
 /* The saved searches, newest first. Bad data gives an empty list. */
 export function readSearchHistory() {
-  const saved = readSaved();
-  return saved ? cleanHistory(saved.searchHistory) : [];
+  try {
+    const raw = window.localStorage.getItem(SEARCHES_KEY);
+    if (raw !== null) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return cleanHistory(parsed);
+    }
+  } catch (err) { /* fall through */ }
+  return readLegacy();
 }
 
-/* Put one search at the front of the list. An earlier copy of the same words
-   (any letter case) is removed. Keeps at most 8. Returns the new list, or null
-   when nothing was saved (empty, one letter, same search in the same second).
-   When this device has no saved data yet, the normal starting data is saved first. */
-export function recordSearch(raw) {
-  const clean = cleanWord(raw);
-  if (!hasRealWords(clean)) return null;
-  const saved = readSaved() || { ...store.exportSnapshot(), searchHistory: [] };
-  const old = cleanHistory(saved.searchHistory);
-  const now = Date.now();
-  const last = saved.searchHistoryTime && typeof saved.searchHistoryTime === 'object' ? saved.searchHistoryTime : {};
-  const key = fold(clean);
-  /* The same search in the same second is already saved. Times older than one second are dropped. */
-  const times = {};
-  Object.keys(last).forEach((k) => {
-    const t = Number(last[k] || 0);
-    if (t && now - t < 1000) times[k] = t;
-  });
-  if (times[key]) return null;
-  const next = [clean, ...old.filter((item) => fold(item) !== key)].slice(0, MAX_RECENT_SEARCHES);
-  times[key] = now;
+function writeHistory(list) {
+  const clean = cleanHistory(list);
   try {
-    saved.searchHistory = next;
-    saved.searchHistoryTime = times;
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-    syncStore(next, times);
-    return next;
+    window.localStorage.setItem(SEARCHES_KEY, JSON.stringify(clean));
+    return clean;
   } catch (err) {
     return null;
   }
 }
 
-/* Keep the live app state in step with the saved data, so a later save of
-   favorites, ratings or other fields never writes an old search list back. */
-function syncStore(next, times) {
-  try {
-    store.state.searchHistory = next;
-    if (times) store.state.searchHistoryTime = times;
-    else delete store.state.searchHistoryTime;
-  } catch (err) { /* the store stays as it is */ }
+let lastRecord = { term: '', at: 0 };
+
+/* Put one search at the front of the list. An earlier copy of the same words
+   (any letter case) is removed. Keeps at most 8. Returns the new list, or null
+   when nothing was saved (empty, one letter, same search in the same second). */
+export function recordSearch(raw) {
+  const clean = cleanWord(raw);
+  if (!hasRealWords(clean)) return null;
+  const now = Date.now();
+  const key = fold(clean);
+  if (lastRecord.term === key && now - lastRecord.at < 1000) return null;
+  const old = readSearchHistory();
+  const next = [clean, ...old.filter((item) => fold(item) !== key)].slice(0, MAX_RECENT_SEARCHES);
+  const saved = writeHistory(next);
+  if (!saved) return null;
+  lastRecord = { term: key, at: now };
+  return saved;
+}
+
+/* Remove one search from the list. Other searches stay. */
+export function removeSearch(raw) {
+  const key = fold(cleanWord(raw));
+  if (!key) return readSearchHistory();
+  const next = readSearchHistory().filter((item) => fold(item) !== key);
+  const saved = writeHistory(next);
+  return saved || next;
 }
 
 /* Empty the saved searches. Other saved data stays. */
 export function clearSearchHistory() {
-  const saved = readSaved();
-  if (!saved) return false;
-  try {
-    saved.searchHistory = [];
-    delete saved.searchHistoryTime;
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-    syncStore([], null);
-    return true;
-  } catch (err) {
-    return false;
-  }
+  return writeHistory([]) !== null;
 }
 
-/* The card under the search box on Discover. It stays hidden when there is no saved search. */
+/* The card under the search box. It stays hidden when there is no saved search.
+   Each chip runs its search; the small x on it removes only that search. */
 export function recentSearchesHTML() {
   const items = readSearchHistory();
   return `
@@ -124,8 +118,8 @@ export function recentSearchesHTML() {
         <h2 id="recent-searches-title">${icon('clock')}<span>Recent searches</span></h2>
       </div>
       <div class="psc-row">
-        ${items.map((term) => `<button class="psc-chip" type="button" data-recent-search="${esc(term)}">${icon('search')}<span>${esc(term)}</span></button>`).join('')}
-        <button class="psc-clear" type="button" data-recent-clear>Clear</button>
+        ${items.map((term) => `<span class="psc-chipwrap" data-recent-item="${esc(term)}"><button class="psc-chip" type="button" data-recent-search="${esc(term)}">${icon('search')}<span>${esc(term)}</span></button><button class="psc-chip-x" type="button" data-recent-remove="${esc(term)}" aria-label="Remove ${esc(term)} from recent searches" title="Remove">${icon('x')}</button></span>`).join('')}
+        <button class="psc-clear" type="button" data-recent-clear>Clear all</button>
       </div>
     </section>`;
 }
