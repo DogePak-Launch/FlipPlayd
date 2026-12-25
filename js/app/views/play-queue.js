@@ -57,6 +57,10 @@ export function addToQueue(id, known = knownGame) {
   const list = readQueue(known);
   if (list.includes(id)) return { added: false, saved: true, already: true };
   const saved = writeQueue([...list, id], known);
+  if (saved !== null) {
+    /* The queue can unlock the "Queue of 5" badge. */
+    import('./badge-engine.js').then((m) => m.syncAchievements()).catch(() => {});
+  }
   return { added: saved !== null, saved: saved !== null };
 }
 

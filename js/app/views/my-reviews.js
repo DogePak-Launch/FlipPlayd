@@ -7,7 +7,8 @@
 import { esc, icon, pageHead, fmtDate, plural } from '../ui.js';
 import { syncFromStorage } from '../store.js';
 import { GAME_MAP } from '../data/games.js';
-import { readReviews, setReview, REVIEW_MAX } from './game-review.js';
+import { readReviews, setReview, REVIEW_MAX, isReviewHelpful } from './game-review.js';
+import { store } from '../store.js';
 import { readRatings, starsText } from './game-rating.js';
 import { displayAuthor } from './profile-name.js';
 import { toast } from '../toast.js';
@@ -37,6 +38,7 @@ function dateText(iso) {
 
 function cardHTML(e, index) {
   const title = starsText(e.stars);
+  const helped = isReviewHelpful(e.id);
   return `<li class="mr-card panel" data-review="${esc(e.id)}">
       <a class="mr-thumb placeholder-art" href="#/game/${esc(e.game.id)}" aria-label="Open ${esc(e.game.title)}"></a>
       <div class="mr-body">
@@ -55,6 +57,7 @@ function cardHTML(e, index) {
         </form>
         <p class="mr-err" data-review-err role="alert" hidden></p>
         <div class="mr-actions">
+          <button class="btn btn-ghost btn-sm mr-helpful${helped ? ' is-active' : ''}" type="button" data-review-helpful aria-pressed="${helped}" aria-label="Mark this review as helpful">${icon('check')} Helpful <span data-review-helpful-count>${helped ? 1 : 0}</span></button>
           <button class="btn btn-ghost btn-sm" type="button" data-review-edit>${icon('edit')} Edit</button>
           <button class="btn btn-danger-ghost btn-sm" type="button" data-review-delete>${icon('trash')} Delete</button>
           <span class="mr-undo" data-review-undo hidden>${icon('check')} Review deleted.</span>
@@ -172,8 +175,23 @@ export function reviewsView() {
         if (!t || !t.closest) return;
         const card = t.closest('[data-review]');
         if (!card) return;
-        const btn = t.closest('[data-review-edit], [data-review-delete], [data-review-cancel]');
+        const btn = t.closest('[data-review-edit], [data-review-delete], [data-review-cancel], [data-review-helpful]');
         if (!btn) return;
+        if (btn.hasAttribute('data-review-helpful')) {
+          /* One Helpful vote per review on this device. Press again to take it back. */
+          const gid = card.dataset.review;
+          store.update((s) => {
+            if (!s.reviewHelpful || typeof s.reviewHelpful !== 'object') s.reviewHelpful = {};
+            if (s.reviewHelpful[gid]) delete s.reviewHelpful[gid];
+            else s.reviewHelpful[gid] = true;
+          }, { silent: true });
+          const on = isReviewHelpful(gid);
+          btn.classList.toggle('is-active', on);
+          btn.setAttribute('aria-pressed', String(on));
+          const c = btn.querySelector('[data-review-helpful-count]');
+          if (c) c.textContent = on ? '1' : '0';
+          return;
+        }
         if (btn.hasAttribute('data-review-edit')) onEdit(card);
         else if (btn.hasAttribute('data-review-delete')) onDelete(card);
         else if (btn.hasAttribute('data-review-cancel')) onCancel(card);
