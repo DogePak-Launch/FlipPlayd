@@ -1,9 +1,11 @@
 // FlipPlayd — custom collections made on this device (#/collections).
 // Saved under a new key in localStorage: flipplayd:collections:v1
-// Shape: [{ id, name, games: [gameId, ...], createdAt }]
+// Shape: [{ id, name, games: [gameId, ...], cover: gameId, createdAt }]
+// "games" is the saved order (the owner can move games up or down). "cover" is the
+// chosen cover game; older collections without it use their first game.
 // Built-in collections stay in js/app/data/games.js and are never changed here.
 
-import { icon, esc, fmtInt, genreOf } from '../ui.js';
+import { icon, esc, fmtInt, genreOf, gameCard } from '../ui.js';
 import { GAME_MAP, GAMES } from '../data/games.js';
 import { uid } from '../store.js';
 import { toast } from '../toast.js';
@@ -22,6 +24,11 @@ function cleanName(value) {
   return String(value == null ? '' : value).replace(/\s+/g, ' ').trim().slice(0, MAX_NAME);
 }
 
+/* The cover must be a game in the collection. Missing or bad values use the first game. */
+function cleanCover(value, games) {
+  return typeof value === 'string' && games.includes(value) ? value : (games[0] || '');
+}
+
 function cleanList(value) {
   if (!Array.isArray(value)) return [];
   const out = [];
@@ -31,7 +38,7 @@ function cleanList(value) {
     if (!name) return;
     const id = typeof item.id === 'string' && item.id ? item.id : uid('col');
     const games = Array.isArray(item.games) ? [...new Set(item.games.filter((g) => typeof g === 'string' && GAME_MAP[g]))] : [];
-    out.push({ id, name, games, createdAt: Number(item.createdAt) || Date.now() });
+    out.push({ id, name, games, cover: cleanCover(item.cover, games), createdAt: Number(item.createdAt) || Date.now() });
   });
   return out;
 }
@@ -59,7 +66,7 @@ export function getCustomCollection(id) {
   return readCustomCollections().find((c) => c.id === id) || null;
 }
 
-export function saveCustomCollection(id, name, games) {
+export function saveCustomCollection(id, name, games, cover = '') {
   const clean = cleanName(name);
   if (!clean) return null;
   const list = readCustomCollections();
@@ -69,16 +76,42 @@ export function saveCustomCollection(id, name, games) {
     if (!found) return null;
     found.name = clean;
     found.games = picked;
+    /* Keep the chosen cover when it is still in the collection; otherwise use the first game. */
+    found.cover = cleanCover(cover || found.cover, picked);
     if (!writeCustomCollections(list)) return null;
     import('./badge-engine.js').then((m) => m.syncAchievements()).catch(() => {});
     return found;
   }
-  const created = { id: uid('col'), name: clean, games: picked, createdAt: Date.now() };
+  const created = { id: uid('col'), name: clean, games: picked, cover: cleanCover(cover, picked), createdAt: Date.now() };
   list.push(created);
   if (!writeCustomCollections(list)) return null;
   /* A new collection can unlock the "First collection" badge. */
   import('./badge-engine.js').then((m) => m.syncAchievements()).catch(() => {});
   return created;
+}
+
+/* Move one game one place up (-1) or down (1). The order is saved in flipplayd:collections:v1. */
+export function moveCustomCollectionGame(id, gameId, dir) {
+  const list = readCustomCollections();
+  const found = list.find((c) => c.id === id);
+  if (!found) return { moved: false, saved: true };
+  const i = found.games.indexOf(gameId);
+  const j = i + (Number(dir) < 0 ? -1 : 1);
+  if (i < 0 || j < 0 || j >= found.games.length) return { moved: false, saved: true };
+  [found.games[i], found.games[j]] = [found.games[j], found.games[i]];
+  const ok = writeCustomCollections(list);
+  return { moved: ok, saved: ok };
+}
+
+/* Choose one game as the cover of a collection. Saved in flipplayd:collections:v1. */
+export function setCustomCollectionCover(id, gameId) {
+  const list = readCustomCollections();
+  const found = list.find((c) => c.id === id);
+  if (!found || !found.games.includes(gameId)) return { ok: false, saved: true };
+  if (found.cover === gameId) return { ok: true, saved: true, same: true };
+  found.cover = gameId;
+  const ok = writeCustomCollections(list);
+  return { ok, saved: ok };
 }
 
 export function deleteCustomCollection(id) {
@@ -104,11 +137,13 @@ function b64decode(text) {
   return new TextDecoder().decode(bytes);
 }
 
-/* A share code for one collection: FPC1- plus base64 JSON of the name and game ids. */
+/* A share code for one collection: FPC1- plus base64 JSON of the name, game ids and cover.
+   Older codes without the cover field still import and use the first game as the cover. */
 export function encodeCollectionShare(col) {
   if (!col || !cleanName(col.name)) return '';
   const games = Array.isArray(col.games) ? [...new Set(col.games.filter((g) => typeof g === 'string' && GAME_MAP[g]))] : [];
-  return SHARE_PREFIX + b64encode(JSON.stringify({ n: cleanName(col.name), g: games }));
+  const cover = cleanCover(col.cover, games);
+  return SHARE_PREFIX + b64encode(JSON.stringify({ n: cleanName(col.name), g: games, c: cover }));
 }
 
 /* Read a share code. Bad or unknown data gives null. */
@@ -125,14 +160,15 @@ export function decodeCollectionShare(code) {
   const list = Array.isArray(parsed.g) ? parsed.g : parsed.games;
   if (!Array.isArray(list)) return null;
   const games = [...new Set(list.filter((g) => typeof g === 'string' && GAME_MAP[g]))];
-  return { name, games };
+  const cover = typeof parsed.c === 'string' && games.includes(parsed.c) ? parsed.c : '';
+  return { name, games, cover };
 }
 
 /* Make a new collection from a share code. Returns { ok, collection } or { ok: false }. */
 export function importCollectionCode(code) {
   const parsed = decodeCollectionShare(code);
   if (!parsed) return { ok: false };
-  const collection = saveCustomCollection('', parsed.name, parsed.games);
+  const collection = saveCustomCollection('', parsed.name, parsed.games, parsed.cover || '');
   if (!collection) return { ok: false, save: true };
   return { ok: true, collection };
 }
@@ -168,7 +204,7 @@ function showShareCode(card, code) {
 export function customCollectionCardHTML(col) {
   if (!col) return '';
   const accent = ACCENTS[col.games.length % ACCENTS.length];
-  const cover = (col.games || []).map((id) => GAME_MAP[id]).filter(Boolean)[0] || null;
+  const cover = (col.cover && col.games.includes(col.cover) ? GAME_MAP[col.cover] : (col.games || []).map((id) => GAME_MAP[id]).filter(Boolean)[0]) || null;
   const coverGenre = cover ? genreOf(cover.genre) : null;
   return `
   <article class="collection-card cc-card" style="--col-accent:${accent}" data-custom-collection="${esc(col.id)}" data-cover-game="${esc(cover ? cover.id : '')}">
@@ -287,6 +323,34 @@ export function confirmDeleteCollection(id) {
   });
 }
 
+/* The saved order of games in a custom collection, with Move up / Move down and
+   Use as cover per row. The owner picks the order; it is saved in flipplayd:collections:v1. */
+export function customCollectionOrderHTML(col, state) {
+  if (!col) return '';
+  const ids = (col.games || []).filter((id) => GAME_MAP[id]);
+  if (!ids.length) return '';
+  const coverId = col.cover && ids.includes(col.cover) ? col.cover : ids[0];
+  return `
+    <ol class="cc-order-list" data-cc-order="${esc(col.id)}" aria-label="Games in ${esc(col.name)}, in saved order">
+      ${ids.map((id, i) => {
+    const game = GAME_MAP[id];
+    const isCover = id === coverId;
+    const title = game.title || id;
+    return `
+      <li class="cc-row${isCover ? ' is-cover' : ''}" data-cc-row="${esc(id)}">
+        <span class="cc-row-num" aria-hidden="true">${i + 1}</span>
+        <div class="cc-row-card">${gameCard(game, state)}</div>
+        <div class="cc-row-tools">
+          ${isCover ? `<span class="cc-row-cover" data-cc-cover-badge>${icon('star-fill')} Cover</span>` : ''}
+          <button class="btn btn-ghost btn-sm cc-move" type="button" data-cc-up="${esc(col.id)}" data-game="${esc(id)}" data-focus-key="cc-up-${esc(id)}" aria-label="Move ${esc(title)} up" title="Move up"${i === 0 ? ' disabled' : ''}>${icon('arrow-up')} Move up</button>
+          <button class="btn btn-ghost btn-sm cc-move" type="button" data-cc-down="${esc(col.id)}" data-game="${esc(id)}" data-focus-key="cc-down-${esc(id)}" aria-label="Move ${esc(title)} down" title="Move down"${i === ids.length - 1 ? ' disabled' : ''}>${icon('arrow-down')} Move down</button>
+          <button class="btn btn-ghost btn-sm cc-cover-btn${isCover ? ' is-active' : ''}" type="button" data-cc-cover="${esc(col.id)}" data-game="${esc(id)}" data-focus-key="cc-cover-${esc(id)}" aria-pressed="${isCover}"${isCover ? ' disabled' : ''}>${icon(isCover ? 'check' : 'star')} ${isCover ? 'Cover game' : 'Use as cover'}</button>
+        </div>
+      </li>`;
+  }).join('')}
+    </ol>`;
+}
+
 /* Wire the buttons on a rendered page. Returns a cleanup function. */
 export function bindCustomCollectionActions(root) {
   const scope = root || document;
@@ -304,6 +368,28 @@ export function bindCustomCollectionActions(root) {
     } catch (err) { /* ignore */ }
   }
   const onClick = (event) => {
+    const move = event.target.closest && event.target.closest('[data-cc-up], [data-cc-down]');
+    if (move) {
+      event.preventDefault();
+      const colId = move.dataset.ccUp || move.dataset.ccDown;
+      const gameId = move.dataset.game || '';
+      const dir = move.hasAttribute('data-cc-up') ? -1 : 1;
+      const res = moveCustomCollectionGame(colId, gameId, dir);
+      if (!res.saved) { toast('Could not save on this device. Check that this browser lets the site save data.', { type: 'error', icon: 'alert' }); return; }
+      if (!res.moved) return;
+      toast('Collection order saved.', { icon: 'check' });
+      refresh({ scroll: false, preserveFocus: false });
+      return;
+    }
+    const coverBtn = event.target.closest && event.target.closest('[data-cc-cover]');
+    if (coverBtn) {
+      event.preventDefault();
+      const res = setCustomCollectionCover(coverBtn.dataset.ccCover, coverBtn.dataset.game || '');
+      if (!res.saved || !res.ok) { toast('Could not save the cover on this device.', { type: 'error', icon: 'alert' }); return; }
+      toast('Cover game saved.', { icon: 'star-fill' });
+      refresh({ scroll: false, preserveFocus: false });
+      return;
+    }
     const rename = event.target.closest && event.target.closest('[data-cc-rename]');
     if (rename) { event.preventDefault(); openCollectionEditor(rename.dataset.ccRename); return; }
     const del = event.target.closest && event.target.closest('[data-cc-delete]');

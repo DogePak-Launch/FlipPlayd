@@ -26,6 +26,7 @@ import { statusButtonsHTML, getStatus, statusLabel, setStatus as setGameStatus }
 import { followButtonHTML, followChipHTML } from './following.js';
 import { reviewsPanelHTML, mountReviewsPanel } from './game-reviews-panel.js';
 import { gameNotesHTML, mountGameNotes } from './game-notes.js';
+import { yourHistoryHTML } from './game-your-history.js';
 import { gameTabsHTML, mountGameTabs } from './game-tabs.js';
 import { gameTagsHTML } from './game-tags.js';
 
@@ -214,6 +215,8 @@ export function gameView(ctx) {
           </div>
 
           ${yourStatsHTML(game.id)}
+
+          ${yourHistoryHTML(game.id)}
 
           ${screenshotsStripHTML(game)}
 

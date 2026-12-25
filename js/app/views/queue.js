@@ -24,7 +24,7 @@ export function queueView(ctx) {
         </div>
         <div class="pq-bar-actions">
           <button class="btn btn-primary" type="button" data-action="queue-start-next">${icon('play')} Start next</button>
-          <button class="btn btn-danger-ghost" type="button" data-action="queue-clear">${icon('trash')} Clear all</button>
+          <button class="btn btn-danger-ghost" type="button" data-action="queue-clear">${icon('trash')} Clear queue</button>
         </div>
       </div>
       <ol class="pq-list" data-queue-list aria-label="Games in your queue">
@@ -32,7 +32,11 @@ export function queueView(ctx) {
         <li class="pq-item" data-queue-item="${esc(game.id)}">
           <span class="pq-num" aria-hidden="true">${i + 1}</span>
           <div class="pq-card">${gameCard(game, state)}</div>
-          <button class="btn btn-ghost btn-sm pq-remove" type="button" data-action="queue-remove" data-id="${esc(game.id)}" aria-label="Remove ${esc(game.title)} from the queue">${icon('x')} Remove</button>
+          <div class="pq-move" role="group" aria-label="Change the order of ${esc(game.title)} in the queue">
+            <button class="btn btn-ghost btn-sm pq-up" type="button" data-action="queue-up" data-id="${esc(game.id)}" data-focus-key="queue-up-${esc(game.id)}" aria-label="Move ${esc(game.title)} up in the queue" title="Move up"${i === 0 ? ' disabled' : ''}>${icon('arrow-up')} Move up</button>
+            <button class="btn btn-ghost btn-sm pq-down" type="button" data-action="queue-down" data-id="${esc(game.id)}" data-focus-key="queue-down-${esc(game.id)}" aria-label="Move ${esc(game.title)} down in the queue" title="Move down"${i === games.length - 1 ? ' disabled' : ''}>${icon('arrow-down')} Move down</button>
+            <button class="btn btn-ghost btn-sm pq-remove" type="button" data-action="queue-remove" data-id="${esc(game.id)}" aria-label="Remove ${esc(game.title)} from the queue">${icon('x')} Remove</button>
+          </div>
         </li>`).join('')}
       </ol>`;
   const html = `

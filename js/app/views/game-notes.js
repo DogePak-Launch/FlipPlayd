@@ -56,7 +56,10 @@ export function saveNote(gameId, value) {
     return { ok: writeNotes(notes), removed: true };
   }
   notes[gameId] = { text, updated: new Date().toISOString() };
-  return { ok: writeNotes(notes), removed: false };
+  const ok = writeNotes(notes);
+  /* A saved note can unlock the "First note" badge. */
+  if (ok) import('./badge-engine.js').then((m) => m.syncAchievements()).catch(() => {});
+  return { ok, removed: false };
 }
 
 /* The "Your notes" box for the game page. */

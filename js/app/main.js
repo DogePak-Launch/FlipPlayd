@@ -55,6 +55,7 @@ import { historyView } from './views/history.js';
 import { compareView } from './views/compare.js';
 import { tagView } from './views/game-tags.js';
 import { readQueue } from './views/play-queue.js';
+import { readPlayDays, streakStats } from './views/play-streak.js';
 
 /* ------------------------------------------------------------------ Routes */
 
@@ -205,6 +206,7 @@ function shellHTML() {
           <a class="ltop-icon ltop-bell" id="ltop-bell" href="#/notifications" aria-label="Notifications" title="Notifications">${icon('bell')}<span class="ltop-bell-count" id="ltop-bell-count" hidden>0</span></a>
           <div class="ltop-pill">
             <a class="ltop-coin" href="#/shop" aria-label="Flip Coins. Open the Badge shop." title="Flip Coins">${icon('coin')}<span id="coin-balance">1,250</span></a>
+            <a class="ltop-streak" id="ltop-streak" href="#/playtime" aria-label="Play streak" title="Play streak" hidden>${icon('flame')}<span id="ltop-streak-count">0</span></a>
             <a class="ltop-queue" id="ltop-queue" href="#/queue" aria-label="Play queue" title="Play queue" hidden>${icon('list')}<span class="ltop-queue-count" id="ltop-queue-count">0</span></a>
           </div>
           <div class="ltop-avatar-wrap" data-avatar-menu-wrap>
@@ -311,6 +313,7 @@ function boot() {
     const me = getPerson('me', state);
     const coin = document.getElementById('coin-balance');
     if (coin) coin.textContent = fmtInt(state.coins);
+    updateStreakPill();
     const avatarSlot = document.getElementById('topbar-avatar');
     if (avatarSlot) {
       /* The owned active avatar frame shows around the top bar avatar. */
@@ -336,6 +339,20 @@ function boot() {
     }
   }
   window.addEventListener('flipplayd:queue-changed', updateQueueBadge);
+
+  /* The top bar streak pill: the current play streak in days. Hidden at 0. */
+  function updateStreakPill() {
+    const link = document.getElementById('ltop-streak');
+    const count = document.getElementById('ltop-streak-count');
+    if (!link || !count) return;
+    let days = 0;
+    try { days = streakStats(readPlayDays()).current; } catch (err) { days = 0; }
+    count.textContent = days > 99 ? '99+' : String(days);
+    link.hidden = days < 1;
+    const label = days === 1 ? 'Play streak: 1 day' : `Play streak: ${days} days`;
+    link.setAttribute('aria-label', label);
+    link.title = label;
+  }
 
   /* The bell in the top bar shows the number of unread updates: local events, badge
      notifications and saved notifications. Opening Notifications marks them all read. */
@@ -703,6 +720,17 @@ function boot() {
     }, 100);
   };
   window.addEventListener('resize', onViewportChange, { passive: true });
+
+  /* Close the "..." menu on a game card when the click is outside it, or on Escape. */
+  document.addEventListener('click', (event) => {
+    document.querySelectorAll('details.gcard-menu[open]').forEach((menu) => {
+      if (!menu.contains(event.target)) menu.removeAttribute('open');
+    });
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    document.querySelectorAll('details.gcard-menu[open]').forEach((menu) => menu.removeAttribute('open'));
+  });
 
   /* ---------------- Store subscription */
   store.subscribe((state) => {

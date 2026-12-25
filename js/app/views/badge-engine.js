@@ -9,13 +9,15 @@ import { store, getRecent } from '../store.js';
 import { GAME_MAP } from '../data/games.js';
 import { toast } from '../toast.js';
 import { addBadgeNotification } from './notifications-local.js';
-import { readPlays } from './home-most-played.js';
+import { readPlays, readPlayLog } from './home-most-played.js';
 import { todayMinutes, readDailyGoal } from './home-daily-goal.js';
 import { readPlayDays, streakStats, dateKey } from './play-streak.js';
 import { readQueue } from './play-queue.js';
 import { readCustomCollections } from './custom-collections.js';
 import { readReviews } from './game-review.js';
 import { readTipCount } from './game-tips.js';
+import { readNotes } from './game-notes.js';
+import { readReplies } from './game-reviews-panel.js';
 
 export const ACHIEVEMENTS_KEY = 'flipplayd:achievements:v1';
 
@@ -31,6 +33,10 @@ export const REAL_BADGES = [
   { id: 'first-tip', name: 'First tip', how: 'Add 1 tip on a game page.', icon: 'sparkles' },
   { id: 'daily-goal', name: 'Daily goal', how: 'Reach your daily play goal.', icon: 'clock' },
   { id: 'streak-3', name: '3-day streak', how: 'Play on 3 days in a row.', icon: 'flame' },
+  { id: 'first-note', name: 'First note', how: 'Save a note on a game page.', icon: 'edit' },
+  { id: 'first-reply', name: 'Review reply', how: 'Reply to a review on a game page.', icon: 'message' },
+  { id: 'queue-three', name: 'Queue of 3', how: 'Put 3 games in your play queue.', icon: 'list' },
+  { id: 'five-tags', name: 'Tag explorer', how: 'Play games from 5 different tags or genres.', icon: 'tag' },
 ];
 
 const BADGE_IDS = REAL_BADGES.map((b) => b.id);
@@ -66,6 +72,22 @@ function writeUnlocked(map) {
   }
 }
 
+/* How many different tags and genres the played games cover. Played games come from the
+   play counters, the play log and the recent list. */
+function triedTagsAndGenres() {
+  let log = {};
+  try { log = readPlayLog(); } catch (err) { log = {}; }
+  const ids = new Set([...Object.keys(readPlays()), ...Object.keys(log), ...getRecent()]);
+  const seen = new Set();
+  ids.forEach((id) => {
+    const game = GAME_MAP[id];
+    if (!game) return;
+    if (game.genre) seen.add(`genre:${game.genre}`);
+    (game.tags || []).forEach((tag) => seen.add(`tag:${tag}`));
+  });
+  return seen.size;
+}
+
 /* The numbers behind the badges, from the saved data. */
 export function progressCounts(state = store.state) {
   const plays = readPlays();
@@ -80,6 +102,9 @@ export function progressCounts(state = store.state) {
     queue: readQueue().length,
     reviews: Object.keys(readReviews()).length,
     tips: readTipCount(),
+    notes: Object.keys(readNotes()).length,
+    replies: Object.keys(readReplies()).length,
+    tagsTried: triedTagsAndGenres(),
     goalReached: todayMinutes() >= readDailyGoal(state),
     streak: streakStats(readPlayDays()).best,
   };
@@ -96,6 +121,10 @@ const RULES = {
   'first-tip': (c) => c.tips >= 1,
   'daily-goal': (c) => c.goalReached,
   'streak-3': (c) => c.streak >= 3,
+  'first-note': (c) => c.notes >= 1,
+  'first-reply': (c) => c.replies >= 1,
+  'queue-three': (c) => c.queue >= 3,
+  'five-tags': (c) => c.tagsTried >= 5,
 };
 
 /* Check every badge against the saved data, save the new ones with today's date,

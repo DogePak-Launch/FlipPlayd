@@ -7,7 +7,7 @@ import { getGame, getPerson, esc, fmtInt, compact, genreOf } from './ui.js';
 import { icon } from './icons.js';
 import { surprisePick } from './views/daily-pick.js';
 import { togglePlayLater, removePlayLater, clearPlayLater, syncPlayLaterButtons } from './views/play-later.js';
-import { addToQueue, removeFromQueue, clearQueue, takeNextFromQueue, isQueued, syncQueueButtons } from './views/play-queue.js';
+import { addToQueue, removeFromQueue, clearQueue, takeNextFromQueue, isQueued, syncQueueButtons, moveInQueue } from './views/play-queue.js';
 import { toggleTheme, getTheme, setTheme, getSkin } from './theme.js';
 import { toggleFollowing, syncFollowButtons } from './views/following.js';
 import { clearLocalData } from './views/settings.js';
@@ -426,7 +426,16 @@ export async function handleAction(action, el, event) {
       toast(`${qGame ? qGame.title : 'The game'} removed from your queue.`, { icon: 'x' });
       break;
     }
-    /* Play queue: "Clear all" asks first, then empties the queue. */
+    /* Play queue: move one game up or down in the order. */
+    case 'queue-up':
+    case 'queue-down': {
+      const result = moveInQueue(id, action === 'queue-up' ? -1 : 1);
+      if (!result.saved) { toast('Could not save on this device. Check that this browser lets the site save data.', { type: 'error', icon: 'alert' }); return; }
+      if (!result.moved) return;
+      if (getCurrent() && getCurrent().name === 'queue') { rerender(); return; }
+      break;
+    }
+    /* Play queue: "Clear queue" asks first, then empties the queue. */
     case 'queue-clear': {
       const count = document.querySelectorAll('[data-queue-item]').length;
       if (!count) return;

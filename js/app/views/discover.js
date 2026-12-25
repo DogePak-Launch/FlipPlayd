@@ -6,7 +6,7 @@ import {
 import {
   GAMES, GAME_MAP, GENRES, GENRE_MAP, HIDDEN_GEM_IDS, COLLECTIONS, COLLECTION_MAP, CATEGORIES, CATEGORY_MAP,
 } from '../data/games.js';
-import { CREATORS } from '../data/social.js';
+import { CREATORS, USERS } from '../data/social.js';
 import { TRENDING, searchAll } from '../search.js';
 import { store } from '../store.js';
 import { buildPath } from '../router.js';
@@ -22,10 +22,11 @@ import { trendingSectionHTML } from './discover-trending.js';
 import { collectionProgressHTML, playUnplayedHTML } from './collection-progress.js';
 import { bestRatedSectionHTML, meetsMinRating, MIN_RATING_OPTIONS, readMinRating } from './discover-best.js';
 import { readRatings } from './game-rating.js';
-import { readCustomCollections, customCollectionCardHTML, bindCustomCollectionActions, collectionImportHTML } from './custom-collections.js';
+import { readCustomCollections, customCollectionCardHTML, customCollectionOrderHTML, bindCustomCollectionActions, collectionImportHTML } from './custom-collections.js';
 import { searchMineToggleHTML, saveSearchMine, mineSectionsHTML } from './search-mine.js';
 import { genreSpotlightBandHTML } from './genre-spotlight.js';
 import { discoverBecauseSection } from './discover-because.js';
+import { trendingTagsHTML, newForYouSection } from './discover-new-for-you.js';
 
 const byName = (a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id);
 const SORTS = {
@@ -161,11 +162,15 @@ export function discoverView(ctx) {
       <div id="catalog-grid" class="dsc-grid-wrap"></div>
     </section>
 
+    ${trendingTagsHTML()}
+
     ${genreSpotlightBandHTML(state)}
 
     ${bestRatedSectionHTML(state)}
 
     ${discoverBecauseSection(getRecent(), state)}
+
+    ${newForYouSection(state)}
 
     ${moodStripHTML(state)}
 
@@ -280,11 +285,19 @@ function searchEmptyQueryHTML(state) {
 
 const SEARCH_SORTS = [
   ['relevance', 'Best match'],
-  ['name', 'Name (A–Z)'],
-  ['played', 'Most played by you'],
-  ['newest', 'Newest first'],
+  ['name', 'A to Z'],
+  ['played', 'Most played'],
+  ['favorited', 'Most favorited'],
 ];
 const SEARCH_SORT_KEYS = SEARCH_SORTS.map(([key]) => key);
+
+/* How many players favorited each game: the site player profiles plus your own favorites. */
+function favoriteCounts(state = store.state) {
+  const counts = {};
+  USERS.forEach((u) => (u.favoriteGames || []).forEach((id) => { if (GAME_MAP[id]) counts[id] = (counts[id] || 0) + 1; }));
+  (state && Array.isArray(state.favorites) ? state.favorites : []).forEach((id) => { if (GAME_MAP[id]) counts[id] = (counts[id] || 0) + 1; });
+  return counts;
+}
 
 let searchPicks = { sort: 'relevance', cat: 'all', genre: 'all', min: '', tag: 'all' };
 const GENRE_CHIPS = GENRES.map((g) => ({ slug: g.slug, label: g.label, icon: g.icon, color: g.color }));
@@ -299,17 +312,20 @@ function tagInfo(slug) {
 }
 
 /* Sort the games of a search:
-   'name'    A to Z by title
-   'played'  games with plays saved in this browser first, most plays on top; the rest keep their best-match order
-   'newest'  newest release date first
+   'name'      A to Z by title
+   'played'    games with plays saved in this browser first, most plays on top; the rest A to Z
+   'favorited' games with the most favorites first (site player profiles and your favorites)
    'relevance' the best-match order from the search */
 export function sortSearchGames(games, sort = 'relevance', plays = readPlays()) {
   const list = games.slice();
   if (sort === 'name') {
     return list.sort(function (a, b) { return a.title.localeCompare(b.title) || a.id.localeCompare(b.id); });
   }
-  if (sort === 'newest') {
-    return list.sort(function (a, b) { return a.title.localeCompare(b.title) || a.id.localeCompare(b.id); });
+  if (sort === 'favorited') {
+    const favs = favoriteCounts();
+    return list.sort(function (a, b) {
+      return ((favs[b.id] || 0) - (favs[a.id] || 0)) || String(a.title).localeCompare(String(b.title)) || a.id.localeCompare(b.id);
+    });
   }
   if (sort === 'played') {
     /* Your plays first (most to least), then the games you have not played, in A to Z order. */
@@ -362,11 +378,13 @@ function searchResultsHTML(query, state, picks = searchPicks) {
   const sortLabel = (SEARCH_SORTS.find(([key]) => key === sort) || SEARCH_SORTS[0])[1];
   const catInfo = cat === 'all' ? null : categoryInfo(cat);
   const genreInfo = genre === 'all' ? null : genreChipInfo(genre);
-  let countText = cat === 'all'
-    ? `${res.games.length} ${res.games.length === 1 ? 'game' : 'games'}`
-    : `${allGames.filter((g) => inCategory(g, cat)).length} of ${res.games.length} ${res.games.length === 1 ? 'game' : 'games'} in ${catInfo ? catInfo.label : 'this category'}`;
-  if (genre !== 'all') countText = `${games.length} of ${res.games.length} ${res.games.length === 1 ? 'game' : 'games'} in ${genreInfo ? genreInfo.label : 'this genre'}`;
-  if (tag !== 'all') countText = `${games.length} of ${res.games.length} ${res.games.length === 1 ? 'game' : 'games'} tagged #${tagInfo(tag).label}`;
+  /* The count always starts with the number of games shown: "N games". */
+  const gamesWord = games.length === 1 ? 'game' : 'games';
+  let countText = `${games.length} ${gamesWord}`;
+  if (cat !== 'all') countText += ` in ${catInfo ? catInfo.label : 'this category'}`;
+  if (genre !== 'all') countText += ` in ${genreInfo ? genreInfo.label : 'this genre'}`;
+  if (tag !== 'all') countText += ` tagged #${tagInfo(tag).label}`;
+  if (min) countText += ` rated ${min}+`;
   return `
   <div class="search-summary">
     <p class="eyebrow">SEARCH RESULTS</p>
@@ -398,7 +416,7 @@ function searchResultsHTML(query, state, picks = searchPicks) {
     </div>
     <div class="sbar-tags" role="group" aria-label="Filter results by tag" data-search-tags>${tagRowHTML(tag, { attr: 'data-search-tag', allAttr: 'data-search-tag-all' })}</div>
     <div class="sbar-foot">
-      <p class="sbar-count" role="status" aria-live="polite">${countText} · ${esc(sortLabel)}${sort === 'played' ? ' (plays saved in this browser)' : ''}</p>
+      <p class="sbar-count" role="status" aria-live="polite">${countText} · ${esc(sortLabel)}${sort === 'played' ? ' (plays saved in this browser)' : ''}${sort === 'favorited' ? ' (favorites on FlipPlayd and in this browser)' : ''}</p>
       <button class="sbar-reset" type="button" data-search-reset ${isDefault && games.length ? 'hidden' : ''}>${icon('x')} Reset sort and filter</button>
     </div>
   </div>
@@ -868,8 +886,8 @@ function customCollectionView(col, state) {
       </div>
     </section>
     <section class="home-section">
-      ${sectionHead(`Games in ${col.name}`, { iconName: 'gamepad', color: '#16b889', count: games.length, subtitle: 'Open any world for details and reviews.' })}
-      ${games.length ? gameGrid(games, state) : emptyState({ iconName: 'layers', title: 'This collection has no games yet', desc: 'Use Rename to tick the games you want in this collection.', actions: `<button class="btn btn-primary" type="button" data-cc-rename="${esc(col.id)}">${icon('edit')} Pick games</button>` })}
+      ${sectionHead(`Games in ${col.name}`, { iconName: 'gamepad', color: '#16b889', count: games.length, subtitle: 'Move games up or down to change the order. Use as cover picks the cover game.' })}
+      ${games.length ? customCollectionOrderHTML(col, state) : emptyState({ iconName: 'layers', title: 'This collection has no games yet', desc: 'Use Rename to tick the games you want in this collection.', actions: `<button class="btn btn-primary" type="button" data-cc-rename="${esc(col.id)}">${icon('edit')} Pick games</button>` })}
     </section>
   </div>`;
   return { title: col.name, html, mount(root) { return bindCustomCollectionActions(root); } };
