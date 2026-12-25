@@ -34,15 +34,37 @@ export function plural(count, one, many) {
   return `${fmtInt(count)} ${count === 1 ? one : (many || one + 's')}`;
 }
 
+/* A local Date for a "YYYY-MM-DD" day key. The parts are used as local year, month and
+   day. Plain new Date("YYYY-MM-DD") reads the key as UTC midnight, which shows the day
+   before in time zones west of UTC. Returns null for any other value. */
+export function localDateFromKey(key) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key == null ? '' : key));
+  if (!m) return null;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  if (Number.isNaN(d.getTime())) return null;
+  /* Reject a key that rolled over, for example 2026-02-31. */
+  if (d.getFullYear() !== Number(m[1]) || d.getMonth() !== Number(m[2]) - 1 || d.getDate() !== Number(m[3])) return null;
+  return d;
+}
+
+/* A Date for a day key (local parts, no UTC) or for a full time value. */
+function dateForDisplay(value) {
+  if (value == null || value === '') return null;
+  const fromKey = localDateFromKey(value);
+  if (fromKey) return fromKey;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
 export function fmtDate(iso, opts = {}) {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
+  const d = dateForDisplay(iso);
+  if (!d) return '';
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', ...opts });
 }
 
 export function fmtDateShort(iso) {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
+  const d = dateForDisplay(iso);
+  if (!d) return '';
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 

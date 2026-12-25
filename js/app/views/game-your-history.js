@@ -36,9 +36,11 @@ function playEntries(saved, gameId) {
   return out.reverse();
 }
 
+/* The saved day key "YYYY-MM-DD" is shown as that same local day: fmtDate reads the
+   year, month and day parts in local time, with no UTC conversion. A play saved today
+   shows today, even when its ISO time t is late in the UTC day. */
 function playDateText(entry) {
-  const key = entry.day || String(entry.t || '').slice(0, 10);
-  const dayText = key ? fmtDate(key) : '';
+  const dayText = entry.day ? fmtDate(entry.day) : '';
   const when = entry.t ? timeText(entry.t) : '';
   if (dayText && when && when !== dayText) return `${dayText} · ${when}`;
   return dayText || when || 'Saved play';
@@ -66,7 +68,7 @@ export function yourHistoryHTML(gameId) {
   const shown = h.plays.slice(0, PLAYS_SHOWN);
   const more = h.plays.length - shown.length;
   const playsHTML = shown.length
-    ? `<ol class="gyh-plays">${shown.map((p) => `<li class="gyh-play" data-gyh-play><span class="gyh-play-dot" aria-hidden="true">${icon('play')}</span><time datetime="${esc(p.day || String(p.t || '').slice(0, 10))}">${esc(playDateText(p))}</time></li>`).join('')}</ol>${more > 0 ? `<small class="gyh-more">+${more} more ${more === 1 ? 'play' : 'plays'}</small>` : ''}`
+    ? `<ol class="gyh-plays">${shown.map((p) => `<li class="gyh-play" data-gyh-play><span class="gyh-play-dot" aria-hidden="true">${icon('play')}</span><time datetime="${esc(p.day || p.t)}">${esc(playDateText(p))}</time></li>`).join('')}</ol>${more > 0 ? `<small class="gyh-more">+${more} more ${more === 1 ? 'play' : 'plays'}</small>` : ''}`
     : '<span class="gyh-none">No plays yet</span>';
 
   const ratingHTML = h.rating
