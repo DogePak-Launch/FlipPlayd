@@ -199,8 +199,10 @@ function shellHTML() {
           <button class="ltop-icon ltop-theme" type="button" data-action="toggle-theme" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false">${themeButtonInner()}</button>
           <button class="ltop-icon" type="button" data-action="open-palette" aria-label="Search FlipPlayd (Ctrl+K)" title="Search FlipPlayd (Ctrl+K)" aria-haspopup="dialog">${icon('search')}</button>
           <a class="ltop-icon ltop-bell" id="ltop-bell" href="#/notifications" aria-label="Notifications" title="Notifications">${icon('bell')}<span class="ltop-bell-count" id="ltop-bell-count" hidden>0</span></a>
-          <a class="ltop-coin" href="#/shop" aria-label="Flip Coins. Open the Badge shop." title="Flip Coins">${icon('coin')}<span id="coin-balance">1,250</span></a>
-          <a class="ltop-queue" id="ltop-queue" href="#/queue" aria-label="Play queue" title="Play queue" hidden>${icon('list')}<span class="ltop-queue-count" id="ltop-queue-count">0</span></a>
+          <div class="ltop-pill">
+            <a class="ltop-coin" href="#/shop" aria-label="Flip Coins. Open the Badge shop." title="Flip Coins">${icon('coin')}<span id="coin-balance">1,250</span></a>
+            <a class="ltop-queue" id="ltop-queue" href="#/queue" aria-label="Play queue" title="Play queue" hidden>${icon('list')}<span class="ltop-queue-count" id="ltop-queue-count">0</span></a>
+          </div>
           <div class="ltop-avatar-wrap" data-avatar-menu-wrap>
             <button class="ltop-avatar" id="topbar-avatar-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="topbar-avatar-menu" aria-label="Open your avatar menu" title="Your account"><span id="topbar-avatar"></span></button>
             <div class="ltop-avatar-menu" id="topbar-avatar-menu" role="menu" aria-label="Account menu" hidden>
