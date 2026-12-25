@@ -68,6 +68,9 @@ export function collectionCardHTML(col, state) {
         <span>${icon('layers')} ${col.games.length} experiences</span>
         <span>${icon('bookmark')} ${compact(col.saves)} saves</span>
       </div>
+      <div class="collection-actions">
+        <button class="btn btn-primary btn-sm" type="button" data-action="play-collection" data-collection-id="${esc(col.id)}" data-games="${esc((col.games || []).join(','))}" title="Add every game in this collection to your play queue">${icon('play')} Play all</button>
+      </div>
     </div>
   </article>`;
 }

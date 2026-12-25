@@ -25,6 +25,7 @@ import { readPlays } from './home-most-played.js';
 import { statusButtonsHTML, getStatus, statusLabel, setStatus as setGameStatus } from './game-status.js';
 import { followButtonHTML, followChipHTML } from './following.js';
 import { reviewsPanelHTML, mountReviewsPanel } from './game-reviews-panel.js';
+import { gameNotesHTML, mountGameNotes } from './game-notes.js';
 
 /* 4 to 6 games from the same category, then games from other categories to fill the row. */
 function relatedGames(game) {
@@ -210,6 +211,8 @@ export function gameView(ctx) {
 
         ${howToPlayHTML(game)}
 
+        ${gameNotesHTML(game)}
+
         ${reviewsPanelHTML(game)}
 
         ${tipsSectionHTML(game)}
@@ -284,6 +287,8 @@ export function gameView(ctx) {
       const stopScores = mountScoreboard(scope, game);
       /* Tips: the small "Add a tip" form and the saved list for this game. */
       const stopTips = mountTips(scope, game);
+      /* Your notes: a text saved in this browser for this game. */
+      const stopNotes = mountGameNotes(scope, game);
 
       /* Copy link: copies the full address of this game page. The label shows "Link copied" for 2 seconds. */
       /* Add to collection: a small dialog with checkboxes and a new-collection name field. */
@@ -394,6 +399,7 @@ export function gameView(ctx) {
         stopShots();
         if (typeof stopScores === 'function') stopScores();
         if (typeof stopTips === 'function') stopTips();
+        if (typeof stopNotes === 'function') stopNotes();
         setOpenFoot(false);
       };
     },

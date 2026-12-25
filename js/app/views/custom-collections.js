@@ -108,6 +108,7 @@ export function customCollectionCardHTML(col) {
         <span>${icon('pin')} On this device</span>
       </div>
       <div class="cc-actions">
+        <button class="btn btn-primary btn-sm" type="button" data-action="play-collection" data-collection-id="${esc(col.id)}" data-games="${esc((col.games || []).join(','))}" title="Add every game in this collection to your play queue">${icon('play')} Play all</button>
         <button class="btn btn-ghost btn-sm" type="button" data-cc-rename="${esc(col.id)}">${icon('edit')} Rename</button>
         <button class="btn btn-ghost btn-sm cc-delete" type="button" data-cc-delete="${esc(col.id)}">${icon('trash')} Delete</button>
       </div>

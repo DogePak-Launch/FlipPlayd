@@ -32,7 +32,7 @@ import { avatarView, inventoryView, marketplaceView } from './views/avatar.js';
 import { recapView } from './views/recap.js';
 import { initCommandPaletteShortcut, isPaletteOpen } from './views/command-palette.js';
 import { initOfflineBanner } from './views/offline-banner.js';
-import { shopView } from './views/shop.js';
+import { shopView, activeFrameId, frameClass } from './views/shop.js';
 import { followingView } from './views/following.js';
 import { customizeHomeView } from './views/home-customize.js';
 import { helpView } from './views/help.js';
@@ -300,7 +300,11 @@ function boot() {
     const coin = document.getElementById('coin-balance');
     if (coin) coin.textContent = fmtInt(state.coins);
     const avatarSlot = document.getElementById('topbar-avatar');
-    if (avatarSlot) avatarSlot.innerHTML = avatarHTML(me, 'sm');
+    if (avatarSlot) {
+      /* The owned active avatar frame shows around the top bar avatar. */
+      const topFrame = frameClass(activeFrameId());
+      avatarSlot.innerHTML = avatarHTML(me, 'sm', { className: topFrame ? `ltop-avf ${topFrame}` : '' });
+    }
     const menuName = document.querySelector('[data-avatar-menu-name]');
     if (menuName) menuName.textContent = me && me.name ? me.name : 'You';
     updateBellCount(state);

@@ -238,7 +238,7 @@ export function settingsView() {
 
         <section class="panel settings-panel" id="settings-notifications">
           <div class="panel-title-row">
-            <div><h2>${icon('bell')} Notifications</h2><p class="panel-sub">Pick which updates you care about. Your choices are saved here; the in-site inbox is demo data, so live delivery is not connected yet.</p></div>
+            <div><h2>${icon('bell')} Notifications</h2><p class="panel-sub">Pick which updates you care about. Your choices are saved on this device. Updates from this device appear on the Notifications page.</p></div>
             <a class="btn btn-ghost btn-sm" href="#/notifications">${icon('bell')} Open notifications</a>
           </div>
           <div class="notifpref-group" role="group" aria-label="In-site notifications from this device" data-notifpref-group>
@@ -386,6 +386,7 @@ export const LOCAL_KEYS = [
   'flipplayd:home-hidden:v1', 'flipplayd:scores:v1', 'flipplayd:accent:v1',
   'flipplayd:home:v1', 'flipplayd:following:v1', 'flipplayd:shop:v1', 'flipplayd:revsort:v1',
   'flipplayd:notifprefs:v1', 'flipplayd:weeklyquest:v1',
+  'flipplayd:notes:v1', 'flipplayd:librarysort:v1',
 ];
 
 /* Remove all FlipPlayd local data from this browser. Returns the number of keys removed. */

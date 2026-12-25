@@ -7,6 +7,50 @@ import { GAME_MAP, COLLECTION_MAP } from '../data/games.js';
 import { collectionCardHTML } from '../components.js';
 import { readPlayLater } from './play-later.js';
 import { readCustomCollections } from './custom-collections.js';
+import { readPlays } from './home-most-played.js';
+import { myNotesHTML } from './game-notes.js';
+import { refresh } from '../router.js';
+
+/* Sort for the Favorites and Play later rows on #/library, saved in flipplayd:librarysort:v1:
+   { favorites: "recent" | "az" | "plays", playLater: "recent" | "az" | "plays" }. */
+export const LIBSORT_KEY = 'flipplayd:librarysort:v1';
+const LIB_SORTS = [
+  { id: 'recent', label: 'Recently added' },
+  { id: 'az', label: 'A to Z' },
+  { id: 'plays', label: 'Most played' },
+];
+const SORT_IDS = LIB_SORTS.map((s) => s.id);
+
+export function readLibSort() {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(LIBSORT_KEY) || '{}');
+    const pick = (value) => (SORT_IDS.includes(value) ? value : 'recent');
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { favorites: 'recent', playLater: 'recent' };
+    return { favorites: pick(parsed.favorites), playLater: pick(parsed.playLater) };
+  } catch (err) {
+    return { favorites: 'recent', playLater: 'recent' };
+  }
+}
+
+function writeLibSort(next) {
+  try { window.localStorage.setItem(LIBSORT_KEY, JSON.stringify(next)); return true; } catch (err) { return false; }
+}
+
+/* Sort a row of games: recent keeps the saved order (newest added first), az by title, plays by saved plays. */
+function sortRowGames(games, mode) {
+  const list = games.slice();
+  const byName = (a, b) => String(a.title).localeCompare(String(b.title), undefined, { sensitivity: 'base' }) || String(a.id).localeCompare(String(b.id));
+  if (mode === 'az') list.sort(byName);
+  else if (mode === 'plays') {
+    const plays = readPlays() || {};
+    list.sort((a, b) => ((Number(plays[b.id]) || 0) - (Number(plays[a.id]) || 0)) || byName(a, b));
+  }
+  return list;
+}
+
+function sortSelectHTML(key, value, title) {
+  return `<label class="lib-sort"><span class="sr-only">Sort ${esc(title)}</span><select class="input input-select input-sm" data-lib-sort="${esc(key)}" aria-label="Sort ${esc(title)}">${LIB_SORTS.map((s) => `<option value="${s.id}"${s.id === value ? ' selected' : ''}>${s.label}</option>`).join('')}</select></label>`;
+}
 
 function progressBar(pct, label = 'Demo progress') {
   const value = Math.max(0, Math.min(100, Number(pct) || 0));
@@ -69,13 +113,16 @@ export function continueView(ctx) {
 }
 
 /* One saved group (Favorites, Play later or a collection): a count and a row of game cards. */
-function savedRowSection(id, title, href, games, state, emptyText) {
+function savedRowSection(id, title, href, games, state, emptyText, sortKey = '', sortValue = '') {
   const count = games.length;
   return `
     <section class="lib-section panel panel--flat" data-lib-section="${esc(id)}" aria-labelledby="lib-title-${esc(id)}">
       <div class="lib-section-head">
         <h2 id="lib-title-${esc(id)}">${esc(title)} <span class="lib-count" data-lib-count>${count}</span></h2>
-        ${href ? `<a class="nh-see-all" href="${esc(href)}">Open ${icon('chevron-right')}</a>` : ''}
+        <div class="lib-section-tools">
+          ${sortKey ? sortSelectHTML(sortKey, sortValue, title) : ''}
+          ${href ? `<a class="nh-see-all" href="${esc(href)}">Open ${icon('chevron-right')}</a>` : ''}
+        </div>
       </div>
       ${count
     ? `<div class="lib-row" role="list" aria-label="${esc(title)} games">${games.map((g) => `<div class="lib-item" role="listitem">${gameCard(g, state)}</div>`).join('')}</div>`
@@ -95,9 +142,13 @@ export function libraryView(ctx) {
   const savedCollections = (state.collectionsSaved || []).map((id) => COLLECTION_MAP[id]).filter(Boolean);
   const customCollections = readCustomCollections();
 
+  const libSort = readLibSort();
+  const favoritesSorted = sortRowGames(favorites, libSort.favorites);
+  const laterSorted = sortRowGames(later, libSort.playLater);
+
   const savedSections = [
-    savedRowSection('favorites', 'Favorites', '#/favorites', favorites, state, 'No favorites yet. Tap the heart on a game card to save it here.'),
-    savedRowSection('play-later', 'Play later', '#/play-later', later, state, 'Nothing saved for later yet. Press “Save for later” on a game page.'),
+    savedRowSection('favorites', 'Favorites', '#/favorites', favoritesSorted, state, 'No favorites yet. Tap the heart on a game card to save it here.', 'favorites', libSort.favorites),
+    savedRowSection('play-later', 'Play later', '#/play-later', laterSorted, state, 'Nothing saved for later yet. Press “Save for later” on a game page.', 'playLater', libSort.playLater),
     ...savedCollections.map((col) => savedRowSection(`col-${col.id}`, col.title, `#/collection/${col.id}`, (col.games || []).map((id) => GAME_MAP[id]).filter(Boolean), state, 'This collection has no games yet.')),
     ...customCollections.map((col) => savedRowSection(`cc-${col.id}`, col.name, `#/collection/${col.id}`, (col.games || []).map((id) => GAME_MAP[id]).filter(Boolean), state, 'This collection has no games yet.')),
   ].join('');
@@ -154,8 +205,24 @@ export function libraryView(ctx) {
       ${sectionHead('Opened in the launcher', { iconName: 'library', color: '#16b889', count: entries.length, subtitle: 'Games you started, newest first, with their saved progress.' })}
       ${body}
     </section>
+    ${myNotesHTML()}
   </div>`;
-  return { title: 'My Library', html };
+  return {
+    title: 'My Library', html,
+    mount(root) {
+      const onChange = (event) => {
+        const select = event.target.closest ? event.target.closest('[data-lib-sort]') : null;
+        if (!select) return;
+        const key = select.dataset.libSort;
+        if (key !== 'favorites' && key !== 'playLater') return;
+        const next = readLibSort();
+        next[key] = SORT_IDS.includes(select.value) ? select.value : 'recent';
+        if (writeLibSort(next)) refresh({ scroll: false, preserveFocus: false });
+      };
+      root.addEventListener('change', onChange);
+      return () => root.removeEventListener('change', onChange);
+    },
+  };
 }
 
 export function favoritesView(ctx) {
