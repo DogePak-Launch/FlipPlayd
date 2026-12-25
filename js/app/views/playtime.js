@@ -130,6 +130,77 @@ function heatmapHTML(today = new Date()) {
     </section>`;
 }
 
+/* Plays by genre from the saved play counts (plays): top 5 genres, highest first. */
+export function genrePlays(plays = readPlays()) {
+  const totals = new Map();
+  let total = 0;
+  Object.keys(plays || {}).forEach((id) => {
+    const game = GAME_MAP[id];
+    const n = Number(plays[id]);
+    if (!game || !Number.isFinite(n) || n <= 0) return;
+    const genre = game.genre || 'other';
+    totals.set(genre, (totals.get(genre) || 0) + n);
+    total += n;
+  });
+  const rows = Array.from(totals.entries())
+    .map(([genre, count]) => ({ genre, label: genreOf(genre).label, count, pct: total ? Math.round((count / total) * 100) : 0 }))
+    .sort((a, b) => (b.count - a.count) || a.label.localeCompare(b.label));
+  return { total, top: rows.slice(0, 5), all: rows };
+}
+
+/* The current month as a Monday-first calendar. Each cell is a blank, or a day with
+   { day, key, played, isToday, future }. */
+export function monthCalendar(days = readPlayDays(), today = new Date()) {
+  const y = today.getFullYear();
+  const m = today.getMonth();
+  const first = new Date(y, m, 1);
+  const offset = (first.getDay() + 6) % 7; /* Monday = 0 */
+  const count = new Date(y, m + 1, 0).getDate();
+  const has = new Set(Array.isArray(days) ? days : []);
+  const todayKey = dayKeyOf(today);
+  const cells = [];
+  for (let i = 0; i < offset; i += 1) cells.push({ blank: true });
+  for (let d = 1; d <= count; d += 1) {
+    const key = dateKey(new Date(y, m, d));
+    cells.push({ day: d, key, played: has.has(key), isToday: key === todayKey, future: key > todayKey });
+  }
+  return {
+    title: first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+    cells,
+    played: cells.filter((c) => c.played).length,
+  };
+}
+
+function genreChartHTML() {
+  const data = genrePlays();
+  const max = data.top.length ? data.top[0].count : 0;
+  return `
+    <section class="panel pt-genres" data-pt-genres aria-labelledby="pt-genres-title">
+      <div class="panel-title-row"><h2 id="pt-genres-title">${icon('chart')} Plays by genre</h2><span class="pt-chart-total" data-pt-genre-total>Top ${Math.min(5, data.top.length)} of ${data.all.length || 0} ${data.all.length === 1 ? 'genre' : 'genres'}</span></div>
+      ${data.top.length
+    ? `<ol class="pt-gb-list" aria-label="Top 5 genres by plays">${data.top.map((row, i) => `<li class="pt-gb-row" data-pt-genre="${esc(row.genre)}" data-pt-genre-count="${row.count}"><span class="pt-gb-rank">${i + 1}</span><span class="pt-gb-label">${esc(row.label)}</span><span class="pt-gb-track" role="img" aria-label="${esc(row.label)}: ${row.count} ${row.count === 1 ? 'play' : 'plays'}"><i style="width:${max ? Math.max(6, Math.round((row.count / max) * 100)) : 0}%"></i></span><span class="pt-gb-count">${row.count} ${row.count === 1 ? 'play' : 'plays'} <small>${row.pct}%</small></span></li>`).join('')}</ol>`
+    : `<div class="mini-empty">${icon('gamepad')} <span>No plays yet. Play a game and your top genres show up here.</span></div>`}
+      <p class="section-fineprint">${icon('info')} Counts come from the saved play counts for each game. The top 5 genres are shown.</p>
+    </section>`;
+}
+
+function calendarHTML(today = new Date()) {
+  const cal = monthCalendar(undefined, today);
+  const heads = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  return `
+    <section class="panel pt-cal" data-pt-cal aria-labelledby="pt-cal-title">
+      <div class="panel-title-row"><h2 id="pt-cal-title">${icon('calendar')} ${esc(cal.title)}</h2><span class="pt-chart-total" data-pt-cal-played>${cal.played} ${cal.played === 1 ? 'day' : 'days'} with plays</span></div>
+      <div class="pt-cal-grid" role="grid" aria-label="Plays in ${esc(cal.title)}">
+        ${heads.map((h, i) => `<span class="pt-cal-head" role="columnheader" aria-label="${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i]}">${h}</span>`).join('')}
+        ${cal.cells.map((c) => (c.blank
+    ? '<span class="pt-cal-cell is-blank" aria-hidden="true"></span>'
+    : `<span class="pt-cal-cell${c.played ? ' is-played' : ''}${c.isToday ? ' is-today' : ''}${c.future ? ' is-future' : ''}" role="gridcell" data-pt-cal-day="${esc(c.key)}" data-pt-cal-played="${c.played}" title="${esc(dayLabel(c.key))}: ${c.played ? 'played' : 'no play'}" aria-label="${esc(dayLabel(c.key))}: ${c.played ? 'played' : 'no play'}">${c.day}${c.played ? '<i class="pt-cal-dot" aria-hidden="true"></i>' : ''}</span>`)).join('')}
+      </div>
+      <div class="pt-cal-legend" aria-hidden="true"><span><i class="pt-cal-swatch is-played"></i> Day with plays</span><span><i class="pt-cal-swatch is-today"></i> Today</span></div>
+      <p class="section-fineprint">${icon('info')} Days with plays come from the play days saved in this browser.</p>
+    </section>`;
+}
+
 /* "1 ha 12 min", "45 min", "0 min". */
 export function durationText(minutes) {
   const m = Math.max(0, Math.round(Number(minutes) || 0));
@@ -255,6 +326,10 @@ export function playtimeView() {
       </section>
     </div>
     ${heatmapHTML()}
+    <div class="pt-cols pt-cols--cal">
+      ${genreChartHTML()}
+      ${calendarHTML()}
+    </div>
     <section class="panel pt-history-panel" aria-labelledby="pt-history-title" data-pt-history-panel>
       <div class="panel-title-row"><h2 id="pt-history-title">${icon('clock')} Play history by day</h2><span class="pt-chart-total">${days.length} ${days.length === 1 ? 'day' : 'days'} with plays</span></div>
       ${historyHTML(days)}

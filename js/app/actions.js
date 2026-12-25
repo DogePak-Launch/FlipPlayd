@@ -8,7 +8,8 @@ import { icon } from './icons.js';
 import { surprisePick } from './views/daily-pick.js';
 import { togglePlayLater, removePlayLater, clearPlayLater, syncPlayLaterButtons } from './views/play-later.js';
 import { addToQueue, removeFromQueue, clearQueue, takeNextFromQueue, isQueued, syncQueueButtons } from './views/play-queue.js';
-import { toggleTheme, getTheme } from './theme.js';
+import { toggleTheme, getTheme, setTheme, getSkin } from './theme.js';
+import { toggleFollowing, syncFollowButtons } from './views/following.js';
 import { clearLocalData } from './views/settings.js';
 import { openResetDataDialog } from './views/settings-reset.js';
 import { openCommandPalette, openShortcuts } from './views/command-palette.js';
@@ -197,6 +198,18 @@ export async function handleAction(action, el, event) {
       syncFavoritesRow();
       break;
     }
+    /* Follow a game (wishlist): a Follow button on game cards and game pages. */
+    case 'toggle-follow': {
+      const fGame = GAME_MAP[id];
+      if (!fGame) return;
+      const res = toggleFollowing(id);
+      if (!res.saved) { toast('Could not save on this device. Check that this browser lets the site save data.', { type: 'error', icon: 'alert' }); return; }
+      const currentF = getCurrent();
+      if (currentF && currentF.name === 'following') { rerender(); break; }
+      syncFollowButtons(id, res.on);
+      toast(res.on ? `${fGame.title} followed. Find it on the Following page.` : `${fGame.title} removed from Following.`, { icon: res.on ? 'heart-fill' : 'heart' });
+      break;
+    }
     /* "Save for later" on a game page: add the game to the Play later queue, or take it out again. */
     case 'toggle-play-later': {
       const game = GAME_MAP[id];
@@ -316,8 +329,8 @@ export async function handleAction(action, el, event) {
     /* Settings: pick Light or Dark directly. */
     case 'set-theme': {
       const want = (el && el.dataset.themeValue) === 'dark' ? 'dark' : 'light';
-      if (getTheme() !== want) {
-        const next = toggleTheme();
+      if (getTheme() !== want || getSkin()) {
+        const next = setTheme(want);
         toast(next === 'dark' ? 'Dark theme on.' : 'Light theme on.', { icon: next === 'dark' ? 'moon' : 'sun' });
       }
       if (getCurrent().path === '/settings') refresh({ scroll: false });

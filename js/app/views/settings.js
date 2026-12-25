@@ -12,7 +12,7 @@ import { getTheme } from '../theme.js';
 import { ACCENTS, readAccent } from '../theme-accent.js';
 import { readSavedData, copyToClipboard } from './saved.js';
 import { makeProgressCode, parseProgressCode, applyProgressData } from './progress-code.js';
-import { readLocalEvents, unreadLocalEvents } from './notifications-local.js';
+import { readLocalEvents, unreadLocalEvents, readNotifPrefs, setNotifPref, NOTIF_PREFS } from './notifications-local.js';
 import { openTour } from './tour.js';
 import { soundEffectsRowHTML } from './settings-sound.js';
 import { resetDataRowHTML, resetSettingsRowHTML, openResetSettingsDialog } from './settings-reset.js';
@@ -25,6 +25,19 @@ function switchRow(key, checked, title, desc) {
       <input type="checkbox" data-setting="${key}" aria-labelledby="set-label-${key}" ${checked ? 'checked' : ''}>
       <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
       <span class="sr-only">${esc(title)}</span>
+    </label>
+  </div>`;
+}
+
+/* A notification switch saved in flipplayd:notifprefs:v1 (not in the site settings). */
+function notifPrefRow(pref, checked) {
+  return `
+  <div class="setting-row">
+    <div class="setting-copy"><strong id="set-label-np-${pref.id}">${esc(pref.label)}</strong><p>${esc(pref.desc)}</p></div>
+    <label class="switch">
+      <input type="checkbox" data-notifpref="${esc(pref.id)}" aria-labelledby="set-label-np-${pref.id}" ${checked ? 'checked' : ''}>
+      <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+      <span class="sr-only">${esc(pref.label)}</span>
     </label>
   </div>`;
 }
@@ -79,6 +92,7 @@ export function settingsView() {
   const theme = getTheme();
   const localEvents = readLocalEvents().length;
   const localUnread = unreadLocalEvents();
+  const notifPrefs = readNotifPrefs();
 
   const palette = [
     { name: 'Fresh Green', hex: '#b9ff4b' },
@@ -227,6 +241,11 @@ export function settingsView() {
             <div><h2>${icon('bell')} Notifications</h2><p class="panel-sub">Pick which updates you care about. Your choices are saved here; the in-site inbox is demo data, so live delivery is not connected yet.</p></div>
             <a class="btn btn-ghost btn-sm" href="#/notifications">${icon('bell')} Open notifications</a>
           </div>
+          <div class="notifpref-group" role="group" aria-label="In-site notifications from this device" data-notifpref-group>
+            <h3 class="notifpref-title">${icon('sparkles')} Notifications from this device</h3>
+            <p class="notifpref-sub">Badges, streaks, daily goal and quests. A switch that is off stops new updates of that kind from being added to your notifications.</p>
+            ${NOTIF_PREFS.map((p) => notifPrefRow(p, notifPrefs[p.id])).join('')}
+          </div>
           ${switchRow('eventReminders', s.eventReminders, 'Event reminders', 'Planned: an inbox reminder for events you save. Your choice is saved here now.')}
           ${switchRow('creatorUpdates', s.creatorUpdates, 'Creator updates', 'Planned: hear when creators you follow post updates. Your choice is saved here now.')}
           ${switchRow('groupActivity', s.groupActivity, 'Group activity highlights', 'Planned: occasional highlights from groups you joined. Your choice is saved here now.')}
@@ -284,6 +303,17 @@ export function settingsView() {
         }
       };
       inputs.forEach((input) => input.addEventListener('change', () => onSettingChange(input)));
+
+      /* Notification switches saved in flipplayd:notifprefs:v1. */
+      const prefInputs = Array.from(root.querySelectorAll('[data-notifpref]'));
+      const onPrefChange = (input) => {
+        const id = input.dataset.notifpref;
+        if (!id) return;
+        const on = setNotifPref(id, input.checked);
+        const pref = NOTIF_PREFS.find((p) => p.id === id);
+        toast(`${pref ? pref.label : 'Notification'} notifications ${on ? 'on' : 'off'}.`, { icon: on ? 'bell' : 'bell' });
+      };
+      prefInputs.forEach((input) => input.addEventListener('change', () => onPrefChange(input)));
 
       /* ---- Copy my code / restore from code: the same code format as the profile code tool ---- */
       const box = root.querySelector('[data-pconf-box]');
@@ -354,6 +384,8 @@ export function settingsView() {
 export const LOCAL_KEYS = [
   'flipplayd:site:v1', 'flipplayd:recent:v1', 'flipplayd:theme', 'flipplayd:tour:v1', 'flipplayd:local-events:v1',
   'flipplayd:home-hidden:v1', 'flipplayd:scores:v1', 'flipplayd:accent:v1',
+  'flipplayd:home:v1', 'flipplayd:following:v1', 'flipplayd:shop:v1', 'flipplayd:revsort:v1',
+  'flipplayd:notifprefs:v1', 'flipplayd:weeklyquest:v1',
 ];
 
 /* Remove all FlipPlayd local data from this browser. Returns the number of keys removed. */

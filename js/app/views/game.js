@@ -23,6 +23,8 @@ import { tipsSectionHTML, mountTips } from './game-tips.js';
 import { openAddToCollection } from './game-collections.js';
 import { readPlays } from './home-most-played.js';
 import { statusButtonsHTML, getStatus, statusLabel, setStatus as setGameStatus } from './game-status.js';
+import { followButtonHTML, followChipHTML } from './following.js';
+import { reviewsPanelHTML, mountReviewsPanel } from './game-reviews-panel.js';
 
 /* 4 to 6 games from the same category, then games from other categories to fill the row. */
 function relatedGames(game) {
@@ -44,7 +46,7 @@ function relatedCard(game, index) {
   const genre = genreOf(game.genre);
   const fav = store.state.favorites.includes(game.id);
   return `
-    <article class="nh-card gd-card" style="--i:${index}">
+    <article class="nh-card gd-card" data-game-card="${esc(game.id)}" style="--i:${index}">
       <div class="nh-art-button gd-art gd-art--badge placeholder-art">
         <a class="gd-art-link" href="#/game/${esc(game.id)}" aria-label="Open ${esc(game.title)}">
           <span class="nh-art placeholder-art"></span>
@@ -57,6 +59,7 @@ function relatedCard(game, index) {
         <button class="nh-join" type="button" data-action="play-game" data-id="${esc(game.id)}">Play ${icon('arrow-right')}</button>
         ${favButtonHTML(game, fav, 'gd-fav--card')}
       </div>
+      ${followChipHTML(game.id)}
     </article>`;
 }
 
@@ -170,6 +173,7 @@ export function gameView(ctx) {
         <div class="gd-actions">
           <button class="gd-play" type="button" data-action="play-game" data-id="${esc(game.id)}">${icon('play')}<span>${playsCount > 0 ? 'Play again' : 'Play now'}</span></button>
           ${favButtonHTML(game, fav, 'gd-fav--hero')}
+          ${followButtonHTML(game, 'gd-follow--hero')}
           ${playLaterButtonHTML(game, savedForLater)}
           ${queuePageButtonHTML(game, queued)}
           <button class="gd-share gd-col-btn" type="button" data-gd-add-collection>${icon('layers')}<span>Add to collection</span></button>
@@ -205,6 +209,8 @@ export function gameView(ctx) {
         ${screenshotsStripHTML(game)}
 
         ${howToPlayHTML(game)}
+
+        ${reviewsPanelHTML(game)}
 
         ${tipsSectionHTML(game)}
 
@@ -270,6 +276,8 @@ export function gameView(ctx) {
       const stopRating = mountRatingCard(scope, game);
       /* Your review: a short text saved in this browser for this game. */
       const stopReview = mountReviewCard(scope, game);
+      /* Ratings & reviews panel: sort, stars filter and star breakdown. */
+      const stopReviews = mountReviewsPanel(scope, game);
       /* Screenshots strip: thumbnails open a full-screen viewer with arrows and Escape. */
       const stopShots = mountScreenshots(scope, game);
       /* Leaderboard: top 5 local high scores and the "Add your score" form. */
@@ -382,6 +390,7 @@ export function gameView(ctx) {
         window.clearTimeout(copyTimer);
         stopRating();
         stopReview();
+        stopReviews();
         stopShots();
         if (typeof stopScores === 'function') stopScores();
         if (typeof stopTips === 'function') stopTips();

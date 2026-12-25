@@ -33,6 +33,8 @@ import { recapView } from './views/recap.js';
 import { initCommandPaletteShortcut, isPaletteOpen } from './views/command-palette.js';
 import { initOfflineBanner } from './views/offline-banner.js';
 import { shopView } from './views/shop.js';
+import { followingView } from './views/following.js';
+import { customizeHomeView } from './views/home-customize.js';
 import { helpView } from './views/help.js';
 import { settingsView } from './views/settings.js';
 import { notificationsLocalView, unreadLocalEvents } from './views/notifications-local.js';
@@ -102,6 +104,8 @@ const routes = [
   { path: '/leaderboards', name: 'leaderboards', view: leaderboardsView, title: 'Leaderboards' },
   { path: '/whats-new', name: 'whats-new', view: whatsNewView, title: "What's New" },
   { path: '/pulse', name: 'pulse', view: pulseView, title: 'Pulse' },
+  { path: '/following', name: 'following', view: followingView, title: 'Following' },
+  { path: '/customize', name: 'customize', view: customizeHomeView, title: 'Customize Home' },
   { path: '/play-later', name: 'play-later', view: playLaterView, title: 'Play Later' },
   { path: '/queue', name: 'queue', view: queueView, title: 'Play Queue' },
   { path: '/collections', name: 'collections', view: collectionsView, title: 'Collections' },
@@ -199,6 +203,7 @@ function shellHTML() {
               <div class="ltop-avatar-head"><span class="ltop-avatar-head-icon" aria-hidden="true">${icon('user')}</span><span><strong data-avatar-menu-name>You</strong><small>@you · this device</small></span></div>
               <a class="ltop-avatar-item" role="menuitem" href="#/profile/me">${icon('user')}<span>Your profile</span></a>
               <a class="ltop-avatar-item" role="menuitem" href="#/friends">${icon('users')}<span>Friends</span></a>
+              <a class="ltop-avatar-item" role="menuitem" href="#/following">${icon('heart')}<span>Following</span></a>
               <a class="ltop-avatar-item" role="menuitem" href="#/reviews">${icon('message')}<span>My reviews</span></a>
               <a class="ltop-avatar-item" role="menuitem" href="#/challenges">${icon('trophy')}<span>Weekly challenges</span></a>
               <a class="ltop-avatar-item" role="menuitem" href="#/requests">${icon('send')}<span>Request a game</span></a>

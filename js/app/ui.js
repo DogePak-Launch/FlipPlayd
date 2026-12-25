@@ -8,6 +8,7 @@ import { isFavorite as favCheck, libraryEntry } from './store.js';
 import { ratingFor } from './views/game-rating.js';
 import { statusChipHTML } from './views/game-status.js';
 import { isQueued, queueCardButtonHTML } from './views/play-queue.js';
+import { isFollowing, followButtonHTML } from './views/following.js';
 
 export { icon, logoMark };
 
@@ -197,6 +198,7 @@ export function demoTag(label = 'Demo') {
 export function gameCard(game, state, opts = {}) {
   if (!game) return '';
   const fav = favCheck(state, game.id);
+  const following = isFollowing(game.id);
   const queued = isQueued(game.id);
   const genre = genreOf(game.genre);
   const entry = opts.progress != null ? { progress: opts.progress } : libraryEntry(state, game.id);
@@ -210,6 +212,7 @@ export function gameCard(game, state, opts = {}) {
         <span class="badge" style="--badge-color:${esc(genre.color)}">${esc(genre.label)}</span>
         ${myRatingBadge(game)}
         ${statusChipHTML(game.id)}
+        ${following ? `<span class="follow-chip" data-follow-chip>${icon('check')}Following</span>` : ''}
       </div>
       <button class="gcard-fav${fav ? ' is-active' : ''}" type="button" data-action="toggle-favorite" data-id="${esc(game.id)}" data-focus-key="fav-${esc(game.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Remove' : 'Add'} ${esc(game.title)} ${fav ? 'from' : 'to'} favorites" title="${fav ? 'Remove from favorites' : 'Add to favorites'}">${icon(fav ? 'heart-fill' : 'heart')}</button>
       ${queueCardButtonHTML(game.id, queued)}
@@ -222,6 +225,7 @@ export function gameCard(game, state, opts = {}) {
         ${opts.rank ? `<span class="gcard-rank" aria-label="Rank ${opts.rank}">#${opts.rank}</span>` : ''}
       </div>
       <p class="gcard-meta">${esc(genre.label)}</p>
+      ${followButtonHTML(game, 'gd-follow--card')}
       ${friend ? `<div class="gcard-friend">${avatarHTML(friend, 'xs', { status: false })}<span><strong>${esc(friend.name)}</strong> is playing now</span></div>` : ''}
       ${progress != null ? `<div class="gcard-continue"><span>${progress}% complete</span><button class="link-btn" type="button" data-action="play-game" data-id="${esc(game.id)}" data-play-key="continue:${esc(game.id)}">Continue ${icon('arrow-right')}</button></div>` : ''}
     </div>

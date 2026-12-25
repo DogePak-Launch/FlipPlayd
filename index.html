@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="FlipPlayd is a new home for player-made play. Discover original worlds, follow creators, customize your avatar and play together.">
   <meta name="theme-color" content="#ffffff">
-  <script>/* Apply the saved light/dark choice before the first paint. Light is the default. */try{if(localStorage.getItem('flipplayd:theme')==='dark'){document.documentElement.dataset.theme='dark';document.documentElement.style.colorScheme='dark';}var _s=null;try{_s=JSON.parse(localStorage.getItem('flipplayd:site:v1')||'null');}catch(e){}if(_s&&_s.settings&&_s.settings.biggerText===true){document.documentElement.classList.add('bigger-text');}if(_s&&_s.settings&&_s.settings.reduceMotion===true){document.documentElement.classList.add('reduce-motion');}}catch(e){}var _ax={blue:'#2f7cf6',green:'#16b889',purple:'#7c5cf6',orange:'#f06a24'};try{var _a=localStorage.getItem('flipplayd:accent:v1');if(!_ax[_a])_a=(_s&&_s.settings&&_ax[_s.settings.accent])?_s.settings.accent:'green';document.documentElement.dataset.accent=_a;document.documentElement.style.setProperty('--fl-accent',_ax[_a]);}catch(e){}</script>
+  <script>/* Apply the saved light/dark choice before the first paint. Light is the default. */try{var _th=localStorage.getItem('flipplayd:theme')||'light';var _sk=['mint','sunset','ocean','lavender'];if(_th==='dark'){document.documentElement.dataset.theme='dark';document.documentElement.style.colorScheme='dark';}else if(_sk.indexOf(_th)!==-1){document.documentElement.dataset.skin=_th;document.documentElement.style.colorScheme='light';} var _s=null;try{_s=JSON.parse(localStorage.getItem('flipplayd:site:v1')||'null');}catch(e){}if(_s&&_s.settings&&_s.settings.biggerText===true){document.documentElement.classList.add('bigger-text');}if(_s&&_s.settings&&_s.settings.reduceMotion===true){document.documentElement.classList.add('reduce-motion');}}catch(e){}var _ax={blue:'#2f7cf6',green:'#16b889',purple:'#7c5cf6',orange:'#f06a24'};try{var _a=localStorage.getItem('flipplayd:accent:v1');if(!_ax[_a])_a=(_s&&_s.settings&&_ax[_s.settings.accent])?_s.settings.accent:'green';document.documentElement.dataset.accent=_a;document.documentElement.style.setProperty('--fl-accent',_ax[_a]);}catch(e){}</script>
   <title>FlipPlayd — Discover. Play. Create.</title>
   <link rel="canonical" href="https://dogepak-launch.github.io/FlipPlayd/">
   <meta property="og:type" content="website">
@@ -30,11 +30,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preload" href="assets/fonts/bricolage-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/app-base.css?v=20261225e">
-  <link rel="stylesheet" href="css/app-shell.css?v=20261225e">
-  <link rel="stylesheet" href="css/app-components.css?v=20261225e">
-  <link rel="stylesheet" href="css/app-pages.css?v=20261225e">
-  <link rel="stylesheet" href="css/placeholder.css?v=20261225e">
+  <link rel="stylesheet" href="css/app-base.css?v=20261225f">
+  <link rel="stylesheet" href="css/app-shell.css?v=20261225f">
+  <link rel="stylesheet" href="css/app-components.css?v=20261225f">
+  <link rel="stylesheet" href="css/app-pages.css?v=20261225f">
+  <link rel="stylesheet" href="css/placeholder.css?v=20261225f">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>

@@ -9,10 +9,52 @@ import { store } from '../store.js';
 import { refresh } from '../router.js';
 import { toast } from '../toast.js';
 import { confirmDialog } from '../modals.js';
+import { readPlayDays, streakStats } from './play-streak.js';
+import { todayMinutes, readDailyGoal } from './home-daily-goal.js';
 
 export const LOCAL_KEY = 'flipplayd:local-events:v1';
 /* Notifications page filter: "all" or a filter id (games, friends, rewards). Saved on this device. */
 export const FILTER_KEY = 'flipplayd:notif-filter:v1';
+/* Notification switches from Settings. Saved as { badges, streaks, dailyGoal, quests } (true = on). */
+export const NOTIF_PREFS_KEY = 'flipplayd:notifprefs:v1';
+export const NOTIF_PREFS = [
+  { id: 'badges', label: 'Badges', desc: 'Tell me when I earn a badge.' },
+  { id: 'streaks', label: 'Streaks', desc: 'Tell me about my play streak.' },
+  { id: 'dailyGoal', label: 'Daily goal', desc: 'Tell me when I reach my daily play goal.' },
+  { id: 'quests', label: 'Quests', desc: 'Tell me when new daily quests are ready.' },
+];
+const PREF_IDS = NOTIF_PREFS.map((p) => p.id);
+/* Which switch belongs to each local event kind. Kinds without an entry are always added. */
+const KIND_PREF = { badge: 'badges', streak: 'streaks', goal: 'dailyGoal', quest: 'quests' };
+const BADGE_PREF = { 'daily-goal': 'dailyGoal', 'streak-3': 'streaks' };
+
+/* The saved notification switches. Missing or bad values count as on. */
+export function readNotifPrefs() {
+  const out = {};
+  PREF_IDS.forEach((id) => { out[id] = true; });
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(NOTIF_PREFS_KEY) || '{}');
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      PREF_IDS.forEach((id) => { if (typeof parsed[id] === 'boolean') out[id] = parsed[id]; });
+    }
+  } catch (err) { /* defaults stay on */ }
+  return out;
+}
+
+/* Save one switch. Returns the new value. */
+export function setNotifPref(id, on) {
+  if (!PREF_IDS.includes(id)) return true;
+  const prefs = readNotifPrefs();
+  prefs[id] = Boolean(on);
+  try { window.localStorage.setItem(NOTIF_PREFS_KEY, JSON.stringify(prefs)); } catch (err) { /* storage unavailable */ }
+  return prefs[id];
+}
+
+/* True when notifications of this kind are allowed by the saved switches. */
+function kindAllowed(kind) {
+  const pref = KIND_PREF[kind];
+  return !pref || readNotifPrefs()[pref] !== false;
+}
 const MAX_EVENTS = 20;
 const KEEP_DAYS = 30;
 const DAY_MS = 86400000;
@@ -24,6 +66,8 @@ const KINDS = {
   like: { icon: 'heart-fill', label: 'Review like' },
   spin: { icon: 'gift', label: 'Daily spin' },
   badge: { icon: 'trophy', label: 'Badge earned' },
+  streak: { icon: 'flame', label: 'Play streak' },
+  goal: { icon: 'clock', label: 'Daily goal' },
 };
 
 function dayKey(date = new Date()) {
@@ -99,6 +143,8 @@ function writeAll(events, seen) {
 /* Add one local event for today. The same kind is added only once a day. Returns the new event or null. */
 export function addLocalEvent(kind, text, detail = '', href = '') {
   if (!KINDS[kind] || !text) return null;
+  /* A kind the player turned off in Settings is not added again. */
+  if (!kindAllowed(kind)) return null;
   const raw = readRaw();
   const seen = cleanSeen(raw.seen);
   const today = dayKey();
@@ -120,6 +166,11 @@ export function addLocalEvent(kind, text, detail = '', href = '') {
    two badges can unlock on the same day. Returns the new event or null. */
 export function addBadgeNotification(badgeId, name) {
   if (typeof badgeId !== 'string' || !badgeId || !name) return null;
+  /* Badge, streak and daily goal switches can each stop their own notifications. */
+  const prefs = readNotifPrefs();
+  if (!prefs.badges) return null;
+  const extraPref = BADGE_PREF[badgeId];
+  if (extraPref && !prefs[extraPref]) return null;
   const id = `le-badge-${badgeId}`;
   const raw = readRaw();
   const events = cleanEvents(raw.events);
@@ -194,6 +245,17 @@ export function syncLocalEvents(state = store.state) {
   /* New quest: Home has fresh daily quests today. */
   addLocalEvent('quest', 'New daily quests are ready', 'Open Home to see today’s quests and their coin rewards.', '#/home');
 
+  /* Play streak: a current streak of at least one day. */
+  try {
+    const streak = streakStats(readPlayDays()).current;
+    if (streak >= 1) addLocalEvent('streak', `${streak} day play streak`, 'Play a game today to keep your streak going.', '#/home');
+  } catch (err) { /* no streak update today */ }
+
+  /* Daily goal reached: today's minutes meet the saved goal. */
+  try {
+    if (todayMinutes() >= readDailyGoal()) addLocalEvent('goal', 'Daily goal reached', 'You reached your daily play goal today. Nice work!', '#/playtime');
+  } catch (err) { /* no goal update today */ }
+
   /* Friend played: a friend is in a game right now (from the friend list data). */
   for (const id of (state.friends || [])) {
     const person = getPerson(id, state);
@@ -240,7 +302,7 @@ export function filterFor(type) {
 /* The filter for a local event. Quests, spins, likes and badges sit under Rewards. */
 function localFilter(event) {
   if (event.kind === 'friend') return 'friends';
-  if (event.kind === 'quest' || event.kind === 'spin' || event.kind === 'like' || event.kind === 'badge') return 'rewards';
+  if (event.kind === 'quest' || event.kind === 'spin' || event.kind === 'like' || event.kind === 'badge' || event.kind === 'streak' || event.kind === 'goal') return 'rewards';
   return 'games';
 }
 

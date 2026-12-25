@@ -1,48 +1,66 @@
-// FlipPlayd — light and dark theme switch.
-// The choice is saved in this browser under one key. Light is the default.
-// The theme is written on <html data-theme="dark"> so every page and the Home
-// replica can use it. index.html reads the saved value before the page paints.
+// FlipPlayd — light and dark theme switch, plus the cosmetic site themes from the shop.
+// One key holds the choice: flipplayd:theme. Values:
+//   "light" (default), "dark", or a site theme "mint" | "sunset" | "ocean" | "lavender".
+// Dark is written on <html data-theme="dark">; a site theme is written on <html data-skin="...">.
+// Light and dark still work: the sun/moon button switches between them and clears a site theme.
+// index.html reads the saved value before the page paints.
 
 import { icon } from './icons.js';
 
 export const THEME_KEY = 'flipplayd:theme';
+export const SITE_SKINS = ['mint', 'sunset', 'ocean', 'lavender'];
+const SKIN_META = { mint: '#e8f8f0', sunset: '#fff1e6', ocean: '#e6f4ff', lavender: '#f1ecff' };
 
-/* The theme in use now: "light" or "dark". */
+function cleanTheme(value) {
+  if (value === 'dark') return 'dark';
+  if (SITE_SKINS.includes(value)) return value;
+  return 'light';
+}
+
+/* The theme in use now: "light" or "dark". A site theme counts as light with colours. */
 export function getTheme() {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 }
 
-/* The saved theme on this device. Bad or missing data gives the light theme. */
+/* The site theme in use now, or "" for none (plain light, or dark). */
+export function getSkin() {
+  const skin = document.documentElement.dataset.skin || '';
+  return SITE_SKINS.includes(skin) ? skin : '';
+}
+
+/* The raw saved choice on this device: "light", "dark" or a site theme id. */
 export function readTheme() {
   try {
-    return window.localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
+    return cleanTheme(window.localStorage.getItem(THEME_KEY));
   } catch (err) {
     return 'light';
   }
 }
 
-/* Put the theme on the page and refresh every switch button. */
+/* Put the saved choice on the page and refresh every switch button. */
 export function applyTheme(theme) {
-  const next = theme === 'dark' ? 'dark' : 'light';
+  const value = cleanTheme(theme);
   const root = document.documentElement;
-  if (next === 'dark') root.dataset.theme = 'dark';
+  if (value === 'dark') root.dataset.theme = 'dark';
   else delete root.dataset.theme;
-  root.style.colorScheme = next;
+  if (SITE_SKINS.includes(value)) root.dataset.skin = value;
+  else delete root.dataset.skin;
+  root.style.colorScheme = value === 'dark' ? 'dark' : 'light';
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', next === 'dark' ? '#0b1220' : '#ffffff');
+  if (meta) meta.setAttribute('content', value === 'dark' ? '#0b1220' : (SKIN_META[value] || '#ffffff'));
   syncThemeButtons();
-  return next;
+  return value === 'dark' ? 'dark' : 'light';
 }
 
-/* Save the theme on this device and show it at once. */
+/* Save a choice on this device and show it at once. Returns "light" or "dark". */
 export function setTheme(theme) {
-  const next = theme === 'dark' ? 'dark' : 'light';
-  try { window.localStorage.setItem(THEME_KEY, next); } catch (err) { /* storage unavailable */ }
+  const value = cleanTheme(theme);
+  try { window.localStorage.setItem(THEME_KEY, value); } catch (err) { /* storage unavailable */ }
   /* A theme pick is a real change: keep the other saved data in step with it. */
   try {
-    if (typeof window !== 'undefined' && window.dispatchEvent) window.dispatchEvent(new CustomEvent('flipplayd:theme-changed', { detail: next }));
+    if (typeof window !== 'undefined' && window.dispatchEvent) window.dispatchEvent(new CustomEvent('flipplayd:theme-changed', { detail: value }));
   } catch (err) { /* ignore */ }
-  return applyTheme(next);
+  return applyTheme(value);
 }
 
 /* Switch between light and dark. Returns the new theme. */

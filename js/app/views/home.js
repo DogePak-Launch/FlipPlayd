@@ -12,7 +12,9 @@ import { USERS, USER_MAP } from '../data/social.js';
 import { store, getRecent } from '../store.js';
 import { toast } from '../toast.js';
 import { initHome } from './home-behavior.js';
-import { initHomeRows, rowMenuHTML, hiddenBarHTML, readHiddenRows, HOME_ROWS } from './home-rows.js';
+import { initHomeRows, rowMenuHTML, hiddenBarHTML, homeOrder, HOME_ROWS } from './home-rows.js';
+import { weeklyQuestHTML } from './home-weekly-quest.js';
+import { followChipHTML, followButtonHTML } from './following.js';
 import { dailyPickHTML, mountDailyPick } from './daily-pick.js';
 import { upNextSection } from './home-up-next.js';
 import { playStreakHTML } from './play-streak.js';
@@ -132,6 +134,8 @@ function gameCard(item, type) {
       <div class="game-title-row">${icon(cardIcon)}<h3><a href="${href}">${esc(game.title)}</a></h3></div>
       <p class="game-detail">${esc(detail)}</p>
       ${statusChipHTML(game.id, 'gst-chip--card')}
+      ${followChipHTML(game.id)}
+      ${followButtonHTML(game, 'gd-follow--card gd-follow--home')}
       ${label ? `<a class="join-button" href="${href}">${label} <span aria-hidden="true">→</span></a>` : ''}
     </article>`;
 }
@@ -177,6 +181,8 @@ function favoriteCard(game, variant = 'favorite') {
       </div>
       <a class="nh-card-link" href="#/game/${esc(game.id)}"><h3>${icon(genre.icon)}<span>${esc(game.title)}</span></h3></a>
       <p class="nh-card-detail">${esc(genre.label)}</p>
+      ${followChipHTML(game.id)}
+      ${followButtonHTML(game, 'gd-follow--card gd-follow--nh')}
     </article>`;
 }
 
@@ -232,13 +238,10 @@ export function homeView() {
   const friends = friendsModel(state);
   /* The bell count follows the local updates on the Notifications page. */
   const favs = state.favorites || [];
-  const stuck = new Set(readHiddenRows());
-  const hiddenAttr = (id) => (stuck.has(id) ? ' hidden' : '');
-  /* One wrapper for each own Home row, so its "..." menu can hide it and the bar can bring it back. */
   const rowWrap = (id, html) => {
     if (!html) return '';
     const label = HOME_ROWS.find((r) => r.id === id);
-    return `<div class="fp-row" data-home-row="${id}"${hiddenAttr(id)}${label ? ` data-row-label="${esc(label.label)}"` : ''}>${html}</div>`;
+    return `<div class="fp-row" data-home-row="${id}"${label ? ` data-row-label="${esc(label.label)}"` : ''}>${html}</div>`;
   };
 
   /* Real cards for the three replica rows. home-behavior.js swaps them in at once
@@ -261,6 +264,38 @@ export function homeView() {
     ? `${friends.onlineCount} friend${friends.onlineCount === 1 ? '' : 's'} online now. Say hello or invite them to a game.`
     : 'None of your friends are online right now. Check back soon or invite someone to play.';
 
+  /* One entry for each Home row, in the saved order from flipplayd:home:v1.
+     Hidden rows are taken out on mount by initHomeRows (applyHiddenRows). */
+  const rowMap = {
+    foryou: `<div class="fp-top-cards"><div class="fp-row" data-home-row="foryou">${forYouSection()}</div></div>`,
+    spin: `<div class="fp-top-cards"><div class="fp-row" data-home-row="spin">${spinSectionHTML()}</div>${genrePickerHTML()}</div>`,
+    featured: `<section id="events" class="content-section" data-home-row="featured" data-row-label="Featured Event Games">
+          ${sectionHeading('Featured Event Games', '#/events', 'featured')}
+          <div class="game-grid featured-grid" data-fp-grid="featured" aria-busy="true">${FEATURED.map((it) => skeletonCard(it, 'featured')).join('')}</div>
+        </section>`,
+    battle: `<section id="battles" class="content-section" data-home-row="battle" data-row-label="Popular PvP Battles">
+          ${sectionHeading('Popular PvP Battles', '#/popular', 'battle')}
+          <div class="game-grid battle-grid" data-fp-grid="battle" aria-busy="true">${BATTLES.map((it) => skeletonCard(it, 'battle')).join('')}</div>
+        </section>`,
+    recommended: `<section id="recommended" class="content-section" data-home-row="recommended" data-row-label="Recommended for You">
+          ${sectionHeading('Recommended for You', '#/discover', 'recommended')}
+          <div class="game-grid recommended-grid" data-fp-grid="recommended" aria-busy="true">${RECOMMENDED.map((it) => skeletonCard(it, 'recommended')).join('')}</div>
+        </section>`,
+    goal: rowWrap('goal', dailyGoalHTML()),
+    wquest: rowWrap('wquest', weeklyQuestHTML()),
+    week: rowWrap('week', yourWeekHTML()),
+    streak: rowWrap('streak', playStreakHTML()),
+    quests: rowWrap('quests', questsHTML()),
+    daily: rowWrap('daily', dailyPickHTML()),
+    recent: rowWrap('recent', recentSection(getRecent())),
+    continue: rowWrap('continue', continuePlayingSection()),
+    because: rowWrap('because', becauseYouPlayedSection()),
+    upnext: rowWrap('upnext', upNextSection()),
+    mostp: rowWrap('mostp', mostPlayedSection()),
+    favorites: rowWrap('favorites', favoritesSection(favs)),
+  };
+  const rowsHTML = homeOrder().map((id) => rowMap[id] || '').join('');
+
   const html = `
   <div class="dashboard-shell fp-dash" id="home" data-nh>
     <main class="main-content">
@@ -279,43 +314,14 @@ export function homeView() {
 
         ${hiddenBarHTML()}
 
+        <div class="home-customize-bar"><a class="btn btn-ghost btn-sm" href="#/customize" data-customize-home>${icon('sliders')} Customize Home</a></div>
+
         <span class="sr-only" role="status" data-fp-loading-status>Loading games…</span>
-
-        <div class="fp-top-cards">
-          <div class="fp-row" data-home-row="foryou">${forYouSection()}</div>
-          <div class="fp-row" data-home-row="spin">${spinSectionHTML()}</div>
-          ${genrePickerHTML()}
-        </div>
-
-        <section id="events" class="content-section" data-home-row="featured" data-row-label="Featured Event Games"${hiddenAttr('featured')}>
-          ${sectionHeading('Featured Event Games', '#/events', 'featured')}
-          <div class="game-grid featured-grid" data-fp-grid="featured" aria-busy="true">${FEATURED.map((it) => skeletonCard(it, 'featured')).join('')}</div>
-        </section>
-
-        <section id="battles" class="content-section" data-home-row="battle" data-row-label="Popular PvP Battles"${hiddenAttr('battle')}>
-          ${sectionHeading('Popular PvP Battles', '#/popular', 'battle')}
-          <div class="game-grid battle-grid" data-fp-grid="battle" aria-busy="true">${BATTLES.map((it) => skeletonCard(it, 'battle')).join('')}</div>
-        </section>
-
-        <section id="recommended" class="content-section" data-home-row="recommended" data-row-label="Recommended for You"${hiddenAttr('recommended')}>
-          ${sectionHeading('Recommended for You', '#/discover', 'recommended')}
-          <div class="game-grid recommended-grid" data-fp-grid="recommended" aria-busy="true">${RECOMMENDED.map((it) => skeletonCard(it, 'recommended')).join('')}</div>
-        </section>
 
         <div class="no-results" data-fp-no-results hidden></div>
 
-        <div class="fp-extras">
-          ${rowWrap('goal', dailyGoalHTML())}
-          ${rowWrap('week', yourWeekHTML())}
-          ${rowWrap('streak', playStreakHTML())}
-          ${rowWrap('quests', questsHTML())}
-          ${rowWrap('daily', dailyPickHTML())}
-          ${rowWrap('recent', recentSection(getRecent()))}
-          ${rowWrap('continue', continuePlayingSection())}
-          ${rowWrap('because', becauseYouPlayedSection())}
-          ${rowWrap('upnext', upNextSection())}
-          ${rowWrap('mostp', mostPlayedSection())}
-          ${rowWrap('favorites', favoritesSection(favs))}
+        <div class="fp-extras fp-rows" data-home-rows>
+          ${rowsHTML}
         </div>
 
         <footer class="footer">

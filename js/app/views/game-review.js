@@ -80,6 +80,8 @@ export function setReview(gameId, text) {
   }, { silent: true });
   /* A new review can unlock the "First review" badge. */
   if (clean) import('./badge-engine.js').then((m) => m.syncAchievements()).catch(() => {});
+  /* Tell the Ratings & reviews panel on the game page to redraw its list. */
+  try { window.dispatchEvent(new CustomEvent('flipplayd:reviews-changed')); } catch (err) { /* ignore */ }
   return clean ? (readReviews()[gameId] || null) : null;
 }
 
