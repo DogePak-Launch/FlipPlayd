@@ -8,7 +8,7 @@ import { store } from '../store.js';
 import { readPlays } from './home-most-played.js';
 import { readRatings } from './game-rating.js';
 import { playtimeStats, durationText } from './playtime.js';
-import { spotlightOfDay } from './genre-spotlight.js';
+import { pulseSpotlightHTML } from './genre-spotlight.js';
 
 /* Games with the most saved plays, highest first. Ties keep catalog order. */
 export function topPlayed(limit = 4) {
@@ -42,7 +42,6 @@ export function pulseView(ctx) {
   const arrivals = GAMES.slice(0, 4);
   const rated = topRated(4);
   const played = topPlayed(4);
-  const spot = spotlightOfDay();
   const daysPlayed = stats.weekDaysPlayed || 0;
   const html = `
   <div class="page page--pulse">
@@ -78,18 +77,7 @@ export function pulseView(ctx) {
       ${gridHTML(played.length ? played : arrivals, state)}
     </section>
 
-    <section class="gsp-band pl-spot" data-pulse-spotlight="${esc(spot.slug)}" style="--gsp-color:${esc(spot.color || '#16b889')}" aria-labelledby="pl-spot-title">
-      <div class="gsp-head">
-        <span class="gsp-icon" aria-hidden="true">${icon(spot.icon || 'sparkles')}</span>
-        <div class="gsp-copy">
-          <p class="eyebrow">${icon('sparkles')} GENRE SPOTLIGHT OF THE DAY</p>
-          <h2 id="pl-spot-title">${esc(spot.label)}</h2>
-          <p>${esc(spot.blurb || '')} Three games from this genre, picked fresh each day.</p>
-        </div>
-        <a class="btn btn-ghost btn-sm" href="#/genre/${esc(spot.slug)}">Open the genre ${icon('arrow-right')}</a>
-      </div>
-      <div class="game-grid gsp-grid">${spot.games.map((g) => gameCard(g, state)).join('')}</div>
-    </section>
+    ${pulseSpotlightHTML(state)}
   </div>`;
 
   return { title: 'Pulse', html };

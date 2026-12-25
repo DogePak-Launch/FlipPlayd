@@ -2,7 +2,7 @@
    Caches the site shell so the landing page and the web app open offline.
    Only FlipPlayd's own cache is touched. Videos are never cached. */
 
-const CACHE_NAME = 'flipplayd-offline-v41';
+const CACHE_NAME = 'flipplayd-offline-v42';
 
 const STATIC_FILES = [
   'index.html',
@@ -12,11 +12,11 @@ const STATIC_FILES = [
 
   'landing.css?v=20261223b',
 
-  'css/app-base.css?v=20261225a',
-  'css/app-shell.css?v=20261225a',
-  'css/app-components.css?v=20261225a',
-  'css/app-pages.css?v=20261225a',
-  'css/placeholder.css?v=20261225a',
+  'css/app-base.css?v=20261225b',
+  'css/app-shell.css?v=20261225b',
+  'css/app-components.css?v=20261225b',
+  'css/app-pages.css?v=20261225b',
+  'css/placeholder.css?v=20261225b',
 
   'sw.js',
   'js/pwa.js',
