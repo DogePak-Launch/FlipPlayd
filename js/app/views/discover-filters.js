@@ -2,7 +2,8 @@
 // The chosen category, sort and search live in the link: #/discover?cat=racing&sort=played&q=car
 
 import { icon, esc, myRatingBadge } from '../ui.js';
-import { GAMES, GENRES, GENRE_MAP, CATEGORIES, CATEGORY_MAP } from '../data/games.js';
+import { GAMES, GENRES, GENRE_MAP, CATEGORIES, CATEGORY_MAP, TAG_MAP } from '../data/games.js';
+import { gameTagsHTML } from './game-tags.js';
 import { store } from '../store.js';
 import { surprisePick } from './daily-pick.js';
 import { readRatings } from './game-rating.js';
@@ -127,14 +128,20 @@ function writeFilterStore(patch) {
 
 export { readFilterStore as readFilterPatch };
 
+/* The chosen search tag: a known tag slug, or "all" when no tag filter is on. */
+export function readSearchTag(value) {
+  const slug = String(value || '').trim().toLowerCase();
+  return slug && TAG_MAP[slug] ? slug : 'all';
+}
+
 /* Keep the Discover category, minimum rating and sort after a reload. */
 export function saveDiscoverFilters(params = {}) {
   writeFilterStore({ discover: { cat: params.cat || 'all', sort: params.sort || 'played', min: readMinRating(params.min) } });
 }
 
-/* Keep the Search genre, minimum rating and sort after a reload. */
+/* Keep the Search genre, minimum rating, sort and tag after a reload. */
 export function saveSearchFilters(params = {}) {
-  writeFilterStore({ search: { sort: params.sort || 'relevance', cat: params.cat || 'all', genre: params.genre || 'all', min: readMinRating(params.min) } });
+  writeFilterStore({ search: { sort: params.sort || 'relevance', cat: params.cat || 'all', genre: params.genre || 'all', min: readMinRating(params.min), tag: readSearchTag(params.tag) } });
 }
 
 /* The saved Discover choices, in the same shape as a link query. */
@@ -247,6 +254,7 @@ export function discoverCard(game, state) {
       </div>
       <h3 class="dsc-name"><a href="#/game/${esc(game.id)}">${esc(game.title)}</a></h3>
       <p class="dsc-meta"><span>${esc(genre.label)}</span></p>
+      ${gameTagsHTML(game, { max: 2, className: 'dsc-tags' })}
     </article>`;
 }
 

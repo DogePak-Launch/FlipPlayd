@@ -415,7 +415,7 @@ export function openLauncherModal(gameId) {
           <h3>${esc(game.title)}</h3>
         </div>
       </div>
-      <div class="inline-note launcher-note">${icon('info')}<div><strong>This game is a preview with no live session.</strong></div></div>
+      <div class="inline-note launcher-note">${icon('info')}<div><strong>Starting your game…</strong> Pick a device, then press Start.</div></div>
       <div class="launcher-grid">
         <div class="field-group">
           <span class="field-label">Choose a device</span>
@@ -443,9 +443,9 @@ export function openLauncherModal(gameId) {
     return `
       <div class="launcher launcher-result">
         <div class="launcher-result-art placeholder-art"><span class="result-check">${icon('check')}</span></div>
-        <p class="eyebrow">LAUNCHER PREVIEW READY</p>
+        <p class="eyebrow">GAME STARTED</p>
         <h3>Play recorded.</h3>
-        <p class="launcher-result-copy">This game is a preview with no live session. This play was counted and <strong>${esc(game.title)}</strong> is in My Library and Recently played.</p>
+        <p class="launcher-result-copy">Starting your game… This play was counted and <strong>${esc(game.title)}</strong> is in My Library and Recently played.</p>
         <dl class="summary-list">
           <div><dt>Selected device</dt><dd>${icon(DEVICE_META[selectedDevice].icon)} ${esc(DEVICE_META[selectedDevice].label)}</dd></div>
           <div><dt>Region</dt><dd>${icon('server')} ${esc(srv ? srv.name : LAUNCHER_REGIONS[0].name)}</dd></div>
@@ -490,7 +490,7 @@ export function openLauncherModal(gameId) {
             draft.library.unshift({ gameId: game.id, progress: 8, lastPlayed: new Date().toISOString() });
           }
         });
-        /* The demo is now "played": put this game first in the Recently played list. */
+        /* The game is now "played": put it first in the Recently played list. */
         addRecent(game.id);
         refresh({ scroll: false, preserveFocus: false });
         if (modal && active === modal) modal.setContent(resultHTML());

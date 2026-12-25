@@ -38,7 +38,7 @@
         'FlipPlayd is an original user-generated gaming platform in development. The idea is simple: make it easy to discover great games, build your own worlds, and play with friends.',
         'This site is the first public look at FlipPlayd. It introduces the planned platform, our visual world and a set of concept games. FlipPlayd Studio, the desktop and mobile apps, and player accounts are features we are building — not services you can use today.'
       ],
-      note: '<strong>Pre-launch showcase.</strong> Game titles and player counts are demonstration entries and may change.'
+      note: '<strong>Pre-launch showcase.</strong> Game titles and player counts are placeholder entries and may change.'
     },
     support: {
       eyebrow: 'SUPPORT',
@@ -70,10 +70,10 @@
       eyebrow: 'TERMS',
       title: 'Preview site terms.',
       body: [
-        'This website is a pre-launch concept showcase for FlipPlayd. By browsing it, you agree that all content is provided for information and demonstration only.'
+        'This website is a pre-launch concept showcase for FlipPlayd. By browsing it, you agree that all content is provided for information only.'
       ],
       list: [
-        'Game titles, artwork, player counts and descriptions are demonstration entries, not live products.',
+        'Game titles, artwork, player counts and descriptions are placeholder entries, not live products.',
         'FlipPlayd Studio, player accounts and all listed apps (Windows, iPad, iPhone, Chromebook and browser) are planned features marked Coming Soon.',
         'No purchases, downloads or online services are offered through this site.',
         'FlipPlayd names, logos and original artwork belong to FlipPlayd and may not be reused without permission.'

@@ -22,6 +22,7 @@ import { questsHTML } from './home-quests.js';
 import { mostPlayedSection } from './home-most-played.js';
 import { continuePlayingSection } from './continue-playing.js';
 import { becauseYouPlayedSection } from './home-because.js';
+import { friendsPlayedSection } from './home-friends-played.js';
 import { syncFromStorage } from '../store.js';
 import { genrePickerHTML, mountGenrePicker, forYouSection } from './genre-picker.js';
 import { spinSectionHTML, mountDailySpin } from './daily-spin.js';
@@ -292,6 +293,7 @@ export function homeView() {
     recent: rowWrap('recent', recentSection(getRecent())),
     continue: rowWrap('continue', continuePlayingSection()),
     because: rowWrap('because', becauseYouPlayedSection()),
+    friendsplayed: rowWrap('friendsplayed', friendsPlayedSection(state)),
     upnext: rowWrap('upnext', upNextSection()),
     mostp: rowWrap('mostp', mostPlayedSection()),
     favorites: rowWrap('favorites', favoritesSection(favs)),

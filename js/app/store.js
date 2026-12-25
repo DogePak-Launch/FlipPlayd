@@ -1,8 +1,7 @@
-// FlipPlayd — local demonstration state. Everything here stays in this browser.
+// FlipPlayd — local state. Everything here stays in this browser.
+// A fresh browser starts empty: no favorites, 0 coins, no plays, an empty library,
+// an empty queue and no notifications. Everything a visitor earns is kept.
 
-import {
-  INITIAL_FRIENDS, INITIAL_REQUESTS, INITIAL_NOTIFICATIONS, INITIAL_THREADS, INITIAL_PARTY, INITIAL_GROUP_POSTS,
-} from './data/social.js';
 import { ITEMS, INITIAL_AVATAR, INITIAL_OUTFITS } from './data/avatar.js';
 import { INITIAL_PROJECTS } from './data/creator.js';
 import { recordPlayDay } from './views/play-streak.js';
@@ -118,25 +117,21 @@ export function createDefaultState() {
       ageBand: 'Teen (13–17)',
       joined: '2026-03-14',
     },
-    coins: 1250,
-    favorites: ['tower-rush', 'mystery-mansion', 'starlight-farm'],
-    library: [
-      { gameId: 'adventure-islands', progress: 42, lastPlayed: '2026-12-20T18:20:00Z' },
-      { gameId: 'speed-legends', progress: 68, lastPlayed: '2026-12-19T20:05:00Z' },
-      { gameId: 'city-life', progress: 25, lastPlayed: '2026-12-17T16:30:00Z' },
-    ],
-    friends: clone(INITIAL_FRIENDS),
-    requests: clone(INITIAL_REQUESTS),
+    coins: 0,
+    favorites: [],
+    library: [],
+    friends: [],
+    requests: [],
     blocked: [],
-    party: clone(INITIAL_PARTY),
-    groupsJoined: ['g1', 'g3'],
+    party: null,
+    groupsJoined: [],
     groupPosts: {},
     likedPosts: [],
     customGroups: [],
-    eventsInterested: ['e1'],
-    eventsReminders: ['e2'],
-    notifications: clone(INITIAL_NOTIFICATIONS),
-    threads: clone(INITIAL_THREADS),
+    eventsInterested: [],
+    eventsReminders: [],
+    notifications: [],
+    threads: {},
     reviews: {},
     reviewHelpful: {},
     ratings: {},
@@ -149,16 +144,16 @@ export function createDefaultState() {
     avatar: clone(INITIAL_AVATAR),
     owned: ITEMS.filter((item) => item.defaultOwned).map((item) => item.id),
     outfits: clone(INITIAL_OUTFITS),
-    follows: ['c1', 'c3'],
+    follows: [],
     /* Daily spin: the local date (YYYY-MM-DD) of the last free spin, or "" when not spun yet. */
     spinDay: '',
     spinCount: 0,
-    collectionsSaved: ['cozy-afternoons'],
+    collectionsSaved: [],
     projects: clone(INITIAL_PROJECTS),
     tutorialsDone: [],
     savedAssets: [],
     assetListings: [],
-    joinedChallenges: ['ch-2'],
+    joinedChallenges: [],
     challengeEntries: [],
     settings: {
       showOnline: true,

@@ -1,7 +1,8 @@
 // FlipPlayd — catalog.
 // The catalog holds placeholder entries only: each has the name "Untitled" and no cover art,
-// creator, rating, play count, scores, tags, description or dates. The id, genre and category
-// lists are kept so the pages, filters and saved data of this browser keep working.
+// creator, rating, play count, scores, description or dates. Each entry has a few short tags.
+// The id, genre, category and tag lists are kept so the pages, filters and saved data of this
+// browser keep working.
 
 export const GENRES = [
   { slug: 'adventure', label: 'Adventure', icon: 'compass', color: '#2fd8ff', blurb: 'Explore big worlds and uncover hidden stories.' },
@@ -35,32 +36,52 @@ export const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map((c) => [c.slug, c]
 /* The placeholder name every catalog entry shows. */
 export const PLACEHOLDER_TITLE = 'Untitled';
 
-/* The catalog entries: id and genre only. */
+/* Game tags. Each game has a few short tags. A tag page lists every game with that tag. */
+export const TAGS = [
+  { slug: 'co-op', label: 'Co-op' },
+  { slug: 'fast', label: 'Fast' },
+  { slug: 'chill', label: 'Chill' },
+  { slug: 'puzzle', label: 'Puzzle' },
+  { slug: 'space', label: 'Space' },
+  { slug: 'party', label: 'Party' },
+  { slug: 'competitive', label: 'Competitive' },
+  { slug: 'creative', label: 'Creative' },
+  { slug: 'story', label: 'Story' },
+  { slug: 'spooky', label: 'Spooky' },
+  { slug: 'sports', label: 'Sports' },
+  { slug: 'racing', label: 'Racing' },
+  { slug: 'building', label: 'Building' },
+  { slug: 'cosy', label: 'Cosy' },
+  { slug: 'mystery', label: 'Mystery' },
+];
+export const TAG_MAP = Object.fromEntries(TAGS.map((t) => [t.slug, t]));
+
+/* The catalog entries: id, genre and tags. */
 const ENTRIES = [
-  ['adventure-islands', 'adventure'],
-  ['city-life', 'social'],
-  ['tower-rush', 'arcade'],
-  ['speed-legends', 'racing'],
-  ['build-explore', 'creative'],
-  ['mystery-mansion', 'mystery'],
-  ['skyforge-saga', 'adventure'],
-  ['neon-drift', 'racing'],
-  ['deep-sea-odyssey', 'adventure'],
-  ['byte-brawl', 'arcade'],
-  ['cozy-cafe', 'social'],
-  ['starlight-farm', 'roleplay'],
-  ['pixel-detectives', 'mystery'],
-  ['dragons-keep', 'adventure'],
-  ['hoop-heroes', 'sports'],
-  ['aqua-arena', 'party'],
-  ['hollow-halls', 'horror'],
-  ['dream-garden', 'creative'],
-  ['fashion-frenzy', 'roleplay'],
-  ['goal-rush', 'sports'],
+  ['adventure-islands', 'adventure', ['co-op', 'chill', 'story']],
+  ['city-life', 'social', ['chill', 'creative', 'party']],
+  ['tower-rush', 'arcade', ['fast', 'co-op', 'competitive']],
+  ['speed-legends', 'racing', ['racing', 'fast', 'competitive']],
+  ['build-explore', 'creative', ['building', 'creative', 'chill']],
+  ['mystery-mansion', 'mystery', ['puzzle', 'mystery', 'co-op']],
+  ['skyforge-saga', 'adventure', ['story', 'space', 'co-op']],
+  ['neon-drift', 'racing', ['racing', 'fast', 'space']],
+  ['deep-sea-odyssey', 'adventure', ['story', 'mystery', 'chill']],
+  ['byte-brawl', 'arcade', ['fast', 'competitive', 'party']],
+  ['cozy-cafe', 'social', ['chill', 'cosy', 'creative']],
+  ['starlight-farm', 'roleplay', ['chill', 'cosy', 'building']],
+  ['pixel-detectives', 'mystery', ['puzzle', 'mystery', 'story']],
+  ['dragons-keep', 'adventure', ['story', 'co-op', 'competitive']],
+  ['hoop-heroes', 'sports', ['sports', 'party', 'competitive']],
+  ['aqua-arena', 'party', ['party', 'fast', 'competitive']],
+  ['hollow-halls', 'horror', ['spooky', 'puzzle', 'co-op']],
+  ['dream-garden', 'creative', ['chill', 'creative', 'cosy']],
+  ['fashion-frenzy', 'roleplay', ['creative', 'cosy', 'party']],
+  ['goal-rush', 'sports', ['sports', 'fast', 'party']],
 ];
 
-export const GAMES = ENTRIES.map(([id, genre]) => ({
-  id, genre, title: PLACEHOLDER_TITLE, image: '', isPlaceholder: true,
+export const GAMES = ENTRIES.map(([id, genre, tags]) => ({
+  id, genre, title: PLACEHOLDER_TITLE, image: '', isPlaceholder: true, tags: (tags || []).filter((t) => TAG_MAP[t]),
 }));
 
 export const GAME_MAP = Object.fromEntries(GAMES.map((g) => [g.id, g]));
@@ -118,4 +139,20 @@ export function ratingBreakdown() {
 
 export function gamesByGenre(slug) {
   return GAMES.filter((g) => g.genre === slug);
+}
+
+/* Every game with one tag, in catalog order. */
+export function gamesByTag(slug) {
+  return GAMES.filter((g) => Array.isArray(g.tags) && g.tags.includes(slug));
+}
+
+/* Tags that at least one game has, with the number of games for each. */
+export function usedTags() {
+  return TAGS.map((t) => ({ ...t, count: GAMES.filter((g) => Array.isArray(g.tags) && g.tags.includes(t.slug)).length })).filter((t) => t.count > 0);
+}
+
+/* The tags of one game, in catalog order, as { slug, label } objects. */
+export function tagsOf(game) {
+  if (!game || !Array.isArray(game.tags)) return [];
+  return game.tags.map((slug) => TAG_MAP[slug]).filter(Boolean);
 }
