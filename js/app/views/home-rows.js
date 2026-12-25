@@ -1,19 +1,22 @@
-// FlipPlayd — Home row controls: hide a row from its "..." menu, then bring rows
-// back with the "Show hidden rows" control. The hidden row ids are saved on this
-// device under one key. Bad or missing data gives no hidden rows.
+// FlipPlayd — Home row order and hidden rows.
+// One key holds both: flipplayd:home:v1 = { order: [rowId, ...], hidden: [rowId, ...] }.
+// The old hidden list (flipplayd:home-hidden:v1) is read once when the new key is missing.
+// Bad or missing data gives the default row order and no hidden rows.
 
 import { icon, esc } from '../ui.js';
 
-const STORAGE_KEY = 'flipplayd:home-hidden:v1';
+const STORAGE_KEY = 'flipplayd:home:v1';
+const LEGACY_KEY = 'flipplayd:home-hidden:v1';
 
-/* Every Home row that can be hidden, in page order. */
+/* Every Home row that can be moved or hidden, in default page order. */
 export const HOME_ROWS = [
+  { id: 'foryou', label: 'For you' },
+  { id: 'spin', label: 'Daily spin' },
   { id: 'featured', label: 'Featured Event Games' },
   { id: 'battle', label: 'Popular PvP Battles' },
   { id: 'recommended', label: 'Recommended for You' },
-  { id: 'foryou', label: 'For you' },
-  { id: 'spin', label: 'Daily spin' },
   { id: 'goal', label: 'Daily goal' },
+  { id: 'wquest', label: 'Weekly quest' },
   { id: 'week', label: 'Your week' },
   { id: 'streak', label: 'Play streak' },
   { id: 'quests', label: 'Daily quests' },
@@ -32,43 +35,102 @@ function labelFor(id) {
   return row ? row.label : id;
 }
 
-/* The saved hidden rows, in page order. Unknown ids and duplicates are dropped. */
-export function readHiddenRows() {
+/* The name of a Home row for other views (the Customize Home page). */
+export function labelForRow(id) {
+  return labelFor(id);
+}
+
+function cleanOrder(value) {
+  const out = [];
+  if (Array.isArray(value)) value.forEach((id) => { if (ROW_IDS.includes(id) && !out.includes(id)) out.push(id); });
+  ROW_IDS.forEach((id) => { if (!out.includes(id)) out.push(id); });
+  return out;
+}
+
+function cleanHidden(value) {
+  if (!Array.isArray(value)) return [];
+  return ROW_IDS.filter((id) => value.includes(id));
+}
+
+function readLegacyHidden() {
   try {
-    const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || '[]');
-    if (!Array.isArray(parsed)) return [];
-    return ROW_IDS.filter((id) => parsed.includes(id));
+    const parsed = JSON.parse(window.localStorage.getItem(LEGACY_KEY) || '[]');
+    return cleanHidden(parsed);
   } catch (err) {
     return [];
   }
 }
 
-function writeHiddenRows(ids) {
-  const clean = ROW_IDS.filter((id) => Array.isArray(ids) && ids.includes(id));
+/* Saved Home config: { order, hidden }. */
+export function readHomeConfig() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw !== null) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return { order: cleanOrder(parsed.order), hidden: cleanHidden(parsed.hidden) };
+      }
+    }
+  } catch (err) { /* fall through to defaults */ }
+  return { order: cleanOrder(null), hidden: readLegacyHidden() };
+}
+
+function writeHomeConfig(config) {
+  const clean = { order: cleanOrder(config && config.order), hidden: cleanHidden(config && config.hidden) };
   try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(clean)); } catch (err) { /* storage unavailable */ }
   return clean;
+}
+
+/* The row order on Home, hidden rows included. */
+export function homeOrder() {
+  return readHomeConfig().order;
+}
+
+/* The saved hidden rows, in page order. Unknown ids and duplicates are dropped. */
+export function readHiddenRows() {
+  return readHomeConfig().hidden;
 }
 
 export function isRowHidden(id) {
   return readHiddenRows().includes(id);
 }
 
-/* Hide one row: add its id to the saved list. */
+/* Hide one row: add its id to the saved hidden list. */
 export function hideRow(id) {
   if (!ROW_IDS.includes(id)) return readHiddenRows();
-  const list = readHiddenRows();
-  if (!list.includes(id)) list.push(id);
-  return writeHiddenRows(list);
+  const cfg = readHomeConfig();
+  if (!cfg.hidden.includes(id)) cfg.hidden.push(id);
+  return writeHomeConfig(cfg).hidden;
 }
 
 /* Bring one row back. */
 export function showRow(id) {
-  return writeHiddenRows(readHiddenRows().filter((x) => x !== id));
+  const cfg = readHomeConfig();
+  cfg.hidden = cfg.hidden.filter((x) => x !== id);
+  return writeHomeConfig(cfg).hidden;
 }
 
 /* Bring every hidden row back. */
 export function showAllRows() {
-  return writeHiddenRows([]);
+  const cfg = readHomeConfig();
+  cfg.hidden = [];
+  return writeHomeConfig(cfg).hidden;
+}
+
+/* Move one row one step up or down in the saved order. dir is -1 (up) or 1 (down). */
+export function moveRow(id, dir) {
+  const cfg = readHomeConfig();
+  const i = cfg.order.indexOf(id);
+  const j = i + (dir < 0 ? -1 : 1);
+  if (i < 0 || j < 0 || j >= cfg.order.length) return cfg.order;
+  const order = cfg.order.slice();
+  [order[i], order[j]] = [order[j], order[i]];
+  return writeHomeConfig({ ...cfg, order }).order;
+}
+
+/* Put every row back in the default order and show them all. */
+export function resetHomeRows() {
+  return writeHomeConfig({ order: cleanOrder(null), hidden: [] });
 }
 
 /* The small "..." menu button for a row heading. */
@@ -85,8 +147,6 @@ export function hiddenBarHTML() {
     <button class="home-hidden-show" type="button" data-home-show-hidden>${icon('eye')} Show hidden rows</button>
   </div>`;
 }
-
-/* Add data-home-row and the saved hidden state to a row? Not needed: rows mark themselves in the view. */
 
 /* Refresh the "Show hidden rows" bar and every row's hidden state from the saved list. */
 export function applyHiddenRows(scope = document) {

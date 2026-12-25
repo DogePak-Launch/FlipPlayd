@@ -73,6 +73,8 @@ export function setRating(gameId, stars) {
   }, { silent: true });
   /* A saved rating counts toward the "Rate 1 game" daily quest on Home. */
   if (value) recordQuestEvent('ratings');
+  /* Tell the Ratings & reviews panel on the game page to redraw its star breakdown. */
+  try { window.dispatchEvent(new CustomEvent('flipplayd:ratings-changed')); } catch (err) { /* ignore */ }
   return value;
 }
 

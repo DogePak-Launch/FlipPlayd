@@ -19,7 +19,7 @@ export function tipsFor(game) {
   return [
     `Tap the heart to save ${title} to your Favorites. Then press the heart again to remove it.`,
     'Press Play Later to keep the game for another time. It shows up under Play Later in the menu.',
-    'Press Share or Copy link to send the game page to a friend. In the demo launcher, pick your device, then press Start.',
+    'Press Share or Copy link to send the game page to a friend. Press Play now, pick your device, then press Start.',
   ];
 }
 
