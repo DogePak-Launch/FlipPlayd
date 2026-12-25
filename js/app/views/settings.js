@@ -186,7 +186,7 @@ export function settingsView() {
 
         <section class="panel settings-panel" id="settings-account">
           <div class="panel-title-row">
-            <div><h2>${icon('user')} Account</h2><p class="panel-sub">Your player profile as it appears across this demo.</p></div>
+            <div><h2>${icon('user')} Account</h2><p class="panel-sub">Your player profile as it appears across FlipPlayd.</p></div>
             <button class="btn btn-ghost btn-sm" type="button" data-action="open-profile-edit">${icon('edit')} Edit profile</button>
           </div>
           <div class="account-summary">
@@ -256,9 +256,9 @@ export function settingsView() {
           <div class="panel-title-row">
             <div><h2>${icon('shield-check')} Safety &amp; support</h2><p class="panel-sub">Blocked players, reporting and the rules that keep FlipPlayd friendly.</p></div>
           </div>
-          <div class="blocked-head"><h3>Blocked players <span class="tab-count">${blockedCount}</span></h3><p>Blocked players are removed from friends and party invites. Block data stays in this browser for the demo.</p></div>
+          <div class="blocked-head"><h3>Blocked players <span class="tab-count">${blockedCount}</span></h3><p>Blocked players are removed from friends and party invites. Block data stays in this browser on this device.</p></div>
           ${blockedPeople.length
-    ? `<ul class="blocked-list">${blockedPeople.map((p) => `<li>${avatarHTML(p, 'sm')}<div><strong>${esc(p.name)}</strong><small>@${esc(p.handle)} · Blocked in this demo</small></div><button class="btn btn-ghost btn-sm" type="button" data-action="unblock-user" data-id="${esc(p.id)}">${icon('unlock')} Unblock</button></li>`).join('')}</ul>`
+    ? `<ul class="blocked-list">${blockedPeople.map((p) => `<li>${avatarHTML(p, 'sm')}<div><strong>${esc(p.name)}</strong><small>@${esc(p.handle)} · Blocked on this device</small></div><button class="btn btn-ghost btn-sm" type="button" data-action="unblock-user" data-id="${esc(p.id)}">${icon('unlock')} Unblock</button></li>`).join('')}</ul>`
     : `<div class="blocked-empty">${icon('shield-check')}<div><strong>No blocked players.</strong><span>You can block someone from their profile or from a friend card. ${blockedCount > 0 ? 'Some blocked entries are sample profiles without a full card.' : ''}</span></div></div>`}
           <div class="safety-actions">
             <button class="btn btn-ghost" type="button" data-action="open-report" data-context="settings">${icon('flag')} Report a problem</button>

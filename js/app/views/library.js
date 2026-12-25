@@ -52,7 +52,7 @@ function sortSelectHTML(key, value, title) {
   return `<label class="lib-sort"><span class="sr-only">Sort ${esc(title)}</span><select class="input input-select input-sm" data-lib-sort="${esc(key)}" aria-label="Sort ${esc(title)}">${LIB_SORTS.map((s) => `<option value="${s.id}"${s.id === value ? ' selected' : ''}>${s.label}</option>`).join('')}</select></label>`;
 }
 
-function progressBar(pct, label = 'Demo progress') {
+function progressBar(pct, label = 'Saved progress') {
   const value = Math.max(0, Math.min(100, Number(pct) || 0));
   return `<div class="progress-row"><div class="progress-bar" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}"><i style="width:${value}%"></i></div><strong>${value}%</strong></div>`;
 }
@@ -67,7 +67,7 @@ export function continueView(ctx) {
   const body = !entries.length
     ? emptyState({
       iconName: 'clock', title: 'Nothing to continue just yet',
-      desc: 'Open any experience and try the demo launcher. It adds the game to My Library with a demo progress value so you can see Continue Playing in action.',
+      desc: 'Open any experience and press Play. It adds the game to My Library with a saved progress value so you can see Continue Playing in action.',
       actions: '<a class="btn btn-primary" href="#/discover">Discover games</a><a class="btn btn-ghost" href="#/games">Browse all games</a>',
     })
     : `<div class="continue-list">${entries.map((entry) => {
@@ -83,11 +83,11 @@ export function continueView(ctx) {
         <div class="continue-info">
           <div class="continue-flags">
             <span class="badge" style="--badge-color:${esc(genre.color)}">${esc(genre.label)}</span>
-            <span class="demo-tag">Demo save</span>
+            <span class="lib-saved-chip">Saved on this device</span>
             ${entry.progress >= 90 ? '<span class="badge badge-new">Almost finished</span>' : ''}
           </div>
           <h2><a href="#/game/${esc(game.id)}">${esc(game.title)}</a></h2>
-          ${progressBar(entry.progress, `${game.title} demo progress`)}
+          ${progressBar(entry.progress, `${game.title} saved progress`)}
           <p class="continue-meta">${icon('clock')} Last opened ${esc(timeAgo(entry.lastPlayed))}</p>
           <div class="continue-actions">
             <button class="btn btn-primary" type="button" data-action="play-game" data-id="${esc(game.id)}">${icon('play')} Continue</button>
@@ -103,10 +103,10 @@ export function continueView(ctx) {
     ${pageHead({
     eyebrow: 'CONTINUE PLAYING',
     title: 'Jump back in.',
-    desc: 'Your recent worlds, sorted by when you last opened them. Progress percentages are demonstration saves stored only in this browser.',
+    desc: 'Your recent worlds, sorted by when you last opened them. Progress percentages are saves stored only in this browser.',
     actions: `<a class="btn btn-ghost" href="#/library">${icon('library')} My Library</a><a class="btn btn-primary" href="#/discover">${icon('compass')} Find something new</a>`,
   })}
-    ${entries.length ? `<div class="inline-note">${icon('info')}<div><strong>Universal Game Launcher preview.</strong> “Continue” opens the launcher interface and bumps your demo progress. Live cloud saves and playable sessions need the game runtime and account services.</div></div>` : ''}
+    ${entries.length ? `<div class="inline-note">${icon('info')}<div><strong>Universal Game Launcher preview.</strong> “Continue” opens the launcher interface and bumps your saved progress. Live cloud saves and playable sessions need the game runtime and account services.</div></div>` : ''}
     ${body}
   </div>`;
   return { title: 'Continue Playing', html };
@@ -156,7 +156,7 @@ export function libraryView(ctx) {
   const body = !entries.length
     ? emptyState({
       iconName: 'library', title: 'Your library is waiting',
-      desc: 'Experiences you open in the demo launcher are saved here. Add a few worlds and they will stay in this browser between visits.',
+      desc: 'Experiences you open in the launcher are saved here. Add a few worlds and they will stay in this browser between visits.',
       actions: '<a class="btn btn-primary" href="#/discover">Discover games</a><a class="btn btn-ghost" href="#/popular">See what is popular</a>',
     })
     : `<div class="library-list panel panel--flat">
@@ -171,8 +171,8 @@ export function libraryView(ctx) {
               <span class="library-genre">${esc(genreOf(game.genre).label)}</span>
             </div>
             <div class="library-progress">
-              ${progressBar(entry.progress, `${game.title} demo progress`)}
-              <span class="demo-tag">Demo save</span>
+              ${progressBar(entry.progress, `${game.title} saved progress`)}
+              <span class="lib-saved-chip">Saved on this device</span>
             </div>
             <div class="library-last">${icon('clock')} <span>${esc(timeAgo(entry.lastPlayed))}</span></div>
             <div class="library-actions">
@@ -234,11 +234,11 @@ export function favoritesView(ctx) {
     ${pageHead({
     eyebrow: 'FAVORITES',
     title: 'Worlds you love.',
-    desc: 'Tap the heart on any experience card to save it here. Favorites are stored in this browser and power your demo recommendations.',
+    desc: 'Tap the heart on any experience card to save it here. Favorites are stored in this browser and power your recommendations.',
     actions: `<a class="btn btn-ghost" href="#/collections">${icon('layers')} Collections</a><a class="btn btn-primary" href="#/discover">${icon('compass')} Find more</a>`,
   })}
     ${games.length
-    ? `<div class="stat-pills"><span class="stat-pill">${icon('heart-fill')} <strong>${games.length}</strong> favorite ${games.length === 1 ? 'experience' : 'experiences'}</span>${demoTag('Local demo data')}</div>
+    ? `<div class="stat-pills"><span class="stat-pill">${icon('heart-fill')} <strong>${games.length}</strong> favorite ${games.length === 1 ? 'experience' : 'experiences'}</span>${demoTag('Saved on this device')}</div>
        ${gameGrid(games, state)}`
     : emptyState({
       iconName: 'heart', title: 'No favorites yet',
