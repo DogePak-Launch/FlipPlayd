@@ -53,6 +53,8 @@ export function setReply(gameId, text) {
   if (clean) next[gameId] = { text: clean, at: new Date().toISOString() };
   else delete next[gameId];
   try { window.localStorage.setItem(REPLIES_KEY, JSON.stringify(next)); } catch (err) { /* storage unavailable */ }
+  /* A saved reply can unlock the "Review reply" badge. */
+  if (clean) import('./badge-engine.js').then((m) => m.syncAchievements()).catch(() => {});
   return clean ? next[gameId] : null;
 }
 

@@ -63,12 +63,23 @@ function accentRow(accent) {
   </div>`;
 }
 
-function shortcutsRow() {
+/* Keyboard shortcuts that really work on the site (see js/app/main.js and command-palette.js). */
+const KEY_SHORTCUTS = [
+  { keys: ['Ctrl', 'K'], also: 'Cmd K on Mac', action: 'Open or close the command palette' },
+  { keys: ['/'], also: '', action: 'Open search' },
+  { keys: ['Esc'], also: '', action: 'Close a dialog, menu or the command palette' },
+  { keys: ['?'], also: '', action: 'Show the keyboard shortcuts list' },
+  { keys: ['↑', '↓'], also: '', action: 'Move through the command palette results' },
+  { keys: ['Enter'], also: '', action: 'Open the highlighted result' },
+  { keys: ['H'], also: '', action: 'Go to Home' },
+  { keys: ['Backspace'], also: '', action: 'Go back to the last page' },
+];
+
+function keyboardShortcutsHTML() {
   return `
-  <div class="setting-row">
-    <div class="setting-copy"><strong id="set-label-shortcuts">Keyboard shortcuts</strong><p>See every shortcut: Ctrl+K for the command palette, “?” for this list and more.</p></div>
-    <button class="btn btn-ghost btn-sm" type="button" data-action="open-shortcuts" aria-labelledby="set-label-shortcuts" aria-haspopup="dialog">${icon('zap')} Keyboard shortcuts</button>
-  </div>`;
+  <ul class="set-keys" data-settings-shortcuts aria-label="Keyboard shortcuts that work on FlipPlayd">
+    ${KEY_SHORTCUTS.map((s) => `<li class="set-key-row"><span class="set-key-keys">${s.keys.map((k) => `<kbd>${esc(k)}</kbd>`).join(' + ')}${s.also ? ` <small>or ${esc(s.also)}</small>` : ''}</span><span class="set-key-action">${esc(s.action)}</span></li>`).join('')}
+  </ul>`;
 }
 
 function themeRow(theme) {
@@ -115,6 +126,7 @@ export function settingsView() {
     <div class="settings-layout">
       <nav class="settings-nav panel" aria-label="Settings sections">
         <a href="#/settings" data-scroll-to="settings-appearance" class="settings-nav-link is-active" aria-current="true">${icon('palette')} Theme &amp; motion</a>
+        <a href="#/settings" data-scroll-to="settings-shortcuts" class="settings-nav-link">${icon('zap')} Keyboard shortcuts</a>
         <a href="#/settings" data-scroll-to="settings-data" class="settings-nav-link">${icon('download')} Progress &amp; data</a>
         <a href="#/settings" data-scroll-to="settings-backup" class="settings-nav-link">${icon('download')} Backup &amp; restore</a>
         <a href="#/settings" data-scroll-to="settings-tour" class="settings-nav-link">${icon('compass')} Tour</a>
@@ -152,8 +164,14 @@ export function settingsView() {
               ${palette.map((c) => `<span class="palette-swatch"><i style="background:${c.hex}"></i><span>${esc(c.name)}</span><small>${c.hex}</small></span>`).join('')}
             </div>
           </div>
-          ${shortcutsRow()}
           ${resetSettingsRowHTML()}
+        </section>
+
+        <section class="panel settings-panel" id="settings-shortcuts">
+          <div class="panel-title-row">
+            <div><h2>${icon('zap')} Keyboard shortcuts</h2><p class="panel-sub">These keys work on every page of FlipPlayd. Typing in a text box does not start them.</p></div>
+          </div>
+          ${keyboardShortcutsHTML()}
         </section>
 
         <section class="panel settings-panel" id="settings-data">

@@ -224,6 +224,12 @@ export function gameCard(game, state, opts = {}) {
       <div class="gcard-title-row">
         <h3><a href="#/game/${esc(game.id)}">${esc(game.title)}</a></h3>
         ${opts.rank ? `<span class="gcard-rank" aria-label="Rank ${opts.rank}">#${opts.rank}</span>` : ''}
+        <details class="gcard-menu">
+          <summary class="gcard-menu-btn" aria-label="More options for ${esc(game.title)}" title="More options">${icon('dots')}</summary>
+          <div class="gcard-menu-pop" role="menu">
+            <a class="gcard-menu-item" role="menuitem" href="#/compare?a=${esc(game.id)}" data-gcard-compare="${esc(game.id)}">${icon('chart')}<span>Compare with…</span></a>
+          </div>
+        </details>
       </div>
       <p class="gcard-meta">${esc(genre.label)}</p>
       ${gameTagsHTML(game, { max: 2, className: 'gcard-tags' })}

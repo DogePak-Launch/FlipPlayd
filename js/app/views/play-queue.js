@@ -73,6 +73,17 @@ export function removeFromQueue(id, known = knownGame) {
   return { removed: list.length !== next.length, saved: saved !== null };
 }
 
+/* Move a game one place up (-1) or down (1) in the queue. The saved list keeps its shape: ["<gameId>", ...]. */
+export function moveInQueue(id, dir, known = knownGame) {
+  const list = readQueue(known);
+  const i = list.indexOf(id);
+  const j = i + (Number(dir) < 0 ? -1 : 1);
+  if (i < 0 || j < 0 || j >= list.length) return { moved: false, saved: true };
+  [list[i], list[j]] = [list[j], list[i]];
+  const saved = writeQueue(list, known);
+  return { moved: saved !== null, saved: saved !== null };
+}
+
 /* Empty the queue. Nothing else in the saved data changes. */
 export function clearQueue(known = knownGame) {
   const saved = writeQueue([], known);

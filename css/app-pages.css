@@ -7602,3 +7602,139 @@ html[data-theme="dark"] .nh-friend-line strong { color: #e6eef6; }
 @media (max-width: 560px) {
   .gd-compare-btn span { white-space: normal; }
 }
+
+/* ======================================================================
+   Pack 20261225m: reviews label fit, game history, collection order and
+   cover, queue order, top bar streak, trending tags, New for you, search
+   sort, new badges, keyboard shortcuts, card Compare menu.
+   ====================================================================== */
+
+/* ---------- 1) Ratings & reviews panel: Sort and Stars labels stay on one line ---------- */
+.gdr-field { flex-wrap: nowrap; }
+.gdr-field > span { white-space: nowrap; flex: none; min-width: 34px; }
+@media (max-width: 560px) {
+  .gdr-field > span { min-width: 0; }
+}
+
+/* ---------- 2) Game page Overview: Your history ---------- */
+.gd-history { margin-top: 14px; padding: 14px 16px; border: 1px solid #e1ece7; border-radius: 16px; background: #ffffff; }
+.gyh-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 10px; }
+.gyh-head .gd-h2 { margin: 0; display: inline-flex; align-items: center; gap: 7px; }
+.gyh-head .gd-h2 .icon { width: 18px; height: 18px; color: #0f8a66; }
+.gyh-sub { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #5b6672; }
+.gyh-sub .icon { width: 13px; height: 13px; }
+.gyh-list { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.gyh-row { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px 12px; align-items: start; padding-top: 8px; border-top: 1px solid #eef4f1; }
+.gyh-row:first-child { border-top: 0; padding-top: 0; }
+.gyh-row dt { font-size: 12px; font-weight: 800; color: #0b6a50; padding-top: 2px; }
+.gyh-row dd { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; color: #2b3641; }
+.gyh-plays { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px 8px; }
+.gyh-play { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 6px; border: 1px solid #dfeae5; border-radius: 999px; background: #f6fcf9; font-size: 12px; font-weight: 700; color: #2b3641; white-space: nowrap; }
+.gyh-play-dot { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #e8f8f0; color: #0b7a5c; }
+.gyh-play-dot .icon { width: 9px; height: 9px; fill: currentColor; stroke: none; }
+.gyh-more, .gyh-when { font-size: 11.5px; font-weight: 700; color: #5b6672; }
+.gyh-none { font-weight: 600; color: #5b6672; }
+.gyh-rating { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; color: #8a5a0b; }
+.gyh-rating .icon { width: 15px; height: 15px; color: #f0a63a; fill: #f0a63a; stroke: none; }
+.gyh-quote { line-height: 1.5; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .gyh-row { grid-template-columns: minmax(0, 1fr); gap: 3px; } }
+html[data-theme="dark"] .gd-history { background: #131e2e; border-color: #263548; }
+html[data-theme="dark"] .gyh-row { border-top-color: #223247; }
+html[data-theme="dark"] .gyh-row dt { color: #7fe7c4; }
+html[data-theme="dark"] .gyh-row dd { color: #dbe5ef; }
+html[data-theme="dark"] .gyh-play { background: #101b2c; border-color: #223247; color: #dbe5ef; }
+html[data-theme="dark"] .gyh-more, html[data-theme="dark"] .gyh-when, html[data-theme="dark"] .gyh-none, html[data-theme="dark"] .gyh-sub { color: #9fb0c1; }
+
+/* ---------- 3) Collections: saved order rows and cover ---------- */
+.cc-order-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.cc-row { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px 10px; align-items: start; padding: 10px; border: 1px solid #e1ece7; border-radius: 16px; background: #ffffff; }
+.cc-row.is-cover { border-color: #16b889; box-shadow: 0 6px 16px rgba(22, 184, 137, 0.14); }
+.cc-row-num { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-top: 4px; border-radius: 50%; background: #f3fbf7; border: 1px solid #d7e8e1; font-size: 12.5px; font-weight: 800; color: #0b7a5c; }
+.cc-row-card { min-width: 0; }
+.cc-row-card .gcard { height: auto; }
+.cc-row-tools { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cc-row-cover { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; background: #e8f8f0; border: 1px solid #9edcc5; color: #0b6b50; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.cc-row-cover .icon { width: 13px; height: 13px; color: #f0a63a; fill: #f0a63a; stroke: none; }
+.cc-cover-btn.is-active { background: #e8f8f0; border-color: #9edcc5; }
+.cc-row-tools .btn[disabled] { opacity: 0.5; cursor: default; }
+@media (max-width: 560px) {
+  .cc-row { grid-template-columns: minmax(0, 1fr); padding: 8px; }
+  .cc-row-num { display: none; }
+  .cc-row-tools { grid-column: 1; }
+}
+html[data-theme="dark"] .cc-row { background: #101b2c; border-color: #223247; }
+html[data-theme="dark"] .cc-row.is-cover { border-color: #16b889; }
+html[data-theme="dark"] .cc-row-num { background: #12283a; border-color: #24485f; color: #7fe7c4; }
+
+/* ---------- 4) Queue: Move up / Move down / Clear queue ---------- */
+.pq-move { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pq-move .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+
+/* ---------- 5) Top bar streak pill next to coins ---------- */
+.ltop-pill { overflow: hidden; }
+.ltop-pill .ltop-streak {
+  display: inline-flex; align-items: center; gap: 4px; height: 100%; padding: 0 10px 0 8px;
+  border-left: 1px solid #cfe6dc; color: #b4531c; text-decoration: none;
+  font-size: 12.5px; font-weight: 800; line-height: 1; white-space: nowrap;
+}
+.ltop-pill .ltop-streak[hidden] { display: none; }
+.ltop-pill .ltop-streak .icon { width: 15px; height: 15px; color: #f06a24; }
+.ltop-pill .ltop-streak:hover { background: #fff1e6; }
+html[data-theme="dark"] .ltop-pill .ltop-streak { border-left-color: #263548; color: #ffcf6b; }
+html[data-theme="dark"] .ltop-pill .ltop-streak:hover { background: #172536; }
+@media (max-width: 780px) {
+  .ltop-pill .ltop-streak { padding: 0 8px 0 7px; font-size: 12px; }
+  .ltop-pill .ltop-streak .icon { width: 14px; height: 14px; }
+}
+@media (max-width: 480px) {
+  .ltop-pill .ltop-streak { padding: 0 6px 0 5px; font-size: 11.5px; gap: 3px; }
+  .ltop-pill .ltop-streak .icon { width: 13px; height: 13px; }
+  .ltop-pill .ltop-coin { padding: 3px 6px; }
+  .ltop-pill .ltop-queue { padding: 0 6px 0 5px; }
+}
+
+/* ---------- 6) Discover: Trending tags strip and New for you row ---------- */
+.dsc-tt { display: flex; flex-direction: column; gap: 10px; }
+.dsc-tt-head { display: flex; align-items: flex-start; gap: 10px; }
+.dsc-tt-head h2 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+.dsc-tt-head p { margin: 2px 0 0; font-size: 0.84rem; color: #5b6672; }
+.dsc-tt-icon { color: #0f8a66; }
+.dsc-tt-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.dsc-tt-chip { font-size: 13px; padding: 6px 12px; background: #ffffff; }
+.dsc-nfy-grid { margin-top: 4px; }
+.dsc-nfy-fine { margin-top: 8px; }
+html[data-theme="dark"] .dsc-tt-head p { color: #9fb0c1; }
+html[data-theme="dark"] .dsc-tt-chip { background: #12283a; }
+
+/* ---------- 7) Search sort options ---------- */
+.sbar-field select { min-width: 0; }
+
+/* ---------- 9) Settings: Keyboard shortcuts list ---------- */
+.set-keys { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.set-key-row { display: grid; grid-template-columns: minmax(120px, 190px) minmax(0, 1fr); align-items: center; gap: 6px 12px; padding: 8px 10px; border: 1px solid #e3efe9; border-radius: 10px; background: #f8fcfa; }
+.set-key-keys { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #3b4753; }
+.set-key-keys kbd { display: inline-block; padding: 2px 7px; border: 1px solid #cfe0d9; border-bottom-width: 2px; border-radius: 6px; background: #ffffff; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; font-weight: 700; color: #18202c; }
+.set-key-keys small { color: #5b6672; font-weight: 600; }
+.set-key-action { font-size: 13px; font-weight: 600; color: #2b3641; }
+@media (max-width: 560px) { .set-key-row { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+html[data-theme="dark"] .set-key-row { background: #101b2c; border-color: #223247; }
+html[data-theme="dark"] .set-key-keys kbd { background: #16233a; border-color: #263548; color: #e6edf5; }
+html[data-theme="dark"] .set-key-keys, html[data-theme="dark"] .set-key-action { color: #c3cfd9; }
+
+/* ---------- 10) Game card "..." menu with Compare with... ---------- */
+.gcard { position: relative; }
+.gcard-menu { position: relative; flex: none; }
+.gcard-menu-btn { list-style: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid #d7e8e1; background: #ffffff; color: #0b7a5c; cursor: pointer; }
+.gcard-menu-btn::-webkit-details-marker { display: none; }
+.gcard-menu-btn:hover { background: #e8f8f0; border-color: #16b889; }
+.gcard-menu-btn .icon { width: 15px; height: 15px; }
+.gcard-menu[open] { z-index: 8; }
+.gcard:has(.gcard-menu[open]) { overflow: visible; z-index: 9; }
+.gcard-menu-pop { position: absolute; right: 0; top: calc(100% + 6px); min-width: 178px; padding: 5px; display: flex; flex-direction: column; gap: 2px; background: #ffffff; border: 1px solid #d7e8e1; border-radius: 12px; box-shadow: 0 14px 30px rgba(16, 38, 34, 0.18); z-index: 20; }
+.gcard-menu-item { display: flex; align-items: center; gap: 7px; padding: 8px 10px; border-radius: 9px; color: #18202c; font-size: 12.5px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.gcard-menu-item:hover { background: #e8f8f0; color: #0b7a5c; }
+.gcard-menu-item .icon { width: 15px; height: 15px; flex: none; }
+html[data-theme="dark"] .gcard-menu-btn { background: #131e2e; border-color: #263548; color: #7fe7c4; }
+html[data-theme="dark"] .gcard-menu-pop { background: #101b2c; border-color: #263548; }
+html[data-theme="dark"] .gcard-menu-item { color: #e6edf5; }
+html[data-theme="dark"] .gcard-menu-item:hover { background: #172536; color: #7fe7c4; }

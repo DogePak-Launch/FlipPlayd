@@ -77,6 +77,10 @@ function realProgress(state) {
     'first-tip': { value: c.tips || 0, goal: 1, unit: 'tip' },
     'daily-goal': { value: minutes, goal: goalMinutes, unit: 'min' },
     'streak-3': { value: c.streak || 0, goal: 3, unit: 'days' },
+    'first-note': { value: c.notes || 0, goal: 1, unit: 'note' },
+    'first-reply': { value: c.replies || 0, goal: 1, unit: 'reply' },
+    'queue-three': { value: c.queue || 0, goal: 3, unit: 'in queue' },
+    'five-tags': { value: c.tagsTried || 0, goal: 5, unit: 'tags or genres' },
   };
 }
 
