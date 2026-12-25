@@ -13,7 +13,7 @@ export const TEMPLATE_MAP = Object.fromEntries(TEMPLATES.map((t) => [t.id, t]));
 
 export const TUTORIALS = [
   {
-    id: 'tu1', title: 'Your first plot in FlipPlayd Studio', category: 'Studio basics', level: 'Beginner', minutes: 8,
+    id: 'tu1', title: 'Your first plot in the creator workspace', category: 'Project basics', level: 'Beginner', minutes: 8,
     icon: 'cube', colors: ['#b9ff4b', '#18216b'],
     desc: 'A gentle tour of how a project is organised, from the workspace to saving your first draft.',
     lessons: ['Meet the workspace', 'Placing your first blocks', 'Changing materials', 'Saving and reopening a draft'],
@@ -174,8 +174,8 @@ export const CREATOR_ACTIVITY = [
 ];
 
 export const STUDIO_ROADMAP = [
-  { title: 'Studio entry & workspace', status: 'Ready now', desc: 'Templates, tutorials, project drafts and this entry page work in your browser.', icon: 'check' },
-  { title: '3D world editor', status: 'In development', desc: 'Block placement, terrain, materials and playtesting need the Studio engine phase.', icon: 'cube' },
+  { title: 'Creator entry & workspace', status: 'Ready now', desc: 'Templates, tutorials, project drafts and this entry page work in your browser.', icon: 'check' },
+  { title: '3D world editor', status: 'In development', desc: 'Block placement, terrain, materials and playtesting need the game engine phase.', icon: 'cube' },
   { title: 'Multiplayer runtime', status: 'Later phase', desc: 'Live servers, presence, matchmaking and synced parties need game backend services.', icon: 'globe' },
   { title: 'Publishing pipeline', status: 'Later phase', desc: 'Public listings, moderation review and creator payouts need a review and payments backend.', icon: 'upload' },
 ];

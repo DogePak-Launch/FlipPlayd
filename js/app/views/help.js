@@ -22,10 +22,10 @@ export const HELP_SHORTCUTS = [
 ];
 
 export const FAQS = [
-  ['What is FlipPlayd?', 'FlipPlayd is a demo preview of a place to discover games, follow creators and play together. Every game, player count and post on this site is sample data. No live servers are connected.'],
+  ['What is FlipPlayd?', 'FlipPlayd is a preview of a place to discover games, follow creators and play together. Every game, player count and post on this site is sample data. No live servers are connected.'],
   ['Do I need an account or the app store?', 'No. Everything runs in your web browser. There is no sign-up, no download and no install. Open the site and play.'],
   ['Where is my progress saved?', 'Your favorites, library, ratings, reviews, coins, quests, friends and badge frames are saved in this browser only. Use Save progress and Load progress on your profile to move that data to another browser.'],
-  ['How do Flip Coins work?', 'Flip Coins are free demo coins. You start with 1,250 and you earn more by finishing daily quests on Home and with the free daily spin. Spend them in the Badge Shop on cosmetic avatar frames. Nothing costs real money.'],
+  ['How do Flip Coins work?', 'Flip Coins are free coins. You start with 1,250 and you earn more by finishing daily quests on Home and with the free daily spin. Spend them in the Badge Shop on cosmetic avatar frames. Nothing costs real money.'],
   ['How do I change my avatar?', 'Open Avatar from the side menu. You can change the base, colors and outfits. Bought badge frames show around your avatar on your profile.'],
   ['How do I reset saved data?', 'Open Settings and use the reset option. That clears the data saved in this browser. Save a progress code first if you want to keep a copy.'],
   ['How does the play queue work?', 'Press “Add to queue” on a game card or game page. Open Play queue from My Library or the command palette. Start next opens the first game and takes it out of the list.'],

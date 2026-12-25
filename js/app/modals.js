@@ -119,38 +119,38 @@ const INFO = {
     html: `
       <div class="info-hero"><img src="assets/images/hero-poster.webp" alt="FlipPlayd concept world artwork" loading="lazy"></div>
       <p class="info-lead">FlipPlayd is an original gaming platform for players and creators of all ages. Discover worlds, customize your character, connect with friends and build your own experiences — all in one place.</p>
-      <p>This website is the official front-end preview. Every screen and flow works in your browser, while live services such as game servers, accounts and the Studio editor are still being built.</p>
+      <p>This website is the official front-end preview. Every screen and flow works in your browser, while live services such as game servers, accounts and the game editor are still being built.</p>
       <div class="info-grid">
         <div class="info-tile"><span class="info-tile-icon info-tile-icon--green">${icon('compass')}</span><strong>Discover &amp; play</strong><span>Curated sections, Rotation, Hidden Gems and a Universal Game Launcher interface.</span></div>
         <div class="info-tile"><span class="info-tile-icon info-tile-icon--orange">${icon('users')}</span><strong>Connect</strong><span>Friends, parties, groups, events, messages and notifications with safe defaults.</span></div>
-        <div class="info-tile"><span class="info-tile-icon info-tile-icon--purple">${icon('wand')}</span><strong>Create</strong><span>Creator Dashboard, project workspace, challenges, Asset Marketplace and the Studio entry page.</span></div>
+        <div class="info-tile"><span class="info-tile-icon info-tile-icon--purple">${icon('wand')}</span><strong>Create</strong><span>Creator Dashboard, project workspace, challenges, Asset Marketplace and creator tools.</span></div>
       </div>
-      <div class="inline-note">${icon('info')}<div><strong>Demo preview.</strong> Games, creators, player counts and social activity on this site are sample data. Open “What is real on this site?” for the full list.</div></div>
+      <div class="inline-note">${icon('info')}<div><strong>Preview.</strong> Games, creators, player counts and social activity on this site are sample data. Open “What is real on this site?” for the full list.</div></div>
       <div class="modal-actions">
         <button class="btn btn-primary" type="button" data-autofocus data-modal-close>Back to exploring</button>
         <a class="btn btn-ghost" href="landing.html">Open launch page ${icon('external')}</a>
       </div>`,
   },
   data: {
-    eyebrow: 'DEMO BUILD · DATA GUIDE', title: 'What is real on this site?',
+    eyebrow: 'DATA GUIDE', title: 'What is real on this site?',
     html: `
-      <p class="info-lead">FlipPlayd is a working website shell with local demonstration data. Nothing here pretends to be a live multiplayer service.</p>
+      <p class="info-lead">FlipPlayd is a working website shell with local sample data. Nothing here pretends to be a live multiplayer service.</p>
       <div class="info-section">
         <h3><span class="dot dot-online"></span> Works now in your browser</h3>
         <ul class="check-list">
           <li>Navigation, routing, search, responsive layouts and accessible dialogs.</li>
           <li>Favorites, My Library, Continue Playing progress, saved collections and your profile edits.</li>
-          <li>Avatar Editor, outfits, inventory, demo Flip Coins purchases and earned cosmetics.</li>
+          <li>Avatar Editor, outfits, inventory, Flip Coins purchases and earned cosmetics.</li>
           <li>Friends, requests, party chat, group posts, event reminders, local messages and notifications.</li>
-          <li>Creator projects, draft creation, demo publishing and game updates, analytics previews, challenges and Studio tutorials.</li>
+          <li>Creator projects, draft creation, publishing previews and game updates, analytics previews, challenges and tutorials.</li>
         </ul>
       </div>
       <div class="info-section">
-        <h3><span class="dot dot-demo"></span> Demonstration data — not live</h3>
+        <h3><span class="dot dot-demo"></span> Sample data — not live</h3>
         <ul class="plain-list">
           <li>All 20 experiences, their artwork, descriptions, ratings, player counts and visits are sample entries.</li>
-          <li>Creators, friends, group members, events, messages, notifications and activity feeds are demo content.</li>
-          <li>Flip Coins are demonstration currency. No real payments are taken and no payouts exist.</li>
+          <li>Creators, friends, group members, events, messages, notifications and activity feeds are sample content.</li>
+          <li>Flip Coins are virtual coins for this preview. No real payments are taken and no payouts exist.</li>
           <li>Analytics numbers and project plays are sample figures. They do not come from a live game runtime.</li>
           <li>These entries stay in this browser's local storage. Clearing browser data removes them.</li>
         </ul>
@@ -161,7 +161,7 @@ const INFO = {
           <li><strong>Accounts &amp; profiles:</strong> authentication, age-aware account setup, profile database and avatar sync.</li>
           <li><strong>Experience catalog &amp; game runtime:</strong> a catalog API, playable game builds, game servers, matchmaking and presence.</li>
           <li><strong>Social &amp; messaging:</strong> realtime friends, party and chat services with moderation, reporting queues and parental controls.</li>
-          <li><strong>Creator &amp; Studio:</strong> the 3D editor engine, asset pipeline, project storage, publishing review and analytics events.</li>
+          <li><strong>Creator tools:</strong> the 3D editor engine, asset pipeline, project storage, publishing review and analytics events.</li>
           <li><strong>Wallet &amp; Marketplace:</strong> secure coin ledger, payment provider, tax handling, fraud checks and creator payouts.</li>
           <li><strong>Events &amp; notifications:</strong> event scheduling, email or push delivery and reliable reminder jobs.</li>
         </ul>
@@ -169,9 +169,9 @@ const INFO = {
       <div class="modal-actions"><button class="btn btn-primary" type="button" data-autofocus data-modal-close>Got it</button></div>`,
   },
   privacy: {
-    eyebrow: 'PRIVACY SUMMARY', title: 'Your demo data stays in this browser.',
+    eyebrow: 'PRIVACY SUMMARY', title: 'Your saved data stays in this browser.',
     html: `
-      <p class="info-lead">This preview site does not run analytics, set tracking cookies or send your demo activity to a server.</p>
+      <p class="info-lead">This preview site does not run analytics, set tracking cookies or send your activity to a server.</p>
       <ul class="check-list">
         <li>Favorites, library progress, messages, projects, avatar items and settings are stored in your browser's local storage.</li>
         <li>No real account is created and no email address or password is requested.</li>
@@ -184,13 +184,13 @@ const INFO = {
   terms: {
     eyebrow: 'PREVIEW TERMS', title: 'Preview site terms.',
     html: `
-      <p class="info-lead">This website is a pre-launch product preview for FlipPlayd. By using it you agree that all content is provided for information and demonstration.</p>
+      <p class="info-lead">This website is a pre-launch product preview for FlipPlayd. By using it you agree that all content is provided for information and preview.</p>
       <ul class="plain-list">
-        <li>Experiences, creators, counts, prices, events and analytics are demonstration entries, not live products.</li>
-        <li>FlipPlayd Studio, player accounts, multiplayer, payments and store apps are planned features. The FlipPlayd web app can be installed from the launch page and works offline.</li>
+        <li>Experiences, creators, counts, prices, events and analytics are sample entries, not live products.</li>
+        <li>The game editor, player accounts, multiplayer, payments and store apps are planned features. The FlipPlayd web app can be installed from the launch page and works offline.</li>
         <li>No purchases or online services are offered through this site. Installing the web app stores its files in your browser so it can open offline.</li>
         <li>FlipPlayd names, logos and original artwork belong to FlipPlayd and may not be reused without permission.</li>
-        <li>Please keep any text you post in demo chats, groups, reviews or reports friendly and appropriate.</li>
+        <li>Please keep any text you post in chats, groups, reviews or reports friendly and appropriate.</li>
       </ul>
       <div class="modal-actions"><button class="btn btn-primary" type="button" data-autofocus data-modal-close>Close</button></div>`,
   },
@@ -205,7 +205,7 @@ const INFO = {
         <li><strong>Reporting and blocking.</strong> Use Report on a profile or message, and manage blocked players in Settings.</li>
         <li><strong>Never share personal details</strong> with someone you do not know, even in a friendly game.</li>
       </ul>
-      <div class="inline-note">${icon('alert')}<div><strong>Urgent concern?</strong> Tell a trusted adult or local support service. This demo cannot contact moderators or emergency services.</div></div>
+      <div class="inline-note">${icon('alert')}<div><strong>Urgent concern?</strong> Tell a trusted adult or local support service. This site cannot contact moderators or emergency services.</div></div>
       <div class="modal-actions"><button class="btn btn-primary" type="button" data-autofocus data-modal-close>Close</button></div>`,
   },
 };
@@ -219,7 +219,7 @@ export function openInfoModal(topic = 'about') {
 export function openHomeEventModal(event) {
   if (!event) return openInfoModal('events');
   return openModal({
-    eyebrow: 'FEATURED EVENT · DEMO',
+    eyebrow: 'FEATURED EVENT',
     title: event.title,
     size: 'md',
     className: 'modal-info modal-home-event',
@@ -258,7 +258,7 @@ export function openInstallHelpModal(options = {}) {
         ? 'Open FlipPlayd from your home screen, desktop or app list. It opens like an app and works offline.'
         : `Your browser did not open the install prompt. Follow these steps to install FlipPlayd on ${esc(info.label)}:`}</p>
       ${installed ? '' : `<ol class="install-steps">${steps}</ol>`}
-      <div class="inline-note">${icon('info')}<div><strong>${installed ? 'Works offline.' : 'Good to know.'}</strong> ${installed ? 'Your demo favorites, drafts and settings stay in this browser.' : esc(info.note)}</div></div>
+      <div class="inline-note">${icon('info')}<div><strong>${installed ? 'Works offline.' : 'Good to know.'}</strong> ${installed ? 'Your favorites, drafts and settings stay in this browser.' : esc(info.note)}</div></div>
       <div class="modal-actions">
         <button class="btn btn-primary" type="button" data-autofocus data-modal-close>${installed ? 'Keep playing' : 'Got it'}</button>
         ${installed ? '' : `<a class="btn btn-ghost" href="landing.html#download">Open the launch page ${icon('external')}</a>`}
@@ -275,14 +275,14 @@ export function openCoinsModal() {
       <div class="wallet-card">
         <div class="wallet-top">
           <span class="wallet-coin">${icon('coin')}</span>
-          <div><small>Demo balance</small><strong>${fmtInt(s.coins)} <span>Flip Coins</span></strong></div>
+          <div><small>Your balance</small><strong>${fmtInt(s.coins)} <span>Flip Coins</span></strong></div>
         </div>
-        <p>Flip Coins are demonstration currency for trying out the Marketplace. No real money, card details or payments are involved, and creator payouts are not connected.</p>
+        <p>Flip Coins are free virtual coins for trying out the Marketplace. No real money, card details or payments are involved, and creator payouts are not connected.</p>
         <div class="wallet-actions">
-          <button class="btn btn-primary" type="button" id="add-demo-coins" ${s.coins >= 5000 ? 'disabled' : ''}>${icon('plus')} Add 250 demo coins</button>
+          <button class="btn btn-primary" type="button" id="add-demo-coins" ${s.coins >= 5000 ? 'disabled' : ''}>${icon('plus')} Add 250 Flip Coins</button>
           <a class="btn btn-ghost" href="#/marketplace" data-modal-close>Open Marketplace ${icon('arrow-right')}</a>
         </div>
-        ${s.coins >= 5000 ? '<p class="field-hint">Demo balance cap reached (5,000).</p>' : '<p class="field-hint">Use this button to top up for testing. Nothing is charged.</p>'}
+        ${s.coins >= 5000 ? '<p class="field-hint">Balance cap reached (5,000).</p>' : '<p class="field-hint">Use this button to top up for testing. Nothing is charged.</p>'}
       </div>
       <div class="info-section compact">
         <h3>Live wallet requirements</h3>
@@ -294,25 +294,25 @@ export function openCoinsModal() {
       if (addBtn) addBtn.addEventListener('click', () => {
         store.update((draft) => { draft.coins = Math.min(5000, draft.coins + 250); });
         refresh({ scroll: false, preserveFocus: false });
-        toast('Added 250 demo Flip Coins. No payment was taken.');
+        toast('Added 250 Flip Coins. No payment was taken.');
         render(modal);
       });
     });
   };
-  const modal = openModal({ eyebrow: 'DEMO WALLET', title: 'Flip Coins', size: 'sm', onMount: (body, inst) => render(inst) });
+  const modal = openModal({ eyebrow: 'COIN WALLET', title: 'Flip Coins', size: 'sm', onMount: (body, inst) => render(inst) });
   return modal;
 }
 
 export function openInsufficientCoinsModal(needed, balance) {
   return openModal({
-    eyebrow: 'DEMO MARKETPLACE', title: 'Not enough Flip Coins', size: 'sm',
+    eyebrow: 'MARKETPLACE', title: 'Not enough Flip Coins', size: 'sm',
     html: `
       <div class="empty-state empty-state--compact">
         <span class="empty-icon">${icon('coin')}</span>
         <h2>You need ${fmtInt(needed)} more</h2>
-        <p>This item costs more than your current demo balance of ${fmtInt(balance)} Flip Coins. Demo coins are free to add while testing the Marketplace.</p>
+        <p>This item costs more than your current balance of ${fmtInt(balance)} Flip Coins. Coins are free to add while testing the Marketplace.</p>
         <div class="empty-actions">
-          <button class="btn btn-primary" type="button" id="open-wallet" data-autofocus>${icon('coin')} Open demo wallet</button>
+          <button class="btn btn-primary" type="button" id="open-wallet" data-autofocus>${icon('coin')} Open wallet</button>
           <button class="btn btn-ghost" type="button" data-modal-close>Maybe later</button>
         </div>
       </div>`,
@@ -352,7 +352,7 @@ export function openSearchModal() {
         const q = input.value.trim();
         if (!q) {
           results.innerHTML = `
-            <p class="suggest-label">Trending searches ${'<span class="demo-tag">Demo</span>'}</p>
+            <p class="suggest-label">Trending searches</p>
             <div class="chip-row">${TRENDING.map((term) => `<button class="chip" type="button" data-term="${esc(term)}">${icon('flame')} ${esc(term)}</button>`).join('')}</div>
             <p class="suggest-hint">Try a game name, a creator, a genre or a mood like “cosy”.</p>`;
           return;
@@ -622,10 +622,10 @@ function nextVersion(version) {
 export function openNewProjectModal(templateId) {
   const initialTemplate = TEMPLATE_MAP[templateId] || TEMPLATES[0];
   return openModal({
-    eyebrow: 'FLIPPLAYD STUDIO · DEMO WORKSPACE', title: 'Create a new game', size: 'md',
+    eyebrow: 'DRAFT WORKSPACE', title: 'Create a new game', size: 'md',
     html: `
       <form class="form-stack" id="new-project-form" novalidate>
-        <div class="inline-note">${icon('info')}<div><strong>The Studio editor is not built yet.</strong> This creates a draft project in your demo workspace so you can organise ideas, try updates and preview publishing flows.</div></div>
+        <div class="inline-note">${icon('info')}<div><strong>The game editor is not built yet.</strong> This creates a draft project in your local workspace so you can organise ideas, try updates and preview publishing flows.</div></div>
         <div class="field-group">
           <label class="field-label" for="np-name">Project name</label>
           <input class="input" id="np-name" name="name" type="text" maxlength="48" value="${esc(initialTemplate.suggestedName)}" required data-autofocus>
@@ -676,7 +676,7 @@ export function openNewProjectModal(templateId) {
             });
           });
           closeModal({ restoreFocus: false });
-          toast(`Draft “${name}” created in your demo workspace.`);
+          toast(`Draft “${name}” created in your local workspace.`);
           navigate('/creator/projects');
         }, 600);
       });
@@ -687,15 +687,15 @@ export function openNewProjectModal(templateId) {
 export function openOpenProjectModal() {
   const projects = store.state.projects;
   return openModal({
-    eyebrow: 'FLIPPLAYD STUDIO', title: 'Open a project', size: 'md',
+    eyebrow: 'OPEN A PROJECT', title: 'Open a project', size: 'md',
     html: `
-      <div class="inline-note">${icon('info')}<div><strong>Preview entry only.</strong> Projects open here for review. The real Studio editor is still in development.</div></div>
+      <div class="inline-note">${icon('info')}<div><strong>Preview entry only.</strong> Projects open here for review. The real game editor is still in development.</div></div>
       <div class="project-picker">
         ${projects.map((p) => `
           <button class="project-pick" type="button" data-open-project="${esc(p.id)}">
             <span class="project-tile" style="--tile-a:${esc(p.colors[0])};--tile-b:${esc(p.colors[1])}">${icon(p.icon)}</span>
             <span class="project-pick-copy"><strong>${esc(p.title)}</strong><small>${esc(p.templateName)} · v${esc(p.version)} · Updated ${icon('clock')} ${esc(new Date(p.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}</small></span>
-            <span class="status-chip status-${esc(p.status)}">${p.status === 'published' ? 'Published demo' : 'Draft'}</span>
+            <span class="status-chip status-${esc(p.status)}">${p.status === 'published' ? 'Published' : 'Draft'}</span>
           </button>`).join('') || '<p class="muted">No projects yet.</p>'}
       </div>
       <div class="modal-actions">
@@ -713,10 +713,10 @@ export function openOpenProjectModal() {
 export function openEditorUnavailableModal(projectId) {
   const project = projectId ? store.state.projects.find((p) => p.id === projectId) : null;
   return openModal({
-    eyebrow: 'FLIPPLAYD STUDIO · IN DEVELOPMENT', title: 'The 3D editor is not available yet', size: 'md',
+    eyebrow: 'IN DEVELOPMENT', title: 'The 3D editor is not available yet', size: 'md',
     html: `
-      ${project ? `<div class="editor-project-card"><span class="project-tile" style="--tile-a:${esc(project.colors[0])};--tile-b:${esc(project.colors[1])}">${icon(project.icon)}</span><div><strong>${esc(project.title)}</strong><small>${esc(project.templateName)} · v${esc(project.version)} · ${project.status === 'published' ? 'Published demo' : 'Draft'}</small></div></div>` : ''}
-      <p class="info-lead">The Studio entry page, templates, tutorials and project workspace are ready to try. The world editor itself is a separate major development phase, and we will not pretend it exists before it is built.</p>
+      ${project ? `<div class="editor-project-card"><span class="project-tile" style="--tile-a:${esc(project.colors[0])};--tile-b:${esc(project.colors[1])}">${icon(project.icon)}</span><div><strong>${esc(project.title)}</strong><small>${esc(project.templateName)} · v${esc(project.version)} · ${project.status === 'published' ? 'Published' : 'Draft'}</small></div></div>` : ''}
+      <p class="info-lead">Templates, tutorials and the project workspace are ready to try. The world editor itself is a separate major development phase, and we will not pretend it exists before it is built.</p>
       <div class="info-section compact">
         <h3>Planned for the editor phase</h3>
         <ul class="check-list">
@@ -726,7 +726,7 @@ export function openEditorUnavailableModal(projectId) {
           <li>Publishing review, catalog listing and game updates.</li>
         </ul>
       </div>
-      <div class="backend-box"><strong>Required to open a real editor</strong><span>The FlipPlayd Studio engine, cloud project storage, an asset pipeline and a game runtime to preview projects.</span></div>
+      <div class="backend-box"><strong>Required to open a real editor</strong><span>The game engine, cloud project storage, an asset pipeline and a game runtime to preview projects.</span></div>
       <div class="modal-actions">
         <a class="btn btn-primary" href="#/home" data-modal-close data-autofocus>Back to Home ${icon('arrow-right')}</a>
         <button class="btn btn-ghost" type="button" data-modal-close>Close</button>
@@ -788,21 +788,21 @@ export function openPublishModal(projectId) {
   if (!project) return null;
   if (project.status === 'published') {
     return openModal({
-      eyebrow: 'PUBLISHING', title: 'Already published (demo)', size: 'sm',
-      html: `<p class="info-lead">“${esc(project.title)}” is already a published demo entry in your local workspace. Publish an update instead, or remember that the live catalog and review pipeline are not connected.</p>
+      eyebrow: 'PUBLISHING', title: 'Already published', size: 'sm',
+      html: `<p class="info-lead">“${esc(project.title)}” is already a published entry in your local workspace. Publish an update instead, or remember that the live catalog and review pipeline are not connected.</p>
         <div class="modal-actions"><button class="btn btn-primary" type="button" data-autofocus data-modal-close>Close</button></div>`,
     });
   }
   return openModal({
-    eyebrow: 'PUBLISHING CHECKLIST · DEMO', title: `Publish “${project.title}”`, size: 'md',
+    eyebrow: 'PUBLISHING CHECKLIST', title: `Publish “${project.title}”`, size: 'md',
     html: `
-      <div class="inline-note">${icon('info')}<div><strong>Demo publishing only.</strong> This changes the project status in your local workspace. It does not upload a game or list it in the public catalog.</div></div>
+      <div class="inline-note">${icon('info')}<div><strong>Local publishing only.</strong> This changes the project status in your local workspace. It does not upload a game or list it in the public catalog.</div></div>
       <form class="form-stack" id="publish-form" novalidate>
         <div class="field-group">
           <label class="field-label" for="pub-visibility">Visibility in workspace</label>
           <select class="input" id="pub-visibility" name="visibility">
-            <option value="Public demo entry" selected>Public demo entry (local preview)</option>
-            <option value="Unlisted demo entry">Unlisted demo entry</option>
+            <option value="Public preview" selected>Public preview (local)</option>
+            <option value="Unlisted preview">Unlisted preview</option>
           </select>
         </div>
         <fieldset class="check-fieldset">
@@ -814,7 +814,7 @@ export function openPublishModal(projectId) {
         <p class="form-error" id="pub-error" role="alert" hidden></p>
         <div class="backend-box"><strong>Live publishing pipeline needed</strong><span>Project upload and storage, automated and human moderation review, catalog listing, version hosting, rollback and creator payouts.</span></div>
         <div class="modal-actions">
-          <button class="btn btn-primary" type="submit" id="pub-submit">${icon('upload')} <span>Publish demo project</span></button>
+          <button class="btn btn-primary" type="submit" id="pub-submit">${icon('upload')} <span>Publish project</span></button>
           <button class="btn btn-ghost" type="button" data-modal-close>Cancel</button>
         </div>
       </form>`,
@@ -825,7 +825,7 @@ export function openPublishModal(projectId) {
         const err = body.querySelector('#pub-error');
         const checks = Array.from(form.querySelectorAll('input[type="checkbox"]'));
         if (checks.some((c) => !c.checked)) { err.textContent = 'Please tick all three confirmations before publishing.'; err.hidden = false; return; }
-        const visibility = String(new FormData(form).get('visibility') || 'Public demo entry');
+        const visibility = String(new FormData(form).get('visibility') || 'Public preview');
         const submit = body.querySelector('#pub-submit');
         submit.disabled = true;
         submit.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>Publishing preview…</span>`;
@@ -840,7 +840,7 @@ export function openPublishModal(projectId) {
           });
           if (active === modal) closeModal({ restoreFocus: false });
           refresh({ scroll: false, preserveFocus: false });
-          toast('Published to your demo workspace. Live catalog publishing is not connected yet.');
+          toast('Published to your local workspace. Live catalog publishing is not connected yet.');
         }, 900);
       });
     },
@@ -852,7 +852,7 @@ export function openUpdateModal(projectId) {
   if (!project) return null;
   const suggested = nextVersion(project.version);
   return openModal({
-    eyebrow: 'GAME UPDATE · DEMO', title: `Post an update for ${project.title}`, size: 'md',
+    eyebrow: 'GAME UPDATE', title: `Post an update for ${project.title}`, size: 'md',
     html: `
       <form class="form-stack" id="update-form" novalidate>
         <div class="form-row">
@@ -870,7 +870,7 @@ export function openUpdateModal(projectId) {
           <textarea class="input" id="up-notes" name="notes" rows="4" maxlength="280" placeholder="Describe the new content, improvements or fixes." required></textarea>
         </div>
         <p class="form-error" id="up-error" role="alert" hidden></p>
-        <div class="inline-note">${icon('info')}<div>Updates are saved to this demo workspace and shown on the project card timeline. Live game patching is not connected.</div></div>
+        <div class="inline-note">${icon('info')}<div>Updates are saved to this local workspace and shown on the project card timeline. Live game patching is not connected.</div></div>
         <div class="modal-actions">
           <button class="btn btn-primary" type="submit">${icon('megaphone')} Post update</button>
           <button class="btn btn-ghost" type="button" data-modal-close>Cancel</button>
@@ -897,7 +897,7 @@ export function openUpdateModal(projectId) {
         });
         closeModal({ restoreFocus: false });
         refresh({ scroll: false, preserveFocus: false });
-        toast(`Update ${version} posted to your demo project.`);
+        toast(`Update ${version} posted to your project.`);
       });
     },
   });
@@ -993,8 +993,8 @@ export function openChallengeModal(challengeId) {
       <div class="info-section compact"><h3>How entries are judged</h3><div class="chip-row">${ch.judging.map((j) => `<span class="chip chip-static">${esc(j)}</span>`).join('')}</div></div>
       <dl class="summary-list">
         <div><dt>Host</dt><dd>${avatarHTML(host, 'xs')} ${esc(host ? host.name : 'FlipPlayd')}</dd></div>
-        <div><dt>Prize (demo)</dt><dd>${icon('trophy')} ${esc(ch.prize)}</dd></div>
-        <div><dt>Entries (demo)</dt><dd>${icon('users')} ${fmtInt(ch.entries)} entries</dd></div>
+        <div><dt>Prize</dt><dd>${icon('trophy')} ${esc(ch.prize)}</dd></div>
+        <div><dt>Entries</dt><dd>${icon('users')} ${fmtInt(ch.entries)} entries</dd></div>
         ${ch.winner ? `<div><dt>Winner</dt><dd>${icon('crown')} ${esc(ch.winner)}</dd></div>` : ''}
       </dl>
       <div class="modal-actions">
@@ -1019,7 +1019,7 @@ export function openTutorialModal(tutorialId) {
         <h3>Preview lessons (${tut.lessons.length})</h3>
         <ol class="lesson-list">${tut.lessons.map((lesson, i) => `<li><span>${i + 1}</span>${esc(lesson)}</li>`).join('')}</ol>
       </div>
-      <div class="inline-note">${icon('info')}<div><strong>Reading preview.</strong> Hands-on editor exercises arrive with FlipPlayd Studio. Marking this tutorial complete saves progress in this browser.</div></div>
+      <div class="inline-note">${icon('info')}<div><strong>Reading preview.</strong> Hands-on editor exercises arrive with the game editor. Marking this tutorial complete saves progress in this browser.</div></div>
       <div class="modal-actions">
         <button class="btn ${done ? 'btn-ghost' : 'btn-primary'}" type="button" id="tutorial-toggle" data-autofocus>${icon(done ? 'refresh' : 'check')} ${done ? 'Mark as not complete' : 'Mark tutorial complete'}</button>
         <button class="btn btn-ghost" type="button" data-modal-close>Close</button>
@@ -1037,14 +1037,14 @@ export function openTutorialModal(tutorialId) {
     });
   };
   return openModal({
-    eyebrow: 'STUDIO TUTORIAL · PREVIEW', title: tut.title, size: 'md',
+    eyebrow: 'TUTORIAL · PREVIEW', title: tut.title, size: 'md',
     onMount: (body, modal) => render(modal),
   });
 }
 
 export function openAssetListingModal() {
   return openModal({
-    eyebrow: 'ASSET MARKETPLACE · DEMO LISTING', title: 'List a creator asset', size: 'md',
+    eyebrow: 'ASSET MARKETPLACE · DRAFT LISTING', title: 'List a creator asset', size: 'md',
     html: `
       <form class="form-stack" id="asset-listing-form" novalidate>
         <div class="inline-note">${icon('info')}<div><strong>Draft listing only.</strong> Your listing is stored in this browser. Uploading files, moderation review and creator payouts require the creator backend.</div></div>
@@ -1086,7 +1086,7 @@ export function openAssetListingModal() {
         const err = body.querySelector('#al-error');
         if (name.length < 3 || description.length < 10) { err.textContent = 'Add an asset name and a description of at least 10 characters.'; err.hidden = false; return; }
         store.update((draft) => {
-          draft.assetListings.unshift({ id: uid('listing'), name, category, price, description, status: 'Draft (demo)', createdAt: new Date().toISOString() });
+          draft.assetListings.unshift({ id: uid('listing'), name, category, price, description, status: 'Draft', createdAt: new Date().toISOString() });
         });
         closeModal({ restoreFocus: false });
         refresh({ scroll: false, preserveFocus: false });
@@ -1184,9 +1184,9 @@ export function openReportModal(context = 'this page') {
           <textarea class="input" id="rep-details" name="details" rows="3" maxlength="300" placeholder="Tell us what happened."></textarea>
         </div>
         <p class="form-error" id="rep-error" role="alert" hidden></p>
-        <div class="inline-note">${icon('alert')}<div>If someone is in immediate danger, contact local emergency services or a trusted adult. This demo cannot alert anyone.</div></div>
+        <div class="inline-note">${icon('alert')}<div>If someone is in immediate danger, contact local emergency services or a trusted adult. This site cannot alert anyone.</div></div>
         <div class="modal-actions">
-          <button class="btn btn-primary" type="submit">${icon('flag')} Save demo report</button>
+          <button class="btn btn-primary" type="submit">${icon('flag')} Save report</button>
           <button class="btn btn-ghost" type="button" data-modal-close>Cancel</button>
         </div>
       </form>`,
@@ -1202,7 +1202,7 @@ export function openReportModal(context = 'this page') {
           draft.reports.push({ id: uid('rep'), reason, details, context, at: new Date().toISOString() });
         });
         closeModal({ restoreFocus: false });
-        toast('Report saved as a demo note in this browser. Nothing was sent to moderators.', { type: 'info', icon: 'flag' });
+        toast('Report saved in this browser. Nothing was sent to moderators.', { type: 'info', icon: 'flag' });
       });
     },
   });

@@ -15,6 +15,7 @@ import { store } from '../store.js';
 import { readSavedData, changeSaved } from './saved.js';
 import { dateKey } from './play-streak.js';
 import { rowMenuHTML } from './home-rows.js';
+import { logCoins } from './coin-log.js';
 
 export const WEEKLY_GOAL = 5;
 export const WEEKLY_REWARD = 25;
@@ -117,6 +118,7 @@ export function claimWeeklyQuest(today = new Date()) {
   });
   if (!saved) return 0;
   if (!writeClaim(week)) return 0;
+  logCoins(WEEKLY_REWARD, 'quest', 'Weekly quest');
   try { store.update(() => {}); } catch (err) { /* saved coins are right */ }
   return earned;
 }

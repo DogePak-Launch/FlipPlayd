@@ -26,6 +26,7 @@ import { statusButtonsHTML, getStatus, statusLabel, setStatus as setGameStatus }
 import { followButtonHTML, followChipHTML } from './following.js';
 import { reviewsPanelHTML, mountReviewsPanel } from './game-reviews-panel.js';
 import { gameNotesHTML, mountGameNotes } from './game-notes.js';
+import { gameTabsHTML, mountGameTabs } from './game-tabs.js';
 
 /* 4 to 6 games from the same category, then games from other categories to fill the row. */
 function relatedGames(game) {
@@ -193,45 +194,57 @@ export function gameView(ctx) {
         </div>
         <p class="gd-note" data-gd-note>${inLibrary ? 'This game is in your library and Continue Playing list.' : 'Play opens the launcher and saves this game to your library. No live game starts yet.'}</p>
         ${playLaterLabelHTML(savedForLater)}
-        ${quickStatsHTML(game.id)}
-        ${ratingCardHTML(game)}
-        ${reviewCardHTML(game)}
       </div>
       <div class="gd-more-slot">${moreLikeThisHTML(game, state.favorites)}</div>
     </section>
 
     <div class="gd-layout">
-      <section class="gd-main" aria-labelledby="gd-about-title">
-        <h2 class="gd-h2" id="gd-about-title">About this game</h2>
-        <div class="gd-panel gd-about">
-          <p>There is no description for this game yet. It has no cover art, rating, reviews or play count. They will show up here when real game data is connected.</p>
+      <section class="gd-main" aria-label="Game details">
+        ${gameTabsHTML(game.id)}
+
+        <div class="gd-tab-panel" id="gdp-overview" role="tabpanel" aria-labelledby="gdt-overview" data-gt-panel="overview">
+          <h2 class="gd-h2" id="gd-about-title">About this game</h2>
+          <div class="gd-panel gd-about">
+            <p>There is no description for this game yet. It has no cover art, rating, reviews or play count. They will show up here when real game data is connected.</p>
+          </div>
+
+          ${screenshotsStripHTML(game)}
+
+          ${howToPlayHTML(game)}
+
+          ${gameNotesHTML(game)}
+
+          <section class="gd-related" aria-labelledby="gd-related-title">
+            <div class="nh-head">
+              <h2 id="gd-related-title">More games like this</h2>
+              <a class="nh-see-all" href="#/genre/${esc(game.genre)}">All ${esc(genre.label)} games ${icon('chevron-right')}</a>
+            </div>
+            <div class="nh-grid nh-grid--related gd-related-grid">
+              ${related.same.map((g, i) => relatedCard(g, i)).join('')}
+              ${related.others.map((g, i) => relatedCard(g, related.same.length + i)).join('')}
+            </div>
+            <p class="gd-fine">${icon('info')} Same category first: ${esc(genre.label)}. ${related.others.length ? 'Other games fill the row because few games share this category.' : 'All of these games are in the same category.'}</p>
+          </section>
+
+          <div class="gd-more-slot">${playersAlsoLikedHTML(game, state.favorites)}</div>
         </div>
 
-        ${screenshotsStripHTML(game)}
+        <div class="gd-tab-panel" id="gdp-reviews" role="tabpanel" aria-labelledby="gdt-reviews" data-gt-panel="reviews" hidden>
+          ${reviewsPanelHTML(game)}
 
-        ${howToPlayHTML(game)}
+          ${tipsSectionHTML(game)}
+        </div>
 
-        ${gameNotesHTML(game)}
+        <div class="gd-tab-panel" id="gdp-scores" role="tabpanel" aria-labelledby="gdt-scores" data-gt-panel="scores" hidden>
+          ${scoreboardHTML(game)}
+        </div>
 
-        ${reviewsPanelHTML(game)}
-
-        ${tipsSectionHTML(game)}
-
-        <section class="gd-related" aria-labelledby="gd-related-title">
-          <div class="nh-head">
-            <h2 id="gd-related-title">More games like this</h2>
-            <a class="nh-see-all" href="#/genre/${esc(game.genre)}">All ${esc(genre.label)} games ${icon('chevron-right')}</a>
-          </div>
-          <div class="nh-grid nh-grid--related gd-related-grid">
-            ${related.same.map((g, i) => relatedCard(g, i)).join('')}
-            ${related.others.map((g, i) => relatedCard(g, related.same.length + i)).join('')}
-          </div>
-          <p class="gd-fine">${icon('info')} Same category first: ${esc(genre.label)}. ${related.others.length ? 'Other games fill the row because few games share this category.' : 'All of these games are in the same category.'}</p>
-        </section>
-
-        <div class="gd-more-slot">${playersAlsoLikedHTML(game, state.favorites)}</div>
-
-        ${scoreboardHTML(game)}
+        <div class="gd-tab-panel" id="gdp-history" role="tabpanel" aria-labelledby="gdt-history" data-gt-panel="history" hidden>
+          ${quickStatsHTML(game.id)}
+          ${ratingCardHTML(game)}
+          ${reviewCardHTML(game)}
+          <p class="gd-fine">${icon('info')} Your plays, rating, review and notes for ${esc(game.title)} stay on this device. See <a class="genre-link" href="#/history">your full history</a>.</p>
+        </div>
       </section>
 
       <aside class="gd-side" aria-label="More about this game">
@@ -275,6 +288,8 @@ export function gameView(ctx) {
       if (back) back.addEventListener('click', onBack);
       /* The Play button opens the demo launcher. The launcher records the play once, when the demo
          launch runs, so one launch counts as one play. */
+      /* Tabs: Overview, Reviews & tips, High scores, Your history. The last tab stays for the visit. */
+      const stopTabs = mountGameTabs(scope, game.id);
       /* Your rating: stars saved in this browser for this game. */
       const stopRating = mountRatingCard(scope, game);
       /* Your review: a short text saved in this browser for this game. */
@@ -393,6 +408,7 @@ export function gameView(ctx) {
         if (copyBtn) copyBtn.removeEventListener('click', onCopy);
         if (webShareBtn) webShareBtn.removeEventListener('click', onWebShare);
         window.clearTimeout(copyTimer);
+        stopTabs();
         stopRating();
         stopReview();
         stopReviews();

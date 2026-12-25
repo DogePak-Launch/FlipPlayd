@@ -2,7 +2,7 @@
    Caches the site shell so the landing page and the web app open offline.
    Only FlipPlayd's own cache is touched. Videos are never cached. */
 
-const CACHE_NAME = 'flipplayd-offline-v48';
+const CACHE_NAME = 'flipplayd-offline-v49';
 
 const STATIC_FILES = [
   'index.html',
@@ -12,11 +12,11 @@ const STATIC_FILES = [
 
   'landing.css?v=20261223b',
 
-  'css/app-base.css?v=20261225h',
-  'css/app-shell.css?v=20261225h',
-  'css/app-components.css?v=20261225h',
-  'css/app-pages.css?v=20261225h',
-  'css/placeholder.css?v=20261225h',
+  'css/app-base.css?v=20261225i',
+  'css/app-shell.css?v=20261225i',
+  'css/app-components.css?v=20261225i',
+  'css/app-pages.css?v=20261225i',
+  'css/placeholder.css?v=20261225i',
 
   'sw.js',
   'js/pwa.js',
@@ -30,6 +30,11 @@ const STATIC_FILES = [
   'js/app/views/game-card.js',
   'js/app/views/game-notes.js',
   'js/app/views/profile-card.js',
+  'js/app/views/game-tabs.js',
+  'js/app/views/history.js',
+  'js/app/views/jump-back-in.js',
+  'js/app/views/coin-log.js',
+  'js/app/views/search-mine.js',
   'js/app/views/offline-banner.js',
   'js/app/views/friends-follow.js',
   'js/app/views/weekly-challenges.js',

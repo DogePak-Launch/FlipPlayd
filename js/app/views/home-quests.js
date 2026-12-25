@@ -10,6 +10,7 @@ import { esc, icon, fmtInt } from '../ui.js';
 import { store } from '../store.js';
 import { readSavedData, changeSaved, todayKey } from './saved.js';
 import { rowMenuHTML } from './home-rows.js';
+import { logCoins } from './coin-log.js';
 
 export const QUESTS = [
   { id: 'play-1', label: 'Play 1 game', kind: 'plays', goal: 1, reward: 5 },
@@ -68,6 +69,7 @@ export function recordQuestEvent(kind, amount = 1) {
   });
   if (!saved) return 0;
   if (earned) {
+    logCoins(earned, 'quest', 'Daily quest');
     /* Refresh the top bar coin count and tell the rest of the page. */
     try { store.update(() => {}); } catch (err) { /* the saved coins are already right */ }
   }

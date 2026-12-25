@@ -19,7 +19,8 @@ import { categoryInfo, inCategory } from './discover-filters.js';
 import { trendingSectionHTML } from './discover-trending.js';
 import { bestRatedSectionHTML, meetsMinRating, MIN_RATING_OPTIONS, readMinRating } from './discover-best.js';
 import { readRatings } from './game-rating.js';
-import { readCustomCollections, customCollectionCardHTML, bindCustomCollectionActions } from './custom-collections.js';
+import { readCustomCollections, customCollectionCardHTML, bindCustomCollectionActions, collectionImportHTML } from './custom-collections.js';
+import { searchMineToggleHTML, saveSearchMine, mineSectionsHTML } from './search-mine.js';
 import { genreSpotlightBandHTML } from './genre-spotlight.js';
 import { discoverBecauseSection } from './discover-because.js';
 
@@ -265,7 +266,7 @@ function searchEmptyQueryHTML(state) {
     <div class="game-grid">${popular.map((g) => gameCard(g, state)).join('')}</div>
   </section>
   <section class="search-section">
-    ${sectionHead('Creators to know', { iconName: 'sparkles', color: '#7c6cff', subtitle: 'Studios and makers building worlds on FlipPlayd.', href: '#/community', linkLabel: 'Community' })}
+    ${sectionHead('Creators to know', { iconName: 'sparkles', color: '#7c6cff', subtitle: 'Creators and makers building worlds on FlipPlayd.', href: '#/community', linkLabel: 'Community' })}
     <div class="creator-grid">${creators.map((c) => creatorCardHTML(c, state)).join('')}</div>
   </section>`;
 }
@@ -405,7 +406,7 @@ function searchResultsHTML(query, state, picks = searchPicks) {
   ${res.collections.length ? `<section class="search-section" aria-label="Collections">
     ${sectionHead('Collections', { iconName: 'layers', color: '#ff7a3d', count: res.collections.length })}
     <div class="collection-grid">${res.collections.map((c) => collectionCardHTML(c, state)).join('')}</div>
-  </section>` : ''}`;
+  </section>` : ''}${mineSectionsHTML(query)}`;
 }
 
 /* A game card for the search results, with a small "Your plays" line when the game was played. */
@@ -452,6 +453,7 @@ export function searchView(ctx) {
         <span>Trending:</span>
         ${TRENDING.slice(0, 5).map((term) => `<button class="chip chip-sm" type="button" data-search-term="${esc(term)}">${esc(term)}</button>`).join('')}
       </div>
+      ${searchMineToggleHTML()}
     </section>
     <div class="dsc-recent-wrap" id="search-recent-wrap">${recentSearchesHTML()}</div>
     <div id="search-results" class="search-results" aria-live="polite">${initialQ.trim() ? searchResultsHTML(initialQ, state) : searchEmptyQueryHTML(state)}</div>
@@ -586,6 +588,13 @@ export function searchView(ctx) {
         if (again) again.focus({ preventScroll: true });
       };
       results.addEventListener('change', onResultsChange);
+      const onRootChange = (event) => {
+        const box = event.target.closest ? event.target.closest('[data-search-mine]') : null;
+        if (!box) return;
+        saveSearchMine(box.checked);
+        render(lastQuery || input.value, true);
+      };
+      root.addEventListener('change', onRootChange);
       const onRootClick = (event) => {
         const termBtn = event.target.closest('[data-search-term]');
         if (termBtn) {
@@ -627,7 +636,7 @@ export function searchView(ctx) {
       };
       root.addEventListener('click', onRootClick);
       syncRecent();
-      return () => { window.clearTimeout(timer); window.clearTimeout(inputTimer); results.removeEventListener('click', onResultsClick); results.removeEventListener('change', onResultsChange); root.removeEventListener('click', onRootClick); };
+      return () => { window.clearTimeout(timer); window.clearTimeout(inputTimer); results.removeEventListener('click', onResultsClick); results.removeEventListener('change', onResultsChange); root.removeEventListener('click', onRootClick); root.removeEventListener('change', onRootChange); };
     },
   };
 }
@@ -804,7 +813,8 @@ export function collectionsView(ctx) {
     ? `<div class="collection-grid cc-grid">${customs.map(customCollectionCardHTML).join('')}</div>`
     : `<div class="mini-empty">${icon('layers')} <span>No collections of your own yet. Name one, tick a few games and save it on this device. <button class="link-btn" type="button" data-cc-new>Create collection</button></span></div>`}
     </section>
-    <div class="inline-note">${icon('info')}<div><strong>Curated by the FlipPlayd team.</strong> Collections are editable starting points. Community-made collections will arrive with accounts and sharing tools.</div></div>
+    ${collectionImportHTML()}
+    <div class="inline-note">${icon('info')}<div><strong>Curated by the FlipPlayd team.</strong> Collections are editable starting points. Share one with a code, or import a friend's code above to add their collection here.</div></div>
   </div>`;
   return { title: 'Collections', html, mount(root) { return bindCustomCollectionActions(root); } };
 }
@@ -833,7 +843,7 @@ function customCollectionView(col, state) {
       </div>
     </section>
     <section class="home-section">
-      ${sectionHead(`Games in ${col.name}`, { iconName: 'gamepad', color: '#16b889', count: games.length, subtitle: 'Open any world for details, reviews and the demo launcher.' })}
+      ${sectionHead(`Games in ${col.name}`, { iconName: 'gamepad', color: '#16b889', count: games.length, subtitle: 'Open any world for details and reviews.' })}
       ${games.length ? gameGrid(games, state) : emptyState({ iconName: 'layers', title: 'This collection has no games yet', desc: 'Use Rename to tick the games you want in this collection.', actions: `<button class="btn btn-primary" type="button" data-cc-rename="${esc(col.id)}">${icon('edit')} Pick games</button>` })}
     </section>
   </div>`;
@@ -881,7 +891,7 @@ export function collectionView(ctx) {
       </div>
     </section>
     <section class="home-section">
-      ${sectionHead(`Experiences in ${col.title}`, { iconName: 'gamepad', color: col.accent, count: games.length, subtitle: 'Open any world for details, reviews and the demo launcher.' })}
+      ${sectionHead(`Experiences in ${col.title}`, { iconName: 'gamepad', color: col.accent, count: games.length, subtitle: 'Open any world for details and reviews.' })}
       ${games.length ? gameGrid(games, state) : emptyState({ iconName: 'layers', title: 'This collection is empty', desc: 'Games will appear here when they are added.', actions: '<a class="btn btn-primary" href="#/games">Browse all games</a>' })}
     </section>
   </div>`;

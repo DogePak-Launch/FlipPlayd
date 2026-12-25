@@ -27,6 +27,7 @@ import { genrePickerHTML, mountGenrePicker, forYouSection } from './genre-picker
 import { spinSectionHTML, mountDailySpin } from './daily-spin.js';
 import { dailyGoalHTML } from './home-daily-goal.js';
 import { yourWeekHTML } from './your-week.js';
+import { jumpBackInHTML } from './jump-back-in.js';
 import { statusChipHTML } from './game-status.js';
 
 
@@ -284,6 +285,7 @@ export function homeView() {
     goal: rowWrap('goal', dailyGoalHTML()),
     wquest: rowWrap('wquest', weeklyQuestHTML()),
     week: rowWrap('week', yourWeekHTML()),
+    jump: rowWrap('jump', jumpBackInHTML()),
     streak: rowWrap('streak', playStreakHTML()),
     quests: rowWrap('quests', questsHTML()),
     daily: rowWrap('daily', dailyPickHTML()),

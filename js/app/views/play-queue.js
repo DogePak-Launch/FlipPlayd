@@ -41,6 +41,8 @@ function writeQueue(next, known = knownGame) {
   const list = cleanList(next, known);
   try {
     window.localStorage.setItem(QUEUE_KEY, JSON.stringify(list));
+    /* Tell the top bar to update its queue count badge at once. */
+    try { window.dispatchEvent(new CustomEvent('flipplayd:queue-changed', { detail: { count: list.length } })); } catch (err) { /* ignore */ }
     return list;
   } catch (err) {
     return null;

@@ -33,7 +33,7 @@ export function communityView(ctx) {
       <span class="community-hero-bg placeholder-art" aria-hidden="true"></span>
       <span class="community-hero-shade" aria-hidden="true"></span>
       <div class="community-hero-content">
-        <div class="hero-flags"><span class="hero-flag">${icon('sparkles')} FlipPlayd Events · Live now (demo)</span>${demoTag()}</div>
+        <div class="hero-flags"><span class="hero-flag">${icon('sparkles')} FlipPlayd Events · Live now</span>${demoTag()}</div>
         <h1>Better together.</h1>
         <p>Friends, parties, groups and platform-wide events. Find your crew, swap ideas and celebrate the worlds you love — all in one place.</p>
         <div class="hero-actions">
@@ -44,7 +44,7 @@ export function communityView(ctx) {
     </section>
 
     <div class="stat-pills">
-      <span class="stat-pill">${icon('users')} <strong>${onlineFriends.length}</strong> of ${friends.length} friends online (demo)</span>
+      <span class="stat-pill">${icon('users')} <strong>${onlineFriends.length}</strong> of ${friends.length} friends online</span>
       <span class="stat-pill">${icon('shield')} <strong>${joinedCount}</strong> groups joined</span>
       <span class="stat-pill">${icon('calendar')} <strong>${upcoming.length}</strong> upcoming events</span>
       <span class="stat-pill">${icon('gamepad')} <strong>${party ? party.memberIds.length : 0}</strong> in your party</span>
@@ -59,7 +59,7 @@ export function communityView(ctx) {
               <a class="person-link" href="#/profile/${esc(f.id)}">${avatarHTML(f, 'sm', { status: true })}<span class="person-link-copy"><strong>${esc(f.name)}</strong><small>${esc(f.presence)}</small></span></a>
               <div class="community-friend-actions"><a class="icon-btn" href="#/messages/${esc(f.id)}" aria-label="Message ${esc(f.name)}" title="Message">${icon('message')}</a><button class="icon-btn" type="button" data-action="invite-party" data-id="${esc(f.id)}" aria-label="Invite ${esc(f.name)} to your party" title="Invite to party">${icon('plus')}</button></div>
             </div>`).join('')}</div>`
-    : `<div class="mini-empty">${icon('users')} <span>None of your friends are online right now. Demo presence changes are not live.</span></div>`}
+    : `<div class="mini-empty">${icon('users')} <span>None of your friends are online right now. Presence changes are not live.</span></div>`}
         <div class="panel-actions"><a class="btn btn-ghost btn-sm" href="#/friends">${icon('user-plus')} Find friends</a><button class="btn btn-ghost btn-sm" type="button" data-action="open-new-message">${icon('message')} New message</button></div>
       </section>
 
@@ -75,7 +75,7 @@ export function communityView(ctx) {
               <div class="avatar-stack">${partyMembers.slice(0, 5).map((m) => avatarHTML(m, 'sm', { status: true })).join('')}</div>
             </div>
           </div>
-          <div class="panel-actions"><a class="btn btn-primary btn-sm" href="#/parties">${icon('users')} Open party room</a><button class="btn btn-ghost btn-sm" type="button" data-action="play-game" data-id="${esc(partyGame.id)}">${icon('play')} Launch demo</button></div>`
+          <div class="panel-actions"><a class="btn btn-primary btn-sm" href="#/parties">${icon('users')} Open party room</a><button class="btn btn-ghost btn-sm" type="button" data-action="play-game" data-id="${esc(partyGame.id)}">${icon('play')} Launch</button></div>`
     : `<div class="mini-empty">${icon('gamepad')} <span>You are not in a party right now. Start one and invite friends.</span></div>
           <div class="panel-actions"><button class="btn btn-primary btn-sm" type="button" data-action="start-party">${icon('plus')} Start a party</button></div>`}
       </section>
@@ -98,10 +98,10 @@ export function communityView(ctx) {
     ? `<div class="community-group-list">${suggestedGroups.map((g) => `
             <div class="community-group-row">
               <a class="community-group-thumb" href="#/group/${esc(g.id)}">${g.image ? `<img src="${esc(g.image)}" alt="" loading="lazy">` : `<span class="group-cover-fallback" style="--ga:${esc((g.colors && g.colors[0]) || g.accent || '#7c6cff')};--gb:${esc((g.colors && g.colors[1]) || '#2fd8ff')}">${icon('users')}</span>`}</a>
-              <div class="community-group-copy"><a href="#/group/${esc(g.id)}"><strong>${esc(g.name)}</strong></a><small>${esc(g.categoryLabel)} · ${compact(g.members)} members (demo)</small></div>
+              <div class="community-group-copy"><a href="#/group/${esc(g.id)}"><strong>${esc(g.name)}</strong></a><small>${esc(g.categoryLabel)} · ${compact(g.members)} members</small></div>
               <button class="btn btn-ghost btn-sm" type="button" data-action="join-group" data-id="${esc(g.id)}">${icon('plus')} Join</button>
             </div>`).join('')}</div>`
-    : `<div class="mini-empty">${icon('check')} <span>You have joined every demo group! Create your own group to keep going.</span></div>`}
+    : `<div class="mini-empty">${icon('check')} <span>You have joined every group! Create your own group to keep going.</span></div>`}
         <div class="panel-actions"><button class="btn btn-ghost btn-sm" type="button" data-action="create-group">${icon('plus')} Create a group</button></div>
       </section>
 
@@ -172,7 +172,7 @@ export function friendsView(ctx) {
 
   const requestsHTML = `
     <section class="panel friends-panel" aria-labelledby="requests-title">
-      <div class="panel-title-row"><h2 id="requests-title">${icon('user-plus')} Friend requests <span class="section-count">${incoming.length + outgoing.length}</span></h2><span class="demo-tag">Demo requests</span></div>
+      <div class="panel-title-row"><h2 id="requests-title">${icon('user-plus')} Friend requests <span class="section-count">${incoming.length + outgoing.length}</span></h2><span class="demo-tag">Saved in this browser</span></div>
       ${(!incoming.length && !outgoing.length)
     ? `<div class="mini-empty">${icon('check')} <span>No pending requests. New requests will appear here.</span></div>`
     : `<div class="request-list">
@@ -207,7 +207,7 @@ export function friendsView(ctx) {
         ${offline.length ? `<h3 class="directory-subhead directory-subhead--offline"><i class="dot dot-offline"></i> Offline <span>${offline.length}</span></h3><div class="friend-list">${offline.map((p) => friendRowHTML(p, state)).join('')}</div>` : ''}
         <div class="mini-empty" id="friends-no-results" hidden>${icon('search')} <span>No friends match that filter.</span></div>
       </div>
-      <p class="section-fineprint">${icon('info')} Presence, last-seen times and currently played games are demonstration data. Live presence needs realtime account services.</p>
+      <p class="section-fineprint">${icon('info')} Presence, last-seen times and currently played games are sample data. Live presence needs realtime account services.</p>
     </section>`;
 
   const html = `
@@ -218,7 +218,7 @@ export function friendsView(ctx) {
     desc: 'Manage friend requests, see who is online and invite friends to your party. Safe defaults keep new accounts friends-only until you choose otherwise.',
     actions: `<a class="btn btn-ghost" href="#/community/friends">${icon('gear')} Manage friends &amp; requests</a><a class="btn btn-ghost" href="#/parties">${icon('gamepad')} Open party</a><a class="btn btn-primary" href="#/messages">${icon('message')} Messages</a>`,
   })}
-    <div class="inline-note">${icon('info')}<div><strong>Demo social graph.</strong> Friends, requests and online status are sample data saved in this browser. Accepting or declining only changes your local preview.</div></div>
+    <div class="inline-note">${icon('info')}<div><strong>Local social graph.</strong> Friends, requests and online status are sample data saved in this browser. Accepting or declining only changes your local preview.</div></div>
     ${requestsHTML}
     ${directoryHTML}
     <section class="panel friends-panel" id="friend-suggestions" aria-labelledby="suggestions-title">
@@ -227,10 +227,10 @@ export function friendsView(ctx) {
     ? `<div class="suggestion-grid">${suggestions.map((p, i) => `
           <article class="suggestion-card">
             <a href="#/profile/${esc(p.id)}" class="suggestion-avatar">${avatarHTML(p, 'lg', { status: true })}</a>
-            <div class="suggestion-copy"><strong><a href="#/profile/${esc(p.id)}">${esc(p.name)}</a></strong><small>@${esc(p.handle)} · ${esc(p.presence)}</small><span class="suggestion-mutual">${icon('users')} ${2 + ((i * 3) % 7)} mutual friends (demo)</span></div>
+            <div class="suggestion-copy"><strong><a href="#/profile/${esc(p.id)}">${esc(p.name)}</a></strong><small>@${esc(p.handle)} · ${esc(p.presence)}</small><span class="suggestion-mutual">${icon('users')} ${2 + ((i * 3) % 7)} mutual friends</span></div>
             <div class="suggestion-actions"><button class="btn btn-primary btn-sm" type="button" data-action="add-friend" data-id="${esc(p.id)}">${icon('user-plus')} Add friend</button><a class="btn btn-ghost btn-sm" href="#/profile/${esc(p.id)}">Profile</a></div>
           </article>`).join('')}</div>`
-    : `<div class="mini-empty">${icon('check')} <span>You have sent requests to or added everyone in the demo suggestions!</span></div>`}
+    : `<div class="mini-empty">${icon('check')} <span>You have sent requests to or added everyone in the suggestions!</span></div>`}
     </section>
   </div>`;
 
@@ -276,7 +276,7 @@ export function partiesView(ctx) {
     <div class="info-cards-3">
       <div class="panel info-card"><span class="info-card-icon info-card-icon--green">${icon('lock')}</span><h3>Friends-only by default</h3><p>New parties are private. Only accepted friends can be invited, and nothing is public.</p></div>
       <div class="panel info-card"><span class="info-card-icon info-card-icon--orange">${icon('gamepad')}</span><h3>Pick a game together</h3><p>Suggest an experience from the queue, then open the Universal Game Launcher preview when everyone is ready.</p></div>
-      <div class="panel info-card"><span class="info-card-icon info-card-icon--purple">${icon('message')}</span><h3>Chat in one place</h3><p>Party chat is saved locally for this demo. Live chat, invites and presence need a realtime backend with moderation.</p></div>
+      <div class="panel info-card"><span class="info-card-icon info-card-icon--purple">${icon('message')}</span><h3>Chat in one place</h3><p>Party chat is saved locally on this device. Live chat, invites and presence need a realtime backend with moderation.</p></div>
     </div>`;
   } else {
     const game = GAME_MAP[party.gameId] || GAME_MAP['tower-rush'];
@@ -290,7 +290,7 @@ export function partiesView(ctx) {
       const person = getPerson(m.from, state);
       return `<div class="bubble-row${mine ? ' is-me' : ''}">
         ${mine ? '' : avatarHTML(person, 'xs')}
-        <div class="bubble">${mine ? '' : `<strong class="bubble-author">${esc(person.name)}</strong>`}<p>${esc(m.text)}</p><span>${esc(timeShort(m.at))} · demo</span></div>
+        <div class="bubble">${mine ? '' : `<strong class="bubble-author">${esc(person.name)}</strong>`}<p>${esc(m.text)}</p><span>${esc(timeShort(m.at))}</span></div>
       </div>`;
     }).join('');
 
@@ -309,7 +309,7 @@ export function partiesView(ctx) {
         </section>
 
         <section class="panel party-panel">
-          <div class="panel-title-row"><h2>${icon('gamepad')} Party game queue</h2><span class="demo-tag">Demo suggestion</span></div>
+          <div class="panel-title-row"><h2>${icon('gamepad')} Party game queue</h2><span class="demo-tag">Local suggestion</span></div>
           <div class="party-game-row">
             <a class="party-game-thumb placeholder-art" href="#/game/${esc(game.id)}" aria-label="${esc(game.title)}"></a>
             <div class="party-game-copy">
@@ -321,25 +321,25 @@ export function partiesView(ctx) {
               <button class="btn btn-ghost" type="button" data-action="suggest-party-game">${icon('shuffle')} Suggest another</button>
             </div>
           </div>
-          <p class="section-fineprint">${icon('info')} “Launch party session” opens the demo launcher. Real synchronized multiplayer sessions and server selection need the game runtime and party backend.</p>
+          <p class="section-fineprint">${icon('info')} “Launch party session” opens the play launcher. Real synchronized multiplayer sessions and server selection need the game runtime and party backend.</p>
         </section>
 
         <section class="panel party-panel">
-          <div class="panel-title-row"><h2>${icon('users')} Members <span class="section-count">${members.length}/6</span></h2><span class="demo-tag">Local demo party</span></div>
+          <div class="panel-title-row"><h2>${icon('users')} Members <span class="section-count">${members.length}/6</span></h2><span class="demo-tag">Local party</span></div>
           <div class="party-member-list">
             ${members.map((m) => {
       const self = m.id === 'me';
       return `<div class="party-member-row">
                 ${avatarHTML(m, 'sm', { status: true })}
-                <div class="party-member-copy"><strong>${esc(m.name)} ${self ? '<span class="you-tag">You</span>' : ''}</strong><small>${esc(self ? 'Party host · Online (demo)' : m.presence || 'Online')}</small></div>
+                <div class="party-member-copy"><strong>${esc(m.name)} ${self ? '<span class="you-tag">You</span>' : ''}</strong><small>${esc(self ? 'Party host · Online' : m.presence || 'Online')}</small></div>
                 ${self ? '<span class="status-chip status-soft">Host</span>' : (isHost ? `<button class="btn btn-ghost btn-sm" type="button" data-action="remove-party-member" data-id="${esc(m.id)}">${icon('x')} Remove</button>` : '')}
               </div>`;
     }).join('')}
           </div>
           ${invited.length ? `
-          <h3 class="party-subhead">Invited · waiting for a reply (demo)</h3>
+          <h3 class="party-subhead">Invited · waiting for a reply</h3>
           <div class="party-invited-list">
-            ${invited.map((m) => `<div class="party-member-row is-invited">${avatarHTML(m, 'sm', { status: true })}<div class="party-member-copy"><strong>${esc(m.name)}</strong><small>Invited · demo invites never expire</small></div><button class="btn btn-ghost btn-sm" type="button" data-action="cancel-party-invite" data-id="${esc(m.id)}">Cancel invite</button></div>`).join('')}
+            ${invited.map((m) => `<div class="party-member-row is-invited">${avatarHTML(m, 'sm', { status: true })}<div class="party-member-copy"><strong>${esc(m.name)}</strong><small>Invited · saved on this device</small></div><button class="btn btn-ghost btn-sm" type="button" data-action="cancel-party-invite" data-id="${esc(m.id)}">Cancel invite</button></div>`).join('')}
           </div>` : ''}
           <h3 class="party-subhead">Invite a friend</h3>
           ${candidates.length
@@ -352,7 +352,7 @@ export function partiesView(ctx) {
         <section class="panel party-chat">
           <div class="party-chat-head">
             <h2>${icon('message')} Party chat</h2>
-            <button class="icon-btn" type="button" data-action="copy-text" data-text="Join my FlipPlayd demo party!" data-message="Demo invite text copied." aria-label="Copy demo invite text" title="Copy demo invite text">${icon('copy')}</button>
+            <button class="icon-btn" type="button" data-action="copy-text" data-text="Join my FlipPlayd party!" data-message="Invite text copied." aria-label="Copy invite text" title="Copy invite text">${icon('copy')}</button>
           </div>
           <div class="chat-log chat-log--party" id="party-chat-log" role="log" aria-label="Party chat messages" aria-live="polite">${bubbles}</div>
           <form class="chat-form" id="party-chat-form" autocomplete="off">
@@ -360,11 +360,11 @@ export function partiesView(ctx) {
             <input class="input" id="party-chat-input" type="text" maxlength="240" placeholder="Message your party…" data-focus-key="party-chat-input">
             <button class="btn btn-primary btn-icon" type="submit" aria-label="Send message">${icon('send')}</button>
           </form>
-          <p class="chat-note">${icon('shield')} Demo chat saved only in this browser. Live party chat needs realtime messaging and moderation.</p>
+          <p class="chat-note">${icon('shield')} Chat saved only in this browser. Live party chat needs realtime messaging and moderation.</p>
         </section>
         <section class="panel party-side-panel">
           <h3>${icon('shield')} Party privacy</h3>
-          <p>New parties are friends-only. Only accepted friends can be invited or see the party. You can leave at any time and the demo chat is removed from this browser.</p>
+          <p>New parties are friends-only. Only accepted friends can be invited or see the party. You can leave at any time and the party chat is removed from this browser.</p>
           <button class="btn btn-danger-ghost btn-sm btn-wide" type="button" data-action="leave-party">${icon('arrow-left')} Leave party</button>
         </section>
       </aside>
@@ -419,7 +419,7 @@ export function groupsView(ctx) {
     ${pageHead({
     eyebrow: 'GROUPS',
     title: 'Find your people.',
-    desc: 'Groups are home bases for shared interests — share work in progress, swap tips and organise play sessions. Demo groups and posts stay in this browser.',
+    desc: 'Groups are home bases for shared interests — share work in progress, swap tips and organise play sessions. Groups and posts stay in this browser.',
     actions: `<button class="btn btn-primary" type="button" data-action="create-group">${icon('plus')} Create group</button>`,
   })}
     <div class="inline-note">${icon('shield')}<div><strong>Safe defaults.</strong> New groups start invite-only with friends-only invites. Public discovery, moderation and member limits need the community backend.</div></div>
@@ -462,7 +462,7 @@ export function groupsView(ctx) {
           chip.classList.toggle('is-active', on);
           chip.setAttribute('aria-pressed', String(on));
         });
-        count.textContent = `${shown} of ${items.length} groups · demo directory`;
+        count.textContent = `${shown} of ${items.length} groups · directory`;
         if (grid) grid.hidden = shown === 0;
         if (empty) empty.hidden = shown !== 0;
       };
@@ -488,7 +488,7 @@ export function groupView(ctx) {
       title: 'Group not found',
       html: `<div class="page">${emptyState({
         heading: 'h1', iconName: 'shield', title: 'Group not found',
-        desc: `There is no demo group with the id “${esc(id)}”. It may have been removed, or the link may be broken.`,
+        desc: `There is no group with the id “${esc(id)}”. It may have been removed, or the link may be broken.`,
         actions: '<a class="btn btn-primary" href="#/groups">Browse groups</a><a class="btn btn-ghost" href="#/community">Community hub</a>',
       })}</div>`,
     };
@@ -513,11 +513,11 @@ export function groupView(ctx) {
       <div class="group-hero-inner">
         <span class="group-hero-avatar" ${coverStyle}>${group.image ? `<img src="${esc(group.image)}" alt="" loading="lazy">` : icon('users')}</span>
         <div class="group-hero-copy">
-          <div class="hero-flags"><span class="badge badge-original">${esc(group.categoryLabel)}</span><span class="badge badge-soft">${icon(group.privacy === 'public' ? 'globe' : 'lock')} ${group.privacy === 'public' ? 'Public group' : 'Invite only'}</span>${demoTag('Demo group')}</div>
+          <div class="hero-flags"><span class="badge badge-original">${esc(group.categoryLabel)}</span><span class="badge badge-soft">${icon(group.privacy === 'public' ? 'globe' : 'lock')} ${group.privacy === 'public' ? 'Public group' : 'Invite only'}</span>${demoTag('Saved in this browser')}</div>
           <h1>${esc(group.name)}</h1>
           <p>${esc(group.description)}</p>
           <div class="group-hero-meta">
-            <span>${icon('users')} ${compact(group.members)} members (demo)</span>
+            <span>${icon('users')} ${compact(group.members)} members</span>
             <span>${icon('user')} Owner: <a href="${owner.url || '#/groups'}">${esc(owner.name)}</a></span>
             <span>${icon('calendar')} Created ${esc(fmtDate(group.createdAt))}</span>
             ${joined ? `<span class="text-online">${icon('check')} You are a member</span>` : ''}
@@ -544,7 +544,7 @@ export function groupView(ctx) {
         </section>
 
         <section class="panel group-panel" id="discussion">
-          <div class="panel-title-row"><h2>${icon('message')} Discussion <span class="section-count">${posts.length}</span></h2><span class="demo-tag">Demo posts · local</span></div>
+          <div class="panel-title-row"><h2>${icon('message')} Discussion <span class="section-count">${posts.length}</span></h2><span class="demo-tag">Local posts</span></div>
           ${joined
     ? `<form class="post-composer" id="group-post-form" novalidate>
               <label class="sr-only" for="group-post-input">Write a post for ${esc(group.name)}</label>
@@ -552,7 +552,7 @@ export function groupView(ctx) {
               <div class="post-composer-foot"><span class="field-hint">${icon('info')} Posts are saved in this browser only. Keep them kind and all-ages friendly.</span><button class="btn btn-primary" type="submit">${icon('send')} Post to group</button></div>
               <p class="form-error" id="group-post-error" role="alert" hidden></p>
             </form>`
-    : `<div class="inline-note">${icon('lock')}<div><strong>Join this group to post.</strong> Reading is open in this demo, but new posts need membership. ${canJoin ? 'Press “Join group” above to take part.' : 'This group is invite-only.'}</div></div>`}
+    : `<div class="inline-note">${icon('lock')}<div><strong>Join this group to post.</strong> Reading is open, but new posts need membership. ${canJoin ? 'Press “Join group” above to take part.' : 'This group is invite-only.'}</div></div>`}
           <div class="post-list" id="group-posts">
             ${posts.length ? posts.map((p) => groupPostHTML(p, state)).join('') : `<div class="mini-empty">${icon('message')} <span>No posts yet. Be the first to start the conversation.</span></div>`}
           </div>
@@ -563,9 +563,9 @@ export function groupView(ctx) {
         <section class="panel party-side-panel">
           <h3>${icon('users')} Members <span class="section-count">${compact(group.members)}</span></h3>
           <div class="group-member-list">
-            ${memberPool.map((m) => `<a class="group-member-row" href="${m.id === 'me' ? '#/profile/me' : (m.url || `#/profile/${m.id}`)}">${avatarHTML(m, 'sm', { status: true })}<span><strong>${esc(m.name)} ${m.id === 'me' ? '<span class="you-tag">You</span>' : ''}</strong><small>${m.id === owner.id ? 'Group owner' : (m.id === 'me' ? 'Member · demo' : 'Member · demo')}</small></span></a>`).join('')}
+            ${memberPool.map((m) => `<a class="group-member-row" href="${m.id === 'me' ? '#/profile/me' : (m.url || `#/profile/${m.id}`)}">${avatarHTML(m, 'sm', { status: true })}<span><strong>${esc(m.name)} ${m.id === 'me' ? '<span class="you-tag">You</span>' : ''}</strong><small>${m.id === owner.id ? 'Group owner' : (m.id === 'me' ? 'Member' : 'Member')}</small></span></a>`).join('')}
           </div>
-          <p class="section-fineprint">${icon('info')} Showing a sample of members. Member counts and profiles are demo data.</p>
+          <p class="section-fineprint">${icon('info')} Showing a sample of members. Member counts and profiles are sample data.</p>
         </section>
 
         <section class="panel party-side-panel">
@@ -579,7 +579,7 @@ export function groupView(ctx) {
         <section class="panel party-side-panel">
           <h3>${icon('compass')} Related groups</h3>
           ${related.length
-    ? related.map((g) => `<a class="related-group-row" href="#/group/${esc(g.id)}"><span class="related-group-thumb">${groupCoverInner(g)}</span><span><strong>${esc(g.name)}</strong><small>${esc(g.categoryLabel)} · ${compact(g.members)} members (demo)</small></span>${icon('chevron-right')}</a>`).join('')
+    ? related.map((g) => `<a class="related-group-row" href="#/group/${esc(g.id)}"><span class="related-group-thumb">${groupCoverInner(g)}</span><span><strong>${esc(g.name)}</strong><small>${esc(g.categoryLabel)} · ${compact(g.members)} members</small></span>${icon('chevron-right')}</a>`).join('')
     : `<div class="mini-empty">${icon('compass')} <span>No similar groups yet. <a href="#/groups">Browse all groups</a>.</span></div>`}
         </section>
 
@@ -606,7 +606,7 @@ export function groupView(ctx) {
           if (!draft.groupPosts[id]) draft.groupPosts[id] = [];
           draft.groupPosts[id].unshift({ id: uid('gp'), authorId: 'me', text: text.slice(0, 500), at: new Date().toISOString(), likes: 0 });
         });
-        toast('Posted to the group discussion (demo). Saved in this browser.');
+        toast('Posted to the group discussion. Saved in this browser.');
         refresh({ scroll: false, preserveFocus: false });
       });
     },
@@ -628,7 +628,7 @@ export function eventsView(ctx) {
     ${pageHead({
     eyebrow: 'EVENTS',
     title: 'Something is always happening.',
-    desc: 'Platform-wide festivals, creator build jams and community play nights. Save a reminder or mark interest — event listings and counts are demo data.',
+    desc: 'Platform-wide festivals, creator build jams and community play nights. Save a reminder or mark interest — event listings and counts are sample data.',
     actions: `<a class="btn btn-ghost" href="#/creator/challenges">${icon('trophy')} Creator Challenges</a><a class="btn btn-primary" href="#/event/e1">${icon('sparkles')} Winter Play Festival</a>`,
   })}
     ${live ? `
@@ -636,12 +636,12 @@ export function eventsView(ctx) {
       <img src="${esc(live.image)}" alt="" class="event-feature-bg" decoding="async">
       <span class="event-feature-shade" aria-hidden="true"></span>
       <div class="event-feature-content">
-        <div class="hero-flags"><span class="status-chip status-event-live"><i class="dot dot-live"></i>Live now (demo)</span><span class="hero-flag">${icon('calendar')} ${esc(live.timeLabel)}</span>${demoTag()}</div>
+        <div class="hero-flags"><span class="status-chip status-event-live"><i class="dot dot-live"></i>Live now</span><span class="hero-flag">${icon('calendar')} ${esc(live.timeLabel)}</span>${demoTag()}</div>
         <h2>${esc(live.title)}</h2>
         <p>${esc(live.tagline)}</p>
         <div class="event-feature-meta">
           <span>${avatarHTML(getPerson(live.hostId, state), 'xs')} ${esc(getPerson(live.hostId, state).name)}</span>
-          <span>${icon('users')} ${compact(live.interestedCount)} interested (demo)</span>
+          <span>${icon('users')} ${compact(live.interestedCount)} interested</span>
           <span>${icon('gamepad')} ${live.games.length} featured games</span>
         </div>
         <div class="hero-actions">
@@ -654,7 +654,7 @@ export function eventsView(ctx) {
     <div class="stat-pills">
       <span class="stat-pill">${icon('star')} <strong>${interestedEvents.length}</strong> interested</span>
       <span class="stat-pill">${icon('bell')} <strong>${remindedCount}</strong> reminders saved</span>
-      <span class="stat-pill">${icon('calendar')} <strong>${EVENTS.length}</strong> demo events</span>
+      <span class="stat-pill">${icon('calendar')} <strong>${EVENTS.length}</strong> sample events</span>
       ${demoTag('Sample events')}
     </div>
 
@@ -668,7 +668,7 @@ export function eventsView(ctx) {
       ${EVENTS.map((ev) => eventCardHTML(ev, state)).join('')}
     </div>
     <div id="events-empty" hidden>${emptyState({ iconName: 'calendar', title: 'No events in this filter', desc: 'Try another filter to see what else is happening across FlipPlayd.', actions: '<button class="btn btn-primary" type="button" data-events-reset>Show all events</button>' })}</div>
-    <div class="inline-note">${icon('info')}<div><strong>Event experience preview.</strong> Interested counts, attendees, reminders and schedules are demonstration data. Live events need scheduling, realtime lobbies and notification delivery services.</div></div>
+    <div class="inline-note">${icon('info')}<div><strong>Event experience preview.</strong> Interested counts, attendees, reminders and schedules are sample data. Live events need scheduling, realtime lobbies and notification delivery services.</div></div>
   </div>`;
 
   return {
@@ -692,7 +692,7 @@ export function eventsView(ctx) {
           chip.classList.toggle('is-active', on);
           chip.setAttribute('aria-pressed', String(on));
         });
-        count.textContent = `${shown} of ${cards.length} events shown · demo calendar`;
+        count.textContent = `${shown} of ${cards.length} events shown · local calendar`;
         if (grid) grid.hidden = shown === 0;
         if (empty) empty.hidden = shown !== 0;
       };
@@ -715,7 +715,7 @@ export function eventView(ctx) {
       title: 'Event not found',
       html: `<div class="page">${emptyState({
         heading: 'h1', iconName: 'calendar', title: 'Event not found',
-        desc: `There is no demo event with the id “${esc(ctx.params.id)}”. It may have ended or the link may be broken.`,
+        desc: `There is no event with the id “${esc(ctx.params.id)}”. It may have ended or the link may be broken.`,
         actions: '<a class="btn btn-primary" href="#/events">Browse events</a><a class="btn btn-ghost" href="#/community">Community hub</a>',
       })}</div>`,
     };
@@ -745,13 +745,13 @@ export function eventView(ctx) {
         <div class="event-hero-meta">
           <span class="hero-stat">${icon('calendar')} <strong>${esc(ev.timeLabel)}</strong></span>
           <span class="hero-stat">${avatarHTML(host, 'xs')} Hosted by <strong>${esc(host.name)}</strong></span>
-          <span class="hero-stat">${icon('users')} <strong>${compact(ev.interestedCount)}</strong> interested (demo)</span>
+          <span class="hero-stat">${icon('users')} <strong>${compact(ev.interestedCount)}</strong> interested</span>
         </div>
         <div class="hero-actions">
           ${!past ? `
           <button class="btn ${interested ? 'btn-primary' : 'btn-hero-ghost'} btn-lg" type="button" data-action="toggle-interest" data-id="${esc(ev.id)}" aria-pressed="${interested}">${icon(interested ? 'star-fill' : 'star')} ${interested ? 'Interested' : 'Mark interested'}</button>
           <button class="btn ${reminded ? 'btn-primary' : 'btn-hero-ghost'} btn-lg" type="button" data-action="toggle-reminder" data-id="${esc(ev.id)}" aria-pressed="${reminded}">${icon(reminded ? 'check' : 'bell')} ${reminded ? 'Reminder on' : 'Remind me'}</button>` : `<span class="status-chip status-event-past">${icon('check')} This event has finished</span>`}
-          ${eventGames[0] ? `<button class="btn btn-hero-ghost btn-lg" type="button" data-action="play-game" data-id="${esc(eventGames[0].id)}">${icon('play')} Try ${esc(eventGames[0].title)} (demo launcher)</button>` : ''}
+          ${eventGames[0] ? `<button class="btn btn-hero-ghost btn-lg" type="button" data-action="play-game" data-id="${esc(eventGames[0].id)}">${icon('play')} Try ${esc(eventGames[0].title)} (play launcher)</button>` : ''}
           <button class="btn btn-hero-ghost btn-lg" type="button" data-action="share-page">${icon('share')} Share</button>
         </div>
       </div>
@@ -766,7 +766,7 @@ export function eventView(ctx) {
         </section>
 
         <section class="panel group-panel">
-          <div class="panel-title-row"><h2>${icon('clock')} Schedule</h2><span class="demo-tag">Demo schedule · UTC</span></div>
+          <div class="panel-title-row"><h2>${icon('clock')} Schedule</h2><span class="demo-tag">Local schedule · UTC</span></div>
           <ol class="schedule-list">
             ${ev.schedule.map((item) => `<li><span class="schedule-time">${esc(item.time)}</span><span class="schedule-dot" aria-hidden="true"></span><div class="schedule-copy"><strong>${esc(item.title)}</strong><p>${esc(item.desc)}</p></div></li>`).join('')}
           </ol>
@@ -790,9 +790,9 @@ export function eventView(ctx) {
             <div><dt>When</dt><dd>${icon('calendar')} ${esc(ev.timeLabel)}</dd></div>
             <div><dt>Status</dt><dd>${icon('sparkles')} ${esc(eventStatusLabel(ev.status))}</dd></div>
             <div><dt>Category</dt><dd>${icon('tag')} ${esc(ev.category)}</dd></div>
-            <div><dt>Interested</dt><dd>${icon('users')} ${fmtInt(ev.interestedCount)} people (demo)</dd></div>
+            <div><dt>Interested</dt><dd>${icon('users')} ${fmtInt(ev.interestedCount)} people</dd></div>
           </dl>
-          ${!past ? `<div class="event-reminder-box">${reminded ? `${icon('check')} Reminder saved on this device (demo).` : `${icon('bell')} Turn on “Remind me” to save this event here. Push and email delivery are not connected yet.`}</div>` : ''}
+          ${!past ? `<div class="event-reminder-box">${reminded ? `${icon('check')} Reminder saved on this device.` : `${icon('bell')} Turn on “Remind me” to save this event here. Push and email delivery are not connected yet.`}</div>` : ''}
         </section>
 
         <section class="panel party-side-panel">
@@ -808,9 +808,9 @@ export function eventView(ctx) {
           <h3>${icon('users')} Who is going <span class="section-count">${fmtInt(ev.interestedCount)}</span></h3>
           <div class="attendee-list">
             ${attendees.map((p) => `<a class="attendee-chip" href="${p.url || '#/community'}">${avatarHTML(p, 'sm', { status: false })}<span>${esc(p.name)}</span></a>`).join('')}
-            ${moreCount > 0 ? `<span class="attendee-more">+${compact(moreCount)} more interested (demo)</span>` : ''}
+            ${moreCount > 0 ? `<span class="attendee-more">+${compact(moreCount)} more interested</span>` : ''}
           </div>
-          <p class="section-fineprint">${icon('info')} Attendees and interested counts are demonstration data. A live event needs real RSVP and lobby services.</p>
+          <p class="section-fineprint">${icon('info')} Attendees and interested counts are sample data. A live event needs real RSVP and lobby services.</p>
         </section>
 
         <div class="side-links">
@@ -835,13 +835,13 @@ export function notificationsView(ctx) {
     ${pageHead({
     eyebrow: 'NOTIFICATIONS',
     title: 'Stay in the loop.',
-    desc: 'Invites, friend requests, creator updates and event reminders in one feed. Notifications here are demo entries stored in this browser.',
+    desc: 'Invites, friend requests, creator updates and event reminders in one feed. Notifications here are stored in this browser.',
     actions: `<button class="btn btn-primary" type="button" data-action="mark-all-read" ${unread.length ? '' : 'disabled'}>${icon('check')} Mark all as read</button>`,
   })}
     <div class="stat-pills">
       <span class="stat-pill">${icon('bell')} <strong>${unread.length}</strong> unread</span>
       <span class="stat-pill">${icon('mail')} <strong>${state.notifications.length}</strong> total notifications</span>
-      ${demoTag('Local demo feed')}
+      ${demoTag('Local feed')}
     </div>
     <div data-tab-scope>
       <div class="tabs" role="tablist" aria-label="Notification filters" data-tabs="notifs">
@@ -853,11 +853,11 @@ export function notificationsView(ctx) {
           <div class="notification-list panel panel--flat">${rowsAll}</div>
         </div>
         <div class="tab-panel" id="npanel-unread" role="tabpanel" aria-labelledby="ntab-unread" data-panel="unread" data-panels="notifs" ${activeTab === 'unread' ? '' : 'hidden'}>
-          ${unread.length ? `<div class="notification-list panel panel--flat">${unread.map((n) => notificationRowHTML(n, state)).join('')}</div>` : emptyState({ iconName: 'check', title: 'You are all caught up', desc: 'No unread notifications. New demo invites and updates will appear here when actions add them.', actions: '<a class="btn btn-primary" href="#/community">Open Community</a>' })}
+          ${unread.length ? `<div class="notification-list panel panel--flat">${unread.map((n) => notificationRowHTML(n, state)).join('')}</div>` : emptyState({ iconName: 'check', title: 'You are all caught up', desc: 'No unread notifications. New invites and updates will appear here when actions add them.', actions: '<a class="btn btn-primary" href="#/community">Open Community</a>' })}
         </div>
       </div>
     </div>
-    <div class="inline-note">${icon('info')}<div><strong>Demo notification feed.</strong> Clicking a notification marks it read and follows its link. Live push, email and in-app delivery need a notification service.</div></div>
+    <div class="inline-note">${icon('info')}<div><strong>Local notification feed.</strong> Clicking a notification marks it read and follows its link. Live push, email and in-app delivery need a notification service.</div></div>
   </div>`;
   return { title: 'Notifications', html };
 }
@@ -869,7 +869,7 @@ function bubbleRow(msg, state, otherPerson) {
   const person = mine ? null : (msg.from === otherPerson.id ? otherPerson : getPerson(msg.from, state));
   return `<div class="bubble-row${mine ? ' is-me' : ''}">
     ${mine ? '' : avatarHTML(person, 'xs')}
-    <div class="bubble"><p>${esc(msg.text)}</p><span>${esc(timeShort(msg.at))} · demo</span></div>
+    <div class="bubble"><p>${esc(msg.text)}</p><span>${esc(timeShort(msg.at))}</span></div>
   </div>`;
 }
 
@@ -884,7 +884,7 @@ export function messagesView(ctx) {
         title: 'Player not found',
         html: `<div class="page">${emptyState({
           heading: 'h1', iconName: 'message', title: 'Conversation not found',
-          desc: `There is no demo player with the id “${esc(requested)}”, so there is no conversation to open.`,
+          desc: `There is no player with the id “${esc(requested)}”, so there is no conversation to open.`,
           actions: '<a class="btn btn-primary" href="#/messages">Back to messages</a><a class="btn btn-ghost" href="#/friends">Open Friends</a>',
         })}</div>`,
       };
@@ -945,11 +945,11 @@ export function messagesView(ctx) {
           <button class="icon-btn" type="button" data-action="invite-party" data-id="${esc(activePerson.id)}" aria-label="Invite ${esc(activePerson.name)} to your party" title="Invite to party">${icon('plus')}</button>
         </div>
       </div>
-      <div class="chat-safety">${icon('shield')} <span>Demo chat. Messages are saved in this browser only. Never share personal information with someone you do not know.</span></div>
+      <div class="chat-safety">${icon('shield')} <span>Messages are saved in this browser only. Never share personal information with someone you do not know.</span></div>
       <div class="chat-log" id="chat-log" role="log" aria-label="Messages with ${esc(activePerson.name)}" aria-live="polite">
         ${activeMessages.length
     ? activeMessages.map((m) => bubbleRow(m, state, activePerson)).join('')
-    : `<div class="chat-empty">${icon('message')}<strong>Say hello to ${esc(activePerson.name)}</strong><p>No messages in this conversation yet. Your demo messages stay in this browser.</p></div>`}
+    : `<div class="chat-empty">${icon('message')}<strong>Say hello to ${esc(activePerson.name)}</strong><p>No messages in this conversation yet. Your messages stay in this browser.</p></div>`}
       </div>
       <form class="chat-form" id="chat-form" autocomplete="off">
         <label class="sr-only" for="chat-input">Message ${esc(activePerson.name)}</label>
@@ -961,7 +961,7 @@ export function messagesView(ctx) {
       <div class="chat-placeholder">
         <span class="empty-icon">${icon('message')}</span>
         <h2>${convIds.length ? 'Choose a conversation' : 'No conversations yet'}</h2>
-        <p>${convIds.length ? 'Pick a friend on the left to read your demo chat, or start a new conversation.' : 'Add a friend, then start a conversation. Messages in this preview stay in your browser.'}</p>
+        <p>${convIds.length ? 'Pick a friend on the left to read your chat, or start a new conversation.' : 'Add a friend, then start a conversation. Messages in this preview stay in your browser.'}</p>
         <div class="empty-actions">${convIds.length ? `<button class="btn btn-primary" type="button" data-action="open-new-message">${icon('plus')} New message</button>` : `<a class="btn btn-primary" href="#/friends">${icon('users')} Open Friends</a>`}</div>
       </div>`;
 
@@ -970,7 +970,7 @@ export function messagesView(ctx) {
     <div class="messages-layout${activeId ? ' has-thread' : ''}">
       <aside class="conv-panel panel panel--flat" aria-label="Conversations">
         <div class="conv-head">
-          <div><p class="eyebrow">MESSAGES</p><h1>Inbox <span class="demo-tag">Demo</span></h1></div>
+          <div><p class="eyebrow">MESSAGES</p><h1>Inbox <span class="demo-tag">Local</span></h1></div>
           <button class="btn btn-primary btn-sm" type="button" data-action="open-new-message">${icon('plus')} New</button>
         </div>
         <div class="friends-filter conv-search"><span>${icon('search')}</span><input class="input input-sm" id="conv-search" type="search" placeholder="Search conversations…" aria-label="Search conversations" autocomplete="off"></div>
@@ -978,7 +978,7 @@ export function messagesView(ctx) {
           ${convListHTML || `<div class="mini-empty">${icon('message')} <span>No conversations yet. Start one with a friend.</span></div>`}
           <div class="mini-empty" id="conv-no-results" hidden>${icon('search')} <span>No conversations match that search.</span></div>
         </div>
-        <p class="chat-note conv-note">${icon('shield')} Demo inbox · saved locally. Live messaging needs a realtime backend with safety controls.</p>
+        <p class="chat-note conv-note">${icon('shield')} Inbox · saved locally. Live messaging needs a realtime backend with safety controls.</p>
       </aside>
       <section class="chat-panel panel panel--flat${activeId ? '' : ' chat-panel--empty'}" aria-label="${activePerson ? `Conversation with ${esc(activePerson.name)}` : 'Conversation'}">
         ${chatHTML}

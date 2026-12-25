@@ -29,6 +29,7 @@ function eventById(id) {
 import { STUDIO_ASSET_MAP, TEMPLATE_MAP } from './data/creator.js';
 import * as modals from './modals.js';
 import { clearLocalEvents } from './views/notifications-local.js';
+import { logCoins } from './views/coin-log.js';
 
 function rerender(opts = {}) {
   refresh({ scroll: false, preserveFocus: opts.preserveFocus !== false });
@@ -453,7 +454,7 @@ export async function handleAction(action, el, event) {
     }
     case 'shuffle-rotation': {
       store.update((s) => { s.rotationSeed = (s.rotationSeed || 0) + 1; });
-      toast('Discovery Rotation reshuffled. Fresh demo picks are now in the rotation.', { icon: 'shuffle' });
+      toast('Discovery Rotation reshuffled. Fresh picks are now in the rotation.', { icon: 'shuffle' });
       rerender();
       break;
     }
@@ -555,7 +556,7 @@ export async function handleAction(action, el, event) {
         s.requests = s.requests.filter((r) => r.id !== id);
         if (!s.friends.includes(req.userId)) s.friends.push(req.userId);
       });
-      toast(`You and ${person.name} are now friends (demo).`, { icon: 'user-check' });
+      toast(`You and ${person.name} are now friends.`, { icon: 'user-check' });
       rerender();
       break;
     }
@@ -597,7 +598,7 @@ export async function handleAction(action, el, event) {
       const person = getPerson(id, state);
       modals.confirmDialog({
         eyebrow: 'SAFETY', title: `Block ${person.name}?`,
-        message: 'Blocking removes them from your friends list and cancels party invites. In this demo, the block list stays in this browser.',
+        message: 'Blocking removes them from your friends list and cancels party invites. The block list stays in this browser.',
         confirmLabel: 'Block player', iconName: 'shield', danger: true,
         onConfirm: () => {
           store.update((s) => {
@@ -609,7 +610,7 @@ export async function handleAction(action, el, event) {
               s.party.invitedIds = s.party.invitedIds.filter((m) => m !== id);
             }
           });
-          toast(`${person.name} has been blocked in this demo.`, { icon: 'shield' });
+          toast(`${person.name} has been blocked on this device.`, { icon: 'shield' });
           rerender({ preserveFocus: false });
         },
       });
@@ -629,7 +630,7 @@ export async function handleAction(action, el, event) {
         s.party = {
           id: uid('party'), name: `${s.user.displayName}'s Party`, hostId: 'me', gameId: 'tower-rush',
           memberIds: ['me'], invitedIds: [], privacy: 'friends', createdAt: now,
-          messages: [{ id: uid('pm'), from: 'system', text: 'Party created. Invite friends to join. This demo party is stored in your browser only.', at: now }],
+          messages: [{ id: uid('pm'), from: 'system', text: 'Party created. Invite friends to join. This party is stored in your browser only.', at: now }],
         };
       });
       toast('Party started. Only friends can be invited by default.', { icon: 'users' });
@@ -642,7 +643,7 @@ export async function handleAction(action, el, event) {
       if (state.party.memberIds.includes(id)) { toast(`${person.name} is already in the party.`, { type: 'info' }); return; }
       if (state.party.invitedIds.includes(id)) { toast(`${person.name} already has an invite.`, { type: 'info' }); return; }
       store.update((s) => { s.party.invitedIds.push(id); });
-      toast(`Invited ${person.name} to your party (demo).`, { icon: 'send' });
+      toast(`Invited ${person.name} to your party.`, { icon: 'send' });
       rerender();
       break;
     }
@@ -665,14 +666,14 @@ export async function handleAction(action, el, event) {
       const previous = state.party.gameId;
       const next = pool[Math.floor(Math.random() * pool.length)];
       store.update((s) => { s.party.gameId = next; });
-      toast(`Party game changed from ${GAME_MAP[previous] ? GAME_MAP[previous].title : 'the queue'} to ${GAME_MAP[next].title} (demo).`, { icon: 'shuffle' });
+      toast(`Party game changed from ${GAME_MAP[previous] ? GAME_MAP[previous].title : 'the queue'} to ${GAME_MAP[next].title}.`, { icon: 'shuffle' });
       rerender();
       break;
     }
     case 'leave-party': {
       modals.confirmDialog({
         eyebrow: 'PARTY', title: 'Leave this party?',
-        message: 'You will leave the party and return to the party start screen. The demo group chat for this party will be removed from this browser.',
+        message: 'You will leave the party and return to the party start screen. The party chat will be removed from this browser.',
         confirmLabel: 'Leave party', danger: true, iconName: 'users',
         onConfirm: () => {
           store.update((s) => { s.party = null; });
@@ -719,7 +720,7 @@ export async function handleAction(action, el, event) {
       store.update((s) => {
         s.eventsInterested = was ? s.eventsInterested.filter((x) => x !== id) : [...s.eventsInterested, id];
       });
-      toast(was ? `Removed interest from ${ev.title}.` : `Marked interested in ${ev.title} (demo).`, { icon: 'star' });
+      toast(was ? `Removed interest from ${ev.title}.` : `Marked interested in ${ev.title}.`, { icon: 'star' });
       rerender();
       break;
     }
@@ -740,7 +741,7 @@ export async function handleAction(action, el, event) {
       const group = findGroup(id);
       if (!group) return;
       store.update((s) => { if (!s.groupsJoined.includes(id)) s.groupsJoined.push(id); });
-      toast(`You joined ${group.name} (demo).`, { icon: 'users' });
+      toast(`You joined ${group.name}.`, { icon: 'users' });
       rerender();
       break;
     }
@@ -774,7 +775,7 @@ export async function handleAction(action, el, event) {
       const person = getPerson(id, state);
       const was = state.follows.includes(id);
       store.update((s) => { s.follows = was ? s.follows.filter((c) => c !== id) : [...s.follows, id]; });
-      toast(was ? `Unfollowed ${person.name}.` : `Following ${person.name} (demo).`, { icon: was ? 'user-x' : 'user-check' });
+      toast(was ? `Unfollowed ${person.name}.` : `Following ${person.name}.`, { icon: was ? 'user-x' : 'user-check' });
       rerender();
       break;
     }
@@ -870,7 +871,7 @@ export async function handleAction(action, el, event) {
             ev.preventDefault();
             const name = String(new FormData(form).get('name') || '').trim();
             if (name.length < 2) { err.textContent = 'Give your outfit a name of at least 2 characters.'; err.hidden = false; return; }
-            if (store.state.outfits.length >= 8) { err.textContent = 'You can save up to 8 outfits in this demo. Delete one to make room.'; err.hidden = false; return; }
+            if (store.state.outfits.length >= 8) { err.textContent = 'You can save up to 8 outfits in this browser. Delete one to make room.'; err.hidden = false; return; }
             store.update((s) => {
               s.outfits.unshift({ id: uid('outfit'), name, ...s.avatar });
             });
@@ -890,7 +891,7 @@ export async function handleAction(action, el, event) {
       if (state.owned.includes(id)) { toast(`${item.name} is already in your inventory.`, { type: 'info' }); return; }
       if (state.coins < item.price) { modals.openInsufficientCoinsModal(item.price - state.coins, state.coins); return; }
       store.update((s) => { s.coins -= item.price; s.owned.push(id); });
-      toast(`Purchased ${item.name} for ${fmtInt(item.price)} demo Flip Coins.`);
+      toast(`Purchased ${item.name} for ${fmtInt(item.price)} Flip Coins.`);
       rerender({ preserveFocus: false });
       break;
     }
@@ -901,20 +902,20 @@ export async function handleAction(action, el, event) {
       if (!missing.length) { toast('You already own everything in this bundle.', { type: 'info' }); return; }
       if (state.coins < bundle.price) { modals.openInsufficientCoinsModal(bundle.price - state.coins, state.coins); return; }
       store.update((s) => { s.coins -= bundle.price; missing.forEach((itemId) => s.owned.push(itemId)); });
-      toast(`Purchased ${bundle.name} for ${fmtInt(bundle.price)} demo Flip Coins.`);
+      toast(`Purchased ${bundle.name} for ${fmtInt(bundle.price)} Flip Coins.`);
       rerender({ preserveFocus: false });
       break;
     }
     case 'get-asset': {
       const asset = STUDIO_ASSET_MAP[id];
       if (!asset) return;
-      if (state.savedAssets.includes(id)) { toast(`${asset.name} is already in your demo asset library.`, { type: 'info' }); return; }
+      if (state.savedAssets.includes(id)) { toast(`${asset.name} is already in your asset library.`, { type: 'info' }); return; }
       if (asset.price > 0 && state.coins < asset.price) { modals.openInsufficientCoinsModal(asset.price - state.coins, state.coins); return; }
       store.update((s) => {
         if (asset.price > 0) s.coins -= asset.price;
         s.savedAssets.push(id);
       });
-      toast(asset.price > 0 ? `${asset.name} acquired for ${fmtInt(asset.price)} demo Flip Coins.` : `${asset.name} saved to your demo asset library.`, { icon: 'box' });
+      toast(asset.price > 0 ? `${asset.name} acquired for ${fmtInt(asset.price)} Flip Coins.` : `${asset.name} saved to your asset library.`, { icon: 'box' });
       rerender({ preserveFocus: false });
       break;
     }
@@ -925,15 +926,15 @@ export async function handleAction(action, el, event) {
 
     /* ---------------------------------------------------------- Creator projects */
     case 'new-project': {
-      toast('FlipPlayd Studio is not available in this version. You can still browse your demo projects.');
+      toast('That feature is not available in this version. You can still browse your draft projects.');
       break;
     }
     case 'open-projects-picker': {
-      toast('FlipPlayd Studio is not available in this version.');
+      toast('That feature is not available in this version.');
       break;
     }
     case 'open-project': {
-      toast('FlipPlayd Studio is not available in this version.');
+      toast('That feature is not available in this version.');
       break;
     }
     case 'edit-project': {
@@ -953,21 +954,21 @@ export async function handleAction(action, el, event) {
       if (!project) return;
       modals.confirmDialog({
         eyebrow: 'PROJECT MANAGEMENT', title: `Delete “${project.title}”?`,
-        message: 'This removes the demo project from your local workspace, including its updates and analytics preview. This cannot be undone.',
+        message: 'This removes the draft project from your local workspace, including its updates and analytics preview. This cannot be undone.',
         confirmLabel: 'Delete project', danger: true, iconName: 'trash',
         onConfirm: () => {
           store.update((s) => {
             s.projects = s.projects.filter((p) => p.id !== id);
             s.challengeEntries = s.challengeEntries.filter((e) => e.projectId !== id);
           });
-          toast(`“${project.title}” deleted from your demo workspace.`);
+          toast(`“${project.title}” deleted from your local workspace.`);
           rerender({ preserveFocus: false });
         },
       });
       break;
     }
     case 'open-tutorial': {
-      toast('FlipPlayd Studio tutorials are not available in this version.');
+      toast('Tutorials are not available in this version.');
       break;
     }
     /* ---------------------------------------------------------- Command palette, pins, game card */
@@ -1001,14 +1002,14 @@ export async function handleAction(action, el, event) {
     case 'join-challenge': {
       const title = el.dataset.title || 'the challenge';
       store.update((s) => { if (!s.joinedChallenges.includes(id)) s.joinedChallenges.push(id); });
-      toast(`You joined ${title}. Register a draft project when you are ready (demo).`, { icon: 'trophy' });
+      toast(`You joined ${title}. Register a draft project when you are ready.`, { icon: 'trophy' });
       rerender();
       break;
     }
     case 'leave-challenge': {
       modals.confirmDialog({
         eyebrow: 'CREATOR CHALLENGES', title: 'Leave this challenge?',
-        message: 'Your joined status and any registered project entry will be removed from this demo workspace.',
+        message: 'Your joined status and any registered project entry will be removed from this local workspace.',
         confirmLabel: 'Leave challenge', danger: true, iconName: 'trophy',
         onConfirm: () => {
           store.update((s) => {
@@ -1031,7 +1032,7 @@ export async function handleAction(action, el, event) {
         s.challengeEntries = s.challengeEntries.filter((e) => e.challengeId !== id);
         s.challengeEntries.push({ challengeId: id, projectId, at: new Date().toISOString() });
       });
-      toast(`“${project.title}” registered for the challenge (demo entry).`, { icon: 'trophy' });
+      toast(`“${project.title}” registered for the challenge.`, { icon: 'trophy' });
       rerender();
       break;
     }
@@ -1043,13 +1044,15 @@ export async function handleAction(action, el, event) {
     /* ---------------------------------------------------------- Settings & misc */
     case 'reset-demo': {
       modals.confirmDialog({
-        eyebrow: 'RESET DEMO DATA', title: 'Reset everything in this browser?',
-        message: 'Favorites, library progress, avatar items, outfits, messages, groups, projects and settings will return to their starting demo state.',
-        confirmLabel: 'Reset demo data', danger: true, iconName: 'refresh',
+        eyebrow: 'RESET SAVED DATA', title: 'Reset everything in this browser?',
+        message: 'Favorites, library progress, avatar items, outfits, messages, groups, projects and settings will return to their starting state.',
+        confirmLabel: 'Reset saved data', danger: true, iconName: 'refresh',
         onConfirm: () => {
+          const before = Number(store.state.coins) || 0;
           store.reset();
           applyThemeFlags(store.state);
-          toast('Demo data reset to its starting state.', { icon: 'refresh' });
+          logCoins((Number(store.state.coins) || 0) - before, 'reset', 'Saved data reset');
+          toast('Saved data reset to its starting state.', { icon: 'refresh' });
           navigate('/home');
         },
       });
@@ -1072,7 +1075,7 @@ export async function handleAction(action, el, event) {
       if (!state.reviews[id]) { toast('You have not written a review for this game.', { type: 'info' }); return; }
       modals.confirmDialog({
         eyebrow: 'YOUR REVIEW', title: 'Delete your review?',
-        message: `${game ? `Your demo review for ${game.title}` : 'Your demo review'} will be removed. You can write a new one later.`,
+        message: `${game ? `Your review for ${game.title}` : 'Your review'} will be removed. You can write a new one later.`,
         confirmLabel: 'Delete review', danger: true, iconName: 'trash',
         onConfirm: () => {
           store.update((s) => { delete s.reviews[id]; });

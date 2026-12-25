@@ -59,7 +59,7 @@ export const ITEMS = [
   {
     id: 'c-star-cape', name: 'Starlight Cape', category: 'clothing', slot: 'clothing', rarity: 'Legendary',
     price: 0, source: 'earn', defaultOwned: false, icon: 'sparkles', colors: ['#7c6cff', '#2fd8ff'],
-    earnText: 'Earn by: finish a Creator Challenge (demo goal).',
+    earnText: 'Earn by: finish a Creator Challenge.',
     desc: 'A shimmering cape stitched from night-sky thread. A true creator trophy.',
   },
   // Accessories
@@ -69,7 +69,7 @@ export const ITEMS = [
     desc: 'Oversized star-shaped shades that make every entrance a grand entrance.',
   },
   {
-    id: 'a-headphones', name: 'Studio Headphones', category: 'accessories', slot: 'accessory', rarity: 'Common',
+    id: 'a-headphones', name: 'Creator Headphones', category: 'accessories', slot: 'accessory', rarity: 'Common',
     price: 0, source: 'starter', defaultOwned: true, icon: 'music', colors: ['#ff7a3d', '#7c6cff'],
     desc: 'Chunky orange headphones tuned to the sound of a perfect build.',
   },
@@ -97,7 +97,7 @@ export const ITEMS = [
   {
     id: 'a-cloud-crown', name: 'Cloud Crown', category: 'accessories', slot: 'accessory', rarity: 'Legendary',
     price: 0, source: 'earn', defaultOwned: false, icon: 'crown', colors: ['#e9edff', '#ffb84d'],
-    earnText: 'Earn by: win a community event (demo goal).',
+    earnText: 'Earn by: win a community event.',
     desc: 'A crown woven from soft clouds. Reserved for community champions.',
   },
   // Animations
@@ -114,7 +114,7 @@ export const ITEMS = [
   {
     id: 'an-happy-wave', name: 'Happy Wave', category: 'animations', slot: 'animation', rarity: 'Rare',
     price: 0, source: 'earn', defaultOwned: false, icon: 'smile', colors: ['#ff7a3d', '#ffb84d'], cssClass: 'anim-wave',
-    earnText: 'Earn by: join your first group (demo goal).',
+    earnText: 'Earn by: join your first group.',
     desc: 'A big friendly wave that says “hey, good to see you!”',
   },
   {
@@ -125,7 +125,7 @@ export const ITEMS = [
   {
     id: 'an-zero-g', name: 'Zero-G Glide', category: 'animations', slot: 'animation', rarity: 'Legendary',
     price: 0, source: 'earn', defaultOwned: false, icon: 'moon', colors: ['#2fd8ff', '#7c6cff'], cssClass: 'anim-float',
-    earnText: 'Earn by: complete a Creator Challenge (demo goal).',
+    earnText: 'Earn by: complete a Creator Challenge.',
     desc: 'Drift gently off the floor like gravity is just a suggestion.',
   },
   // Emotes
@@ -157,7 +157,7 @@ export const ITEMS = [
   {
     id: 'em-rocket', name: 'Rocket Salute', category: 'emotes', slot: 'emote', rarity: 'Epic',
     price: 0, source: 'earn', defaultOwned: false, icon: 'zap', colors: ['#ff7a3d', '#2fd8ff'], cssClass: 'anim-float',
-    earnText: 'Earn by: complete a Creator Challenge (demo goal).',
+    earnText: 'Earn by: complete a Creator Challenge.',
     desc: 'A playful countdown salute as you float up, up and away.',
   },
 ];

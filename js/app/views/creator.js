@@ -30,11 +30,11 @@ export function creatorDashboardView(ctx) {
   const joinedCount = state.joinedChallenges.length;
 
   const stats = [
-    { icon: 'play', color: 'green', value: compact(totalPlays), label: 'Demo plays', sub: `${published.length} published ${published.length === 1 ? 'project' : 'projects'} · sample data` },
-    { icon: 'star', color: 'orange', value: avgRating != null ? avgRating.toFixed(1) : '—', label: 'Average rating', sub: avgRating != null ? 'From demo player ratings' : 'No rated projects yet' },
+    { icon: 'play', color: 'green', value: compact(totalPlays), label: 'Sample plays', sub: `${published.length} published ${published.length === 1 ? 'project' : 'projects'} · sample data` },
+    { icon: 'star', color: 'orange', value: avgRating != null ? avgRating.toFixed(1) : '—', label: 'Average rating', sub: avgRating != null ? 'From saved player ratings' : 'No rated projects yet' },
     { icon: 'heart', color: 'pink', value: compact(totalFavs), label: 'Favorites', sub: 'Sample player favorites' },
     { icon: 'globe', color: 'cyan', value: `${published.length} / ${projects.length}`, label: 'Published previews', sub: `${drafts.length} draft ${drafts.length === 1 ? 'project' : 'projects'} in progress` },
-    { icon: 'users', color: 'purple', value: fmtInt(followers), label: 'Followers', sub: 'Demo creator profile' },
+    { icon: 'users', color: 'purple', value: fmtInt(followers), label: 'Followers', sub: 'Creator profile' },
   ];
 
   const html = `
@@ -57,16 +57,16 @@ export function creatorDashboardView(ctx) {
           ${sectionHead('My Creations', { iconName: 'folder', color: '#b9ff4b', count: projects.length, subtitle: 'Drafts and published previews in your local workspace.', href: '#/creator/projects', linkLabel: 'Manage projects' })}
           ${projects.length
     ? `<div class="project-grid">${projects.map((p) => projectCardHTML(p, state, { context: 'dashboard' })).join('')}</div>`
-    : emptyState({ iconName: 'folder', title: 'No projects yet', desc: 'Start a new demo project. Your draft will appear here with tools for updates and publishing previews.', actions: '<button class="btn btn-ghost" type="button" data-action="new-project">Create new game</button>' })}
+    : emptyState({ iconName: 'folder', title: 'No projects yet', desc: 'Start a new draft project. Your draft will appear here with tools for updates and publishing previews.', actions: '<button class="btn btn-ghost" type="button" data-action="new-project">Create new game</button>' })}
         </section>
 
         <section class="creator-section">
           ${sectionHead('Publishing pipeline preview', { iconName: 'upload', color: '#2fd8ff', subtitle: 'What happens between a draft idea and a live experience.' })}
           <div class="pipeline-steps">
             <div class="pipeline-step is-ready"><span>1</span><div><strong>Draft in workspace</strong><small>Ready now · saved in this browser</small></div></div>
-            <div class="pipeline-step is-ready"><span>2</span><div><strong>Post updates</strong><small>Ready now · demo update notes</small></div></div>
-            <div class="pipeline-step is-ready"><span>3</span><div><strong>Publish preview</strong><small>Ready now · local demo status</small></div></div>
-            <div class="pipeline-step"><span>4</span><div><strong>Live catalog listing</strong><small>Needs Studio engine, hosting &amp; review</small></div></div>
+            <div class="pipeline-step is-ready"><span>2</span><div><strong>Post updates</strong><small>Ready now · update notes</small></div></div>
+            <div class="pipeline-step is-ready"><span>3</span><div><strong>Publish preview</strong><small>Ready now · local status</small></div></div>
+            <div class="pipeline-step"><span>4</span><div><strong>Live catalog listing</strong><small>Needs game engine, hosting &amp; review</small></div></div>
           </div>
         </section>
       </div>
@@ -79,7 +79,7 @@ export function creatorDashboardView(ctx) {
           </div>
           <p>${esc(me.bio)}</p>
           <div class="creator-side-stats">
-            <span><strong>${fmtInt(followers)}</strong><small>followers (demo)</small></span>
+            <span><strong>${fmtInt(followers)}</strong><small>followers</small></span>
             <span><strong>${projects.length}</strong><small>projects</small></span>
             <span><strong>${joinedCount}</strong><small>challenges joined</small></span>
           </div>
@@ -117,7 +117,7 @@ export function creatorDashboardView(ctx) {
         <section class="panel creator-side-panel">
           <div class="panel-title-row"><h2>${icon('chart')} Recent activity</h2><span class="demo-tag">Sample</span></div>
           <ul class="activity-list">
-            ${CREATOR_ACTIVITY.filter((a) => a.text).map((a) => `<li><span class="activity-icon" style="--ac:#b9ff4b">${icon(a.icon)}</span><div><strong>${esc(a.text)}</strong><small>${esc(timeAgo(a.at))} · demo activity</small></div></li>`).join('') || '<li class="empty-inline">No activity yet.</li>'}
+            ${CREATOR_ACTIVITY.filter((a) => a.text).map((a) => `<li><span class="activity-icon" style="--ac:#b9ff4b">${icon(a.icon)}</span><div><strong>${esc(a.text)}</strong><small>${esc(timeAgo(a.at))} · saved activity</small></div></li>`).join('') || '<li class="empty-inline">No activity yet.</li>'}
           </ul>
         </section>
       </aside>
@@ -151,11 +151,11 @@ export function creatorProjectsView(ctx) {
     ${pageHead({
     eyebrow: 'CREATOR DASHBOARD · MY CREATIONS',
     title: 'Projects, drafts and published previews.',
-    desc: 'Organise every idea in one workspace. Edit details, post demo updates, preview publishing and delete drafts — all saved in this browser.',
+    desc: 'Organise every idea in one workspace. Edit details, post updates, preview publishing and delete drafts — all saved in this browser.',
     actions: `<button class="btn btn-primary" type="button" data-action="new-project">${icon('plus')} New project</button>`,
   })}
     ${creatorNavHTML('projects')}
-    <div class="inline-note">${icon('info')}<div><strong>Demo workspace.</strong> Projects, updates and published previews live only in this browser. Uploading a real game, moderation review and live catalogs need the Studio engine and publishing backend.</div></div>
+    <div class="inline-note">${icon('info')}<div><strong>Local workspace.</strong> Projects, updates and published previews live only in this browser. Uploading a real game, moderation review and live catalogs need the game engine and publishing backend.</div></div>
 
     <div data-tab-scope>
       <div class="tabs" role="tablist" aria-label="Project filters" data-tabs="projects">
@@ -165,7 +165,7 @@ export function creatorProjectsView(ctx) {
       </div>
       <div class="tab-panels">
         <div class="tab-panel" id="prpanel-all" role="tabpanel" aria-labelledby="prtab-all" data-panel="all" data-panels="projects" ${active === 'all' ? '' : 'hidden'}>
-          ${projectPanel(projects, state, 'No projects yet', 'Create a demo project and save your first draft.')}
+          ${projectPanel(projects, state, 'No projects yet', 'Create a project and save your first draft.')}
         </div>
         <div class="tab-panel" id="prpanel-published" role="tabpanel" aria-labelledby="prtab-published" data-panel="published" data-panels="projects" ${active === 'published' ? '' : 'hidden'}>
           ${projectPanel(published, state, 'No published previews yet', 'Publish a draft from the All projects tab to preview how published games appear in your workspace. Live catalog publishing is not connected yet.')}
@@ -267,7 +267,7 @@ function analyticsBodyHTML(project, range, seed) {
   ];
 
   const kpis = [
-    { icon: 'play', color: 'green', label: 'Demo plays', value: compact(totalPlays), note: `${change}% vs previous period · sample` },
+    { icon: 'play', color: 'green', label: 'Sample plays', value: compact(totalPlays), note: `${change}% vs previous period · sample` },
     { icon: 'eye', color: 'cyan', label: 'Visits', value: compact(visits), note: 'Project page views · sample' },
     { icon: 'clock', color: 'purple', label: 'Avg. session', value: `${avgSession.toFixed(1)}m`, note: 'Sample engagement metric' },
     { icon: 'heart', color: 'pink', label: 'Favorites', value: compact(favs), note: 'Added in this period · sample' },
@@ -283,11 +283,11 @@ function analyticsBodyHTML(project, range, seed) {
 
   <section class="panel analytics-chart-panel">
     <div class="panel-title-row">
-      <div><h2>${icon('chart')} Demo plays over time</h2><p class="panel-sub">${esc(meta.label)} · ${published ? 'sample analytics for a published preview' : 'simulated preview data for a draft project'}</p></div>
+      <div><h2>${icon('chart')} Sample plays over time</h2><p class="panel-sub">${esc(meta.label)} · ${published ? 'sample analytics for a published preview' : 'simulated preview data for a draft project'}</p></div>
       <span class="demo-tag">Sample analytics</span>
     </div>
     <div class="chart-wrap">
-      <svg class="analytics-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Line chart of sample demo plays: ${series.map((p) => `${p.label}: ${p.value}`).join(', ')}">
+      <svg class="analytics-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Line chart of sample plays: ${series.map((p) => `${p.label}: ${p.value}`).join(', ')}">
         <defs>
           <linearGradient id="analytics-area" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#b9ff4b" stop-opacity="0.34"/>
@@ -306,7 +306,7 @@ function analyticsBodyHTML(project, range, seed) {
         <line x1="${padL}" y1="${padT + innerH}" x2="${W - padR}" y2="${padT + innerH}" stroke="rgba(166,176,212,0.28)"/>
         <path d="${areaPath}" fill="url(#analytics-area)"/>
         <path d="${linePath}" fill="none" stroke="url(#analytics-line)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-        ${points.map((p, i) => `<g><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${i === points.length - 1 ? 6 : 4.2}" fill="#0b1230" stroke="${i === points.length - 1 ? '#ffb84d' : '#b9ff4b'}" stroke-width="3"><title>${esc(p.label)}: ${fmtInt(p.value)} demo plays (sample)</title></circle>${i % 2 === 0 || i === points.length - 1 ? `<text x="${p.x.toFixed(1)}" y="${H - 10}" text-anchor="middle" class="chart-axis-text">${esc(p.label)}</text>` : ''}</g>`).join('')}
+        ${points.map((p, i) => `<g><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${i === points.length - 1 ? 6 : 4.2}" fill="#0b1230" stroke="${i === points.length - 1 ? '#ffb84d' : '#b9ff4b'}" stroke-width="3"><title>${esc(p.label)}: ${fmtInt(p.value)} plays (sample)</title></circle>${i % 2 === 0 || i === points.length - 1 ? `<text x="${p.x.toFixed(1)}" y="${H - 10}" text-anchor="middle" class="chart-axis-text">${esc(p.label)}</text>` : ''}</g>`).join('')}
       </svg>
     </div>
     <p class="section-fineprint">${icon('info')} Charts, totals and percentages are generated sample values for interface preview. They are not measured from live players.</p>
@@ -343,7 +343,7 @@ export function analyticsView(ctx) {
       html: `<div class="page page--creator">
         ${pageHead({ eyebrow: 'CREATOR DASHBOARD · GAME ANALYTICS', title: 'Game Analytics', desc: 'Understand how players find and enjoy your worlds. This preview uses sample data.' })}
         ${creatorNavHTML('analytics')}
-        ${emptyState({ iconName: 'chart', title: 'No projects to analyse yet', desc: 'Create a demo project first, then open Analytics to explore the sample charts and metrics.', actions: '<button class="btn btn-primary" type="button" data-action="new-project">Create a project</button>' })}
+        ${emptyState({ iconName: 'chart', title: 'No projects to analyse yet', desc: 'Create a project first, then open Analytics to explore the sample charts and metrics.', actions: '<button class="btn btn-primary" type="button" data-action="new-project">Create a project</button>' })}
       </div>`,
     };
   }
@@ -363,15 +363,15 @@ export function analyticsView(ctx) {
     <div class="analytics-toolbar panel panel--flat">
       <label class="analytics-select"><span>${icon('folder')} Project</span>
         <select class="input input-select" id="analytics-project" aria-label="Choose project to analyse">
-          ${projects.map((p) => `<option value="${esc(p.id)}" ${p.id === selected.id ? 'selected' : ''}>${esc(p.title)} ${p.status === 'published' ? '· Published demo' : '· Draft'}</option>`).join('')}
+          ${projects.map((p) => `<option value="${esc(p.id)}" ${p.id === selected.id ? 'selected' : ''}>${esc(p.title)} ${p.status === 'published' ? '· Published' : '· Draft'}</option>`).join('')}
         </select>
       </label>
       <div class="range-group" role="group" aria-label="Time range">
         ${Object.entries(RANGE_META).map(([key, m]) => `<button class="range-btn${key === range ? ' is-active' : ''}" type="button" data-range="${key}" aria-pressed="${key === range}">${key === '7d' ? '7 days' : (key === '30d' ? '30 days' : '90 days')}</button>`).join('')}
       </div>
-      <span class="status-chip ${selected.status === 'published' ? 'status-published' : 'status-draft'}">${selected.status === 'published' ? `${icon('globe')} Published demo` : `${icon('lock')} Draft project`}</span>
+      <span class="status-chip ${selected.status === 'published' ? 'status-published' : 'status-draft'}">${selected.status === 'published' ? `${icon('globe')} Published` : `${icon('lock')} Draft project`}</span>
     </div>
-    <div class="inline-note">${icon('info')}<div><strong>${selected.status === 'published' ? 'Sample analytics.' : 'Simulated draft preview.'}</strong> ${selected.status === 'published' ? `This project has ${fmtInt((selected.analytics && selected.analytics.plays) || 0)} recorded demo plays in this browser. The charts below expand that into a realistic sample trend.` : 'Draft projects have no live runtime data yet, so the dashboard below uses simulated sample numbers to show what analytics will look like.'}</div></div>
+    <div class="inline-note">${icon('info')}<div><strong>${selected.status === 'published' ? 'Sample analytics.' : 'Simulated draft preview.'}</strong> ${selected.status === 'published' ? `This project has ${fmtInt((selected.analytics && selected.analytics.plays) || 0)} recorded plays in this browser. The charts below expand that into a realistic sample trend.` : 'Draft projects have no live runtime data yet, so the dashboard below uses simulated sample numbers to show what analytics will look like.'}</div></div>
     <div id="analytics-body">${analyticsBodyHTML(selected, range, seed)}</div>
   </div>`;
 
@@ -424,9 +424,9 @@ export function challengesView(ctx) {
       <span class="stat-pill">${icon('check')} <strong>${joinedCount}</strong> joined</span>
       <span class="stat-pill">${icon('folder')} <strong>${drafts.length}</strong> draft ${drafts.length === 1 ? 'project' : 'projects'} ready to enter</span>
       <span class="stat-pill">${icon('send')} <strong>${state.challengeEntries.length}</strong> registered entries</span>
-      ${demoTag('Demo competitions')}
+      ${demoTag('Local competitions')}
     </div>
-    <div class="inline-note">${icon('info')}<div><strong>How demo entries work.</strong> Join a challenge, then register one of your draft projects. Entries, badges and winners are local demo data. Real judging, prizes and public voting need the creator backend.</div></div>
+    <div class="inline-note">${icon('info')}<div><strong>How entries work.</strong> Join a challenge, then register one of your draft projects. Entries, badges and winners are local sample data. Real judging, prizes and public voting need the creator backend.</div></div>
 
     ${featured ? `
     <section class="creator-section">
@@ -440,7 +440,7 @@ export function challengesView(ctx) {
     </section>
 
     <section class="creator-section">
-      ${sectionHead('Past challenges', { iconName: 'crown', color: '#ff7a3d', count: past.length, subtitle: 'Past prompts and their demo winners.' })}
+      ${sectionHead('Past challenges', { iconName: 'crown', color: '#ff7a3d', count: past.length, subtitle: 'Past prompts and their winners.' })}
       <div class="challenge-grid">${past.map((c) => challengeCardHTML(c, state)).join('')}</div>
     </section>
 

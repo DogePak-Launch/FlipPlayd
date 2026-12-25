@@ -350,7 +350,7 @@ export function mountDiscover(root, ctx, opts = {}) {
 
   function countText(shown) {
     const total = GAMES.length;
-    if (catalog) return `${shown} of ${total} experiences${params.cat !== 'all' ? ` in ${categoryInfo(params.cat).label}` : ''} · demo catalog`;
+    if (catalog) return `${shown} of ${total} experiences${params.cat !== 'all' ? ` in ${categoryInfo(params.cat).label}` : ''}`;
     const word = total === 1 ? 'game' : 'games';
     const rated = params.min ? ` rated ${params.min}+` : '';
     if (params.cat === 'all' && !params.q.trim() && !params.min) return `${total} ${word}`;
