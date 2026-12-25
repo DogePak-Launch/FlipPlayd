@@ -6,6 +6,7 @@ import { navigate, refresh, buildPath } from './router.js';
 import { toast } from './toast.js';
 import { TEMPLATES, TEMPLATE_MAP, CHALLENGE_MAP, TUTORIAL_MAP, STUDIO_ASSET_MAP } from './data/creator.js';
 import { ITEM_MAP } from './data/avatar.js';
+import { GENRES, GENRE_MAP } from './data/games.js';
 import { suggestionsFor, TRENDING } from './search.js';
 import { recordSearch } from './views/recent-searches.js';
 import { USERS } from './data/social.js';
@@ -509,6 +510,7 @@ export function openLauncherModal(gameId) {
 export function openProfileEditModal() {
   const user = store.state.user;
   const profileName = readProfileName(store.state);
+  const favoriteGenre = (store.state.profile && typeof store.state.profile.favoriteGenre === 'string' && GENRE_MAP[store.state.profile.favoriteGenre]) ? store.state.profile.favoriteGenre : '';
   return openModal({
     eyebrow: 'EDIT PROFILE', title: 'Make this profile yours', size: 'md',
     html: `
@@ -528,8 +530,15 @@ export function openProfileEditModal() {
           <input class="input" id="pe-status" name="status" type="text" maxlength="70" value="${esc(user.status)}" placeholder="What are you up to?">
         </div>
         <div class="field-group">
-          <label class="field-label" for="pe-bio">About you <span class="field-count">max 160</span></label>
-          <textarea class="input" id="pe-bio" name="bio" rows="3" maxlength="160" placeholder="Tell other players a little about yourself.">${esc(user.bio)}</textarea>
+          <label class="field-label" for="pe-bio">Short bio <span class="field-count">max 160</span></label>
+          <textarea class="input" id="pe-bio" name="bio" rows="2" maxlength="160" placeholder="One short line about you.">${esc(user.bio)}</textarea>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="pe-fav-genre">Favorite genre</label>
+          <select class="input" id="pe-fav-genre" name="favoriteGenre">
+            <option value=""${favoriteGenre === '' ? ' selected' : ''}>No favorite genre picked</option>
+            ${GENRES.map((g) => `<option value="${esc(g.slug)}"${g.slug === favoriteGenre ? ' selected' : ''}>${esc(g.label)}</option>`).join('')}
+          </select>
         </div>
         <div class="field-group">
           <label class="field-label" for="pe-country">Region</label>
@@ -553,7 +562,9 @@ export function openProfileEditModal() {
         const displayName = String(data.get('displayName') || '').trim();
         const handle = String(data.get('handle') || '').trim().toLowerCase();
         const status = String(data.get('status') || '').trim();
-        const bio = String(data.get('bio') || '').trim();
+        const bio = String(data.get('bio') || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+        const favRaw = String(data.get('favoriteGenre') || '');
+        const favGenre = GENRE_MAP[favRaw] ? favRaw : '';
         const country = String(data.get('country') || 'Other');
         const showError = (msg) => { errorEl.textContent = msg; errorEl.hidden = false; };
         if (displayName.length < 2 || displayName.length > 24) return showError('Display name must be 2 to 24 characters.');
@@ -566,6 +577,7 @@ export function openProfileEditModal() {
           draft.user.status = status || 'Ready for adventure.';
           draft.user.bio = bio;
           draft.user.country = country;
+          draft.profile.favoriteGenre = favGenre;
         });
         closeModal({ restoreFocus: false });
         refresh({ scroll: false, preserveFocus: false });

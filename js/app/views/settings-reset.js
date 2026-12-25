@@ -43,13 +43,13 @@ export function resetDataRowHTML() {
 export function resetSettingsRowHTML() {
   return `
           <div class="setting-row" data-reset-settings-row>
-            <div class="setting-copy"><strong>Reset settings</strong><p>Puts theme, accent colour, text size, motion, sound effects and daily goal back to their defaults. Your games, favorites, collections, plays and name stay.</p></div>
+            <div class="setting-copy"><strong>Reset settings</strong><p>Puts theme, accent colour, text size, motion, contrast, sound effects and daily goal back to their defaults. Your games, favorites, collections, plays and name stay.</p></div>
             <button class="btn btn-ghost btn-sm" type="button" data-action="reset-settings">${icon('refresh')} Reset settings</button>
           </div>`;
 }
 
 /* Default values for the settings this reset changes. */
-export const DEFAULT_SETTINGS = { reduceMotion: false, biggerText: false, sfx: false, dailyGoal: 30 };
+export const DEFAULT_SETTINGS = { reduceMotion: false, biggerText: false, highContrast: false, sfx: false, dailyGoal: 30 };
 
 /* Put theme, accent colour, text size, motion, sound and daily goal back to defaults.
    Other saved data is not changed. */
@@ -76,7 +76,7 @@ export function openResetSettingsDialog() {
     html: `
       <div class="confirm-body">
         <span class="confirm-icon">${icon('refresh')}</span>
-        <p>Theme goes back to light, accent colour to green, text size to normal, motion on, sound effects off and the daily goal to 30 minutes. Your games, favorites, collections, plays and name stay saved.</p>
+        <p>Theme goes back to light, accent colour to green, text size to normal, motion on, high contrast off, sound effects off and the daily goal to 30 minutes. Your games, favorites, collections, plays and name stay saved.</p>
       </div>
       <div class="modal-actions">
         <button class="btn btn-primary" type="button" id="confirm-settings-yes" data-reset-settings-confirm data-autofocus>Reset settings</button>

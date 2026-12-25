@@ -4,7 +4,7 @@ import {
   icon, esc, getUser, getCreator, getPerson, getGame, avatarHTML, gameCard, gameGrid, sectionHead, emptyState, demoTag,
   compact, fmtInt, fmtDate, timeAgo, getPerson as personById,
 } from '../ui.js';
-import { GAMES, GAME_MAP, HIDDEN_GEM_IDS, ORIGINAL_IDS } from '../data/games.js';
+import { GAMES, GAME_MAP, GENRE_MAP, HIDDEN_GEM_IDS, ORIGINAL_IDS } from '../data/games.js';
 import { ACHIEVEMENTS, CREATORS, USERS } from '../data/social.js';
 import { store, clearRecent, getRecent } from '../store.js';
 import { toast } from '../toast.js';
@@ -152,6 +152,7 @@ export function profileView(ctx) {
   const activity = demoRecentActivity(isMe, user, state);
   const timeline = journeyTimeline(isMe, user, state);
   const recentGames = isMe ? getRecent().map((gid) => GAME_MAP[gid]).filter(Boolean) : [];
+  const favGenre = isMe && state.profile && typeof state.profile.favoriteGenre === 'string' ? GENRE_MAP[state.profile.favoriteGenre] : null;
   const myFriendsList = isMe ? state.friends.map((fid) => getPerson(fid, state)).filter(Boolean) : USERS.filter((u) => u.id !== id).slice(0, 4).map((u) => getPerson(u.id, state));
 
   const profileShareUrl = `${window.location.origin}${window.location.pathname}#/profile/me`;
@@ -231,6 +232,7 @@ export function profileView(ctx) {
             <div class="profile-head-actions">${actionsHTML}</div>
           </div>
           <p class="profile-bio">${esc(isMe && state.user.status ? state.user.status : '')} ${esc(user.bio || 'This player has not written a bio yet.')}</p>
+          ${favGenre ? `<p class="profile-fav-genre" data-profile-fav-genre="${esc(favGenre.slug)}">${icon(favGenre.icon || 'heart')} Favorite genre: <a class="genre-link" href="#/genre/${esc(favGenre.slug)}">${esc(favGenre.label)}</a></p>` : ''}
           <div class="profile-badges">
             ${(user.badges || []).map((b) => `<span class="badge badge-soft">${icon('sparkles')} ${esc(b)}</span>`).join('')}
             
@@ -279,6 +281,7 @@ export function profileView(ctx) {
               <h2>${icon('user')} About ${isMe ? 'you' : esc(user.name)}</h2>
               <p class="profile-about">${esc(user.bio || 'No bio yet.')}</p>
               <dl class="info-grid info-grid--compact">
+                ${favGenre ? `<div><dt>Favorite genre</dt><dd>${icon(favGenre.icon || 'heart')} <a class="genre-link" href="#/genre/${esc(favGenre.slug)}">${esc(favGenre.label)}</a></dd></div>` : ''}
                 <div><dt>Joined</dt><dd>${icon('calendar')} ${esc(fmtDate(user.joined))}</dd></div>
                 <div><dt>Region</dt><dd>${icon('globe')} ${esc(isMe ? state.user.country : 'FlipPlayd preview')}</dd></div>
                 <div><dt>Account type</dt><dd>${icon('shield-check')} ${isMe ? 'Player' : 'Player profile'}</dd></div>

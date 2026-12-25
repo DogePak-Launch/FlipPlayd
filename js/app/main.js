@@ -9,6 +9,7 @@ import { avatarHTML, getPerson, esc, fmtInt } from './ui.js';
 import { toast } from './toast.js';
 import { themeButtonInner, syncThemeButtons } from './theme.js';
 import { playLaterView } from './views/play-later-hub.js';
+import { queueView } from './views/queue.js';
 
 import { homeView, favoriteCard } from './views/home.js';
 import {
@@ -101,6 +102,7 @@ const routes = [
   { path: '/whats-new', name: 'whats-new', view: whatsNewView, title: "What's New" },
   { path: '/pulse', name: 'pulse', view: pulseView, title: 'Pulse' },
   { path: '/play-later', name: 'play-later', view: playLaterView, title: 'Play Later' },
+  { path: '/queue', name: 'queue', view: queueView, title: 'Play Queue' },
   { path: '/collections', name: 'collections', view: collectionsView, title: 'Collections' },
   { path: '/collection/:id', name: 'collection', view: collectionView, title: 'Collection' },
   { path: '/continue', name: 'continue', view: continueView, title: 'Continue Playing' },

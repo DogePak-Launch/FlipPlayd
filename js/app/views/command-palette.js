@@ -18,6 +18,7 @@ const PAGES = [
   { label: 'My Reviews', hint: 'Ratings and reviews you left', href: '#/reviews', iconName: 'message', keys: 'reviews my reviews ratings edit delete' },
   { label: 'Categories', hint: 'Browse games by category', href: '#/categories', iconName: 'grid', keys: 'categories genres' },
   { label: 'Collections', hint: 'Playlists for whole worlds', href: '#/collections', iconName: 'layers', keys: 'collections lists' },
+  { label: 'Play Queue', hint: 'Games lined up to play next', href: '#/queue', iconName: 'list', keys: 'queue play next up next' },
   { label: 'Play Later', hint: 'Games you saved for later', href: '#/play-later', iconName: 'bookmark', keys: 'play later wishlist saved' },
   { label: 'Playtime', hint: 'Your playtime stats', href: '#/playtime', iconName: 'clock', keys: 'playtime stats time minutes' },
   { label: 'Achievements', hint: 'Badges you have earned', href: '#/achievements', iconName: 'trophy', keys: 'achievements badges trophies' },

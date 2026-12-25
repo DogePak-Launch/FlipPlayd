@@ -7,6 +7,7 @@ import { getGame, getPerson, esc, fmtInt, compact, genreOf } from './ui.js';
 import { icon } from './icons.js';
 import { surprisePick } from './views/daily-pick.js';
 import { togglePlayLater, removePlayLater, clearPlayLater, syncPlayLaterButtons } from './views/play-later.js';
+import { addToQueue, removeFromQueue, clearQueue, takeNextFromQueue, isQueued, syncQueueButtons } from './views/play-queue.js';
 import { toggleTheme, getTheme } from './theme.js';
 import { clearLocalData } from './views/settings.js';
 import { openResetDataDialog } from './views/settings-reset.js';
@@ -359,6 +360,56 @@ export async function handleAction(action, el, event) {
           syncUpNextRow();
         },
       });
+      break;
+    }
+    /* Play queue: add or take out one game from cards and game pages. */
+    case 'toggle-queue': {
+      const qGame = GAME_MAP[id];
+      if (!qGame) return;
+      const was = isQueued(id);
+      const result = was ? removeFromQueue(id) : addToQueue(id);
+      if (!result.saved) { toast('Could not save on this device. Check that this browser lets the site save data.', { type: 'error', icon: 'alert' }); return; }
+      const on = !was;
+      syncQueueButtons(id, on);
+      const currentQ = getCurrent();
+      if (currentQ && currentQ.name === 'queue') { rerender(); break; }
+      toast(on ? `${qGame.title} added to your queue.` : `${qGame.title} removed from your queue.`, { icon: on ? 'list' : 'x' });
+      break;
+    }
+    case 'queue-remove': {
+      const qGame = GAME_MAP[id];
+      const result = removeFromQueue(id);
+      if (!result.saved) { toast('Could not save on this device. Check that this browser lets the site save data.', { type: 'error', icon: 'alert' }); return; }
+      syncQueueButtons(id, false);
+      if (getCurrent() && getCurrent().name === 'queue') rerender();
+      toast(`${qGame ? qGame.title : 'The game'} removed from your queue.`, { icon: 'x' });
+      break;
+    }
+    /* Play queue: "Clear all" asks first, then empties the queue. */
+    case 'queue-clear': {
+      const count = document.querySelectorAll('[data-queue-item]').length;
+      if (!count) return;
+      modals.confirmDialog({
+        eyebrow: 'PLAY QUEUE', title: 'Clear your play queue?',
+        message: `This removes ${count === 1 ? 'the game' : `all ${count} games`} from your queue. Your favorites, library and saved collections stay.`,
+        confirmLabel: 'Yes, clear queue', cancelLabel: 'No', iconName: 'trash', danger: true,
+        onConfirm: () => {
+          const result = clearQueue();
+          if (!result.saved) { toast('Could not save on this device. Check that this browser lets the site save data.', { type: 'error', icon: 'alert' }); return; }
+          toast('Play queue is empty.', { icon: 'list' });
+          rerender();
+        },
+      });
+      break;
+    }
+    /* Play queue: open the first game, then take it out of the queue. */
+    case 'queue-start-next': {
+      const next = takeNextFromQueue();
+      const nextGame = next.id ? GAME_MAP[next.id] : null;
+      if (!nextGame) { toast('Your queue is empty. Add a game first.', { icon: 'info' }); rerender(); break; }
+      if (!next.saved) { toast('Could not save on this device. Check that this browser lets the site save data.', { type: 'error', icon: 'alert' }); return; }
+      toast(`Starting ${nextGame.title}. It left your queue.`, { icon: 'play' });
+      navigate(`/game/${encodeURIComponent(nextGame.id)}?play=${encodeURIComponent(nextGame.id)}`);
       break;
     }
     case 'surprise-me': {

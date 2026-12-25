@@ -140,7 +140,7 @@ export function libraryView(ctx) {
     eyebrow: 'MY LIBRARY',
     title: 'Everything you have saved.',
     desc: 'Favorites, Play later and every collection in one place. Counts and game cards come from the data saved in this browser.',
-    actions: `<a class="btn btn-ghost" href="#/play-later">${icon('bookmark')} Play later</a><a class="btn btn-ghost" href="#/favorites">${icon('heart')} Favorites</a><a class="btn btn-primary" href="#/discover">${icon('compass')} Discover games</a>`,
+    actions: `<a class="btn btn-ghost" href="#/queue">${icon('list')} Play queue</a><a class="btn btn-ghost" href="#/play-later">${icon('bookmark')} Play later</a><a class="btn btn-ghost" href="#/favorites">${icon('heart')} Favorites</a><a class="btn btn-primary" href="#/discover">${icon('compass')} Discover games</a>`,
   })}
     <div class="stat-pills">
       <span class="stat-pill">${icon('heart')} <strong>${favorites.length}</strong> favorites</span>

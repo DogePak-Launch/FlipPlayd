@@ -3,7 +3,7 @@
 // Shape: [{ id, name, games: [gameId, ...], createdAt }]
 // Built-in collections stay in js/app/data/games.js and are never changed here.
 
-import { icon, esc, fmtInt } from '../ui.js';
+import { icon, esc, fmtInt, genreOf } from '../ui.js';
 import { GAME_MAP, GAMES } from '../data/games.js';
 import { uid } from '../store.js';
 import { toast } from '../toast.js';
@@ -83,12 +83,14 @@ export function deleteCustomCollection(id) {
 export function customCollectionCardHTML(col) {
   if (!col) return '';
   const accent = ACCENTS[col.games.length % ACCENTS.length];
+  const cover = (col.games || []).map((id) => GAME_MAP[id]).filter(Boolean)[0] || null;
+  const coverGenre = cover ? genreOf(cover.genre) : null;
   return `
-  <article class="collection-card cc-card" style="--col-accent:${accent}" data-custom-collection="${esc(col.id)}">
+  <article class="collection-card cc-card" style="--col-accent:${accent}" data-custom-collection="${esc(col.id)}" data-cover-game="${esc(cover ? cover.id : '')}">
     <a class="collection-cover" href="#/collection/${esc(col.id)}" aria-label="Open collection ${esc(col.name)}">
-      <span class="collection-cover-art placeholder-art" aria-hidden="true"></span>
+      <span class="collection-cover-art placeholder-art${cover ? ' cc-cover-game' : ''}" aria-hidden="true">${cover ? `<span class="cc-cover-badge">${icon(coverGenre.icon)} ${esc(coverGenre.label)}</span><span class="cc-cover-name">${esc(cover.title)}</span>` : ''}</span>
       <span class="collection-shade"></span>
-      <span class="collection-tag">${icon('user')} My collection</span>
+      <span class="collection-tag">${icon('user')} My collection${cover ? ` · cover: ${esc(coverGenre.label)}` : ''}</span>
       <span class="collection-arrow">${icon('arrow-up-right')}</span>
     </a>
     <div class="collection-body">
