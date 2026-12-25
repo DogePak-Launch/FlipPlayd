@@ -11,7 +11,7 @@ import { navigate } from '../router.js';
 import { openLauncherModal } from '../modals.js';
 import { moreLikeThisHTML } from './more-like-this.js';
 import { playersAlsoLikedHTML } from './players-also-liked.js';
-import { quickStatsHTML, gameQuickStats } from './game-quick-stats.js';
+import { quickStatsHTML, yourStatsHTML, gameQuickStats } from './game-quick-stats.js';
 import { ratingCardHTML, mountRatingCard } from './game-rating.js';
 import { reviewCardHTML, mountReviewCard } from './game-review.js';
 import { playLaterButtonHTML, playLaterLabelHTML, readPlayLater } from './play-later.js';
@@ -207,6 +207,8 @@ export function gameView(ctx) {
           <div class="gd-panel gd-about">
             <p>There is no description for this game yet. It has no cover art, rating, reviews or play count. They will show up here when real game data is connected.</p>
           </div>
+
+          ${yourStatsHTML(game.id)}
 
           ${screenshotsStripHTML(game)}
 

@@ -10,6 +10,7 @@ import { toast } from '../toast.js';
 import { openModal, closeModal, confirmDialog } from '../modals.js';
 import { refresh, navigate } from '../router.js';
 import { copyToClipboard } from './saved.js';
+import { collectionProgressHTML, playUnplayedHTML } from './collection-progress.js';
 
 export const CUSTOM_COLLECTIONS_KEY = 'flipplayd:collections:v1';
 export const SHARE_PREFIX = 'FPC1-';
@@ -182,12 +183,14 @@ export function customCollectionCardHTML(col) {
         <h3><a href="#/collection/${esc(col.id)}">${esc(col.name)}</a></h3>
       </div>
       <p>${col.games.length ? `Saved on this device. ${fmtInt(col.games.length)} ${col.games.length === 1 ? 'game' : 'games'} in this collection.` : 'Saved on this device. No games picked yet — use Rename to add some.'}</p>
+      ${collectionProgressHTML(col.games)}
       <div class="collection-meta">
         <span>${icon('layers')} ${col.games.length} ${col.games.length === 1 ? 'game' : 'games'}</span>
         <span>${icon('pin')} On this device</span>
       </div>
       <div class="cc-actions">
         <button class="btn btn-primary btn-sm" type="button" data-action="play-collection" data-collection-id="${esc(col.id)}" data-games="${esc((col.games || []).join(','))}" title="Add every game in this collection to your play queue">${icon('play')} Play all</button>
+        ${playUnplayedHTML(col.games)}
         <button class="btn btn-ghost btn-sm cc-share" type="button" data-cc-share="${esc(col.id)}">${icon('share')} Share</button>
         <button class="btn btn-ghost btn-sm" type="button" data-cc-rename="${esc(col.id)}">${icon('edit')} Rename</button>
         <button class="btn btn-ghost btn-sm cc-delete" type="button" data-cc-delete="${esc(col.id)}">${icon('trash')} Delete</button>

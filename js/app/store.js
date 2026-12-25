@@ -172,6 +172,8 @@ export function createDefaultState() {
       groupActivity: false,
       reduceMotion: false,
       biggerText: false,
+      /* Text size for the whole site: "normal", "large" or "xlarge". */
+      textSize: 'normal',
       highContrast: false,
       sfx: false,
       /* Daily play goal in minutes (15, 30 or 60). The Home card shows today's minutes from playLog. */
@@ -307,6 +309,9 @@ export function applyThemeFlags(s = state) {
   const root = document.documentElement;
   root.classList.toggle('reduce-motion', Boolean(s.settings && s.settings.reduceMotion));
   root.classList.toggle('bigger-text', Boolean(s.settings && s.settings.biggerText));
+  const textSize = s && s.settings && s.settings.textSize;
+  root.classList.toggle('text-size-large', textSize === 'large');
+  root.classList.toggle('text-size-xlarge', textSize === 'xlarge');
   root.classList.toggle('high-contrast', Boolean(s.settings && s.settings.highContrast));
   /* Set the accent CSS variable when the saved site data is not readable yet (for example
      before the first write), so the chosen accent stays after a reload. */

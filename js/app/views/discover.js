@@ -17,6 +17,7 @@ import { readPlays } from './home-most-played.js';
 import { getRecent } from '../store.js';
 import { categoryInfo, inCategory } from './discover-filters.js';
 import { trendingSectionHTML } from './discover-trending.js';
+import { collectionProgressHTML, playUnplayedHTML } from './collection-progress.js';
 import { bestRatedSectionHTML, meetsMinRating, MIN_RATING_OPTIONS, readMinRating } from './discover-best.js';
 import { readRatings } from './game-rating.js';
 import { readCustomCollections, customCollectionCardHTML, bindCustomCollectionActions, collectionImportHTML } from './custom-collections.js';
@@ -142,7 +143,7 @@ export function discoverView(ctx) {
     eyebrow: 'DISCOVER',
     title: 'Find something unforgettable.',
     desc: 'Fresh picks, underrated worlds and a daily rotation that gives every experience a turn in the spotlight.',
-    actions: `<button class="btn btn-ghost" type="button" data-dsc-copy-link aria-label="Copy filters link" title="Copy a link that opens Discover with the filters in use now"><span data-icon>${icon('link')}</span><span class="dsc-copy-label">Copy filters link</span></button><button class="btn btn-primary" type="button" data-action="surprise-me" data-surprise-current>${icon('sparkles')} Surprise me</button>`,
+    actions: `<a class="btn btn-ghost" href="#/compare">${icon('sliders')} Compare games</a><button class="btn btn-ghost" type="button" data-dsc-copy-link aria-label="Copy filters link" title="Copy a link that opens Discover with the filters in use now"><span data-icon>${icon('link')}</span><span class="dsc-copy-label">Copy filters link</span></button><button class="btn btn-primary" type="button" data-action="surprise-me" data-surprise-current>${icon('sparkles')} Surprise me</button>`,
   })}
 
     <section class="home-section dsc-section" id="discover-games" aria-labelledby="discover-games-title">
@@ -836,7 +837,9 @@ function customCollectionView(col, state) {
           <span>${icon('layers')} ${games.length} ${games.length === 1 ? 'game' : 'games'}</span>
           <span>${icon('pin')} On this device</span>
         </div>
+        ${collectionProgressHTML(col.games)}
         <div class="collection-hero-actions">
+          ${playUnplayedHTML(col.games, 'btn-lg btn-hero-ghost')}
           <button class="btn btn-primary btn-lg" type="button" data-cc-rename="${esc(col.id)}">${icon('edit')} Rename</button>
           <button class="btn btn-hero-ghost btn-lg" type="button" data-cc-delete="${esc(col.id)}">${icon('trash')} Delete</button>
         </div>
@@ -884,6 +887,7 @@ export function collectionView(ctx) {
           <span>${icon('layers')} ${games.length} experiences</span>
           <span>${icon('bookmark')} ${compact(col.saves)} saves</span>
         </div>
+        ${collectionProgressHTML(col.games)}
         <div class="collection-hero-actions">
           <button class="btn ${saved ? 'btn-primary' : 'btn-hero-ghost'} btn-lg" type="button" data-action="save-collection" data-id="${esc(col.id)}" aria-pressed="${saved}">${icon(saved ? 'bookmark-fill' : 'bookmark')} ${saved ? 'Saved to your collections' : 'Save collection'}</button>
           <button class="btn btn-hero-ghost btn-lg" type="button" data-action="share-page">${icon('share')} Share</button>

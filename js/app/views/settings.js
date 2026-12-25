@@ -15,6 +15,7 @@ import { makeProgressCode, parseProgressCode, applyProgressData } from './progre
 import { readLocalEvents, unreadLocalEvents, readNotifPrefs, setNotifPref, NOTIF_PREFS } from './notifications-local.js';
 import { openTour } from './tour.js';
 import { soundEffectsRowHTML } from './settings-sound.js';
+import { backupPanelHTML, mountBackup } from './backup.js';
 import { resetDataRowHTML, resetSettingsRowHTML, openResetSettingsDialog } from './settings-reset.js';
 
 function switchRow(key, checked, title, desc) {
@@ -115,6 +116,7 @@ export function settingsView() {
       <nav class="settings-nav panel" aria-label="Settings sections">
         <a href="#/settings" data-scroll-to="settings-appearance" class="settings-nav-link is-active" aria-current="true">${icon('palette')} Theme &amp; motion</a>
         <a href="#/settings" data-scroll-to="settings-data" class="settings-nav-link">${icon('download')} Progress &amp; data</a>
+        <a href="#/settings" data-scroll-to="settings-backup" class="settings-nav-link">${icon('download')} Backup &amp; restore</a>
         <a href="#/settings" data-scroll-to="settings-tour" class="settings-nav-link">${icon('compass')} Tour</a>
         <a href="#/settings" data-scroll-to="settings-account" class="settings-nav-link">${icon('user')} Account</a>
         <a href="#/settings" data-scroll-to="settings-privacy" class="settings-nav-link">${icon('shield')} Privacy</a>
@@ -130,6 +132,11 @@ export function settingsView() {
           </div>
           ${themeRow(theme)}
           ${accentRow(readAccent())}
+          ${selectRow('textSize', s.textSize || 'normal', 'Text size', 'Sets the text size for the whole site: Normal, Large or Extra large. Saved on this device.', [
+    { value: 'normal', label: 'Normal' },
+    { value: 'large', label: 'Large' },
+    { value: 'xlarge', label: 'Extra large' },
+  ])}
           ${switchRow('reduceMotion', s.reduceMotion, 'Reduce motion', 'Turns off playful bounces, floating badges and animated transitions across the site.')}
           ${switchRow('biggerText', s.biggerText, 'Bigger text', 'Makes text a little larger across every page. Saved on this device.')}
           ${switchRow('highContrast', s.highContrast, 'High contrast', 'Uses stronger text, borders and focus rings across every page. Saved on this device.')}
@@ -176,6 +183,8 @@ export function settingsView() {
             <a class="btn btn-ghost btn-sm" href="#/notifications">${icon('bell')} Open notifications</a>
           </div>
         </section>
+
+        ${backupPanelHTML()}
 
         <section class="panel settings-panel" id="settings-tour">
           <div class="panel-title-row">
@@ -287,7 +296,11 @@ export function settingsView() {
         if (key === 'dailyGoal') {
           toast(`Daily goal set to ${value} minutes.`, { icon: 'check' });
         } else
-        if (key === 'reduceMotion') {
+        if (key === 'textSize') {
+          applyThemeFlags(store.state);
+          const label = value === 'xlarge' ? 'Extra large' : (value === 'large' ? 'Large' : 'Normal');
+          toast(`Text size set to ${label}.`, { icon: 'check' });
+        } else if (key === 'reduceMotion') {
           applyThemeFlags(store.state);
           toast(value ? 'Reduced motion is on.' : 'Reduced motion is off.', { icon: 'sparkles' });
         } else if (key === 'biggerText') {
@@ -359,6 +372,9 @@ export function settingsView() {
       };
       if (box) box.addEventListener('click', onBoxClick);
 
+      /* ---- Backup & restore: save code, .json download and restore from code ---- */
+      const stopBackup = mountBackup(root);
+
       /* ---- Tour button: open the 3-step tour again ---- */
       const onTourClick = (event) => {
         if (event.target.closest && event.target.closest('[data-action="open-tour"]')) openTour(0);
@@ -373,6 +389,7 @@ export function settingsView() {
       root.addEventListener('click', onResetClick);
       return () => {
         if (box) box.removeEventListener('click', onBoxClick);
+        if (typeof stopBackup === 'function') stopBackup();
         root.removeEventListener('click', onTourClick);
         root.removeEventListener('click', onResetClick);
       };
