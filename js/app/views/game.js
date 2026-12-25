@@ -21,6 +21,7 @@ import { howToPlayHTML } from './game-how-to-play.js';
 import { tipsSectionHTML, mountTips } from './game-tips.js';
 import { openAddToCollection } from './game-collections.js';
 import { readPlays } from './home-most-played.js';
+import { statusButtonsHTML, getStatus, statusLabel, setStatus as setGameStatus } from './game-status.js';
 
 /* 4 to 6 games from the same category, then games from other categories to fill the row. */
 function relatedGames(game) {
@@ -177,6 +178,11 @@ export function gameView(ctx) {
     ? `<button class="gd-share" type="button" data-gd-web-share>${icon('share')}<span>Share</span></button>` : ''}
         </div>
         <div class="gd-copy-fallback" data-gd-copy-fallback hidden><label for="gd-copy-input-${esc(game.id)}">Copy the link by hand:</label><input id="gd-copy-input-${esc(game.id)}" type="text" readonly value="${esc(shareUrl(game.id))}" data-gd-copy-input></div>
+        <div class="gd-status" data-gd-status>
+          <span class="gd-status-label" id="gd-status-label-${esc(game.id)}">${icon('tag')} My status</span>
+          <div class="gd-status-btns" role="group" aria-labelledby="gd-status-label-${esc(game.id)}">${statusButtonsHTML(game.id)}</div>
+          <span class="gd-status-now" data-gd-status-now>${statusLabel(getStatus(game.id)) ? `Status: ${esc(statusLabel(getStatus(game.id)))}` : 'No status picked'}</span>
+        </div>
         <p class="gd-note" data-gd-note>${inLibrary ? 'This game is in your library and Continue Playing list.' : 'Play opens the launcher and saves this game to your library. No live game starts yet.'}</p>
         ${playLaterLabelHTML(savedForLater)}
         ${quickStatsHTML(game.id)}
@@ -273,6 +279,27 @@ export function gameView(ctx) {
       const colBtn = scope.querySelector('[data-gd-add-collection]');
       const onAddCollection = (event) => { event.preventDefault(); openAddToCollection(game); };
       if (colBtn) colBtn.addEventListener('click', onAddCollection);
+      /* Status buttons: Want to play / Playing / Finished. Press the chosen one again to clear it. */
+      const statusBtns = Array.from(scope.querySelectorAll('[data-gs-set]'));
+      const statusNow = scope.querySelector('[data-gd-status-now]');
+      const paintStatus = (current) => {
+        statusBtns.forEach((btn) => {
+          const on = btn.dataset.gsSet === current;
+          btn.classList.toggle('is-active', on);
+          btn.setAttribute('aria-pressed', String(on));
+        });
+        if (statusNow) statusNow.textContent = current ? `Status: ${statusLabel(current)}` : 'No status picked';
+      };
+      const onStatusClick = (event) => {
+        const btn = event.target.closest && event.target.closest('[data-gs-set]');
+        if (!btn) return;
+        event.preventDefault();
+        const pick = btn.dataset.gsSet;
+        const next = getStatus(game.id) === pick ? '' : pick;
+        setGameStatus(game.id, next);
+        paintStatus(next);
+      };
+      if (statusBtns.length) scope.querySelector('.gd-status-btns').addEventListener('click', onStatusClick);
       /* Shuffle: open another random game from the catalog. */
       const shuffleBtn = scope.querySelector('[data-gd-shuffle]');
       const onShuffle = (event) => {
@@ -344,6 +371,7 @@ export function gameView(ctx) {
 
       return () => {
         if (back) back.removeEventListener('click', onBack);
+        if (statusBtns.length) scope.querySelector('.gd-status-btns').removeEventListener('click', onStatusClick);
         if (colBtn) colBtn.removeEventListener('click', onAddCollection);
         if (shuffleBtn) shuffleBtn.removeEventListener('click', onShuffle);
         if (copyBtn) copyBtn.removeEventListener('click', onCopy);

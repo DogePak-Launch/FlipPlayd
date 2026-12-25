@@ -9,6 +9,7 @@ import { syncFromStorage } from '../store.js';
 import { GAME_MAP } from '../data/games.js';
 import { readReviews, setReview, REVIEW_MAX } from './game-review.js';
 import { readRatings, starsText } from './game-rating.js';
+import { displayAuthor } from './profile-name.js';
 import { toast } from '../toast.js';
 
 /* Every saved review with its game and rating, newest first (the saved order, last first). */
@@ -17,7 +18,7 @@ export function myReviewEntries() {
   const ratings = readRatings();
   return Object.keys(reviews)
     .filter((id) => GAME_MAP[id])
-    .map((id) => ({ id, game: GAME_MAP[id], text: reviews[id].text, at: reviews[id].at || '', author: reviews[id].author || 'You', stars: ratings[id] || 0 }))
+    .map((id) => ({ id, game: GAME_MAP[id], text: reviews[id].text, at: reviews[id].at || '', author: displayAuthor(reviews[id].author), stars: ratings[id] || 0 }))
     .reverse();
 }
 

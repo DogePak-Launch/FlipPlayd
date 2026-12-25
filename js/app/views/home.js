@@ -24,6 +24,8 @@ import { syncFromStorage } from '../store.js';
 import { genrePickerHTML, mountGenrePicker, forYouSection } from './genre-picker.js';
 import { spinSectionHTML, mountDailySpin } from './daily-spin.js';
 import { dailyGoalHTML } from './home-daily-goal.js';
+import { yourWeekHTML } from './your-week.js';
+import { statusChipHTML } from './game-status.js';
 
 
 /* The three replica rows. Each card opens a real game (#/game/<id>). Crops are
@@ -129,6 +131,7 @@ function gameCard(item, type) {
       <a class="art-button" href="${href}" aria-label="Open ${esc(game.title)}"><span class="game-art placeholder-art"></span></a>
       <div class="game-title-row">${icon(cardIcon)}<h3><a href="${href}">${esc(game.title)}</a></h3></div>
       <p class="game-detail">${esc(detail)}</p>
+      ${statusChipHTML(game.id, 'gst-chip--card')}
       ${label ? `<a class="join-button" href="${href}">${label} <span aria-hidden="true">→</span></a>` : ''}
     </article>`;
 }
@@ -303,6 +306,7 @@ export function homeView() {
 
         <div class="fp-extras">
           ${rowWrap('goal', dailyGoalHTML())}
+          ${rowWrap('week', yourWeekHTML())}
           ${rowWrap('streak', playStreakHTML())}
           ${rowWrap('quests', questsHTML())}
           ${rowWrap('daily', dailyPickHTML())}

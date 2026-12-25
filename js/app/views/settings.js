@@ -15,7 +15,7 @@ import { makeProgressCode, parseProgressCode, applyProgressData } from './progre
 import { readLocalEvents, unreadLocalEvents } from './notifications-local.js';
 import { openTour } from './tour.js';
 import { soundEffectsRowHTML } from './settings-sound.js';
-import { resetDataRowHTML } from './settings-reset.js';
+import { resetDataRowHTML, resetSettingsRowHTML, openResetSettingsDialog } from './settings-reset.js';
 
 function switchRow(key, checked, title, desc) {
   return `
@@ -131,6 +131,7 @@ export function settingsView() {
             </div>
           </div>
           ${shortcutsRow()}
+          ${resetSettingsRowHTML()}
         </section>
 
         <section class="panel settings-panel" id="settings-data">
@@ -328,10 +329,18 @@ export function settingsView() {
       const onTourClick = (event) => {
         if (event.target.closest && event.target.closest('[data-action="open-tour"]')) openTour(0);
       };
+      const onResetClick = (event) => {
+        if (event.target.closest && event.target.closest('[data-action="reset-settings"]')) {
+          event.preventDefault();
+          openResetSettingsDialog();
+        }
+      };
       root.addEventListener('click', onTourClick);
+      root.addEventListener('click', onResetClick);
       return () => {
         if (box) box.removeEventListener('click', onBoxClick);
         root.removeEventListener('click', onTourClick);
+        root.removeEventListener('click', onResetClick);
       };
     },
   };

@@ -46,6 +46,7 @@ import { allGamesView } from './views/all-games.js';
 import { genreView } from './views/genre-page.js';
 import { leaderboardsView } from './views/leaderboards.js';
 import { whatsNewView } from './views/whats-new.js';
+import { pulseView } from './views/pulse.js';
 
 /* ------------------------------------------------------------------ Routes */
 
@@ -98,6 +99,7 @@ const routes = [
   { path: '/category/:slug', name: 'category', view: categoryView, title: 'Category' },
   { path: '/leaderboards', name: 'leaderboards', view: leaderboardsView, title: 'Leaderboards' },
   { path: '/whats-new', name: 'whats-new', view: whatsNewView, title: "What's New" },
+  { path: '/pulse', name: 'pulse', view: pulseView, title: 'Pulse' },
   { path: '/play-later', name: 'play-later', view: playLaterView, title: 'Play Later' },
   { path: '/collections', name: 'collections', view: collectionsView, title: 'Collections' },
   { path: '/collection/:id', name: 'collection', view: collectionView, title: 'Collection' },
@@ -142,6 +144,7 @@ const routes = [
 const TOP_LINKS = [
   { key: 'home', label: 'Home', icon: 'home', href: '#/home', nav: ['home'] },
   { key: 'discover', label: 'Discover', icon: 'compass', href: '#/discover', nav: ['discover', 'popular', 'games', 'game', 'search', 'all-games', 'genre'] },
+  { key: 'pulse', label: 'Pulse', icon: 'flame', href: '#/pulse', nav: ['pulse'] },
   { key: 'categories', label: 'Categories', icon: 'grid', href: '#/categories', nav: ['categories', 'category'] },
   { key: 'collections', label: 'Collections', icon: 'layers', href: '#/collections', nav: ['collections', 'collection'] },
   { key: 'friends', label: 'Friends', icon: 'users', href: '#/friends', nav: ['friends', 'community-friends'] },

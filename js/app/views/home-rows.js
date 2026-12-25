@@ -14,6 +14,7 @@ export const HOME_ROWS = [
   { id: 'foryou', label: 'For you' },
   { id: 'spin', label: 'Daily spin' },
   { id: 'goal', label: 'Daily goal' },
+  { id: 'week', label: 'Your week' },
   { id: 'streak', label: 'Play streak' },
   { id: 'quests', label: 'Daily quests' },
   { id: 'daily', label: 'Game of the Day' },

@@ -18,6 +18,14 @@ export function readProfileName(state = store.state) {
   return name || 'You';
 }
 
+/* The author name to show for a review or tip. Old records saved as "You" show the
+   current profile name when one is set. */
+export function displayAuthor(author, state = store.state) {
+  const clean = cleanProfileName(typeof author === 'string' ? author : '');
+  if (!clean || clean.toLowerCase() === 'you') return readProfileName(state);
+  return clean;
+}
+
 /* Save a new display name. Returns the clean name, or '' when it was empty. */
 export function saveProfileName(value) {
   const name = cleanProfileName(value);

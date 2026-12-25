@@ -19,6 +19,7 @@ import { trendingSectionHTML } from './discover-trending.js';
 import { bestRatedSectionHTML, meetsMinRating, MIN_RATING_OPTIONS, readMinRating } from './discover-best.js';
 import { readRatings } from './game-rating.js';
 import { readCustomCollections, customCollectionCardHTML, bindCustomCollectionActions } from './custom-collections.js';
+import { genreSpotlightBandHTML } from './genre-spotlight.js';
 
 const byName = (a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id);
 const SORTS = {
@@ -153,6 +154,8 @@ export function discoverView(ctx) {
       <div class="dsc-recent-wrap" id="dsc-recent-wrap">${recentSearchesHTML()}</div>
       <div id="catalog-grid" class="dsc-grid-wrap"></div>
     </section>
+
+    ${genreSpotlightBandHTML(state)}
 
     ${bestRatedSectionHTML(state)}
 

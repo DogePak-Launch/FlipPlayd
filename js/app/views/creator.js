@@ -75,7 +75,7 @@ export function creatorDashboardView(ctx) {
         <section class="panel creator-mini-profile">
           <div class="creator-mini-head">
             ${avatarHTML(me, 'lg')}
-            <div><strong>${esc(me.name)}</strong><small>@${esc(me.handle)} · Rising creator</small><span class="status-chip status-soft">${icon('sparkles')} Preview workspace</span></div>
+            <div><strong>${esc(me.name)}</strong><small>@${esc(me.handle)} · Rising creator</small><span class="status-chip status-soft">${icon('user')} Player</span></div>
           </div>
           <p>${esc(me.bio)}</p>
           <div class="creator-side-stats">

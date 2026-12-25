@@ -145,7 +145,7 @@ export function profileView(ctx) {
   const engaged = state.library.filter((e) => GAME_MAP[e.gameId]).length;
   const onlineState = isMe ? (state.settings.showOnline ? true : null) : user.online;
   const presenceText = isMe
-    ? (state.settings.showOnline ? 'Online · Preview workspace' : 'Online status hidden by your privacy settings')
+    ? (state.settings.showOnline ? 'Online · FlipPlayd player' : 'Online status hidden by your privacy settings')
     : user.presence;
   const favoriteIds = isMe ? state.favorites : (user.favoriteGames || []);
   const favoriteGames = favoriteIds.map((gid) => GAME_MAP[gid]).filter(Boolean);
