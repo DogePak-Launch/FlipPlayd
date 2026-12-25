@@ -318,7 +318,6 @@ export const ACHIEVEMENTS = [
   { id: 'a1', name: 'First Steps', desc: 'Play your first experience.', icon: 'play', xp: 50 },
   { id: 'a2', name: 'Social Butterfly', desc: 'Add three friends to your crew.', icon: 'users', xp: 100 },
   { id: 'a3', name: 'Hidden Gem Hunter', desc: 'Try three Hidden Gem experiences.', icon: 'sparkles', xp: 150 },
-  { id: 'a4', name: 'Creator Spark', desc: 'Create your first Studio project.', icon: 'wand', xp: 100 },
   { id: 'a5', name: 'Party Starter', desc: 'Host or join a party.', icon: 'gamepad', xp: 75 },
   { id: 'a6', name: 'Style Icon', desc: 'Save a custom outfit in the Avatar Editor.', icon: 'shirt', xp: 75 },
 ];

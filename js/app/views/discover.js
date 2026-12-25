@@ -255,7 +255,7 @@ function searchEmptyQueryHTML(state) {
   return `
   <section class="search-section">
     <div class="search-trending-panel">
-      <p class="eyebrow">${icon('flame')} TRENDING SEARCHES <span class="demo-tag">Demo</span></p>
+      <p class="eyebrow">${icon('flame')} TRENDING SEARCHES</p>
       <div class="chip-row">${TRENDING.map((term) => `<button class="chip" type="button" data-search-term="${esc(term)}">${icon('search')} ${esc(term)}</button>`).join('')}</div>
       <p class="search-hint">Search by game title, creator, genre or collection — try “racing”, “cosy”, “mystery” or “hidden gems”.</p>
     </div>
@@ -382,21 +382,6 @@ function searchResultsHTML(query, state, picks = searchPicks) {
           ${SEARCH_SORTS.map(([key, label]) => `<option value="${key}"${sort === key ? ' selected' : ''}>${esc(label)}</option>`).join('')}
         </select>
       </label>
-    </div>
-    <div class="sbar-row">
-      <div class="sbar-sort" role="group" aria-label="Sort results">
-        <span class="sbar-label">${icon('sort')} Sort by</span>
-        <div class="sbar-sort-opts">
-          ${SEARCH_SORTS.map(([key, label]) => `<button class="chip chip-sm sbar-sort-btn${sort === key ? ' is-active' : ''}" type="button" data-search-sort="${key}" aria-pressed="${sort === key}">${esc(label)}</button>`).join('')}
-        </div>
-      </div>
-    </div>
-    <div class="sbar-genres" role="group" aria-label="Filter results by genre" data-search-genres>
-      <span class="sbar-label">${icon('tag')} Genre</span>
-      <div class="sbar-genre-opts">
-        <button class="chip chip-sm sbar-genre${genre === 'all' ? ' is-active' : ''}" type="button" data-search-genre="all" aria-pressed="${genre === 'all'}">${icon('grid')} All</button>
-        ${GENRE_CHIPS.map((g) => `<button class="chip chip-sm sbar-genre${genre === g.slug ? ' is-active' : ''}" type="button" data-search-genre="${esc(g.slug)}" aria-pressed="${genre === g.slug}"><i class="dsc-chip-dot" style="background:${esc(g.color || '#16b889')}"></i>${esc(g.label)}<span class="sbar-cat-n">${allGames.filter((x) => x.genre === g.slug).length}</span></button>`).join('')}
-      </div>
     </div>
     <div class="sbar-cats" role="group" aria-label="Filter results by category">
       <button class="chip chip-sm sbar-cat${cat === 'all' ? ' is-active' : ''}" type="button" data-search-cat="all" aria-pressed="${cat === 'all'}">${icon('grid')} All</button>
