@@ -90,7 +90,7 @@ export function getCreator(id, state) {
     return {
       id: 'me', name: (state.profile && state.profile.name) || user.displayName || 'You', handle: user.handle, avatarSrc: base.image, accent: color.hex,
       tagline: 'FlipPlayd player',
-      bio: 'Builder of sky islands and cosy corners. Learning in public and sharing every draft along the way. This creator workspace is a local demonstration.',
+      bio: 'Builder of sky islands and cosy corners. Learning in public and sharing every draft along the way. This creator workspace stays in this browser.',
       followers: 0, joined: user.joined, location: user.country, verified: false, featured: false,
       badges: ['Rising Creator', 'Player', 'Founding Explorer'], isMe: true,
     };
@@ -189,8 +189,8 @@ export function myRatingBadge(game, extraClass = '') {
   return `<span class="my-rate${extraClass ? ` ${esc(extraClass)}` : ''}" data-my-rate="${esc(stars)}" title="Your rating: ${stars} out of 5" aria-label="Your rating: ${stars} out of 5 stars"><span class="my-rate-star">${icon('star-fill')}</span>${stars}</span>`;
 }
 
-export function demoTag(label = 'Demo') {
-  return `<span class="demo-tag" title="Demonstration data until live services are connected">${esc(label)}</span>`;
+export function demoTag(label = 'Saved on this device') {
+  return `<span class="demo-tag" title="Saved in this browser">${esc(label)}</span>`;
 }
 
 /* ------------------------------------------------------------------ Game card */
@@ -217,7 +217,7 @@ export function gameCard(game, state, opts = {}) {
       <button class="gcard-fav${fav ? ' is-active' : ''}" type="button" data-action="toggle-favorite" data-id="${esc(game.id)}" data-focus-key="fav-${esc(game.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Remove' : 'Add'} ${esc(game.title)} ${fav ? 'from' : 'to'} favorites" title="${fav ? 'Remove from favorites' : 'Add to favorites'}">${icon(fav ? 'heart-fill' : 'heart')}</button>
       ${queueCardButtonHTML(game.id, queued)}
       <button class="gcard-play" type="button" data-action="play-game" data-id="${esc(game.id)}" data-play-key="card:${esc(game.id)}" aria-label="Open ${esc(game.title)} game page">${icon('play')}<span>Play</span></button>
-      ${progress != null ? `<div class="gcard-progress" role="progressbar" aria-label="Demo progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><i style="width:${Math.max(2, Math.min(100, progress))}%"></i></div>` : ''}
+      ${progress != null ? `<div class="gcard-progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><i style="width:${Math.max(2, Math.min(100, progress))}%"></i></div>` : ''}
     </div>
     <div class="gcard-body">
       <div class="gcard-title-row">
@@ -288,7 +288,7 @@ export function emptyState(opts) {
 }
 
 export function demoNote(text) {
-  return `<div class="inline-note">${icon('info')}<div><strong>Demo preview.</strong> ${text}</div></div>`;
+  return `<div class="inline-note">${icon('info')}<div><strong>Good to know.</strong> ${text}</div></div>`;
 }
 
 /* ------------------------------------------------------------------ Reviews */

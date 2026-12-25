@@ -51,7 +51,7 @@ export const USERS = [
     id: 'u5', name: 'KikoRacer', handle: 'kikoracer', initials: 'KR', accent: '#ff5fa2',
     online: false, presence: 'Offline', playing: null, level: 22, xp: 5200, nextXp: 7000,
     joined: '2026-05-11', bio: 'Drift first, ask questions later. Usually found on the coastal circuits.',
-    badges: ['Speed Demon', 'Good Sport'], favoriteGames: ['speed-legends', 'neon-drift', 'hoop-heroes'], lastSeen: '2 hours ago',
+    badges: ['Speed Ace', 'Good Sport'], favoriteGames: ['speed-legends', 'neon-drift', 'hoop-heroes'], lastSeen: '2 hours ago',
   },
   {
     id: 'u6', name: 'EchoCraft', handle: 'echocraft', initials: 'EC', accent: '#8ef0a8',
@@ -93,7 +93,7 @@ export const USERS = [
     id: 'u12', name: 'SunnySprocket', handle: 'sunnysprocket', initials: 'SS', accent: '#ff7a3d',
     online: true, presence: 'Online · Racing', playing: null, level: 17, xp: 3400, nextXp: 5000,
     joined: '2026-06-08', bio: 'Racing, ramen and rewriting my kart every weekend.',
-    badges: ['Speed Demon', 'Creative Spark'], favoriteGames: ['speed-legends', 'neon-drift', 'city-life'], lastSeen: 'Online now',
+    badges: ['Speed Ace', 'Creative Spark'], favoriteGames: ['speed-legends', 'neon-drift', 'city-life'], lastSeen: 'Online now',
   },
 ];
 
@@ -125,7 +125,7 @@ export const GROUPS = [
     createdAt: '2026-03-18', eventIds: [], rules: ['Tag spoilers before discussing endings.', 'Help first-time detectives without giving everything away.', 'Respectful debate only.'],
   },
   {
-    id: 'g4', name: 'Studio Sketchbook', category: 'Creative', categoryLabel: 'Game Design', handle: 'studiosketchbook',
+    id: 'g4', name: 'Sketchbook Club', category: 'Creative', categoryLabel: 'Game Design', handle: 'sketchbookclub',
     description: 'Share early ideas, concept art and project plans with other FlipPlayd creators. Feedback threads and monthly prompt lists live here.',
     image: '', accent: '#2fd8ff', members: 0, ownerId: 'c0', privacy: 'public',
     createdAt: '2026-06-07', eventIds: ['e3'], rules: ['Give feedback on ideas before posting your own.', 'Keep critique constructive.', 'No pressure to share work before you are ready.'],
@@ -186,7 +186,7 @@ export const EVENTS = [
       { time: '19:30', title: 'Party lobbies', desc: 'Open lobbies with rotating minigames. Drop in for one round or ten.' },
       { time: '21:30', title: 'Fireworks finale', desc: 'Everyone gathers for the community screenshot and season wrap-up.' },
     ],
-    rewards: ['Winter Lantern badge (demo)', 'Festival frame for your profile (demo)'],
+    rewards: ['Winter Lantern badge', 'Festival frame for your profile'],
     rules: ['Be kind in every lobby.', 'Follow the community guidelines and use reporting tools if needed.', 'Have fun — there is no scoreboard for the whole night.'],
   },
   {
@@ -202,23 +202,23 @@ export const EVENTS = [
       { time: '15:45', title: 'Community farm tour', desc: 'Visit community farms and swap glowing crop tips.' },
       { time: '16:30', title: 'Deep sea dive', desc: 'A calm co-op expedition to the sunken bell tower.' },
     ],
-    rewards: ['Hidden Gem Hunter badge (demo)'],
+    rewards: ['Hidden Gem Hunter badge'],
     rules: ['Drop in and out whenever you like.', 'Tag spoilers for story games.', 'Keep recommendations positive.'],
   },
   {
-    id: 'e3', title: 'Studio Build Jam: Cozy Worlds', status: 'upcoming', category: 'Creator event',
+    id: 'e3', title: 'Cozy Worlds Build Jam', status: 'upcoming', category: 'Creator event',
     timeLabel: '3 Jan · 12:00 UTC', start: '2027-01-03T12:00:00Z', end: '2027-01-10T12:00:00Z',
     image: '', accent: '#8ef0a8', hostId: 'c0', hostLabel: 'Creator',
     tagline: 'A week to dream up the cosiest place in FlipPlayd. Your prompt: somewhere you would love to spend a rainy afternoon.',
-    description: 'The Studio Build Jam is a community creation challenge. Plan a space, sketch your idea and register your demo project in the creator workspace. When FlipPlayd Studio opens, the full jam will run inside the editor.',
+    description: 'The Cozy Worlds Build Jam is a community creation challenge. Plan a space, sketch your idea and register a draft project in the creator workspace. When the game editor opens, the full jam will run inside it.',
     games: ['build-explore', 'dream-garden', 'starlight-farm'],
     attendees: ['u2', 'u5', 'u8', 'u11'], interestedCount: 0,
     schedule: [
       { time: '3 Jan', title: 'Prompt reveal & planning sheet', desc: 'Open to everyone. Plan your build on paper or in your project notes.' },
-      { time: '6 Jan', title: 'Mid-jam feedback social', desc: 'Share a description of your idea and get kind feedback in Studio Sketchbook.' },
-      { time: '10 Jan', title: 'Showcase deadline', desc: 'Register your project in the creator workspace to take part in the demo jam.' },
+      { time: '6 Jan', title: 'Mid-jam feedback social', desc: 'Share a description of your idea and get kind feedback in Sketchbook Club.' },
+      { time: '10 Jan', title: 'Showcase deadline', desc: 'Register your project in the creator workspace to take part in the jam.' },
     ],
-    rewards: ['Cozy Worlds participant badge (demo)', 'Spotlight for three standout ideas'],
+    rewards: ['Cozy Worlds participant badge', 'Spotlight for three standout ideas'],
     rules: ['Your idea must be your own.', 'Keep themes all-ages friendly.', 'One project entry per creator.'],
   },
   {
@@ -234,7 +234,7 @@ export const EVENTS = [
       { time: '20:00', title: 'Squad relay', desc: 'Teams of three race to split the tower between them.' },
       { time: '20:45', title: 'Final climb', desc: 'One big open lobby for the last run of the night.' },
     ],
-    rewards: ['Event participant badge (demo)'],
+    rewards: ['Event participant badge'],
     rules: ['No blocking at the top platform (okay, a little).', 'Keep it friendly for new climbers.', 'Have a rematch ready.'],
   },
   {
@@ -242,7 +242,7 @@ export const EVENTS = [
     timeLabel: '28 Nov · Finished', start: '2026-11-28T16:00:00Z', end: '2026-11-28T20:00:00Z',
     image: '', accent: '#ff7a3d', hostId: 'flipplayd', hostLabel: 'FlipPlayd Community Team',
     tagline: 'Thank you to everyone who joined our first community block party!',
-    description: 'Our first big community get-together celebrated the opening of the FlipPlayd preview site. Hundreds of demo attendees shared screenshots, voted on their favorite worlds and helped shape the first Featured Collections.',
+    description: 'Our first big community get-together celebrated the opening of the FlipPlayd preview site. Hundreds of attendees shared screenshots, voted on their favorite worlds and helped shape the first Featured Collections.',
     games: ['adventure-islands', 'city-life', 'mystery-mansion'],
     attendees: [], interestedCount: 0,
     schedule: [
@@ -250,7 +250,7 @@ export const EVENTS = [
       { time: '18:00', title: 'Community favorites vote', desc: 'Players helped pick the first Featured Collections.' },
       { time: '19:30', title: 'Thank-you showcase', desc: 'A look ahead at Creator Challenges.' },
     ],
-    rewards: ['Founding Explorer badge (demo)'],
+    rewards: ['Founding Explorer badge'],
     rules: ['Archived event.'],
   },
 ];

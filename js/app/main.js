@@ -51,6 +51,8 @@ import { genreView } from './views/genre-page.js';
 import { leaderboardsView } from './views/leaderboards.js';
 import { whatsNewView } from './views/whats-new.js';
 import { pulseView } from './views/pulse.js';
+import { historyView } from './views/history.js';
+import { readQueue } from './views/play-queue.js';
 
 /* ------------------------------------------------------------------ Routes */
 
@@ -65,9 +67,9 @@ function fallbackHTML(id) {
   return `<div class="page page--narrow"><div class="empty-state">
     <span class="empty-icon">${icon('gamepad')}</span>
     <h1>The game page could not load.</h1>
-    <p>The demo launcher opens instead for “${esc(id)}”. Check your connection, then try again.</p>
+    <p>The play popup opens instead for “${esc(id)}”. Check your connection, then try again.</p>
     <div class="empty-actions">
-      <button class="btn btn-primary" type="button" data-action="play-game" data-id="${esc(id)}">${icon('play')} Open demo launcher</button>
+      <button class="btn btn-primary" type="button" data-action="play-game" data-id="${esc(id)}">${icon('play')} Open the play popup</button>
       <a class="btn btn-ghost" href="#/games">Browse all games</a>
     </div>
   </div></div>`;
@@ -132,6 +134,7 @@ const routes = [
   { path: '/recap', name: 'recap', view: recapView, title: 'Your 2026 in FlipPlayd' },
   { path: '/messages', name: 'messages', view: messagesView, title: 'Messages' },
   { path: '/messages/:userId', name: 'messages', view: messagesView, title: 'Messages' },
+  { path: '/history', name: 'history', view: historyView, title: 'Your History' },
   { path: '/profile', redirect: '/profile/me' },
   { path: '/profile/:id', name: 'profile', view: profileView, title: 'Player Profile' },
   { path: '/creators/:id', name: 'creator-profile', view: creatorProfileView, title: 'Creator Profile' },
@@ -196,7 +199,8 @@ function shellHTML() {
           <button class="ltop-icon ltop-theme" type="button" data-action="toggle-theme" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false">${themeButtonInner()}</button>
           <button class="ltop-icon" type="button" data-action="open-palette" aria-label="Search FlipPlayd (Ctrl+K)" title="Search FlipPlayd (Ctrl+K)" aria-haspopup="dialog">${icon('search')}</button>
           <a class="ltop-icon ltop-bell" id="ltop-bell" href="#/notifications" aria-label="Notifications" title="Notifications">${icon('bell')}<span class="ltop-bell-count" id="ltop-bell-count" hidden>0</span></a>
-          <a class="ltop-coin" href="#/shop" aria-label="Flip Coins (demo). Open the Badge shop." title="Flip Coins (demo)">${icon('coin')}<span id="coin-balance">1,250</span></a>
+          <a class="ltop-coin" href="#/shop" aria-label="Flip Coins. Open the Badge shop." title="Flip Coins">${icon('coin')}<span id="coin-balance">1,250</span></a>
+          <a class="ltop-queue" id="ltop-queue" href="#/queue" aria-label="Play queue" title="Play queue" hidden>${icon('list')}<span class="ltop-queue-count" id="ltop-queue-count">0</span></a>
           <div class="ltop-avatar-wrap" data-avatar-menu-wrap>
             <button class="ltop-avatar" id="topbar-avatar-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="topbar-avatar-menu" aria-label="Open your avatar menu" title="Your account"><span id="topbar-avatar"></span></button>
             <div class="ltop-avatar-menu" id="topbar-avatar-menu" role="menu" aria-label="Account menu" hidden>
@@ -205,6 +209,7 @@ function shellHTML() {
               <a class="ltop-avatar-item" role="menuitem" href="#/friends">${icon('users')}<span>Friends</span></a>
               <a class="ltop-avatar-item" role="menuitem" href="#/following">${icon('heart')}<span>Following</span></a>
               <a class="ltop-avatar-item" role="menuitem" href="#/reviews">${icon('message')}<span>My reviews</span></a>
+              <a class="ltop-avatar-item" role="menuitem" href="#/history">${icon('clock')}<span>Your history</span></a>
               <a class="ltop-avatar-item" role="menuitem" href="#/challenges">${icon('trophy')}<span>Weekly challenges</span></a>
               <a class="ltop-avatar-item" role="menuitem" href="#/requests">${icon('send')}<span>Request a game</span></a>
               <a class="ltop-avatar-item" role="menuitem" href="#/settings">${icon('settings')}<span>Settings</span></a>
@@ -308,7 +313,22 @@ function boot() {
     const menuName = document.querySelector('[data-avatar-menu-name]');
     if (menuName) menuName.textContent = me && me.name ? me.name : 'You';
     updateBellCount(state);
+    updateQueueBadge();
   }
+
+  /* The top bar queue badge: the number of games in the play queue. Hidden at 0. */
+  function updateQueueBadge() {
+    const count = readQueue().length;
+    const link = document.getElementById('ltop-queue');
+    const num = document.getElementById('ltop-queue-count');
+    if (num) num.textContent = count > 99 ? '99+' : String(count);
+    if (link) {
+      link.hidden = count === 0;
+      link.setAttribute('aria-label', count === 1 ? 'Play queue, 1 game' : `Play queue, ${count} games`);
+      link.title = count === 1 ? 'Play queue (1 game)' : `Play queue (${count} games)`;
+    }
+  }
+  window.addEventListener('flipplayd:queue-changed', updateQueueBadge);
 
   /* The bell in the top bar shows the number of unread updates: local events, badge
      notifications and saved notifications. Opening Notifications marks them all read. */
@@ -349,6 +369,7 @@ function boot() {
       /* A field this copy does not know (a newer version saved it): start again from the saved data. */
       if ((event.key === 'flipplayd:site:v1' || event.key === null) && storageHasUnknownFields()) reloadFromSaved();
       if (event.key === 'flipplayd:accent:v1' || event.key === null) applyAccent(readAccent());
+      if (event.key === 'flipplayd:queue:v1' || event.key === null) updateQueueBadge();
       updateBellCount(store.state);
     }
   });

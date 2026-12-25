@@ -8,6 +8,7 @@ import { store } from '../store.js';
 import { toast } from '../toast.js';
 import { refresh } from '../router.js';
 import { readSavedData, changeSaved, todayKey } from './saved.js';
+import { logCoins } from './coin-log.js';
 
 /* Wheel rewards in wheel order. The first slice sits at the top of the wheel. */
 export const SPIN_PRIZES = [10, 25, 15, 50, 20, 30, 40, 5];
@@ -49,6 +50,7 @@ export function spinToday(rand = Math.random, date = new Date()) {
     return true;
   });
   if (!saved || reason !== 'ok') return { ok: false, reason: reason === 'today' ? 'today' : 'save' };
+  logCoins(prize.coins, 'spin', 'Daily spin');
   try { store.update(() => {}); } catch (err) { /* saved coins are right */ }
   return { ok: true, coins: prize.coins, index: prize.index };
 }

@@ -7246,3 +7246,135 @@ html[data-theme="dark"] .lib-note-meta { color: #9fb0c0; }
   text-transform: uppercase; line-height: 1.3; white-space: nowrap;
 }
 html[data-theme="dark"] .lib-saved-chip { background: #123128; border-color: rgba(54, 214, 166, 0.4); color: #7fe7c4; }
+/* ==========================================================================
+   FlipPlayd — Pack 20261225i: game tabs, history page, collection share/import,
+   jump back in, queue count badge, search notes and reviews, coin history.
+   ========================================================================== */
+
+/* Game page tabs */
+.gd-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 5px; margin: 0 0 16px; border: 1px solid #e1ece7; border-radius: 999px; background: #fff; box-shadow: 0 6px 16px rgba(16, 38, 34, 0.05); }
+.gd-tabs::-webkit-scrollbar { display: none; }
+.gd-tab { display: inline-flex; align-items: center; gap: 7px; flex: none; padding: 9px 14px; border: 0; border-radius: 999px; background: transparent; color: #3b4753; font: inherit; font-size: 13.5px; font-weight: 700; line-height: 1.2; cursor: pointer; white-space: nowrap; transition: background 0.15s ease, color 0.15s ease; }
+.gd-tab .icon { width: 16px; height: 16px; flex: none; }
+.gd-tab:hover { background: #e8f8f0; color: #0b7a5c; }
+.gd-tab.is-active { background: #16b889; color: #fff; box-shadow: 0 6px 14px rgba(22, 184, 137, 0.25); }
+.gd-tab:focus-visible { outline: 2px solid #0f8c6b; outline-offset: 2px; }
+.gd-tab-panel[hidden] { display: none !important; }
+.gd-tab-panel { animation: gdTabIn 0.2s ease; }
+@keyframes gdTabIn { from { opacity: 0.35; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+html.reduce-motion .gd-tab-panel { animation: none; }
+@media (prefers-reduced-motion: reduce) { .gd-tab-panel { animation: none; } }
+
+/* History page (#/history) */
+.hist-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.hist-chip { display: inline-flex; align-items: center; gap: 6px; }
+.hist-chip-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: rgba(24, 32, 44, 0.07); color: #3b4753; font-size: 11.5px; font-weight: 800; }
+.hist-chip.is-active .hist-chip-n { background: rgba(8, 16, 33, 0.16); color: #081021; }
+.hist-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.hist-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #fff; border: 1px solid #e1ece7; border-radius: 16px; box-shadow: 0 6px 16px rgba(16, 38, 34, 0.04); }
+.hist-row[hidden] { display: none; }
+.hist-icon { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: #e8f8f0; color: #0b7a5c; }
+.hist-icon .icon { width: 18px; height: 18px; }
+.hist-icon--review, .hist-icon--badge { background: #fff1e6; color: #b4531c; }
+.hist-icon--tip { background: #eef4ff; color: #2c5fd0; }
+.hist-icon--note { background: #f1ecff; color: #5b43c7; }
+.hist-icon--rating { background: #fff7dc; color: #9a6a00; }
+.hist-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hist-name { color: #18202c; font-size: 14.5px; font-weight: 800; overflow-wrap: anywhere; }
+.hist-label { color: #5b6672; font-size: 12.5px; font-weight: 600; }
+.hist-side { flex: none; display: inline-flex; align-items: center; gap: 8px; }
+.hist-time { color: #5b6672; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.hist-open { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #f3fbf7; border: 1px solid #d7e8e1; color: #0f8a66; text-decoration: none; }
+.hist-open:hover { background: #e8f8f0; border-color: #16b889; }
+.hist-open .icon { width: 15px; height: 15px; }
+.hist-filter-empty { margin: 16px 0; color: #5b6672; font-size: 13.5px; font-weight: 600; }
+@media (max-width: 560px) {
+  .hist-row { flex-wrap: wrap; align-items: flex-start; }
+  .hist-side { margin-left: 50px; width: calc(100% - 50px); justify-content: space-between; }
+}
+
+/* Collection share code and import box (#/collections) */
+.cc-share-msg { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: #e8f8f0; border: 1px solid rgba(22, 184, 137, 0.35); color: #0b7a5c; font-size: 12px; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+.collection-body p.cc-share-msg { display: block; -webkit-line-clamp: unset; overflow: visible; color: #0b7a5c !important; font-size: 12px; line-height: 1.5; }
+html[data-theme="dark"] .collection-body p.cc-share-msg { color: #7fe7c4 !important; }
+.cc-share-msg[hidden] { display: none; }
+.cc-share-msg code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; background: #fff; padding: 2px 5px; border-radius: 6px; border: 1px solid #d7e8e1; word-break: break-all; }
+.cc-import-panel { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.cc-import-head h2 { display: flex; align-items: center; gap: 8px; font-size: 1.15rem; margin: 0; }
+.cc-import-head h2 .icon { width: 18px; height: 18px; color: #0f8a66; }
+.cc-import-head p { margin: 4px 0 0; color: #5b6672; font-size: 13px; line-height: 1.5; }
+.cc-import-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.cc-import-input { flex: 1 1 280px; min-width: 0; }
+.cc-import-msg { margin: 0; font-size: 13px; font-weight: 700; color: #0b7a5c; }
+.cc-import-msg.is-bad { color: #b42318; }
+.cc-import-msg:empty { display: none; }
+
+/* Jump back in row on Home */
+.nh-section.jbi .nh-head h2 { display: flex; align-items: center; gap: 7px; }
+.nh-section.jbi .nh-head h2 > .icon { width: 19px; height: 19px; color: #16b889; }
+.jbi-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.jbi-card { display: flex; align-items: center; gap: 10px; padding: 10px; background: #fff; border: 1px solid #e1ece7; border-radius: 16px; box-shadow: 0 6px 16px rgba(16, 38, 34, 0.04); min-width: 0; }
+.jbi-art { flex: none; width: 48px; height: 48px; border-radius: 12px; display: block; text-decoration: none; }
+.jbi-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.jbi-name { text-decoration: none; color: #18202c; font-size: 13.5px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jbi-name strong { color: inherit; }
+.jbi-copy small { display: inline-flex; align-items: center; gap: 4px; color: #5b6672; font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jbi-copy small .icon { width: 13px; height: 13px; flex: none; }
+.jbi-play { flex: none; }
+@media (max-width: 780px) { .jbi-row { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .gd-tabs { flex-wrap: wrap; overflow: visible; border-radius: 22px; } .gd-tab { padding: 8px 11px; font-size: 12.5px; } }
+
+/* Top bar play queue count badge */
+.ltop-queue { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 38px; height: 38px; padding: 0 9px; border: 1px solid #d7e8e1; border-radius: 999px; background: #fff; color: #0f8a66; text-decoration: none; font-size: 12.5px; font-weight: 800; }
+.ltop-queue[hidden] { display: none; }
+.ltop-queue:hover { background: #e8f8f0; border-color: #16b889; }
+.ltop-queue .icon { width: 16px; height: 16px; }
+.ltop-queue-count { min-width: 16px; text-align: center; color: #0b7a5c; }
+@media (max-width: 780px) { .ltop-queue { height: 34px; min-height: 34px; padding: 0 8px; font-size: 12px; } }
+
+/* Search my notes and reviews (#/search) */
+.srch-mine-toggle { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 7px 12px; border: 1px solid #d7e8e1; border-radius: 999px; background: #fff; color: #3b4753; font-size: 13px; font-weight: 700; cursor: pointer; }
+.srch-mine-toggle input { width: 17px; height: 17px; accent-color: #16b889; margin: 0; }
+.srch-mine-toggle:hover { border-color: #16b889; background: #f3fbf7; }
+.search-mine-sec { margin-top: 18px; }
+.search-mine-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #e8f8f0; color: #0b7a5c; font-size: 11.5px; font-weight: 800; vertical-align: middle; }
+.srch-mine-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.srch-mine-link { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid #e1ece7; border-radius: 14px; background: #fff; text-decoration: none; }
+.srch-mine-link:hover { border-color: #16b889; background: #f6fdf9; }
+.srch-mine-icon { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #e8f8f0; color: var(--mc, #0b7a5c); }
+.srch-mine-icon .icon { width: 16px; height: 16px; }
+.srch-mine-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.srch-mine-copy strong { color: #18202c; font-size: 13.5px; font-weight: 800; }
+.srch-mine-copy small { color: #5b6672; font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.srch-mine-open { flex: none; display: inline-flex; align-items: center; gap: 4px; color: #0b7a5c; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.srch-mine-open .icon { width: 14px; height: 14px; }
+@media (max-width: 560px) { .srch-mine-open { display: none; } }
+
+/* Coin history (#/shop) */
+.coinlog-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.coinlog-row { display: flex; align-items: center; gap: 11px; padding: 10px 13px; background: #fff; border: 1px solid #e1ece7; border-radius: 14px; }
+.coinlog-icon { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #e8f8f0; color: #0b7a5c; }
+.coinlog-icon.is-minus { background: #fff1e6; color: #b4531c; }
+.coinlog-icon .icon { width: 16px; height: 16px; }
+.coinlog-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.coinlog-copy strong { color: #18202c; font-size: 13.5px; font-weight: 800; overflow-wrap: anywhere; }
+.coinlog-copy small { color: #5b6672; font-size: 11.5px; font-weight: 700; }
+.coinlog-amt { flex: none; font-size: 13px; font-weight: 800; white-space: nowrap; color: #0b7a5c; }
+.coinlog-amt.is-minus { color: #b4531c; }
+.coinlog-empty { margin: 0; display: flex; align-items: center; gap: 8px; color: #5b6672; font-size: 13px; font-weight: 600; }
+.coinlog-empty .icon { width: 16px; height: 16px; flex: none; color: #0f8a66; }
+
+/* Dark theme for the new parts */
+html[data-theme="dark"] .gd-tabs, html[data-theme="dark"] .hist-row, html[data-theme="dark"] .jbi-card, html[data-theme="dark"] .srch-mine-link, html[data-theme="dark"] .coinlog-row, html[data-theme="dark"] .srch-mine-toggle { background: #101b2c; border-color: #223247; }
+html[data-theme="dark"] .gd-tab { color: #c3cfd9; }
+html[data-theme="dark"] .gd-tab:hover { background: #172536; color: #7fe7c4; }
+html[data-theme="dark"] .gd-tab.is-active { background: #16b889; color: #fff; }
+html[data-theme="dark"] .hist-name, html[data-theme="dark"] .jbi-name, html[data-theme="dark"] .srch-mine-copy strong, html[data-theme="dark"] .coinlog-copy strong { color: #eef3f8; }
+html[data-theme="dark"] .hist-label, html[data-theme="dark"] .hist-time, html[data-theme="dark"] .jbi-copy small, html[data-theme="dark"] .srch-mine-copy small, html[data-theme="dark"] .coinlog-copy small, html[data-theme="dark"] .srch-mine-toggle, html[data-theme="dark"] .cc-import-head p, html[data-theme="dark"] .coinlog-empty { color: #9fb0c0; }
+html[data-theme="dark"] .ltop-queue { background: #12202c; border-color: #263548; color: #7fe7c4; }
+html[data-theme="dark"] .ltop-queue-count { color: #7fe7c4; }
+html[data-theme="dark"] .cc-share-msg { background: #123128; border-color: rgba(54, 214, 166, 0.4); color: #7fe7c4; }
+html[data-theme="dark"] .cc-share-msg code { background: #101b2c; border-color: #223247; color: #cfe7dc; }
+html[data-theme="dark"] .cc-import-panel { background: #101b2c; border-color: #223247; }
+html[data-theme="dark"] .search-mine-count { background: #123128; color: #7fe7c4; }
+html[data-theme="dark"] .search-mine-count, html[data-theme="dark"] .hist-chip-n { background: #172536; color: #9fb0c0; }

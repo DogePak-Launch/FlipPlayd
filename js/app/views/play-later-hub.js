@@ -35,7 +35,7 @@ export function playLaterView(ctx) {
   })}
     <div class="stat-pills">
       <span class="stat-pill">${icon('bookmark-fill')} <strong>${games.length}</strong> saved for later</span>
-      ${demoTag('Local demo data')}
+      ${demoTag('Saved on this device')}
     </div>
     ${body}
   </div>`;

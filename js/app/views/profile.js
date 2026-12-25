@@ -75,10 +75,10 @@ function demoRecentActivity(isMe, user, state) {
   const fav = (user.favoriteGames || [])[0];
   const gameA = GAME_MAP[fav];
   return [
-    { icon: 'play', text: gameA ? `Played ${gameA.title}` : 'Played a favorite experience', meta: `${user.online ? 'Today' : user.lastSeen || 'Recently'} · demo activity`, color: '#b9ff4b' },
-    { icon: 'users', text: 'Joined a party with friends', meta: 'Yesterday · demo activity', color: '#7c6cff' },
-    { icon: 'star', text: 'Left a helpful review', meta: '3 days ago · demo activity', color: '#ffb84d' },
-    { icon: 'sparkles', text: 'Added a new hidden gem to favorites', meta: '5 days ago · demo activity', color: '#2fd8ff' },
+    { icon: 'play', text: gameA ? `Played ${gameA.title}` : 'Played a favorite experience', meta: `${user.online ? 'Today' : user.lastSeen || 'Recently'} · saved activity`, color: '#b9ff4b' },
+    { icon: 'users', text: 'Joined a party with friends', meta: 'Yesterday · saved activity', color: '#7c6cff' },
+    { icon: 'star', text: 'Left a helpful review', meta: '3 days ago · saved activity', color: '#ffb84d' },
+    { icon: 'sparkles', text: 'Added a new hidden gem to favorites', meta: '5 days ago · saved activity', color: '#2fd8ff' },
   ];
 }
 
@@ -93,7 +93,7 @@ function journeyTimeline(isMe, user, state) {
 }
 
 function activityListHTML(items) {
-  if (!items.length) return `<div class="mini-empty">${icon('clock')} <span>No activity yet. Open a game with the demo launcher and it will show up here.</span></div>`;
+  if (!items.length) return `<div class="mini-empty">${icon('clock')} <span>No activity yet. Open a game with the play launcher and it will show up here.</span></div>`;
   return `<ul class="activity-list">${items.map((item) => `<li><span class="activity-icon" style="--ac:${esc(item.color)}">${icon(item.icon)}</span><div><strong>${esc(item.text)}</strong><small>${esc(item.meta)}</small></div></li>`).join('')}</ul>`;
 }
 
@@ -112,7 +112,7 @@ export function profileView(ctx) {
       title: 'Player not found',
       html: `<div class="page">${emptyState({
         heading: 'h1', iconName: 'user', title: 'We could not find that player',
-        desc: `There is no demo profile for “${esc(id)}”. Try checking your friends list or returning home.`,
+        desc: `There is no profile for “${esc(id)}”. Try checking your friends list or returning home.`,
         actions: '<a class="btn btn-primary" href="#/friends">Open Friends</a><a class="btn btn-ghost" href="#/home">Back to Home</a>',
       })}</div>`,
     };
@@ -122,7 +122,7 @@ export function profileView(ctx) {
       title: user.name,
       html: `<div class="page">${emptyState({
         heading: 'h1', iconName: 'shield', title: `${esc(user.name)} is blocked`,
-        desc: 'You blocked this player in this demo. Unblock them to see their profile and allow friend requests again.',
+        desc: 'You blocked this player on this device. Unblock them to see their profile and allow friend requests again.',
         actions: `<button class="btn btn-primary" type="button" data-action="unblock-user" data-id="${esc(id)}">Unblock player</button><a class="btn btn-ghost" href="#/settings">Open Settings</a>`,
       })}</div>`,
     };
@@ -287,7 +287,7 @@ export function profileView(ctx) {
                 <div><dt>Account type</dt><dd>${icon('shield-check')} ${isMe ? 'Player' : 'Player profile'}</dd></div>
                 <div><dt>Visibility</dt><dd>${icon(onlineState === false ? 'eye-off' : 'eye')} ${onlineState === false ? 'Online status hidden' : 'Online status visible'}</dd></div>
               </dl>
-              ${isMe ? `<div class="panel-actions"><button class="btn btn-ghost btn-sm" type="button" data-action="open-profile-edit">${icon('edit')} Edit profile</button><a class="btn btn-ghost btn-sm" href="#/settings">${icon('settings')} Privacy settings</a></div>` : ''}
+              ${isMe ? `<div class="panel-actions"><button class="btn btn-ghost btn-sm" type="button" data-action="open-profile-edit">${icon('edit')} Edit profile</button><a class="btn btn-ghost btn-sm" href="#/history" data-profile-history-link>${icon('clock')} Your history</a><a class="btn btn-ghost btn-sm" href="#/settings">${icon('settings')} Privacy settings</a></div>` : ''}
             </section>
             <section class="panel profile-panel">
               <div class="panel-title-row"><h2>${icon('heart')} Favorite experiences</h2><a class="see-all" href="#/favorites">${isMe ? 'Manage' : 'All favorites'} ${icon('arrow-right')}</a></div>
@@ -296,7 +296,7 @@ export function profileView(ctx) {
     : `<div class="mini-empty">${icon('heart')} <span>No favorite experiences yet. Tap a heart on any game card.</span></div>`}
             </section>
             ${isMe ? `<section class="panel profile-panel" aria-labelledby="profile-recent-title">
-              <div class="panel-title-row"><h2 id="profile-recent-title">${icon('clock')} Recently played</h2>${recentGames.length ? '<span class="badge badge-soft">Last 10 games · saved in this browser</span>' : ''}</div>
+              <div class="panel-title-row"><h2 id="profile-recent-title">${icon('clock')} Recently played</h2><a class="see-all" href="#/history">Your history ${icon('arrow-right')}</a></div>
               <div data-profile-recent>${recentGames.length
     ? `<div class="mini-games">${recentGames.map((g) => `<a class="mini-game" href="#/game/${esc(g.id)}"><span class="mini-game-art placeholder-art" aria-hidden="true"></span><span><strong>${esc(g.title)}</strong><small>${icon('gamepad')} ${esc(g.genreLabel || g.genre)}</small></span></a>`).join('')}</div>`
     : recentEmptyHTML('never')}</div>
@@ -314,7 +314,7 @@ export function profileView(ctx) {
             ${isMe ? activityFeedHTML() : `<section class="panel profile-panel">
               <h2>${icon('clock')} Recent activity</h2>
               ${activityListHTML(activity)}
-              <p class="section-fineprint">${icon('info')} Activity is demonstration data. Privacy settings control what a live profile shares.</p>
+              <p class="section-fineprint">${icon('info')} Activity is sample data. Privacy settings control what a live profile shares.</p>
             </section>`}
           </div>
         </div>
@@ -504,7 +504,7 @@ export function creatorProfileView(ctx) {
       title: 'Creator not found',
       html: `<div class="page">${emptyState({
         heading: 'h1', iconName: 'sparkles', title: 'We could not find that creator',
-        desc: `There is no demo creator profile for “${esc(id)}”. Explore the community to discover featured creators.`,
+        desc: `There is no creator profile for “${esc(id)}”. Explore the community to discover featured creators.`,
         actions: '<a class="btn btn-primary" href="#/community">Community</a><a class="btn btn-ghost" href="#/home">Back to Home</a>',
       })}</div>`,
     };
@@ -559,14 +559,14 @@ export function creatorProfileView(ctx) {
     ? `<section class="home-section">
         <div class="inline-note">${icon('info')}<div><strong>This is how your public creator profile will look.</strong> It is built from your saved workspace in this browser. Editing details, publishing real projects and follower counts need the creator backend.</div></div>
         ${sectionHead('My projects', { iconName: 'folder', color: creator.accent, count: projects.length, subtitle: 'Drafts and published previews stored in this browser.', href: '#/creator/projects', linkLabel: 'Manage projects' })}
-        ${projects.length ? `<div class="project-grid">${projects.map((p) => projectCardHTML(p, state, { context: 'dashboard' })).join('')}</div>` : emptyState({ iconName: 'folder', title: 'No projects yet', desc: 'Start with a template in FlipPlayd Studio and save a draft project.', actions: '<a class="btn btn-primary" href="#/studio">Open Studio</a><button class="btn btn-ghost" type="button" data-action="new-project">Create new game</button>' })}
+        ${projects.length ? `<div class="project-grid">${projects.map((p) => projectCardHTML(p, state, { context: 'dashboard' })).join('')}</div>` : emptyState({ iconName: 'folder', title: 'No projects yet', desc: 'Start with a template and save a draft project.', actions: '<a class="btn btn-primary" href="#/creator/projects">Manage projects</a><button class="btn btn-ghost" type="button" data-action="new-project">Create new game</button>' })}
       </section>`
     : ''}
 
     <section class="home-section">
       ${sectionHead(isMe ? 'Published projects' : `Experiences by ${cname}`, { iconName: 'gamepad', color: creator.accent, count: isMe ? undefined : games.length, subtitle: isMe ? 'Your projects appear above. No public games are listed here yet.' : `Explore the worlds this creator has published on FlipPlayd.` })}
       ${isMe
-    ? `<div class="inline-note">${icon('wand')}<div><strong>No live catalog entries yet.</strong> When FlipPlayd Studio and the publishing pipeline are ready, your published games will appear here for every player.</div></div>`
+    ? `<div class="inline-note">${icon('wand')}<div><strong>No live catalog entries yet.</strong> When the game editor and the publishing pipeline are ready, your published games will appear here for every player.</div></div>`
     : (games.length
       ? gameGrid(games, state)
       : emptyState({ iconName: 'gamepad', title: 'No experiences published yet', desc: `${esc(cname)} is still working on a first world. Follow them to hear about it when it lands.`, actions: `<button class="btn btn-primary" type="button" data-action="follow-creator" data-id="${esc(id)}">${icon('plus')} Follow creator</button>` }))}
@@ -587,14 +587,14 @@ export function creatorProfileView(ctx) {
         </section>
         <section class="panel profile-panel">
           <h2>${icon('trophy')} Creator badges</h2>
-          ${(creator.badges || []).length ? `<div class="creator-badge-grid">${creator.badges.map((b) => `<div class="creator-badge"><span>${icon('trophy')}</span><strong>${esc(b)}</strong><small>Demo badge · not a live award</small></div>`).join('')}</div>` : '<p class="section-fineprint">No badges yet.</p>'}
+          ${(creator.badges || []).length ? `<div class="creator-badge-grid">${creator.badges.map((b) => `<div class="creator-badge"><span>${icon('trophy')}</span><strong>${esc(b)}</strong><small>Badge · not a live award</small></div>`).join('')}</div>` : '<p class="section-fineprint">No badges yet.</p>'}
           <div class="panel-actions"><button class="btn btn-ghost btn-sm" type="button" data-action="open-challenge" data-id="ch-1">${icon('trophy')} Creator Challenges</button><a class="btn btn-ghost btn-sm" href="#/marketplace?tab=assets">${icon('box')} Asset Marketplace</a></div>
         </section>
       </div>
     </section>` : ''}
 
     <section class="home-section">
-      ${sectionHead('More creators to discover', { iconName: 'sparkles', color: '#ff7a3d', subtitle: 'Studios and makers building worlds on FlipPlayd.', href: '#/community', linkLabel: 'Community' })}
+      ${sectionHead('More creators to discover', { iconName: 'sparkles', color: '#ff7a3d', subtitle: 'Creators and makers building worlds on FlipPlayd.', href: '#/community', linkLabel: 'Community' })}
       <div class="creator-grid">${otherCreators.map((c) => creatorCardHTML(c, state)).join('')}</div>
     </section>
   </div>`;

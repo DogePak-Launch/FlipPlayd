@@ -14,6 +14,7 @@ import { refresh } from '../router.js';
 import { readSavedData, changeSaved } from './saved.js';
 import { spinCardHTML, mountDailySpin } from './daily-spin.js';
 import { readTheme, setTheme } from '../theme.js';
+import { logCoins, coinHistoryHTML } from './coin-log.js';
 
 export const SHOP_KEY = 'flipplayd:shop:v1';
 
@@ -102,6 +103,7 @@ export function buyShopItem(id) {
   const next = { owned: [...shop.owned, id], activeFrame: isFrame ? id : shop.activeFrame };
   if (!writeShop(next)) return { ok: false, reason: 'save' };
   if (isTheme) setTheme(id);
+  logCoins(-item.price, 'purchase', item.name);
   try { store.update(() => {}); } catch (err) { /* saved coins are right */ }
   return { ok: true, reason, coins: saved.coins };
 }
@@ -159,6 +161,7 @@ export function buyFrame(id) {
   });
   if (!saved) return { ok: false, reason: reason === 'coins' ? 'coins' : 'save' };
   if (reason === 'ok') {
+    logCoins(-frame.price, 'purchase', frame.name);
     /* A new shop frame is taken off, so only one frame shows. */
     const shop = readShop();
     if (shop.activeFrame) writeShop({ ...shop, activeFrame: '' });
@@ -260,6 +263,8 @@ export function shopView(ctx) {
       <div class="panel-title-row"><h2 id="shop-frames-title">${icon('smile')} Avatar frames</h2><span class="shop-section-note">Frames show on your profile avatar</span></div>
       <div class="shop-grid" data-shop-frames>${SHOP_FRAMES.map((f) => frameItemHTML(f, shop.owned.includes(f.id), activeFrame === f.id, true)).join('')}${FRAMES.map((f) => frameItemHTML(f, ownedOld.includes(f.id), activeFrame === f.id, false)).join('')}</div>
     </section>
+
+    ${coinHistoryHTML()}
 
     <div class="inline-note">${icon('info')}<div><strong>Coins only.</strong> Frames and themes are cosmetic and saved in this browser. The Light and Dark switch in the top bar still works. A site theme sets the page colours; Dark overrides it while it is on. ${activeFrame && (FRAME_MAP[activeFrame] || SHOP_FRAME_MAP[activeFrame]) ? `You are wearing ${esc((FRAME_MAP[activeFrame] || SHOP_FRAME_MAP[activeFrame]).name)}.` : 'Choose a frame to show a ring on your profile avatar.'}</div></div>
   </div>`;

@@ -9,7 +9,30 @@ import { recordQuestEvent } from './home-quests.js';
 
 export const RATING_STARS = 5;
 export const RATINGS_KEY = 'ratings';
+export const RATINGLOG_KEY = 'flipplayd:ratinglog:v1';
 export const THANKS_MS = 2000;
+
+/* When each rating was saved, as { gameId: ISO time }. Older ratings have no time here. */
+export function readRatingLog() {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(RATINGLOG_KEY) || '{}');
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const out = {};
+    Object.keys(parsed).forEach((id) => {
+      if (id && GAME_MAP[id] && typeof parsed[id] === 'string' && parsed[id]) out[id] = parsed[id].slice(0, 40);
+    });
+    return out;
+  } catch (err) {
+    return {};
+  }
+}
+
+function recordRatingTime(gameId, on) {
+  const log = readRatingLog();
+  if (on) log[gameId] = new Date().toISOString();
+  else delete log[gameId];
+  try { window.localStorage.setItem(RATINGLOG_KEY, JSON.stringify(log)); } catch (err) { /* storage unavailable */ }
+}
 
 function cleanValue(value) {
   const n = Number(value);
@@ -73,6 +96,7 @@ export function setRating(gameId, stars) {
   }, { silent: true });
   /* A saved rating counts toward the "Rate 1 game" daily quest on Home. */
   if (value) recordQuestEvent('ratings');
+  recordRatingTime(gameId, Boolean(value));
   /* Tell the Ratings & reviews panel on the game page to redraw its star breakdown. */
   try { window.dispatchEvent(new CustomEvent('flipplayd:ratings-changed')); } catch (err) { /* ignore */ }
   return value;

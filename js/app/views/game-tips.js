@@ -33,6 +33,17 @@ function cleanList(value) {
     .slice(0, TIPS_PER_GAME);
 }
 
+/* Every saved tip for every known game, newest first per game. Bad data gives {}. */
+export function readAllTips() {
+  const all = readAll();
+  const out = {};
+  Object.keys(all).forEach((id) => {
+    const list = cleanList(all[id]);
+    if (list.length) out[id] = list;
+  });
+  return out;
+}
+
 /* The saved tips for one game, newest first. */
 export function readTips(gameId) {
   if (!gameId) return [];

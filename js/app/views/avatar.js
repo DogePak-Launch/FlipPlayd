@@ -51,7 +51,7 @@ function equippedCardHTML(item, state) {
         <h4>${esc(item.name)}</h4>
         ${rarityTag(item.rarity)}
       </div>
-      <p>${esc(isOwned ? item.desc : (item.earnText || (item.price > 0 ? `Available in the Marketplace for ${fmtInt(item.price)} demo Flip Coins.` : 'Earn this cosmetic by joining in with community activities.')))}</p>
+      <p>${esc(isOwned ? item.desc : (item.earnText || (item.price > 0 ? `Available in the Marketplace for ${fmtInt(item.price)} Flip Coins.` : 'Earn this cosmetic by joining in with community activities.')))}</p>
       <div class="avatar-item-foot">${action}</div>
     </div>
   </article>`;
@@ -129,7 +129,7 @@ export function avatarView(ctx) {
     desc: 'Pick an avatar base, add a splash of colour and choose clothing, accessories, animations and emotes. Everything you change is saved in this browser.',
     actions: `<a class="btn btn-ghost" href="#/inventory">${icon('backpack')} Inventory <span class="btn-count">${ownedCount}</span></a><button class="btn btn-primary" type="button" data-action="open-save-outfit">${icon('bookmark')} Save outfit</button>`,
   })}
-    <div class="inline-note">${icon('info')}<div><strong>Cosmetic preview.</strong> This demo records your loadout — base, colour, clothing, accessory, animation and emote — and applies the matching animation. The character artwork changes with the base you choose; layered 3D cosmetics arrive with the avatar backend and rendering engine.</div></div>
+    <div class="inline-note">${icon('info')}<div><strong>Cosmetic preview.</strong> This page records your loadout — base, colour, clothing, accessory, animation and emote — and applies the matching animation. The character artwork changes with the base you choose; layered 3D cosmetics arrive with the avatar backend and rendering engine.</div></div>
 
     <div class="avatar-layout">
       <aside class="avatar-stage" aria-label="Avatar preview">
@@ -306,7 +306,7 @@ export function inventoryView(ctx) {
       <span class="stat-pill">${icon('gift')} <strong>${earned.length}</strong> earned</span>
       <span class="stat-pill">${icon('tag')} <strong>${bought.length}</strong> from Marketplace</span>
       <span class="stat-pill">${icon('bookmark')} <strong>${state.outfits.length}</strong> saved ${state.outfits.length === 1 ? 'outfit' : 'outfits'}</span>
-      ${demoTag('Demo inventory')}
+      ${demoTag('Saved in this browser')}
     </div>
 
     <section class="panel inventory-panel">
@@ -346,11 +346,11 @@ export function inventoryView(ctx) {
     </section>
 
     <section class="creator-section">
-      ${sectionHead('Earned cosmetics', { iconName: 'gift', color: '#ffb84d', count: earned.length, subtitle: 'Trophies from events and community goals. Earn goals are shown as gentle demo objectives.' })}
+      ${sectionHead('Earned cosmetics', { iconName: 'gift', color: '#ffb84d', count: earned.length, subtitle: 'Trophies from events and community goals. Earn goals are shown as simple objectives.' })}
       ${earned.length
     ? `<div class="earned-strip">${earned.map((it) => `<article class="earned-card">${itemArtHTML(it, 'md')}<div><strong>${esc(it.name)}</strong><small>${esc(it.earnText || 'Earned cosmetic')}</small><span class="earned-status">${icon('check')} In your inventory</span></div></article>`).join('')}</div>`
-    : emptyState({ iconName: 'gift', title: 'No earned cosmetics yet', desc: 'Join community events and challenges to earn badges and bonus cosmetics. Earn goals in this preview are demo objectives.' })}
-      <div class="inline-note">${icon('info')}<div><strong>More cosmetics to earn.</strong> Locked items such as the Starlight Cape, Cloud Crown and Zero-G Glide animation are shown in the Avatar editor and Marketplace with their demo earn goals.</div></div>
+    : emptyState({ iconName: 'gift', title: 'No earned cosmetics yet', desc: 'Join community events and challenges to earn badges and bonus cosmetics. Earn goals in this preview are simple objectives.' })}
+      <div class="inline-note">${icon('info')}<div><strong>More cosmetics to earn.</strong> Locked items such as the Starlight Cape, Cloud Crown and Zero-G Glide animation are shown in the Avatar editor and Marketplace with their earn goals.</div></div>
     </section>
   </div>`;
 
@@ -442,7 +442,7 @@ function bundleCardHTML(bundle, state) {
       <div class="bundle-foot">
         ${allOwned
     ? `<span class="status-chip status-published">${icon('check')} All items owned</span>`
-    : `<div class="bundle-price"><strong>${icon('coin')} ${fmtInt(bundle.price)}</strong><s>${fmtInt(bundle.wasPrice)}</s><small>demo coins · ${missing.length} ${missing.length === 1 ? 'item' : 'items'} to unlock</small></div>
+    : `<div class="bundle-price"><strong>${icon('coin')} ${fmtInt(bundle.price)}</strong><s>${fmtInt(bundle.wasPrice)}</s><small>coins · ${missing.length} ${missing.length === 1 ? 'item' : 'items'} to unlock</small></div>
            <button class="btn btn-primary btn-sm" type="button" data-action="buy-bundle" data-id="${esc(bundle.id)}">${icon('gift')} Buy bundle</button>`}
       </div>
     </div>
@@ -462,7 +462,7 @@ function marketCardHTML(item, state, index) {
     action = `<span class="market-earn-note">${icon('gift')} Earn only — not for sale</span><a class="btn btn-ghost btn-sm" href="#/creator/challenges">See challenges ${icon('arrow-right')}</a>`;
   } else {
     action = `<button class="btn btn-primary btn-sm" type="button" data-action="buy-item" data-id="${esc(item.id)}">${icon('coin')} Buy · ${fmtInt(item.price)}</button>`;
-    if (item.price > state.coins) action += '<span class="market-short">Not enough demo coins yet</span>';
+    if (item.price > state.coins) action += '<span class="market-short">Not enough Flip Coins yet</span>';
   }
   return `
   <article class="market-card${isOwned ? ' is-owned' : ''}${equipped ? ' is-equipped' : ''}" data-mkt-item="${esc(item.id)}" data-mkt-cat="${esc(item.category)}" data-mkt-rarity="${esc(item.rarity)}" data-mkt-price="${item.price}" data-mkt-order="${index}" data-mkt-name="${esc(`${item.name} ${item.desc} ${item.rarity} ${CATEGORY_LABEL[item.category] || ''}`.toLowerCase())}">
@@ -485,7 +485,7 @@ function featureCardHTML(item, state) {
   const earnOnly = !isOwned && item.source === 'earn' && item.price === 0;
   let actions = `<a class="btn btn-primary" href="#/avatar?tab=${esc(item.category)}">${icon('user')} Open avatar editor</a>`;
   if (!isOwned && !earnOnly) {
-    actions = `<button class="btn btn-primary" type="button" data-action="buy-item" data-id="${esc(item.id)}">${icon('coin')} Buy for ${fmtInt(item.price)} demo coins</button><a class="btn btn-ghost" href="#/marketplace">Back to all items</a>`;
+    actions = `<button class="btn btn-primary" type="button" data-action="buy-item" data-id="${esc(item.id)}">${icon('coin')} Buy for ${fmtInt(item.price)} Flip Coins</button><a class="btn btn-ghost" href="#/marketplace">Back to all items</a>`;
   } else if (earnOnly) {
     actions = `<a class="btn btn-primary" href="#/creator/challenges">${icon('trophy')} See Creator Challenges</a><a class="btn btn-ghost" href="#/marketplace">Back to all items</a>`;
   } else if (!equipped) {
@@ -504,11 +504,11 @@ function featureCardHTML(item, state) {
       <div class="market-feature-title"><h2>${esc(item.name)}</h2>${rarityTag(item.rarity)}</div>
       <p>${esc(item.desc)}</p>
       <div class="market-feature-meta">
-        <span class="stat-pill">${icon(item.price > 0 ? 'coin' : 'gift')} <strong>${isOwned ? 'Owned' : (earnOnly ? 'Earn only' : `${fmtInt(item.price)} demo coins`)}</strong></span>
+        <span class="stat-pill">${icon(item.price > 0 ? 'coin' : 'gift')} <strong>${isOwned ? 'Owned' : (earnOnly ? 'Earn only' : `${fmtInt(item.price)} Flip Coins`)}</strong></span>
         <span class="stat-pill">${icon('layers')} ${esc(SLOT_LABEL[item.slot] || 'Cosmetic')} slot</span>
         <span class="stat-pill">${icon('info')} ${esc(item.earnText || SOURCE_LABEL[item.source] || '')}</span>
       </div>
-      ${!isOwned && item.price > state.coins && !earnOnly ? `<p class="market-short market-short--lg">${icon('info')} You have ${fmtInt(state.coins)} demo coins. You need ${fmtInt(item.price - state.coins)} more — the demo coin wallet explains how to top up.</p>` : ''}
+      ${!isOwned && item.price > state.coins && !earnOnly ? `<p class="market-short market-short--lg">${icon('info')} You have ${fmtInt(state.coins)} Flip Coins. You need ${fmtInt(item.price - state.coins)} more — open your Flip Coins wallet to top up.</p>` : ''}
       <div class="market-feature-actions">${actions}</div>
     </div>
   </section>`;
@@ -517,7 +517,7 @@ function featureCardHTML(item, state) {
 function marketplaceAssetsPanel(state) {
   const listings = state.assetListings || [];
   return `
-  <div class="inline-note">${icon('info')}<div><strong>Creator Asset Marketplace (demo).</strong> Assets are building-block packs for future FlipPlayd Studio projects. Getting an asset spends demo Flip Coins and saves it to your local asset library. Real file downloads, uploads, licences and creator payouts need the creator backend.</div></div>
+  <div class="inline-note">${icon('info')}<div><strong>Creator Asset Marketplace.</strong> Assets are building-block packs for future creator projects. Getting an asset spends Flip Coins and saves it to your local asset library. Real file downloads, uploads, licences and creator payouts need the creator backend.</div></div>
 
   <section class="panel listing-panel">
     <div class="panel-title-row">
@@ -525,7 +525,7 @@ function marketplaceAssetsPanel(state) {
       <button class="btn btn-primary btn-sm" type="button" data-action="open-asset-listing">${icon('plus')} List an asset</button>
     </div>
     ${listings.length
-    ? `<div class="listing-grid">${listings.map((l) => `<article class="listing-card"><span class="listing-icon">${icon('box')}</span><div><strong>${esc(l.name)}</strong><small>${esc(l.category)} · ${l.price > 0 ? `${fmtInt(l.price)} coins (demo)` : 'Free'}</small><p>${esc(l.description)}</p></div><div class="listing-side"><span class="status-chip status-draft">${icon('lock')} ${esc(l.status || 'Draft (demo)')}</span><small>${esc(timeAgo(l.createdAt))}</small></div></article>`).join('')}</div>`
+    ? `<div class="listing-grid">${listings.map((l) => `<article class="listing-card"><span class="listing-icon">${icon('box')}</span><div><strong>${esc(l.name)}</strong><small>${esc(l.category)} · ${l.price > 0 ? `${fmtInt(l.price)} coins` : 'Free'}</small><p>${esc(l.description)}</p></div><div class="listing-side"><span class="status-chip status-draft">${icon('lock')} ${esc(String(l.status || 'Draft').replace(/\s*\(demo\)/ig, ''))}</span><small>${esc(timeAgo(l.createdAt))}</small></div></article>`).join('')}</div>`
     : '<div class="listing-empty">' + icon('box') + '<div><strong>No listings yet.</strong><span>Share a pack idea as a draft listing to preview how creator selling will work.</span></div><button class="btn btn-ghost btn-sm" type="button" data-action="open-asset-listing">' + icon('plus') + ' Create draft listing</button></div>'}
   </section>
 
@@ -588,10 +588,10 @@ export function marketplaceView(ctx) {
     ${pageHead({
     eyebrow: 'MARKETPLACE',
     title: 'Fresh looks and building blocks.',
-    desc: 'Spend demo Flip Coins on cosmetics for your avatar, or browse creator-made asset packs planned for FlipPlayd Studio. All items and prices are sample data.',
-    actions: `<button class="btn btn-coins" type="button" data-action="open-coins" aria-label="Demo Flip Coins balance: ${fmtInt(state.coins)}. Open coin wallet.">${icon('coin')} <span class="coin-value">${fmtInt(state.coins)}</span><span class="coin-label">Flip Coins · demo</span></button>`,
+    desc: 'Spend Flip Coins on cosmetics for your avatar, or browse creator-made asset packs. All items and prices are sample data.',
+    actions: `<button class="btn btn-coins" type="button" data-action="open-coins" aria-label="Flip Coins balance: ${fmtInt(state.coins)}. Open coin wallet.">${icon('coin')} <span class="coin-value">${fmtInt(state.coins)}</span><span class="coin-label">Flip Coins</span></button>`,
   })}
-    <div class="inline-note">${icon('info')}<div><strong>Demo store.</strong> Purchases use demo Flip Coins kept in this browser — no real money is involved and no payment provider is connected. Live commerce needs accounts, payments, entitlements and receipts on a backend.</div></div>
+    <div class="inline-note">${icon('info')}<div><strong>Local store.</strong> Purchases use Flip Coins kept in this browser — no real money is involved and no payment provider is connected. Live commerce needs accounts, payments, entitlements and receipts on a backend.</div></div>
 
     <div class="tabs tabs--route" role="tablist" aria-label="Marketplace sections">
       ${tabBtn('cosmetics', 'Cosmetics', 'shirt', ITEMS.length)}
@@ -602,12 +602,12 @@ export function marketplaceView(ctx) {
       ${detailItem ? featureCardHTML(detailItem, state) : ''}
 
       <section class="creator-section">
-        ${sectionHead('Bundles', { iconName: 'gift', color: '#ffb84d', count: BUNDLES.length, subtitle: 'Save demo coins with curated looks. Bundles unlock every item inside them.' })}
+        ${sectionHead('Bundles', { iconName: 'gift', color: '#ffb84d', count: BUNDLES.length, subtitle: 'Save coins with curated looks. Bundles unlock every item inside them.' })}
         <div class="bundle-grid">${BUNDLES.map((b) => bundleCardHTML(b, state)).join('')}</div>
       </section>
 
       <section class="creator-section">
-        ${sectionHead('Cosmetics catalog', { iconName: 'shirt', color: '#b9ff4b', count: ITEMS.length, subtitle: `${ownedItems} owned · ${spendable} available to buy · earn-only items are unlocked through demo goals.` })}
+        ${sectionHead('Cosmetics catalog', { iconName: 'shirt', color: '#b9ff4b', count: ITEMS.length, subtitle: `${ownedItems} owned · ${spendable} available to buy · earn-only items are unlocked through earn goals.` })}
         <div class="market-toolbar panel panel--flat">
           <div class="filter-chips" id="mkt-cat-chips" role="group" aria-label="Filter cosmetics by category">
             <button class="chip is-active" type="button" data-mkt-cat="all" aria-pressed="true">All <span>${ITEMS.length}</span></button>

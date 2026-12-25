@@ -18,6 +18,7 @@ export const HOME_ROWS = [
   { id: 'goal', label: 'Daily goal' },
   { id: 'wquest', label: 'Weekly quest' },
   { id: 'week', label: 'Your week' },
+  { id: 'jump', label: 'Jump back in' },
   { id: 'streak', label: 'Play streak' },
   { id: 'quests', label: 'Daily quests' },
   { id: 'daily', label: 'Game of the Day' },

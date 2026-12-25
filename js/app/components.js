@@ -76,7 +76,7 @@ export function collectionCardHTML(col, state) {
 }
 
 export function eventStatusLabel(status) {
-  if (status === 'live') return 'Live now (demo)';
+  if (status === 'live') return 'Live now';
   if (status === 'upcoming') return 'Upcoming';
   return 'Finished';
 }
@@ -99,7 +99,7 @@ export function eventCardHTML(ev, state, opts = {}) {
       ${opts.compact ? '' : `<p class="event-tagline">${esc(ev.tagline)}</p>`}
       <div class="event-host">${avatarHTML(host, 'xs')} <span>Hosted by <strong>${esc(host.name)}</strong></span></div>
       <div class="event-meta">
-        <span>${icon('users')} ${compact(ev.interestedCount)} interested (demo)</span>
+        <span>${icon('users')} ${compact(ev.interestedCount)} interested</span>
         <span>${icon('gamepad')} ${ev.games.length} ${ev.games.length === 1 ? 'game' : 'games'}</span>
       </div>
       <div class="event-actions">
@@ -139,7 +139,7 @@ export function groupCardHTML(group, state) {
       </div>
       <p class="group-desc">${esc(group.description)}</p>
       <div class="group-meta">
-        <span>${icon('users')} ${compact(group.members)} members (demo)</span>
+        <span>${icon('users')} ${compact(group.members)} members</span>
         <span>${icon('user')} ${esc(owner.name)}</span>
       </div>
       <div class="group-actions">
@@ -233,14 +233,14 @@ export function challengeCardHTML(ch, state, opts = {}) {
     <div class="challenge-body">
       <p class="challenge-summary">${esc(ch.summary)}</p>
       <div class="challenge-meta-grid">
-        <div><small>Prize (demo)</small><span>${icon('trophy')} ${esc(ch.prize)}</span></div>
+        <div><small>Prize</small><span>${icon('trophy')} ${esc(ch.prize)}</span></div>
         <div><small>Host</small><span>${avatarHTML(host, 'xs')} ${esc(host ? host.name : 'FlipPlayd')}</span></div>
-        <div><small>Entries (demo)</small><span>${icon('users')} ${fmtInt(ch.entries)} entries</span></div>
+        <div><small>Entries</small><span>${icon('users')} ${fmtInt(ch.entries)} entries</span></div>
       </div>
       ${ch.winner ? `<div class="challenge-winner">${icon('crown')} <span><strong>Winner:</strong> ${esc(ch.winner)}</span></div>` : ''}
       ${active && joined ? `
       <div class="challenge-entry-box">
-        <p class="entry-status">${entryProject ? `${icon('check')} Registered entry: <strong>${esc(entryProject.title)}</strong> · demo` : `${icon('info')} You joined. Register a draft project to enter (demo).`}</p>
+        <p class="entry-status">${entryProject ? `${icon('check')} Registered entry: <strong>${esc(entryProject.title)}</strong>` : `${icon('info')} You joined. Register a draft project to enter.`}</p>
         ${drafts.length
     ? `<div class="entry-controls">
             <label class="sr-only" for="challenge-project-${esc(ch.id)}">Choose a draft project</label>
@@ -284,7 +284,7 @@ export function groupPostHTML(post, state) {
         <strong>${esc(author.name)}</strong>${verifiedMark(author)}
         <small>@${esc(author.handle)} · ${esc(timeAgo(post.at))}</small>
       </div>
-      <span class="demo-tag">Demo post</span>
+      <span class="demo-tag">Local post</span>
     </div>
     <p class="post-text">${esc(post.text)}</p>
     <div class="post-actions">
@@ -323,7 +323,7 @@ export function reviewCardHTML(review, state, gameId) {
       ${avatarHTML(author, 'sm')}
       <div class="review-author">
         <strong>${esc(author.name)}${isMine ? ' <span class="you-tag">You</span>' : ''}</strong>
-        <small>@${esc(author.handle)} · ${esc(timeAgo(review.at))} · ${isMine ? 'Your demo review' : 'Demo review'}</small>
+        <small>@${esc(author.handle)} · ${esc(timeAgo(review.at))} · ${isMine ? 'Your review' : 'Review'}</small>
       </div>
       <div class="review-rating">${starsHTML(review.rating)}</div>
     </div>
