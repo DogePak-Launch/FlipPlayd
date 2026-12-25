@@ -5,7 +5,7 @@
 
 import { icon, esc } from '../ui.js';
 import { timeText } from './saved.js';
-import { readProfileName } from './profile-name.js';
+import { displayAuthor, readProfileName } from './profile-name.js';
 
 export const TIPS_KEY = 'flipplayd:tips:v1';
 export const TIP_MAX = 160;
@@ -67,7 +67,7 @@ function listHTML(tips) {
       <span class="tip-mark" aria-hidden="true">${icon('sparkles')}</span>
       <div class="tip-body">
         <p>${esc(tip.text)}</p>
-        <small class="tip-by">${esc(tip.author || readProfileName())}${tip.at ? ` · ${esc(timeText(tip.at))}` : ''}</small>
+        <small class="tip-by">${esc(displayAuthor(tip.author))}${tip.at ? ` · ${esc(timeText(tip.at))}` : ''}</small>
       </div>
     </li>`).join('')}</ul>`;
 }

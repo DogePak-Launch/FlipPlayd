@@ -9,6 +9,10 @@ import { recordPlayDay } from './views/play-streak.js';
 import { recordPlay, recordPlayLog } from './views/home-most-played.js';
 import { recordQuestEvent } from './views/home-quests.js';
 
+/* Old default bio words. Saved data with this bio is moved to the plain wording. */
+const OLD_DEFAULT_BIO = 'Preview explorer, part-time builder and full-time snack collector. Looking for friends to try co-op mysteries with.';
+const DEFAULT_BIO = 'FlipPlayd player. Looking for friends to try co-op mysteries with.';
+
 const STORAGE_KEY = 'flipplayd:site:v1';
 const STATE_VERSION = 1;
 /* Recently played games: a small list of game ids under its own key. Newest first, no duplicates. */
@@ -41,6 +45,7 @@ export function syncFromStorage() {
     const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || 'null');
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return false;
     Object.keys(state).forEach((key) => { if (key in parsed) state[key] = parsed[key]; });
+    if (state.user && state.user.bio === OLD_DEFAULT_BIO) state.user.bio = DEFAULT_BIO;
     return true;
   } catch (err) { return false; }
 }
@@ -107,7 +112,7 @@ export function createDefaultState() {
     user: {
       displayName: 'You',
       handle: 'you',
-      bio: 'Preview explorer, part-time builder and full-time snack collector. Looking for friends to try co-op mysteries with.',
+      bio: DEFAULT_BIO,
       status: 'Building sky islands and chasing high scores.',
       country: 'United Kingdom',
       ageBand: 'Teen (13–17)',
@@ -187,6 +192,7 @@ function loadState() {
     const merged = { ...base, ...parsed };
     merged.settings = { ...base.settings, ...(parsed.settings || {}) };
     merged.user = { ...base.user, ...(parsed.user || {}) };
+    if (merged.user.bio === OLD_DEFAULT_BIO) merged.user.bio = DEFAULT_BIO;
     merged.profile = { ...base.profile, ...(parsed.profile || {}) };
     merged.avatar = { ...base.avatar, ...(parsed.avatar || {}) };
     return merged;

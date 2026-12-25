@@ -6,6 +6,7 @@ import { CREATOR_MAP, USER_MAP, USERS } from './data/social.js';
 import { AVATAR_BASE_MAP, AVATAR_COLOR_MAP } from './data/avatar.js';
 import { isFavorite as favCheck, libraryEntry } from './store.js';
 import { ratingFor } from './views/game-rating.js';
+import { statusChipHTML } from './views/game-status.js';
 
 export { icon, logoMark };
 
@@ -86,10 +87,10 @@ export function getCreator(id, state) {
     const color = AVATAR_COLOR_MAP[state.avatar.color] || AVATAR_COLOR_MAP.lime;
     return {
       id: 'me', name: (state.profile && state.profile.name) || user.displayName || 'You', handle: user.handle, avatarSrc: base.image, accent: color.hex,
-      tagline: 'Rising creator · Preview workspace',
+      tagline: 'FlipPlayd player',
       bio: 'Builder of sky islands and cosy corners. Learning in public and sharing every draft along the way. This creator workspace is a local demonstration.',
       followers: 0, joined: user.joined, location: user.country, verified: false, featured: false,
-      badges: ['Rising Creator', 'Preview Explorer', 'Founding Explorer'], isMe: true,
+      badges: ['Rising Creator', 'Player', 'Founding Explorer'], isMe: true,
     };
   }
   return CREATOR_MAP[id] || null;
@@ -101,9 +102,9 @@ export function getUser(id, state) {
     const color = AVATAR_COLOR_MAP[state.avatar.color] || AVATAR_COLOR_MAP.lime;
     return {
       id: 'me', name: (state.profile && state.profile.name) || state.user.displayName || 'You', handle: state.user.handle, avatarSrc: base.image, accent: color.hex,
-      online: true, presence: 'Online · Preview workspace', playing: null, level: 7, xp: 2400, nextXp: 4000,
+      online: true, presence: 'Online · FlipPlayd player', playing: null, level: 7, xp: 2400, nextXp: 4000,
       joined: state.user.joined, bio: state.user.bio, status: state.user.status,
-      badges: ['Rising Creator', 'Preview Explorer', 'Founding Explorer'], favoriteGames: state.favorites, lastSeen: 'Online now', isMe: true,
+      badges: ['Rising Creator', 'Player', 'Founding Explorer'], favoriteGames: state.favorites, lastSeen: 'Online now', isMe: true,
     };
   }
   return USER_MAP[id] || null;
@@ -206,6 +207,7 @@ export function gameCard(game, state, opts = {}) {
       <div class="gcard-badges">
         <span class="badge" style="--badge-color:${esc(genre.color)}">${esc(genre.label)}</span>
         ${myRatingBadge(game)}
+        ${statusChipHTML(game.id)}
       </div>
       <button class="gcard-fav${fav ? ' is-active' : ''}" type="button" data-action="toggle-favorite" data-id="${esc(game.id)}" data-focus-key="fav-${esc(game.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Remove' : 'Add'} ${esc(game.title)} ${fav ? 'from' : 'to'} favorites" title="${fav ? 'Remove from favorites' : 'Add to favorites'}">${icon(fav ? 'heart-fill' : 'heart')}</button>
       <button class="gcard-play" type="button" data-action="play-game" data-id="${esc(game.id)}" data-play-key="card:${esc(game.id)}" aria-label="Open ${esc(game.title)} game page">${icon('play')}<span>Play</span></button>

@@ -65,7 +65,69 @@ export function playtimeStats(plays = readPlays(), days = readPlayDays(), today 
     totalPlays, totalMinutes, weekPlays, weekMinutes, bars, mostPlayed, top: ranked.slice(0, 5),
     streak: streak.current, best: streak.best, gamesPlayed: ranked.length,
     avgPerDay: weekDays.length ? Math.round(weekMinutes / 7) : 0,
+    weekDaysPlayed: weekDays.length,
   };
+}
+
+/* Games played on each day from the play log: { "YYYY-MM-DD": number of different games }.
+   A day in playDays with no log entry counts as one game. */
+export function gamesPerDay(days = readPlayDays(), log = readPlayLog()) {
+  const sets = new Map();
+  Object.keys(log || {}).forEach((gameId) => {
+    if (!GAME_MAP[gameId]) return;
+    const list = Array.isArray(log[gameId]) ? log[gameId] : [];
+    list.forEach((entry) => {
+      const key = String((entry && entry.d) || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
+      if (!sets.has(key)) sets.set(key, new Set());
+      sets.get(key).add(gameId);
+    });
+  });
+  const out = {};
+  sets.forEach((set, key) => { out[key] = set.size; });
+  (Array.isArray(days) ? days : []).forEach((key) => {
+    if (!out[key] && /^\d{4}-\d{2}-\d{2}$/.test(String(key))) out[key] = 1;
+  });
+  return out;
+}
+
+/* The last 8 weeks as a grid of days, oldest first in weeks from Monday to Sunday.
+   Each cell: { key, count, level (0-4), future, isToday }. */
+export function heatmapCells(days = readPlayDays(), log = readPlayLog(), today = new Date()) {
+  const counts = gamesPerDay(days, log);
+  const start = startOfDay(today);
+  const todayN = Math.round(Date.UTC(start.getFullYear(), start.getMonth(), start.getDate()) / DAY_MS);
+  const dow = (start.getDay() + 6) % 7; /* Monday = 0 */
+  const firstMonday = todayN - dow - 7 * 7; /* Monday of the week 7 weeks ago */
+  const cells = [];
+  for (let i = 0; i < 56; i += 1) {
+    const n = firstMonday + i;
+    const d = new Date(n * DAY_MS);
+    const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+    const future = n > todayN;
+    const count = future ? 0 : (Number(counts[key]) || 0);
+    cells.push({ key, count, level: Math.min(4, count), future, isToday: n === todayN });
+  }
+  return cells;
+}
+
+function heatmapHTML(today = new Date()) {
+  const cells = heatmapCells(undefined, undefined, today);
+  const active = cells.filter((c) => c.count > 0).length;
+  return `
+    <section class="panel pt-heat" data-pt-heat aria-labelledby="pt-heat-title">
+      <div class="panel-title-row"><h2 id="pt-heat-title">${icon('calendar')} Last 8 weeks</h2><span class="pt-chart-total" data-pt-heat-active>${active} ${active === 1 ? 'day' : 'days'} with plays</span></div>
+      <div class="pt-hm-wrap">
+        <div class="pt-hm-days" aria-hidden="true"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Sun</span></div>
+        <div class="pt-hm" role="img" aria-label="Play heat map of the last 8 weeks. Darker squares mean more games were played that day.">
+          ${cells.map((c) => (c.future
+    ? '<span class="pt-hm-cell is-future" aria-hidden="true"></span>'
+    : `<span class="pt-hm-cell is-l${c.level}${c.isToday ? ' is-today' : ''}" data-pt-hm-day="${esc(c.key)}" data-pt-hm-count="${c.count}" title="${esc(dayLabel(c.key))}: ${c.count} ${c.count === 1 ? 'game' : 'games'}" aria-label="${esc(dayLabel(c.key))}: ${c.count} ${c.count === 1 ? 'game' : 'games'}"></span>`)).join('')}
+        </div>
+      </div>
+      <div class="pt-hm-legend" aria-hidden="true"><span>Less</span><i class="pt-hm-cell is-l0"></i><i class="pt-hm-cell is-l1"></i><i class="pt-hm-cell is-l2"></i><i class="pt-hm-cell is-l3"></i><i class="pt-hm-cell is-l4"></i><span>More</span></div>
+      <p class="section-fineprint">${icon('info')} Each square is one day. Darker squares mean more games were played that day. Hover or tap a square to see the date and the count.</p>
+    </section>`;
 }
 
 /* "1 ha 12 min", "45 min", "0 min". */
@@ -192,6 +254,7 @@ export function playtimeView() {
         <p class="section-fineprint">${icon('info')} Counts come from every play you started in this browser.</p>
       </section>
     </div>
+    ${heatmapHTML()}
     <section class="panel pt-history-panel" aria-labelledby="pt-history-title" data-pt-history-panel>
       <div class="panel-title-row"><h2 id="pt-history-title">${icon('clock')} Play history by day</h2><span class="pt-chart-total">${days.length} ${days.length === 1 ? 'day' : 'days'} with plays</span></div>
       ${historyHTML(days)}

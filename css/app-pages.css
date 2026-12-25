@@ -6517,3 +6517,135 @@ html[data-theme="dark"] .wn-icon { background: #12352f; color: #7fe7c4; }
   .sbar-field .search-select { width: 100%; min-width: 0; height: 40px; }
   .sbar-field .sbar-label { display: inline-flex; align-items: center; gap: 5px; }
 }
+
+/* ==========================================================================
+   Pack 20261225a: status chips, status buttons, playtime heat map,
+   genre spotlight band, Pulse page, Your week card.
+   ========================================================================== */
+
+/* Game status chip on cards */
+.gst-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px;
+  font-size: 0.68rem; font-weight: 800; line-height: 1.2; white-space: nowrap;
+  border: 1px solid transparent;
+}
+.gst-chip .icon { width: 11px; height: 11px; flex: none; }
+.gst-chip--want { background: #fff4e5; border-color: #f6d5a8; color: #8a4b08; }
+.gst-chip--playing { background: #e6f8f0; border-color: #b9e6d4; color: #0b7a5c; }
+.gst-chip--finished { background: #eef0ff; border-color: #cfd4ff; color: #4338a8; }
+.gst-chip--card { margin: 4px 0 2px; }
+.fp-dash .game-card .gst-chip--card { display: inline-flex; }
+
+/* Game status buttons on the game page */
+.gd-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; }
+.gd-status-label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 800; color: var(--gd-muted, #5b6672); }
+.gd-status-label .icon { width: 14px; height: 14px; }
+.gd-status-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.gd-status-btn {
+  display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px;
+  border: 1px solid #cfe3db; background: #fff; color: #2a3a36; font-size: 12.5px; font-weight: 800; cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.gd-status-btn .icon { width: 14px; height: 14px; }
+.gd-status-btn:hover { border-color: #16b889; background: #f1fbf6; }
+.gd-status-btn.is-active { background: #16b889; border-color: #16b889; color: #fff; }
+.gd-status-now { font-size: 12px; font-weight: 700; color: var(--gd-muted, #5b6672); }
+
+/* Playtime heat map */
+.pt-heat { margin-bottom: 18px; }
+.pt-hm-wrap { display: flex; align-items: flex-start; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.pt-hm-days { display: grid; grid-template-rows: repeat(7, 18px); gap: 4px; flex: none; }
+.pt-hm-days span { display: flex; align-items: center; font-size: 10.5px; font-weight: 700; color: #5b6672; line-height: 1; }
+.pt-hm { display: grid; grid-template-rows: repeat(7, 18px); grid-auto-flow: column; grid-auto-columns: 18px; gap: 4px; flex: none; }
+.pt-hm-cell { display: block; width: 18px; height: 18px; border-radius: 4px; background: #edf5f1; border: 1px solid #dcebe5; }
+.pt-hm-cell.is-l1 { background: #c7ebdd; border-color: #aee0cd; }
+.pt-hm-cell.is-l2 { background: #8fdcc2; border-color: #78cfb2; }
+.pt-hm-cell.is-l3 { background: #4cc09f; border-color: #3ab18f; }
+.pt-hm-cell.is-l4 { background: #0e8a67; border-color: #0b7a5c; }
+.pt-hm-cell.is-future { background: transparent; border-color: transparent; }
+.pt-hm-cell.is-today { outline: 2px solid #16b889; outline-offset: 1px; }
+.pt-hm-legend { display: flex; align-items: center; gap: 4px; margin-top: 10px; font-size: 11.5px; font-weight: 700; color: #5b6672; }
+.pt-hm-legend .pt-hm-cell { width: 14px; height: 14px; }
+.pt-hm-legend span:first-child { margin-right: 2px; }
+.pt-hm-legend span:last-child { margin-left: 2px; }
+
+/* Genre spotlight of the day band */
+.gsp-band {
+  margin: 18px 0; padding: clamp(14px, 2vw, 22px); border: 1px solid #dfeae5; border-radius: 20px;
+  background: linear-gradient(180deg, #f4fbf8 0%, #ffffff 70%);
+  box-shadow: 0 8px 22px rgba(16, 38, 34, 0.06);
+}
+.gsp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; }
+.gsp-icon {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; flex: none;
+  background: color-mix(in srgb, var(--gsp-color, #16b889) 16%, #ffffff); color: #0b7a5c;
+}
+.gsp-icon .icon { width: 22px; height: 22px; }
+.gsp-copy { flex: 1 1 220px; min-width: 0; }
+.gsp-copy .eyebrow { display: inline-flex; align-items: center; gap: 5px; margin: 0 0 2px; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #0b7a5c; }
+.gsp-copy h2 { margin: 0 0 2px; font-size: 1.25rem; color: #18202c; }
+.gsp-copy p { margin: 0; font-size: 0.88rem; color: #4c5a66; line-height: 1.45; }
+.gsp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 760px) {
+  .gsp-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Pulse page */
+.pl-week { margin-bottom: 18px; }
+.pl-week-range { font-size: 12px; font-weight: 800; color: #0b7a5c; }
+.pl-week-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+.pl-week-stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid #dfeae5;
+  border-radius: 14px; background: #f8fcfa;
+}
+.pl-week-stat strong { font-size: 1.3rem; font-weight: 800; color: #18202c; line-height: 1.15; }
+.pl-week-stat small { font-size: 0.78rem; font-weight: 700; color: #4c5a66; }
+.pl-section { margin-bottom: 16px; }
+@media (max-width: 560px) {
+  .pl-week-stats { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Your week card on Home */
+.fp-dash .hw-card {
+  padding: 14px 16px; border: 1px solid #dfeae5; border-radius: 16px; background: #ffffff;
+  box-shadow: 0 8px 22px rgba(16, 38, 34, 0.06);
+}
+.fp-dash .hw-card .nh-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.fp-dash .hw-card .nh-head h2 { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 1rem; color: #18202c; }
+.fp-dash .hw-card .nh-head h2 .icon { color: #16b889; }
+.hw-stats { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-bottom: 12px; }
+.hw-stat { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.hw-stat strong { font-size: 1.15rem; font-weight: 800; color: #18202c; line-height: 1.2; }
+.hw-stat small { font-size: 0.78rem; font-weight: 700; color: #5b6672; }
+.hw-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Dark mode */
+html[data-theme="dark"] .gst-chip--want { background: #3a2a12; border-color: #5a4220; color: #ffcf8f; }
+html[data-theme="dark"] .gst-chip--playing { background: #12352f; border-color: #1d4a42; color: #7fe7c4; }
+html[data-theme="dark"] .gst-chip--finished { background: #1f2244; border-color: #343a6a; color: #c4b5ff; }
+html[data-theme="dark"] .gd-status-btn { background: #12212e; border-color: #26394a; color: #dbe6ee; }
+html[data-theme="dark"] .gd-status-btn:hover { border-color: #36d6a6; background: #12352f; }
+html[data-theme="dark"] .gd-status-btn.is-active { background: #16b889; border-color: #16b889; color: #fff; }
+html[data-theme="dark"] .pt-hm-cell { background: #16283a; border-color: #1f3448; }
+html[data-theme="dark"] .pt-hm-cell.is-l1 { background: #1b4a44; border-color: #22574f; }
+html[data-theme="dark"] .pt-hm-cell.is-l2 { background: #1d6659; border-color: #24776a; }
+html[data-theme="dark"] .pt-hm-cell.is-l3 { background: #178a70; border-color: #1d9c80; }
+html[data-theme="dark"] .pt-hm-cell.is-l4 { background: #3fe0b4; border-color: #5fe9c2; }
+html[data-theme="dark"] .pt-hm-days span, html[data-theme="dark"] .pt-hm-legend { color: #a9b6c4; }
+html[data-theme="dark"] .gsp-band { background: linear-gradient(180deg, #102a26 0%, #131e2e 70%); border-color: #263548; box-shadow: none; }
+html[data-theme="dark"] .gsp-copy h2 { color: #eef6f2; }
+html[data-theme="dark"] .gsp-copy p { color: #b5c4ce; }
+html[data-theme="dark"] .gsp-copy .eyebrow { color: #7fe7c4; }
+html[data-theme="dark"] .pl-week-stat { background: #12212e; border-color: #263548; }
+html[data-theme="dark"] .pl-week-stat strong, html[data-theme="dark"] .hw-stat strong { color: #eef6f2; }
+html[data-theme="dark"] .pl-week-stat small, html[data-theme="dark"] .hw-stat small { color: #b5c4ce; }
+html[data-theme="dark"] .fp-dash .hw-card { background: #131e2e; border-color: #263548; box-shadow: none; }
+html[data-theme="dark"] .fp-dash .hw-card .nh-head h2 { color: #eef6f2; }
+
+/* Top bar at desktop widths: ten links (Pulse added) must all fit in one row.
+   Icons stay on phones and tablets; on the wide bar the words alone keep every link visible. */
+@media (min-width: 1181px) {
+  .ltop-nav { gap: 2px; overflow: visible; }
+  .ltop-link { padding: 8px 8px; font-size: 13px; gap: 4px; }
+  .ltop-link .icon { display: none; }
+}

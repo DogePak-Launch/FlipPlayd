@@ -2,7 +2,7 @@
    Caches the site shell so the landing page and the web app open offline.
    Only FlipPlayd's own cache is touched. Videos are never cached. */
 
-const CACHE_NAME = 'flipplayd-offline-v40';
+const CACHE_NAME = 'flipplayd-offline-v41';
 
 const STATIC_FILES = [
   'index.html',
@@ -12,11 +12,11 @@ const STATIC_FILES = [
 
   'landing.css?v=20261223b',
 
-  'css/app-base.css?v=20261224h',
-  'css/app-shell.css?v=20261224h',
-  'css/app-components.css?v=20261224h',
-  'css/app-pages.css?v=20261224h',
-  'css/placeholder.css?v=20261224h',
+  'css/app-base.css?v=20261225a',
+  'css/app-shell.css?v=20261225a',
+  'css/app-components.css?v=20261225a',
+  'css/app-pages.css?v=20261225a',
+  'css/placeholder.css?v=20261225a',
 
   'sw.js',
   'js/pwa.js',
@@ -74,6 +74,10 @@ const STATIC_FILES = [
   'js/app/views/game-collections.js',
   'js/app/views/profile-name.js',
   'js/app/views/whats-new.js',
+  'js/app/views/pulse.js',
+  'js/app/views/genre-spotlight.js',
+  'js/app/views/game-status.js',
+  'js/app/views/your-week.js',
   'js/app/views/home-behavior.js',
   'js/app/views/home-most-played.js',
   'js/app/views/home-rows.js',

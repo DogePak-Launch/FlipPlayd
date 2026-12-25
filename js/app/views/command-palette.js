@@ -11,6 +11,7 @@ import { navigate } from '../router.js';
 const PAGES = [
   { label: 'Home', hint: 'Your FlipPlayd dashboard', href: '#/home', iconName: 'home', keys: 'home dashboard start' },
   { label: 'Discover', hint: 'Find something unforgettable', href: '#/discover', iconName: 'compass', keys: 'discover explore games search' },
+  { label: 'Pulse', hint: 'This week on FlipPlayd', href: '#/pulse', iconName: 'flame', keys: 'pulse this week new arrivals top rated most played spotlight your week' },
   { label: 'Friends', hint: 'All 8 friends and their activity', href: '#/friends', iconName: 'users', keys: 'friends follow activity feed' },
   { label: 'Weekly Challenges', hint: 'Four challenges that reset each week', href: '#/challenges', iconName: 'trophy', keys: 'challenges weekly coins rewards' },
   { label: 'Request a Game', hint: 'Ask for a game you want to play', href: '#/requests', iconName: 'send', keys: 'requests request a game most wanted wish' },

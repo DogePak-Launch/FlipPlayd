@@ -5,6 +5,7 @@
 import { icon, esc, gameCard, pageHead, genreOf } from '../ui.js';
 import { GAMES, GENRES } from '../data/games.js';
 import { store } from '../store.js';
+import { GAME_STATUSES, getStatus, statusLabel } from './game-status.js';
 
 /* A-Z list: by title, then by id (the ids keep the list in a fixed order). */
 export function alphaGames() {
@@ -88,6 +89,13 @@ export function allGamesView(ctx) {
             <option value="za">Z to A</option>
           </select>
         </label>
+        <label class="ag-sort-field">
+          <span class="sbar-label">${icon('tag')} My games</span>
+          <select class="input input-select input-sm ag-sort" data-ag-status aria-label="Filter my games by status">
+            <option value="all">All statuses</option>
+            ${GAME_STATUSES.map((s) => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join('')}
+          </select>
+        </label>
         <div class="ag-chips" role="group" aria-label="Filter games by genre" data-ag-genres>
           <button class="chip chip-sm is-active" type="button" data-ag-genre="all" aria-pressed="true">${icon('grid')} All</button>
           ${GENRE_OPTIONS.map((g) => `<button class="chip chip-sm" type="button" data-ag-genre="${esc(g.slug)}" aria-pressed="false"><i class="dsc-chip-dot" style="background:${esc(g.color || '#16b889')}"></i>${esc(g.label)}</button>`).join('')}
@@ -112,26 +120,30 @@ export function allGamesView(ctx) {
       const sortSel = root.querySelector('[data-ag-sort]');
       const genreWrap = root.querySelector('[data-ag-genres]');
       if (!input || !list) return undefined;
+      const statusSel = root.querySelector('[data-ag-status]');
       let genre = 'all';
       let sort = 'az';
+      let status = 'all';
 
       const apply = (raw, scrollToLetter) => {
         const q = normalize(raw);
-        const shown = sortAllGames(games.filter((g) => matchAllGames(g, q) && (genre === 'all' || g.genre === genre)), sort);
+        const shown = sortAllGames(games.filter((g) => matchAllGames(g, q) && (genre === 'all' || g.genre === genre) && (status === 'all' || getStatus(g.id) === status)), sort);
         list.innerHTML = listHTML(shown, store.state);
         const presentLetters = new Set(shown.map(letterOf));
         if (bar) bar.innerHTML = jumpHTML(letters, presentLetters);
-        const filtersOn = genre !== 'all' || q !== '';
+        const filtersOn = genre !== 'all' || q !== '' || status !== 'all';
         if (count) {
           count.textContent = filtersOn
-            ? `${shown.length} of ${games.length} games${genre !== 'all' ? ` in ${genreOf(genre).label}` : ''}${q ? ` match “${raw.trim()}”` : ''} · ${sort === 'za' ? 'Z to A' : 'A to Z'}.`
+            ? `${shown.length} of ${games.length} games${genre !== 'all' ? ` in ${genreOf(genre).label}` : ''}${status !== 'all' ? ` with status ${statusLabel(status)}` : ''}${q ? ` match “${raw.trim()}”` : ''} · ${sort === 'za' ? 'Z to A' : 'A to Z'}.`
             : `Showing all ${games.length} games · A to Z.`;
         }
         if (empty) empty.hidden = shown.length > 0;
         if (emptyText) {
-          emptyText.textContent = genre !== 'all'
-            ? 'No games match that genre and search. Pick another genre or clear the search.'
-            : 'No games match that search. Try another word.';
+          emptyText.textContent = status !== 'all' && genre === 'all' && q === ''
+            ? 'No games have this status yet. Pick a status on a game page to add it here.'
+            : genre !== 'all'
+              ? 'No games match that genre and search. Pick another genre or clear the search.'
+              : 'No games match that search. Try another word.';
         }
         if (scrollToLetter) {
           const target = list.querySelector(`[data-ag-group="${CSS.escape(scrollToLetter)}"]`);
@@ -141,6 +153,10 @@ export function allGamesView(ctx) {
       const onInput = () => apply(input.value, null);
       const onSort = () => {
         sort = sortSel && sortSel.value === 'za' ? 'za' : 'az';
+        apply(input.value, null);
+      };
+      const onStatus = () => {
+        status = GAME_STATUSES.some((s) => s.id === statusSel.value) ? statusSel.value : 'all';
         apply(input.value, null);
       };
       const onClick = (event) => {
@@ -166,12 +182,14 @@ export function allGamesView(ctx) {
       };
       input.addEventListener('input', onInput);
       if (sortSel) sortSel.addEventListener('change', onSort);
+      if (statusSel) statusSel.addEventListener('change', onStatus);
       if (bar) bar.addEventListener('click', onClick);
       if (genreWrap) genreWrap.addEventListener('click', onClick);
       apply('', null);
       return () => {
         input.removeEventListener('input', onInput);
         if (sortSel) sortSel.removeEventListener('change', onSort);
+        if (statusSel) statusSel.removeEventListener('change', onStatus);
         if (bar) bar.removeEventListener('click', onClick);
         if (genreWrap) genreWrap.removeEventListener('click', onClick);
       };
