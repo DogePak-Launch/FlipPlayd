@@ -27,6 +27,7 @@ import { followButtonHTML, followChipHTML } from './following.js';
 import { reviewsPanelHTML, mountReviewsPanel } from './game-reviews-panel.js';
 import { gameNotesHTML, mountGameNotes } from './game-notes.js';
 import { gameTabsHTML, mountGameTabs } from './game-tabs.js';
+import { gameTagsHTML } from './game-tags.js';
 
 /* 4 to 6 games from the same category, then games from other categories to fill the row. */
 function relatedGames(game) {
@@ -144,6 +145,8 @@ export function gameView(ctx) {
   const savedForLater = readPlayLater((id) => Boolean(GAME_MAP[id])).includes(game.id);
   const queued = isQueued(game.id);
   const playsCount = Number((readPlays() || {})[game.id]) || 0;
+  /* "Compare with another game" opens #/compare with this game and a likely rival picked. */
+  const compareOther = (GAMES.find((g) => g.id !== game.id && g.genre === game.genre) || GAMES.find((g) => g.id !== game.id) || {}).id || '';
 
   const html = `
   <div class="page page--game-detail gd-page" data-gd style="--gd-accent:${esc(genre.color || '#16b889')}">
@@ -171,6 +174,7 @@ export function gameView(ctx) {
         <ul class="gd-facts" aria-label="Game facts">
           <li class="gd-fact gd-fact--genre" title="Genre">${icon(genre.icon)}<a class="genre-link" href="#/genre/${esc(game.genre)}">${esc(genre.label)}</a></li>
         </ul>
+        <div class="gd-tag-row" data-gd-tags aria-label="Game tags">${gameTagsHTML(game, { className: 'gd-tags' })}</div>
 
         <div class="gd-actions">
           <button class="gd-play" type="button" data-action="play-game" data-id="${esc(game.id)}">${icon('play')}<span>${playsCount > 0 ? 'Play again' : 'Play now'}</span></button>
@@ -178,6 +182,7 @@ export function gameView(ctx) {
           ${followButtonHTML(game, 'gd-follow--hero')}
           ${playLaterButtonHTML(game, savedForLater)}
           ${queuePageButtonHTML(game, queued)}
+          <a class="gd-share gd-compare-btn" href="#/compare?a=${esc(game.id)}${compareOther ? `&amp;b=${esc(compareOther)}` : ''}" data-gd-compare>${icon('chart')}<span>Compare with another game</span></a>
           <button class="gd-share gd-col-btn" type="button" data-gd-add-collection>${icon('layers')}<span>Add to collection</span></button>
           <button class="gd-share gd-shuffle-btn" type="button" data-gd-shuffle>${icon('shuffle')}<span>Shuffle</span></button>
           <button class="gd-share" type="button" data-action="gd-share" data-url="${esc(shareUrl(game.id))}">${icon('share')}<span>Share</span></button>

@@ -81,7 +81,7 @@
         steps: [
           'Firefox on a computer cannot install web apps.',
           'Open this page in Chrome, Edge or Safari to install FlipPlayd.',
-          'You can keep playing in Firefox. Every demo feature works here too.'
+          'You can keep playing in Firefox. Every feature works here too.'
         ],
         note: 'On Android phones, Firefox can install the app from its menu.'
       };

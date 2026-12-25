@@ -166,7 +166,6 @@ export function profileView(ctx) {
       <a class="btn btn-ghost" href="#/challenges">${icon('trophy')} Weekly challenges</a>
       <a class="btn btn-ghost" href="#/requests">${icon('send')} Request a game</a>
       <a class="btn btn-ghost" href="#/play-later">${icon('bookmark')} Play later</a>
-      <a class="btn btn-ghost" href="#/avatar">${icon('user')} Avatar editor</a>
       <a class="btn btn-ghost" href="#/creators/me">${icon('sparkles')} Creator profile</a>
       <button class="btn btn-ghost" type="button" data-share-profile data-profile-url="${esc(profileShareUrl)}">${icon('share')} Share profile</button>
       ${copyLinkButtonHTML()}

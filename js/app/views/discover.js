@@ -11,7 +11,9 @@ import { TRENDING, searchAll } from '../search.js';
 import { store } from '../store.js';
 import { buildPath } from '../router.js';
 import { creatorCardHTML, collectionCardHTML, creatorName } from '../components.js';
-import { usedCategories, discoverBarHTML, mountDiscover, discoverCard, readFilterPatch, saveSearchFilters } from './discover-filters.js';
+import { usedCategories, discoverBarHTML, mountDiscover, discoverCard, readFilterPatch, saveSearchFilters, readSearchTag } from './discover-filters.js';
+import { tagRowHTML } from './game-tags.js';
+import { TAG_MAP } from '../data/games.js';
 import { recentSearchesHTML, recordSearch, removeSearch, clearSearchHistory } from './recent-searches.js';
 import { readPlays } from './home-most-played.js';
 import { getRecent } from '../store.js';
@@ -284,13 +286,16 @@ const SEARCH_SORTS = [
 ];
 const SEARCH_SORT_KEYS = SEARCH_SORTS.map(([key]) => key);
 
-let searchPicks = { sort: 'relevance', cat: 'all', genre: 'all', min: '' };
+let searchPicks = { sort: 'relevance', cat: 'all', genre: 'all', min: '', tag: 'all' };
 const GENRE_CHIPS = GENRES.map((g) => ({ slug: g.slug, label: g.label, icon: g.icon, color: g.color }));
 function genreChipInfo(slug) {
   return GENRE_CHIPS.find((g) => g.slug === slug) || GENRE_MAP[slug] || null;
 }
 function readGenreChip(value) {
   return value && genreChipInfo(value) ? value : 'all';
+}
+function tagInfo(slug) {
+  return TAG_MAP[slug] || { slug, label: slug };
 }
 
 /* Sort the games of a search:
@@ -348,9 +353,10 @@ function searchResultsHTML(query, state, picks = searchPicks) {
   const allGames = res.games;
   const genre = readGenreChip(picks.genre);
   const min = readMinRating(picks.min);
-  const base = allGames.filter((g) => inCategory(g, cat) && (genre === 'all' || g.genre === genre) && meetsMinRating({ ...g, rating: Number(ratings[g.id]) || 0 }, min));
+  const tag = readSearchTag(picks.tag);
+  const base = allGames.filter((g) => inCategory(g, cat) && (genre === 'all' || g.genre === genre) && (tag === 'all' || (Array.isArray(g.tags) && g.tags.includes(tag))) && meetsMinRating({ ...g, rating: Number(ratings[g.id]) || 0 }, min));
   const games = sortSearchGames(base, sort, plays);
-  const isDefault = sort === 'relevance' && cat === 'all' && genre === 'all' && !min;
+  const isDefault = sort === 'relevance' && cat === 'all' && genre === 'all' && !min && tag === 'all';
   /* Category chips: only the categories that hold at least one game in these results. */
   const cats = usedCategories().filter((c) => allGames.some((g) => inCategory(g, c.slug)));
   const sortLabel = (SEARCH_SORTS.find(([key]) => key === sort) || SEARCH_SORTS[0])[1];
@@ -360,6 +366,7 @@ function searchResultsHTML(query, state, picks = searchPicks) {
     ? `${res.games.length} ${res.games.length === 1 ? 'game' : 'games'}`
     : `${allGames.filter((g) => inCategory(g, cat)).length} of ${res.games.length} ${res.games.length === 1 ? 'game' : 'games'} in ${catInfo ? catInfo.label : 'this category'}`;
   if (genre !== 'all') countText = `${games.length} of ${res.games.length} ${res.games.length === 1 ? 'game' : 'games'} in ${genreInfo ? genreInfo.label : 'this genre'}`;
+  if (tag !== 'all') countText = `${games.length} of ${res.games.length} ${res.games.length === 1 ? 'game' : 'games'} tagged #${tagInfo(tag).label}`;
   return `
   <div class="search-summary">
     <p class="eyebrow">SEARCH RESULTS</p>
@@ -389,6 +396,7 @@ function searchResultsHTML(query, state, picks = searchPicks) {
       <button class="chip chip-sm sbar-cat${cat === 'all' ? ' is-active' : ''}" type="button" data-search-cat="all" aria-pressed="${cat === 'all'}">${icon('grid')} All</button>
       ${cats.map((c) => `<button class="chip chip-sm sbar-cat${cat === c.slug ? ' is-active' : ''}" type="button" data-search-cat="${esc(c.slug)}" aria-pressed="${cat === c.slug}"><i class="dsc-chip-dot" style="background:${esc(c.color || '#16b889')}"></i>${esc(c.label)}<span class="sbar-cat-n">${allGames.filter((g) => inCategory(g, c.slug)).length}</span></button>`).join('')}
     </div>
+    <div class="sbar-tags" role="group" aria-label="Filter results by tag" data-search-tags>${tagRowHTML(tag, { attr: 'data-search-tag', allAttr: 'data-search-tag-all' })}</div>
     <div class="sbar-foot">
       <p class="sbar-count" role="status" aria-live="polite">${countText} · ${esc(sortLabel)}${sort === 'played' ? ' (plays saved in this browser)' : ''}</p>
       <button class="sbar-reset" type="button" data-search-reset ${isDefault && games.length ? 'hidden' : ''}>${icon('x')} Reset sort and filter</button>
@@ -430,16 +438,19 @@ export function searchView(ctx) {
     cat: saved.cat && categoryInfo(saved.cat) ? saved.cat : 'all',
     genre: readGenreChip(saved.genre),
     min: readMinRating(saved.min),
+    tag: readSearchTag(saved.tag),
   };
   /* Sort and category can come from the address: #/search?q=racing&sort=newest&cat=racing */
   const qSort = SEARCH_SORT_KEYS.includes(ctx.query.sort) ? ctx.query.sort : null;
   const qCat = ctx.query.cat && categoryInfo(ctx.query.cat) ? ctx.query.cat : null;
   const qGenre = ctx.query.genre ? readGenreChip(ctx.query.genre) : null;
   const qMin = ctx.query.min != null ? readMinRating(ctx.query.min) : null;
+  const qTag = ctx.query.tag ? readSearchTag(ctx.query.tag) : null;
   if (qSort) searchPicks.sort = qSort;
   if (qCat) searchPicks.cat = qCat;
   if (qGenre) searchPicks.genre = qGenre;
   if (qMin != null) searchPicks.min = qMin;
+  if (qTag) searchPicks.tag = qTag;
   const html = `
   <div class="page page--search">
     <section class="search-hero">
@@ -482,6 +493,7 @@ export function searchView(ctx) {
         if (clean && searchPicks.cat !== 'all') query.cat = searchPicks.cat;
         if (clean && searchPicks.genre !== 'all') query.genre = searchPicks.genre;
         if (clean && searchPicks.min) query.min = searchPicks.min;
+        if (clean && searchPicks.tag !== 'all') query.tag = searchPicks.tag;
         try { window.history.replaceState(null, '', `#${buildPath('/search', query)}`); } catch (err) { /* ignore */ }
       };
       /* Recent searches show only while the search box is empty. */
@@ -529,6 +541,7 @@ export function searchView(ctx) {
         searchPicks.cat = 'all'; /* a new search starts without the old category filter */
         searchPicks.genre = 'all'; /* and without the old genre chip */
         searchPicks.min = ''; /* and without the old minimum rating */
+        searchPicks.tag = 'all'; /* and without the old tag chip */
         inputTimer = window.setTimeout(() => render(value, false), 140);
       });
       form.addEventListener('submit', (event) => {
@@ -539,6 +552,7 @@ export function searchView(ctx) {
         searchPicks.cat = 'all'; /* a new search starts without the old category filter */
         searchPicks.genre = 'all'; /* and without the old genre chip */
         searchPicks.min = ''; /* and without the old minimum rating */
+        searchPicks.tag = 'all'; /* and without the old tag chip */
         render(input.value, true);
         saveHistory(input.value);
         if (reduced()) window.scrollTo({ top: 0, behavior: 'auto' });
@@ -568,9 +582,17 @@ export function searchView(ctx) {
           if (again) again.focus({ preventScroll: true });
           return;
         }
+        const tagBtn = event.target.closest('[data-search-tag], [data-search-tag-all]');
+        if (tagBtn) {
+          searchPicks.tag = readSearchTag(tagBtn.dataset.searchTag || 'all');
+          render(lastQuery || input.value, true);
+          const again = results.querySelector('[data-search-tag].is-active, [data-search-tag-all].is-active');
+          if (again) again.focus({ preventScroll: true });
+          return;
+        }
         const resetBtn = event.target.closest('[data-search-reset]');
         if (resetBtn) {
-          searchPicks = { sort: 'relevance', cat: 'all', genre: 'all', min: '' };
+          searchPicks = { sort: 'relevance', cat: 'all', genre: 'all', min: '', tag: 'all' };
           render(lastQuery || input.value, true);
           const again = results.querySelector('[data-search-sort="relevance"]');
           if (again) again.focus({ preventScroll: true });

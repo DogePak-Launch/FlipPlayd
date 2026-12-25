@@ -10,6 +10,92 @@ import { readReviews, reviewHelpfulCount } from './game-review.js';
 import { ratingFor } from './game-rating.js';
 
 export const REVSORT_KEY = 'flipplayd:revsort:v1';
+
+/* Replies to reviews: saved in this browser only, under flipplayd:reviewreplies:v1
+   as { "<gameId>": { text, at } }. Bad data is ignored. */
+export const REPLIES_KEY = 'flipplayd:reviewreplies:v1';
+export const REPLY_MAX = 280;
+
+function cleanReplyText(value) {
+  if (typeof value !== 'string') return '';
+  return value.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, REPLY_MAX);
+}
+
+/* Every saved reply as { gameId: { text, at } }. Never throws: bad data gives {}. */
+export function readReplies() {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(REPLIES_KEY) || '{}');
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const out = {};
+    Object.keys(parsed).forEach((id) => {
+      const rec = parsed[id];
+      if (!id || !rec || typeof rec !== 'object' || Array.isArray(rec)) return;
+      const text = cleanReplyText(rec.text);
+      if (text) out[id] = { text, at: typeof rec.at === 'string' ? rec.at : '' };
+    });
+    return out;
+  } catch (err) {
+    return {};
+  }
+}
+
+/* The saved reply for one game, or null. */
+export function replyFor(gameId) {
+  if (!gameId) return null;
+  return readReplies()[gameId] || null;
+}
+
+/* Save, change or remove the reply for one game. Only the replies key changes. */
+export function setReply(gameId, text) {
+  if (!gameId || typeof gameId !== 'string') return null;
+  const clean = cleanReplyText(text);
+  const next = readReplies();
+  if (clean) next[gameId] = { text: clean, at: new Date().toISOString() };
+  else delete next[gameId];
+  try { window.localStorage.setItem(REPLIES_KEY, JSON.stringify(next)); } catch (err) { /* storage unavailable */ }
+  return clean ? next[gameId] : null;
+}
+
+function replyTimeText(iso) {
+  try {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return `${d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}, ${d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`;
+  } catch (err) {
+    return '';
+  }
+}
+
+/* The reply block under one review: Reply button, saved reply with You + time, or the form. */
+function replyBlockHTML(gameId, reply, editing) {
+  if (editing) {
+    const id = `gdr-reply-input-${esc(gameId)}`;
+    return `
+      <div class="gdr-reply-form" data-gdr-reply-form>
+        <label class="sr-only" for="${id}">Reply to this review</label>
+        <textarea class="input gdr-reply-input" id="${id}" rows="2" maxlength="${REPLY_MAX}" placeholder="Write a reply…" data-gdr-reply-input>${esc(reply ? reply.text : '')}</textarea>
+        <div class="gdr-reply-actions">
+          <button class="btn btn-primary btn-sm" type="button" data-gdr-reply-save>${icon('check')} Save reply</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-gdr-reply-cancel>Cancel</button>
+        </div>
+      </div>`;
+  }
+  if (reply) {
+    return `
+      <div class="gdr-reply" data-gdr-reply>
+        <div class="gdr-reply-head"><span class="gdr-reply-who">${icon('message')} You</span><small class="gdr-reply-time" data-gdr-reply-time>${esc(replyTimeText(reply.at))}</small></div>
+        <p class="gdr-reply-text" data-gdr-reply-text>${esc(reply.text)}</p>
+        <div class="gdr-reply-actions">
+          <button class="gdr-reply-btn" type="button" data-gdr-reply-edit>${icon('edit')} Edit</button>
+          <button class="gdr-reply-btn gdr-reply-btn--danger" type="button" data-gdr-reply-delete>${icon('trash')} Delete</button>
+        </div>
+      </div>`;
+  }
+  return `
+      <div class="gdr-reply-box">
+        <button class="gdr-reply-btn gdr-reply-btn--open" type="button" data-gdr-reply-open>${icon('message')} Reply</button>
+      </div>`;
+}
 export const SORTS = [
   { id: 'newest', label: 'Newest' },
   { id: 'helpful', label: 'Most helpful' },
@@ -112,11 +198,12 @@ function dateText(iso) {
   }
 }
 
-function listHTML(gameId, sort, stars) {
+function listHTML(gameId, sort, stars, editing = false) {
   const rows = reviewRowsFor(gameId, sort, stars);
   if (!rows.length) {
     return `<div class="gdr-empty" data-gdr-empty>${icon('message')}<span>${stars ? 'No saved reviews match that star filter.' : 'No saved reviews yet. Write a review above and it shows up here.'}</span></div>`;
   }
+  const reply = replyFor(gameId);
   return `<ul class="gdr-list" data-gdr-list>${rows.map((r) => `
     <li class="gdr-item" data-gdr-item data-gdr-stars="${r.stars}" data-gdr-game="${esc(r.gameId)}">
       <div class="gdr-item-head">
@@ -125,6 +212,7 @@ function listHTML(gameId, sort, stars) {
       </div>
       <p class="gdr-text">${esc(r.text)}</p>
       <p class="gdr-meta">${esc(r.author || 'You')}${r.at ? ` · ${esc(dateText(r.at))}` : ''} · ${r.helpful ? 'Marked helpful' : 'Not marked helpful yet'}</p>
+      ${replyBlockHTML(r.gameId, reply, editing)}
     </li>`).join('')}</ul>`;
 }
 
@@ -160,7 +248,8 @@ export function reviewsPanelHTML(game) {
             ${bd.rows.map((r) => `<div class="gdr-bd-row" data-gdr-bd="${r.stars}"><span class="gdr-bd-label">${r.stars} ${icon('star-fill')}</span><span class="gdr-bd-track" role="img" aria-label="${r.stars} stars: ${r.count}"><i style="width:${r.pct}%"></i></span><span class="gdr-bd-count">${r.count}</span></div>`).join('')}
           </div>
           <div class="gdr-list-wrap" data-gdr-wrap>${listHTML(game.id, sort, 0)}</div>
-          <p class="section-fineprint">${icon('info')} Reviews and ratings are saved in this browser. The sort choice is saved for this game.</p>
+          <p class="gdr-reply-msg" data-gdr-reply-msg role="status" aria-live="polite"></p>
+          <p class="section-fineprint">${icon('info')} Reviews, replies and ratings are saved in this browser. The sort choice is saved for this game.</p>
         </section>`;
 }
 
@@ -172,10 +261,14 @@ export function mountReviewsPanel(scope, game) {
   const starSel = panel.querySelector('[data-gdr-star]');
   const wrap = panel.querySelector('[data-gdr-wrap]');
   const bdBox = panel.querySelector('[data-gdr-breakdown]');
+  const replyMsg = panel.querySelector('[data-gdr-reply-msg]');
   let stars = Number(starSel && starSel.value) || 0;
+  /* True while the reply form under the review is open. */
+  let replyEditing = false;
 
+  const setReplyMsg = (text) => { if (replyMsg) replyMsg.textContent = text || ''; };
   const paintList = () => {
-    if (wrap) wrap.innerHTML = listHTML(game.id, revSortFor(game.id), stars);
+    if (wrap) wrap.innerHTML = listHTML(game.id, revSortFor(game.id), stars, replyEditing);
   };
   const paintBreakdown = () => {
     if (!bdBox) return;
@@ -195,14 +288,62 @@ export function mountReviewsPanel(scope, game) {
   };
   const onSort = () => { if (sortSel) setRevSort(game.id, sortSel.value); paintList(); };
   const onStar = () => { stars = Number(starSel && starSel.value) || 0; paintList(); };
-  const onChange = () => { paintList(); paintBreakdown(); };
+  const onChange = () => { replyEditing = false; paintList(); paintBreakdown(); };
+  /* Reply buttons: open the form, save, cancel, edit and delete. Local storage only. */
+  const focusReplyInput = () => {
+    const input = panel.querySelector('[data-gdr-reply-input]');
+    if (!input) return;
+    try {
+      input.focus({ preventScroll: true });
+      input.setSelectionRange(input.value.length, input.value.length);
+    } catch (err) { /* ignore */ }
+  };
+  const onPanelClick = (event) => {
+    const btn = event.target && event.target.closest ? event.target.closest('[data-gdr-reply-open], [data-gdr-reply-edit], [data-gdr-reply-cancel], [data-gdr-reply-save], [data-gdr-reply-delete]') : null;
+    if (!btn || !panel.contains(btn)) return;
+    if (btn.hasAttribute('data-gdr-reply-open') || btn.hasAttribute('data-gdr-reply-edit')) {
+      replyEditing = true;
+      setReplyMsg('');
+      paintList();
+      focusReplyInput();
+      return;
+    }
+    if (btn.hasAttribute('data-gdr-reply-cancel')) {
+      replyEditing = false;
+      setReplyMsg('');
+      paintList();
+      return;
+    }
+    if (btn.hasAttribute('data-gdr-reply-save')) {
+      const input = panel.querySelector('[data-gdr-reply-input]');
+      const text = cleanReplyText(input ? input.value : '');
+      if (!text) {
+        setReplyMsg('Write a reply first.');
+        focusReplyInput();
+        return;
+      }
+      setReply(game.id, text);
+      replyEditing = false;
+      paintList();
+      setReplyMsg('Reply saved on this device.');
+      return;
+    }
+    if (btn.hasAttribute('data-gdr-reply-delete')) {
+      setReply(game.id, '');
+      replyEditing = false;
+      paintList();
+      setReplyMsg('Reply deleted.');
+    }
+  };
   if (sortSel) sortSel.addEventListener('change', onSort);
   if (starSel) starSel.addEventListener('change', onStar);
+  panel.addEventListener('click', onPanelClick);
   window.addEventListener('flipplayd:reviews-changed', onChange);
   window.addEventListener('flipplayd:ratings-changed', onChange);
   return () => {
     if (sortSel) sortSel.removeEventListener('change', onSort);
     if (starSel) starSel.removeEventListener('change', onStar);
+    panel.removeEventListener('click', onPanelClick);
     window.removeEventListener('flipplayd:reviews-changed', onChange);
     window.removeEventListener('flipplayd:ratings-changed', onChange);
   };

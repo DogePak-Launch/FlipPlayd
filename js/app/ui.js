@@ -9,6 +9,7 @@ import { ratingFor } from './views/game-rating.js';
 import { statusChipHTML } from './views/game-status.js';
 import { isQueued, queueCardButtonHTML } from './views/play-queue.js';
 import { isFollowing, followButtonHTML } from './views/following.js';
+import { gameTagsHTML } from './views/game-tags.js';
 
 export { icon, logoMark };
 
@@ -225,6 +226,7 @@ export function gameCard(game, state, opts = {}) {
         ${opts.rank ? `<span class="gcard-rank" aria-label="Rank ${opts.rank}">#${opts.rank}</span>` : ''}
       </div>
       <p class="gcard-meta">${esc(genre.label)}</p>
+      ${gameTagsHTML(game, { max: 2, className: 'gcard-tags' })}
       ${followButtonHTML(game, 'gd-follow--card')}
       ${friend ? `<div class="gcard-friend">${avatarHTML(friend, 'xs', { status: false })}<span><strong>${esc(friend.name)}</strong> is playing now</span></div>` : ''}
       ${progress != null ? `<div class="gcard-continue"><span>${progress}% complete</span><button class="link-btn" type="button" data-action="play-game" data-id="${esc(game.id)}" data-play-key="continue:${esc(game.id)}">Continue ${icon('arrow-right')}</button></div>` : ''}

@@ -25,6 +25,7 @@ export const HOME_ROWS = [
   { id: 'recent', label: 'Recently played' },
   { id: 'continue', label: 'Continue playing' },
   { id: 'because', label: 'Because you played' },
+  { id: 'friendsplayed', label: 'Friends played' },
   { id: 'upnext', label: 'Up next' },
   { id: 'mostp', label: 'Your most played' },
   { id: 'favorites', label: 'Favorites' },

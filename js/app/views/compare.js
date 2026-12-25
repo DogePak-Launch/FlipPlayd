@@ -7,7 +7,7 @@ import { icon, esc, pageHead, genreOf } from '../ui.js';
 import { GAMES, GAME_MAP } from '../data/games.js';
 import { store } from '../store.js';
 import { readPlays } from './home-most-played.js';
-import { readRatings } from './game-rating.js';
+import { readRatings, ratingFor } from './game-rating.js';
 import { readQueue } from './play-queue.js';
 
 /* A picker label. Catalog titles are all "Untitled", so the genre and id tell games apart. */
@@ -31,10 +31,13 @@ function pickerHTML(side, label, current) {
       </div>`;
 }
 
-/* The average rating a game shows on this site: the catalog has no rating data yet,
-   so it is "Not rated yet" unless the game carries a rating number. */
+/* The average rating from real reviews saved on this device. When the player has not
+   rated this game yet (or the game carries a rating number), "Not rated yet" shows. */
 function averageRatingText(game) {
-  const n = game && Number(game.rating);
+  if (!game || !game.id) return 'Not rated yet';
+  const mine = ratingFor(game.id);
+  if (mine > 0) return `${mine} / 5`;
+  const n = Number(game.rating);
   if (Number.isFinite(n) && n > 0) return `${n.toFixed(1)} / 5`;
   return 'Not rated yet';
 }
@@ -93,7 +96,8 @@ function pickFrom(ctx, key, fallback) {
 
 export function compareView(ctx) {
   const aId = pickFrom(ctx, 'a', GAMES[0].id);
-  const bId = pickFrom(ctx, 'b', GAMES[1].id);
+  const fallbackB = (GAMES.find((g) => g.id !== aId) || GAMES[1] || GAMES[0]).id;
+  const bId = pickFrom(ctx, 'b', fallbackB);
   const html = `
   <div class="page page--compare">
     ${pageHead({
@@ -122,7 +126,7 @@ export function compareView(ctx) {
       if (!selA || !selB || !wrap) return null;
       const update = () => {
         const a = GAME_MAP[selA.value] ? selA.value : GAMES[0].id;
-        const b = GAME_MAP[selB.value] ? selB.value : GAMES[1].id;
+        const b = GAME_MAP[selB.value] ? selB.value : ((GAMES.find((g) => g.id !== a) || GAMES[0]).id);
         wrap.innerHTML = compareTableHTML(a, b);
         const openA = scope.querySelector('[data-cmp-open="a"]');
         const openB = scope.querySelector('[data-cmp-open="b"]');

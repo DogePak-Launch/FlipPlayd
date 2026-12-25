@@ -7531,3 +7531,74 @@ html[data-theme="dark"] .cmp-table tbody td { color: #e6eef6; }
 /* Motion off: progress bar fills and no zoom change on any page. */
 .reduce-motion .cp-progress-bar i { transition: none; }
 
+
+/* ---------- Pack 20261225l: game tags, tag page, search tag filter ---------- */
+.tag-chips { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.tag-chip {
+  display: inline-flex; align-items: center; gap: 3px; max-width: 100%;
+  padding: 3px 9px; border: 1px solid #bfe8d8; border-radius: 999px;
+  background: #eefaf5; color: #0b6a50; font-size: 12px; font-weight: 700; line-height: 1.3;
+  text-decoration: none; white-space: nowrap; overflow-wrap: anywhere;
+}
+.tag-chip:hover { background: #d8f5ea; border-color: #8fdec3; color: #08533f; }
+.tag-chip.is-active { background: #0b7a5c; border-color: #0b7a5c; color: #fff; }
+.tag-chip--static { cursor: default; }
+.tag-chip-hash { opacity: 0.65; font-weight: 800; }
+.tag-chip-n { margin-left: 4px; font-size: 11px; font-weight: 800; opacity: 0.75; }
+.gcard-tags { margin-top: 6px; }
+.dsc-tags { margin-top: 4px; gap: 4px; }
+.dsc-tags .tag-chip { font-size: 11px; padding: 2px 8px; }
+.gd-tag-row { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.tag-page-count { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 14px; color: var(--ink); font-size: 0.95rem; font-weight: 600; }
+.tag-page-all { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.tag-page-more { margin-top: 22px; }
+.tag-page-more-title { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 1rem; }
+.tag-game-grid { margin-top: 4px; }
+.sbar-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; min-width: 0; }
+.sbar-tags .chip { white-space: nowrap; }
+html[data-theme="dark"] .tag-chip { background: #12283a; border-color: #24485f; color: #8fe9cf; }
+html[data-theme="dark"] .tag-chip:hover { background: #17364c; color: #b5f5e2; }
+html[data-theme="dark"] .tag-chip.is-active { background: #16b889; border-color: #16b889; color: #04241b; }
+html[data-theme="dark"] .gcard-tags .tag-chip { background: #12283a; border-color: #24485f; color: #8fe9cf; }
+
+/* ---------- Reply to a review on the game page ---------- */
+.gdr-reply-box { margin-top: 8px; }
+.gdr-reply-btn {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px;
+  border: 1px solid #cfe6dc; border-radius: 999px; background: #fff; color: #0b6a50;
+  font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+.gdr-reply-btn:hover { background: #eefaf5; border-color: #9edcc5; }
+.gdr-reply-btn .icon { width: 14px; height: 14px; }
+.gdr-reply-btn--danger { color: #b42318; border-color: #f3c9c4; }
+.gdr-reply-btn--danger:hover { background: #fdf1f0; border-color: #e9a39b; }
+.gdr-reply { margin-top: 10px; padding: 10px 12px; border-left: 3px solid #16b889; border-radius: 10px; background: #f4fbf8; }
+.gdr-reply-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.gdr-reply-who { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 800; color: #0b6a50; }
+.gdr-reply-who .icon { width: 14px; height: 14px; }
+.gdr-reply-time { font-size: 12px; font-weight: 600; color: #5b6672; }
+.gdr-reply-text { margin: 6px 0 8px; font-size: 0.92rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.gdr-reply-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.gdr-reply-form { margin-top: 10px; padding: 10px 12px; border: 1px solid #cfe6dc; border-radius: 10px; background: #f7fcfa; }
+.gdr-reply-input { width: 100%; min-height: 64px; resize: vertical; font: inherit; font-size: 0.92rem; }
+.gdr-reply-form .gdr-reply-actions { margin-top: 8px; }
+.gdr-reply-msg { min-height: 18px; margin: 8px 0 0; font-size: 12.5px; font-weight: 700; color: #0b6a50; }
+html[data-theme="dark"] .gdr-reply { background: #12283a; border-left-color: #16b889; }
+html[data-theme="dark"] .gdr-reply-who, html[data-theme="dark"] .gdr-reply-msg { color: #7fe7c4; }
+html[data-theme="dark"] .gdr-reply-time { color: #9fb0c1; }
+html[data-theme="dark"] .gdr-reply-btn { background: #0f1f2d; border-color: #24485f; color: #8fe9cf; }
+html[data-theme="dark"] .gdr-reply-form { background: #0f1f2d; border-color: #24485f; }
+
+/* ---------- Home row "Friends played" ---------- */
+.nh-friend-line {
+  display: flex; align-items: center; gap: 5px; margin: 2px 0 0; min-width: 0;
+  font-size: 12px; font-weight: 600; color: #43564e;
+}
+.nh-friend-line .icon { width: 13px; height: 13px; flex: none; color: #0b7a5c; }
+.nh-friend-line span { min-width: 0; overflow-wrap: anywhere; }
+.nh-friend-line strong { font-weight: 800; color: var(--ink); }
+html[data-theme="dark"] .nh-friend-line { color: #a9b6c4; }
+html[data-theme="dark"] .nh-friend-line strong { color: #e6eef6; }
+@media (max-width: 560px) {
+  .gd-compare-btn span { white-space: normal; }
+}
