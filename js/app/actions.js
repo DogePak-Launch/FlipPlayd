@@ -15,7 +15,7 @@ import { openResetDataDialog } from './views/settings-reset.js';
 import { openCommandPalette, openShortcuts } from './views/command-palette.js';
 import { setAccent } from './theme-accent.js';
 import { openPinModal } from './views/pinned-games.js';
-import { downloadGameCard } from './views/game-card.js';
+import { downloadGameCard, downloadShareCard } from './views/game-card.js';
 import { downloadProfileCard } from './views/profile-card.js';
 import { openTour } from './views/tour.js';
 import { syncUpNextRow } from './views/home-up-next.js';
@@ -1008,6 +1008,16 @@ export async function handleAction(action, el, event) {
         toast(`Game card saved: ${info.name} (${info.width} x ${info.height} PNG).`, { icon: 'download' });
       }).catch(() => {
         toast('The game card could not be saved here. Please try again.', { type: 'error', icon: 'alert' });
+      });
+      break;
+    }
+    case 'download-share-card': {
+      const shareGame = el.dataset.gameId ? (GAME_MAP[el.dataset.gameId] || null) : null;
+      if (!shareGame) { toast('That game card could not be made.', { type: 'error', icon: 'alert' }); break; }
+      downloadShareCard(shareGame, { plays: Number(el.dataset.plays) || 0, rating: Number(el.dataset.rating) || 0 }).then((info) => {
+        toast(`Share card saved: ${info.name} (${info.width} x ${info.height} PNG).`, { icon: 'download' });
+      }).catch(() => {
+        toast('The share card could not be saved here. Please try again.', { type: 'error', icon: 'alert' });
       });
       break;
     }

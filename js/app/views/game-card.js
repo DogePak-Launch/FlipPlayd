@@ -1,6 +1,10 @@
-// FlipPlayd — "Download game card" on the game page.
+// FlipPlayd — "Download game card" and "Share card" on the game page.
 // Draws a 1200x630 PNG on a canvas (title, rating, plays, FlipPlayd wordmark)
-// and downloads it as a file. No signup, no network: the art is drawn in code.
+// and downloads it as a file. The share card also lists the game tags.
+// No signup, no network: the art is drawn in code.
+
+import { tagsOf } from '../data/games.js';
+import { genreOf } from '../ui.js';
 
 export const CARD_W = 1200;
 export const CARD_H = 630;
@@ -199,6 +203,152 @@ export function drawGameCard(canvas, game, opts = {}) {
   ctx.textAlign = 'left';
 
   return canvas;
+}
+
+/* Draw the "Share card": a light 1200x630 PNG with the game name, its tags, your plays
+   and your rating. opts: { plays, rating } (rating is 0 to 5, or 0 when not rated). */
+export function drawShareCard(canvas, game, opts = {}) {
+  const ctx = canvas.getContext('2d');
+  const W = CARD_W;
+  const H = CARD_H;
+  canvas.width = W;
+  canvas.height = H;
+  const accent = game.accent || '#16b889';
+  const genre = genreOf(game.genre);
+
+  /* Light background with a soft green glow. */
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#ffffff');
+  bg.addColorStop(0.6, '#f6fcfa');
+  bg.addColorStop(1, '#e9f8f1');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+  const glow = ctx.createRadialGradient(W - 120, 40, 20, W - 120, 40, 520);
+  glow.addColorStop(0, 'rgba(22, 184, 137, 0.22)');
+  glow.addColorStop(1, 'rgba(22, 184, 137, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  /* Top accent bar. */
+  const bar = ctx.createLinearGradient(0, 0, W, 0);
+  bar.addColorStop(0, accent);
+  bar.addColorStop(1, '#b9ff4b');
+  ctx.fillStyle = bar;
+  ctx.fillRect(0, 0, W, 16);
+
+  /* Wordmark. */
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#0c1a2b';
+  ctx.font = "800 38px 'Bricolage Grotesque', Manrope, system-ui, sans-serif";
+  const brand = 'Flip';
+  ctx.fillText(brand, 76, 108);
+  const brandW = ctx.measureText(brand).width;
+  ctx.fillStyle = '#0f9a74';
+  ctx.fillText('Playd', 76 + brandW, 108);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#5b6672';
+  ctx.font = "700 22px Manrope, system-ui, sans-serif";
+  ctx.fillText('SHARE CARD', W - 76, 104);
+  ctx.textAlign = 'left';
+
+  /* Eyebrow: genre. */
+  ctx.fillStyle = '#0b7a5c';
+  ctx.font = "800 22px Manrope, system-ui, sans-serif";
+  ctx.fillText(String(genre.label || 'GAME').toUpperCase(), 76, 180);
+
+  /* Game name, fitted to the card width. */
+  const maxW = W - 152;
+  const title = String(game.title || 'FlipPlayd game');
+  fitText(ctx, title, maxW, 96, 800, "'Bricolage Grotesque', Manrope, system-ui, sans-serif");
+  ctx.fillStyle = '#0c1a2b';
+  ctx.fillText(title, 76, 292);
+
+  /* Tags as chips, up to 8, wrapped over two lines. */
+  const tags = tagsOf(game).slice(0, 8);
+  let tx = 76;
+  let ty = 344;
+  ctx.font = "700 24px Manrope, system-ui, sans-serif";
+  tags.forEach((t) => {
+    const label = `#${t.label}`;
+    const tw = ctx.measureText(label).width + 32;
+    if (tx + tw > W - 76 && tx > 76) { tx = 76; ty += 56; }
+    ctx.fillStyle = '#e8f8f0';
+    roundRect(ctx, tx, ty, tw, 44, 22);
+    ctx.fill();
+    ctx.strokeStyle = '#9edcc5';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#0b6b50';
+    ctx.fillText(label, tx + 16, ty + 31);
+    tx += tw + 10;
+  });
+
+  /* Your plays and your rating. */
+  const plays = Math.max(0, Number(opts.plays) || 0);
+  const rating = Number(opts.rating) || 0;
+  const pills = [
+    { label: String(plays), sub: plays === 1 ? 'play' : 'plays' },
+    { label: rating > 0 ? `${rating} / 5` : 'Not rated', sub: rating > 0 ? 'your rating' : 'rate it on FlipPlayd' },
+  ];
+  let px = 76;
+  const py = 470;
+  pills.forEach((p) => {
+    ctx.font = "800 38px Manrope, system-ui, sans-serif";
+    const lw = ctx.measureText(p.label).width;
+    ctx.font = "700 22px Manrope, system-ui, sans-serif";
+    const sw = ctx.measureText(p.sub).width;
+    const pw = lw + sw + 64;
+    ctx.fillStyle = '#ffffff';
+    roundRect(ctx, px, py, pw, 72, 36);
+    ctx.fill();
+    ctx.strokeStyle = '#c9ead9';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#0b7a5c';
+    ctx.font = "800 38px Manrope, system-ui, sans-serif";
+    ctx.fillText(p.label, px + 24, py + 49);
+    ctx.fillStyle = '#5b6672';
+    ctx.font = "700 22px Manrope, system-ui, sans-serif";
+    ctx.fillText(p.sub, px + 24 + lw + 10, py + 48);
+    px += pw + 16;
+  });
+
+  /* Footer. */
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#0f9a74';
+  ctx.font = "800 22px Manrope, system-ui, sans-serif";
+  ctx.fillText('Play on FlipPlayd', W - 76, 592);
+  ctx.textAlign = 'left';
+
+  return canvas;
+}
+
+/* Draw the share card and download it as flipplayd-<game-id>.png. */
+export async function downloadShareCard(game, opts = {}) {
+  const canvas = document.createElement('canvas');
+  drawShareCard(canvas, game, opts);
+  const id = String((game && game.id) || 'game').replace(/[^a-z0-9-]/gi, '') || 'game';
+  const name = `flipplayd-${id}.png`;
+  const blob = await new Promise((resolve) => {
+    if (canvas.toBlob) canvas.toBlob((b) => resolve(b), 'image/png');
+    else resolve(null);
+  });
+  let url = '';
+  let revoke = false;
+  if (blob) { url = URL.createObjectURL(blob); revoke = true; }
+  else { url = canvas.toDataURL('image/png'); }
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.rel = 'noopener';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  window.setTimeout(() => {
+    try { a.remove(); } catch (err) { /* ignore */ }
+    if (revoke) { try { URL.revokeObjectURL(url); } catch (err) { /* ignore */ } }
+  }, 1500);
+  return { name, width: CARD_W, height: CARD_H };
 }
 
 /* Make a canvas for the game, wait for its art to load (or move on after a short wait),

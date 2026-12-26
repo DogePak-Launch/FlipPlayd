@@ -12,7 +12,7 @@ import { openLauncherModal } from '../modals.js';
 import { moreLikeThisHTML } from './more-like-this.js';
 import { playersAlsoLikedHTML } from './players-also-liked.js';
 import { quickStatsHTML, yourStatsHTML, gameQuickStats } from './game-quick-stats.js';
-import { ratingCardHTML, mountRatingCard } from './game-rating.js';
+import { ratingCardHTML, mountRatingCard, readRatings } from './game-rating.js';
 import { reviewCardHTML, mountReviewCard } from './game-review.js';
 import { playLaterButtonHTML, playLaterLabelHTML, readPlayLater } from './play-later.js';
 import { queuePageButtonHTML, isQueued } from './play-queue.js';
@@ -189,6 +189,7 @@ export function gameView(ctx) {
           <button class="gd-share" type="button" data-action="gd-share" data-url="${esc(shareUrl(game.id))}">${icon('share')}<span>Share</span></button>
           <button class="gd-copy" type="button" data-gd-copy>${icon('link')}<span data-gd-copy-label>Copy link</span></button>
           <button class="gd-share gd-card-btn" type="button" data-action="download-game-card" data-game-id="${esc(game.id)}" data-plays="${Number(gameQuickStats(game.id).plays) || 0}" title="Save a 1200 x 630 PNG card with the title">${icon('download')}<span>Download game card</span></button>
+          <button class="gd-share gd-share-card-btn" type="button" data-action="download-share-card" data-game-id="${esc(game.id)}" data-plays="${playsCount}" data-rating="${Number((readRatings() || {})[game.id]) || 0}" title="Save a PNG share card with the name, tags, your plays and your rating">${icon('share')}<span>Share card</span></button>
           ${typeof navigator !== 'undefined' && typeof navigator.share === 'function'
     ? `<button class="gd-share" type="button" data-gd-web-share>${icon('share')}<span>Share</span></button>` : ''}
         </div>
@@ -198,7 +199,7 @@ export function gameView(ctx) {
           <div class="gd-status-btns" role="group" aria-labelledby="gd-status-label-${esc(game.id)}">${statusButtonsHTML(game.id)}</div>
           <span class="gd-status-now" data-gd-status-now>${statusLabel(getStatus(game.id)) ? `Status: ${esc(statusLabel(getStatus(game.id)))}` : 'No status picked'}</span>
         </div>
-        <p class="gd-note" data-gd-note>${inLibrary ? 'This game is in your library and Continue Playing list.' : 'Play opens the launcher and saves this game to your library. No live game starts yet.'}</p>
+        <p class="gd-note" data-gd-note>${inLibrary ? 'This game is in your library and Continue Playing list.' : 'This saves the game to your library. The game itself is not playable here yet.'}</p>
         ${playLaterLabelHTML(savedForLater)}
       </div>
       <div class="gd-more-slot">${moreLikeThisHTML(game, state.favorites)}</div>

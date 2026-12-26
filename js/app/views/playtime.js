@@ -69,6 +69,48 @@ export function playtimeStats(plays = readPlays(), days = readPlayDays(), today 
   };
 }
 
+/* "Your week": the last 7 days. Plays this week uses the same play-day count as the
+   "Plays this week" stat on this page (one play a day adds one play). Minutes are not
+   stored, so each play counts as MINUTES_PER_PLAY. Top genre = the genre with the most
+   play log entries this week. */
+export function yourWeekStats(today = new Date(), log = readPlayLog(), days = readPlayDays()) {
+  const bars = weekBars(days, {}, today);
+  const weekStart = bars.length ? bars[0].key : dayKeyOf(today);
+  const weekEnd = bars.length ? bars[bars.length - 1].key : weekStart;
+  const genreCounts = new Map();
+  Object.keys(log || {}).forEach((gameId) => {
+    const game = GAME_MAP[gameId];
+    if (!game) return;
+    const list = Array.isArray(log[gameId]) ? log[gameId] : [];
+    list.forEach((entry) => {
+      const key = String((entry && entry.d) || '');
+      if (key < weekStart || key > weekEnd) return;
+      const genre = game.genre || 'other';
+      genreCounts.set(genre, (genreCounts.get(genre) || 0) + 1);
+    });
+  });
+  const dayList = Array.isArray(days) ? days : [];
+  const plays = new Set(dayList.filter((key) => key >= weekStart && key <= weekEnd)).size;
+  const top = Array.from(genreCounts.entries())
+    .map(([genre, count]) => ({ genre, label: genreOf(genre).label, count }))
+    .sort((a, b) => (b.count - a.count) || a.label.localeCompare(b.label))[0] || null;
+  return { plays, minutes: plays * MINUTES_PER_PLAY, topGenre: top };
+}
+
+function yourWeekHTML(today = new Date()) {
+  const week = yourWeekStats(today);
+  const genre = week.topGenre;
+  return `
+    <section class="panel pt-week" data-pt-week aria-labelledby="pt-week-title">
+      <div class="panel-title-row"><h2 id="pt-week-title">${icon('calendar')} Your week</h2><span class="pt-chart-total">Last 7 days</span></div>
+      <div class="pt-week-grid">
+        <div class="pt-week-stat"><small>Plays this week</small><strong data-pt-week-plays>${week.plays}</strong></div>
+        <div class="pt-week-stat"><small>Minutes this week</small><strong data-pt-week-minutes>${week.minutes}</strong><span>about ${MINUTES_PER_PLAY} min a play</span></div>
+        <div class="pt-week-stat"><small>Top genre this week</small><strong data-pt-week-genre>${genre ? esc(genre.label) : 'No plays yet'}</strong>${genre ? `<span>${genre.count} ${genre.count === 1 ? 'play' : 'plays'}</span>` : '<span>Play a game to see it here</span>'}</div>
+      </div>
+    </section>`;
+}
+
 /* Games played on each day from the play log: { "YYYY-MM-DD": number of different games }.
    A day in playDays with no log entry counts as one game. */
 export function gamesPerDay(days = readPlayDays(), log = readPlayLog()) {
@@ -286,6 +328,8 @@ export function playtimeView() {
       desc: 'Real numbers from the data saved in this browser. One play counts as about six minutes.',
       actions: `<a class="btn btn-ghost" href="#/home">${icon('home')} Back to Home</a><a class="btn btn-primary" href="#/discover">${icon('compass')} Find a game</a>`,
     })}
+
+    ${yourWeekHTML()}
 
     <div class="pt-grid">
       <section class="pt-stat pt-stat--main" aria-labelledby="pt-total-title">

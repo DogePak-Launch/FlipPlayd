@@ -30,6 +30,7 @@ import { dailyGoalHTML } from './home-daily-goal.js';
 import { yourWeekHTML } from './your-week.js';
 import { jumpBackInHTML } from './jump-back-in.js';
 import { statusChipHTML } from './game-status.js';
+import { followedTagsHTML } from './home-followed-tags.js';
 
 
 /* The three replica rows. Each card opens a real game (#/game/<id>). Crops are
@@ -297,6 +298,7 @@ export function homeView() {
     upnext: rowWrap('upnext', upNextSection()),
     mostp: rowWrap('mostp', mostPlayedSection()),
     favorites: rowWrap('favorites', favoritesSection(favs)),
+    followtags: rowWrap('followtags', followedTagsHTML()),
   };
   const rowsHTML = homeOrder().map((id) => rowMap[id] || '').join('');
 

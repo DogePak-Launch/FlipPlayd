@@ -124,6 +124,29 @@ function profileCard(b) {
   </li>`;
 }
 
+/* Filter chips for the Achievements list. */
+export const ACH_FILTERS = [
+  { id: 'all', label: 'All' },
+  { id: 'earned', label: 'Earned' },
+  { id: 'locked', label: 'Not yet' },
+];
+
+/* The unearned badge closest to done, with how to get it. Null when every badge is earned. */
+function nextBadge(real, realProg, journey, profile) {
+  const rows = [
+    ...real.filter((b) => !b.earned).map((b) => {
+      const p = realProg[b.id];
+      const value = p ? Math.min(p.value, p.goal) : 0;
+      const goal = p && p.goal > 0 ? p.goal : 1;
+      return { name: b.name, how: b.how || '', pct: Math.round((value / goal) * 100), note: p ? `${value} / ${p.goal} ${p.unit}` : '' };
+    }),
+    ...journey.filter((b) => !b.earned).map((b) => ({ name: b.name, how: b.desc || '', pct: b.pct || 0, note: b.note || '' })),
+    ...profile.filter((b) => !b.earned).map((b) => ({ name: b.name, how: b.hint || '', pct: Math.min(100, Math.round(((Number(b.value) || 0) / (Number(b.goal) || 1)) * 100)), note: `${Math.min(b.value, b.goal)} / ${b.goal}` })),
+  ];
+  if (!rows.length) return null;
+  return rows.reduce((best, row) => (row.pct > best.pct ? row : best), rows[0]);
+}
+
 export function achievementsView() {
   const state = store.state;
   const real = realBadgeState(state);
@@ -135,6 +158,9 @@ export function achievementsView() {
   const total = all.length;
   const pct = total ? Math.round((earned / total) * 100) : 0;
   const xp = journey.filter((b) => b.earned).reduce((sum, b) => sum + (b.xp || 0), 0);
+  const next = nextBadge(real, realProg, journey, profile);
+  const nextPct = next ? Math.max(0, Math.min(100, Math.round(next.pct))) : 100;
+  const chips = ACH_FILTERS.map((f) => `<button class="nf-chip ach-filter-chip${f.id === 'all' ? ' is-active' : ''}" type="button" data-ach-filter="${f.id}" aria-pressed="${f.id === 'all'}">${esc(f.label)}</button>`).join('');
   const html = `
   <div class="page page--achievements">
     ${pageHead({
@@ -152,6 +178,19 @@ export function achievementsView() {
         <small>${pct}% complete · ${fmtInt(xp)} XP from Player Journey badges</small>
       </div>
     </section>
+    ${next ? `
+    <section class="panel ach-next" data-ach-next aria-label="Next badge">
+      <div class="ach-next-copy">
+        <small>${icon('trophy')} NEXT BADGE</small>
+        <strong data-ach-next-name>${esc(next.name)}</strong>
+        <p data-ach-next-how>How to get it: ${esc(next.how)}${next.note ? ` · ${esc(next.note)}` : ''}</p>
+      </div>
+      <div class="ach-next-barwrap">
+        <span class="ach-progress ach-progress--lg" role="progressbar" aria-label="Next badge progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${nextPct}"><i style="width:${nextPct}%"></i></span>
+        <small>${nextPct}% there</small>
+      </div>
+    </section>` : ''}
+    <div class="ach-filters" role="group" aria-label="Filter badges" data-ach-filters>${chips}</div>
 
     <section class="ach-section" aria-labelledby="ach-real-title" data-real-achievements>
       <div class="panel-title-row"><h2 id="ach-real-title">${icon('trophy')} Your badges</h2><span class="pach-count">${realEarned} of ${real.length} earned</span></div>
@@ -169,5 +208,26 @@ export function achievementsView() {
     </section>
     <p class="section-fineprint">${icon('info')} Your badge progress is on your profile too. Play games, save favorites, rate and review to earn more.</p>
   </div>`;
-  return { title: 'Achievements', html };
+  return {
+    title: 'Achievements', html,
+    mount(root) {
+      const scope = root && root.querySelector ? root : document;
+      const onFilter = (event) => {
+        const btn = event.target.closest ? event.target.closest('[data-ach-filter]') : null;
+        if (!btn) return;
+        const mode = btn.dataset.achFilter;
+        scope.querySelectorAll('[data-ach-filter]').forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        scope.querySelectorAll('.ach-card[data-earned]').forEach((card) => {
+          const earnedCard = card.dataset.earned === 'true';
+          card.hidden = mode === 'earned' ? !earnedCard : mode === 'locked' ? earnedCard : false;
+        });
+      };
+      scope.addEventListener('click', onFilter);
+      return () => scope.removeEventListener('click', onFilter);
+    },
+  };
 }

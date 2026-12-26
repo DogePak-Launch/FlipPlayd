@@ -3,7 +3,7 @@
 import {
   icon, esc, getCreator, avatarHTML, gameCard, gameGrid, sectionHead, pageHead, emptyState, demoTag, compact, timeAgo, genreOf, myRatingBadge,
 } from '../ui.js';
-import { GAME_MAP, COLLECTION_MAP } from '../data/games.js';
+import { GAME_MAP, COLLECTION_MAP, tagsOf } from '../data/games.js';
 import { collectionCardHTML } from '../components.js';
 import { readPlayLater } from './play-later.js';
 import { readCustomCollections } from './custom-collections.js';
@@ -55,6 +55,82 @@ function sortSelectHTML(key, value, title) {
 function progressBar(pct, label = 'Saved progress') {
   const value = Math.max(0, Math.min(100, Number(pct) || 0));
   return `<div class="progress-row"><div class="progress-bar" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}"><i style="width:${value}%"></i></div><strong>${value}%</strong></div>`;
+}
+
+/* How the "Opened in the launcher" list is grouped on #/library: "flat", "genre" or "tag".
+   Saved in flipplayd:librarygroup:v1. Bad or missing data shows Flat. */
+export const LIBGROUP_KEY = 'flipplayd:librarygroup:v1';
+export const LIB_GROUPS = [
+  { id: 'flat', label: 'Flat' },
+  { id: 'genre', label: 'By genre' },
+  { id: 'tag', label: 'By tag' },
+];
+const LIB_GROUP_IDS = LIB_GROUPS.map((g) => g.id);
+
+export function readLibGroup() {
+  try {
+    const id = String(window.localStorage.getItem(LIBGROUP_KEY) || '').replace(/^"|"$/g, '');
+    return LIB_GROUP_IDS.includes(id) ? id : 'flat';
+  } catch (err) {
+    return 'flat';
+  }
+}
+
+function writeLibGroup(id) {
+  try { window.localStorage.setItem(LIBGROUP_KEY, LIB_GROUP_IDS.includes(id) ? id : 'flat'); return true; } catch (err) { return false; }
+}
+
+/* One "Opened in the launcher" row. */
+function libraryRowHTML(entry) {
+  const game = GAME_MAP[entry.gameId];
+  return `
+          <article class="library-row" data-library-game="${esc(game.id)}">
+            <a class="library-thumb placeholder-art" href="#/game/${esc(game.id)}" aria-label="View ${esc(game.title)}"></a>
+            <div class="library-info">
+              <h3><a href="#/game/${esc(game.id)}">${esc(game.title)}</a>${myRatingBadge(game)}</h3>
+              <span class="library-genre">${esc(genreOf(game.genre).label)}</span>
+            </div>
+            <div class="library-progress">
+              ${progressBar(entry.progress, `${game.title} saved progress`)}
+              <span class="lib-saved-chip">Saved on this device</span>
+            </div>
+            <div class="library-last">${icon('clock')} <span>${esc(timeAgo(entry.lastPlayed))}</span></div>
+            <div class="library-actions">
+              <button class="btn btn-primary btn-sm" type="button" data-action="play-game" data-id="${esc(game.id)}">${icon('play')} Play</button>
+              <a class="btn btn-ghost btn-sm" href="#/game/${esc(game.id)}">Details</a>
+              <button class="icon-btn icon-btn--danger" type="button" data-action="remove-library" data-id="${esc(game.id)}" aria-label="Remove ${esc(game.title)} from library" title="Remove from library">${icon('trash')}</button>
+            </div>
+          </article>`;
+}
+
+/* The library list, grouped by genre or by first tag. Small headings sit above each group. */
+function libraryListHTML(entries, group) {
+  if (!entries.length) return '';
+  const list = (rows) => `<div class="library-list panel panel--flat">
+        <div class="library-head-row" aria-hidden="true"><span>Experience</span><span>Progress</span><span>Last opened</span><span>Actions</span></div>
+        ${rows.map(libraryRowHTML).join('')}
+      </div>`;
+  if (group === 'flat') return list(entries);
+  const buckets = new Map();
+  entries.forEach((entry) => {
+    const game = GAME_MAP[entry.gameId];
+    let key = '';
+    if (group === 'genre') key = genreOf(game.genre).label;
+    else {
+      const tag = tagsOf(game)[0];
+      key = tag ? `#${tag.label}` : 'No tag';
+    }
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(entry);
+  });
+  const keys = Array.from(buckets.keys()).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  return keys.map((key) => {
+    const rows = buckets.get(key);
+    return `<section class="lib-group" data-lib-group-section="${esc(key)}" aria-label="${esc(key)}">
+      <h3 class="lib-group-title">${esc(key)} <span class="lib-group-count">${rows.length} ${rows.length === 1 ? 'game' : 'games'}</span></h3>
+      ${list(rows)}
+    </section>`;
+  }).join('');
 }
 
 export function continueView(ctx) {
@@ -153,36 +229,15 @@ export function libraryView(ctx) {
     ...customCollections.map((col) => savedRowSection(`cc-${col.id}`, col.name, `#/collection/${col.id}`, (col.games || []).map((id) => GAME_MAP[id]).filter(Boolean), state, 'This collection has no games yet.')),
   ].join('');
 
+  const libGroup = readLibGroup();
+  const groupSwitch = `<div class="lib-group-switch" role="group" aria-label="Group library games" data-lib-group-switch>${LIB_GROUPS.map((g) => `<button class="nf-chip lib-group-btn${g.id === libGroup ? ' is-active' : ''}" type="button" data-lib-group="${g.id}" aria-pressed="${g.id === libGroup}">${esc(g.label)}</button>`).join('')}</div>`;
   const body = !entries.length
     ? emptyState({
       iconName: 'library', title: 'Your library is waiting',
       desc: 'Experiences you open in the launcher are saved here. Add a few worlds and they will stay in this browser between visits.',
       actions: '<a class="btn btn-primary" href="#/discover">Discover games</a><a class="btn btn-ghost" href="#/popular">See what is popular</a>',
     })
-    : `<div class="library-list panel panel--flat">
-        <div class="library-head-row" aria-hidden="true"><span>Experience</span><span>Progress</span><span>Last opened</span><span>Actions</span></div>
-        ${entries.map((entry) => {
-      const game = GAME_MAP[entry.gameId];
-      return `
-          <article class="library-row">
-            <a class="library-thumb placeholder-art" href="#/game/${esc(game.id)}" aria-label="View ${esc(game.title)}"></a>
-            <div class="library-info">
-              <h3><a href="#/game/${esc(game.id)}">${esc(game.title)}</a>${myRatingBadge(game)}</h3>
-              <span class="library-genre">${esc(genreOf(game.genre).label)}</span>
-            </div>
-            <div class="library-progress">
-              ${progressBar(entry.progress, `${game.title} saved progress`)}
-              <span class="lib-saved-chip">Saved on this device</span>
-            </div>
-            <div class="library-last">${icon('clock')} <span>${esc(timeAgo(entry.lastPlayed))}</span></div>
-            <div class="library-actions">
-              <button class="btn btn-primary btn-sm" type="button" data-action="play-game" data-id="${esc(game.id)}">${icon('play')} Play</button>
-              <a class="btn btn-ghost btn-sm" href="#/game/${esc(game.id)}">Details</a>
-              <button class="icon-btn icon-btn--danger" type="button" data-action="remove-library" data-id="${esc(game.id)}" aria-label="Remove ${esc(game.title)} from library" title="Remove from library">${icon('trash')}</button>
-            </div>
-          </article>`;
-    }).join('')}
-      </div>`;
+    : `${groupSwitch}${libraryListHTML(entries, libGroup)}`;
 
   const collectionCount = savedCollections.length + customCollections.length;
   const html = `
@@ -219,8 +274,16 @@ export function libraryView(ctx) {
         next[key] = SORT_IDS.includes(select.value) ? select.value : 'recent';
         if (writeLibSort(next)) refresh({ scroll: false, preserveFocus: false });
       };
+      const onClick = (event) => {
+        const btn = event.target.closest ? event.target.closest('[data-lib-group]') : null;
+        if (!btn) return;
+        const next = btn.dataset.libGroup;
+        if (!LIB_GROUP_IDS.includes(next) || next === readLibGroup()) return;
+        if (writeLibGroup(next)) refresh({ scroll: false, preserveFocus: false });
+      };
       root.addEventListener('change', onChange);
-      return () => root.removeEventListener('change', onChange);
+      root.addEventListener('click', onClick);
+      return () => { root.removeEventListener('change', onChange); root.removeEventListener('click', onClick); };
     },
   };
 }

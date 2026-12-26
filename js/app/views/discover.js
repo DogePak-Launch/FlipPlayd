@@ -10,7 +10,7 @@ import { CREATORS, USERS } from '../data/social.js';
 import { TRENDING, searchAll } from '../search.js';
 import { store } from '../store.js';
 import { buildPath } from '../router.js';
-import { creatorCardHTML, collectionCardHTML, creatorName } from '../components.js';
+import { creatorCardHTML, collectionCardHTML, collectionStripHTML, creatorName } from '../components.js';
 import { usedCategories, discoverBarHTML, mountDiscover, discoverCard, readFilterPatch, saveSearchFilters, readSearchTag } from './discover-filters.js';
 import { tagRowHTML } from './game-tags.js';
 import { TAG_MAP } from '../data/games.js';
@@ -847,11 +847,11 @@ export function collectionsView(ctx) {
     desc: 'Hand-picked groups of experiences built around a mood, a moment or a type of night. Save the ones you like and they will be waiting in your collections.',
     actions: `<button class="btn btn-primary" type="button" data-cc-new>${icon('plus')} Create collection</button><a class="btn btn-ghost" href="#/discover">${icon('compass')} Open Discover</a>`,
   })}
-    <div class="collection-grid">${COLLECTIONS.map((c) => collectionCardHTML(c, state)).join('')}</div>
+    <div class="collection-grid collection-strips" data-collection-strips>${COLLECTIONS.map((c) => collectionStripHTML(c, state)).join('')}</div>
     <section class="home-section cc-hub" aria-labelledby="cc-hub-title">
       ${sectionHead('My collections', { iconName: 'user', color: '#16b889', count: customs.length, subtitle: 'Collections you made. They stay on this device and sit beside the built-in collections.' })}
       ${customs.length
-    ? `<div class="collection-grid cc-grid">${customs.map(customCollectionCardHTML).join('')}</div>`
+    ? `<div class="collection-grid cc-grid collection-strips" data-my-collection-strips>${customs.map((c, i) => customCollectionCardHTML(c, { index: i, total: customs.length })).join('')}</div>`
     : `<div class="mini-empty">${icon('layers')} <span>No collections of your own yet. Name one, tick a few games and save it on this device. <button class="link-btn" type="button" data-cc-new>Create collection</button></span></div>`}
     </section>
     ${collectionImportHTML()}

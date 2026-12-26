@@ -8,8 +8,46 @@ import { icon, esc } from '../ui.js';
 import { GAME_MAP } from '../data/games.js';
 import { readReviews, reviewHelpfulCount } from './game-review.js';
 import { ratingFor } from './game-rating.js';
+import { readProfileName, displayAuthor } from './profile-name.js';
 
 export const REVSORT_KEY = 'flipplayd:revsort:v1';
+
+/* Reported reviews: saved in this browser only, under flipplayd:reports:v1 as a list of
+   review keys (game id plus author). Reported reviews stay hidden behind "Show reported". */
+export const REPORTS_KEY = 'flipplayd:reports:v1';
+
+function reviewKey(row) {
+  return `${String((row && row.gameId) || '')}::${String((row && row.author) || '')}`;
+}
+
+/* Every reported review key. Bad data gives []. */
+export function readReports() {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(REPORTS_KEY) || '[]');
+    if (!Array.isArray(parsed)) return [];
+    return [...new Set(parsed.filter((k) => typeof k === 'string' && k))];
+  } catch (err) {
+    return [];
+  }
+}
+
+/* Save one reported review key. Returns { ok, already }. */
+export function reportReview(key) {
+  if (!key || typeof key !== 'string') return { ok: false, already: false };
+  const list = readReports();
+  if (list.includes(key)) return { ok: true, already: true };
+  try {
+    window.localStorage.setItem(REPORTS_KEY, JSON.stringify([...list, key]));
+    return { ok: true, already: false };
+  } catch (err) {
+    return { ok: false, already: false };
+  }
+}
+
+/* True when a review was written by this player (author is empty, "You" or the profile name). */
+function reviewIsMine(row) {
+  return displayAuthor(row && row.author) === readProfileName();
+}
 
 /* Replies to reviews: saved in this browser only, under flipplayd:reviewreplies:v1
    as { "<gameId>": { text, at } }. Bad data is ignored. */
@@ -200,22 +238,40 @@ function dateText(iso) {
   }
 }
 
-function listHTML(gameId, sort, stars, editing = false) {
-  const rows = reviewRowsFor(gameId, sort, stars);
+function listHTML(gameId, sort, stars, editing = false, showReported = false) {
+  const allRows = reviewRowsFor(gameId, sort, stars);
+  const reports = readReports();
+  const isReported = (r) => reports.includes(reviewKey(r));
+  const reportedCount = allRows.filter(isReported).length;
+  const rows = showReported ? allRows : allRows.filter((r) => !isReported(r));
+  const toggle = reportedCount
+    ? `<div class="gdr-reported-bar"><button class="gdr-reply-btn gdr-reported-toggle" type="button" data-gdr-show-reported aria-pressed="${showReported}">${icon('flag')} ${showReported ? 'Hide reported' : `Show reported (${reportedCount})`}</button></div>`
+    : '';
   if (!rows.length) {
-    return `<div class="gdr-empty" data-gdr-empty>${icon('message')}<span>${stars ? 'No saved reviews match that star filter.' : 'No saved reviews yet. Write a review above and it shows up here.'}</span></div>`;
+    const emptyText = reportedCount
+      ? 'All reviews here are reported. Use Show reported to see them.'
+      : (stars ? 'No saved reviews match that star filter.' : 'No saved reviews yet. Write a review above and it shows up here.');
+    return `${toggle}<div class="gdr-empty" data-gdr-empty>${icon('message')}<span>${emptyText}</span></div>`;
   }
   const reply = replyFor(gameId);
-  return `<ul class="gdr-list" data-gdr-list>${rows.map((r) => `
-    <li class="gdr-item" data-gdr-item data-gdr-stars="${r.stars}" data-gdr-game="${esc(r.gameId)}">
+  return `${toggle}<ul class="gdr-list" data-gdr-list>${rows.map((r) => {
+    const reported = isReported(r);
+    const key = reviewKey(r);
+    const mine = reviewIsMine(r);
+    return `
+    <li class="gdr-item${reported ? ' is-reported' : ''}" data-gdr-item data-gdr-stars="${r.stars}" data-gdr-game="${esc(r.gameId)}"${reported ? ' data-gdr-reported="true"' : ''}>
       <div class="gdr-item-head">
         <strong class="gdr-title">${esc(GAME_TITLE(r.gameId))}</strong>
         <span class="gdr-stars" title="${esc(starsText(r.stars))}">${icon(r.stars ? 'star-fill' : 'star')} ${esc(starsText(r.stars))}</span>
       </div>
       <p class="gdr-text">${esc(r.text)}</p>
-      <p class="gdr-meta">${esc(r.author || 'You')}${r.at ? ` · ${esc(dateText(r.at))}` : ''} · ${r.helpful ? 'Marked helpful' : 'Not marked helpful yet'}</p>
+      <p class="gdr-meta">${esc(displayAuthor(r.author))}${r.at ? ` · ${esc(dateText(r.at))}` : ''} · ${r.helpful ? 'Marked helpful' : 'Not marked helpful yet'}</p>
+      ${reported
+    ? `<p class="gdr-reported-tag" data-gdr-reported-tag>${icon('flag')} Reported</p>`
+    : (!mine ? `<div class="gdr-item-actions"><button class="gdr-report-btn" type="button" data-gdr-report="${esc(key)}" aria-label="Report this review">${icon('flag')} Report</button></div>` : '')}
       ${replyBlockHTML(r.gameId, reply, editing)}
-    </li>`).join('')}</ul>`;
+    </li>`;
+  }).join('')}</ul>`;
 }
 
 /* Game titles come from the catalog; kept in a small helper so this file stays easy to read. */
@@ -267,10 +323,12 @@ export function mountReviewsPanel(scope, game) {
   let stars = Number(starSel && starSel.value) || 0;
   /* True while the reply form under the review is open. */
   let replyEditing = false;
+  /* True while reported reviews are shown. */
+  let showReported = false;
 
   const setReplyMsg = (text) => { if (replyMsg) replyMsg.textContent = text || ''; };
   const paintList = () => {
-    if (wrap) wrap.innerHTML = listHTML(game.id, revSortFor(game.id), stars, replyEditing);
+    if (wrap) wrap.innerHTML = listHTML(game.id, revSortFor(game.id), stars, replyEditing, showReported);
   };
   const paintBreakdown = () => {
     if (!bdBox) return;
@@ -301,8 +359,21 @@ export function mountReviewsPanel(scope, game) {
     } catch (err) { /* ignore */ }
   };
   const onPanelClick = (event) => {
-    const btn = event.target && event.target.closest ? event.target.closest('[data-gdr-reply-open], [data-gdr-reply-edit], [data-gdr-reply-cancel], [data-gdr-reply-save], [data-gdr-reply-delete]') : null;
+    const btn = event.target && event.target.closest ? event.target.closest('[data-gdr-reply-open], [data-gdr-reply-edit], [data-gdr-reply-cancel], [data-gdr-reply-save], [data-gdr-reply-delete], [data-gdr-report], [data-gdr-show-reported]') : null;
     if (!btn || !panel.contains(btn)) return;
+    if (btn.hasAttribute('data-gdr-show-reported')) {
+      showReported = !showReported;
+      paintList();
+      return;
+    }
+    if (btn.hasAttribute('data-gdr-report')) {
+      const res = reportReview(btn.dataset.gdrReport || '');
+      if (!res.ok) { setReplyMsg('The report could not be saved here. Please try again.'); return; }
+      replyEditing = false;
+      paintList();
+      setReplyMsg('Review reported. Use Show reported to see it again.');
+      return;
+    }
     if (btn.hasAttribute('data-gdr-reply-open') || btn.hasAttribute('data-gdr-reply-edit')) {
       replyEditing = true;
       setReplyMsg('');
