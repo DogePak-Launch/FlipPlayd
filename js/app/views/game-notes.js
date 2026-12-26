@@ -77,6 +77,7 @@ export function gameNotesHTML(game) {
           <div class="gd-notes-actions">
             <button class="btn btn-primary btn-sm" type="button" data-notes-save>${icon('check')} Save note</button>
             <button class="btn btn-ghost btn-sm" type="button" data-notes-clear>Clear note</button>
+            <a class="btn btn-ghost btn-sm gd-notes-all" href="#/notes" data-notes-all-link>${icon('list')} All notes</a>
           </div>
         </section>`;
 }

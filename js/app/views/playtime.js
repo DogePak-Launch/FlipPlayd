@@ -6,6 +6,53 @@ import { icon, esc, pageHead, genreOf } from '../ui.js';
 import { GAME_MAP } from '../data/games.js';
 import { readPlays, readPlayLog } from './home-most-played.js';
 import { readPlayDays, streakStats, dateKey } from './play-streak.js';
+import { toast } from '../toast.js';
+import { refresh } from '../router.js';
+
+/* Weekly minutes goal, saved on this device in flipplayd:weeklygoal:v1 (a whole number of minutes). */
+export const WEEKLY_GOAL_KEY = 'flipplayd:weeklygoal:v1';
+export const WEEKLY_GOALS = [60, 120, 240, 360];
+export const DEFAULT_WEEKLY_GOAL = 120;
+
+export function readWeeklyGoal() {
+  try {
+    const raw = window.localStorage.getItem(WEEKLY_GOAL_KEY);
+    const n = parseInt(String(raw == null ? '' : raw).replace(/^"|"$/g, ''), 10);
+    return Number.isFinite(n) && n >= 5 && n <= 1000 ? n : DEFAULT_WEEKLY_GOAL;
+  } catch (err) {
+    return DEFAULT_WEEKLY_GOAL;
+  }
+}
+
+function writeWeeklyGoal(minutes) {
+  const n = Math.round(Number(minutes));
+  if (!Number.isFinite(n) || n < 5 || n > 1000) return false;
+  try { window.localStorage.setItem(WEEKLY_GOAL_KEY, String(n)); return true; } catch (err) { return false; }
+}
+
+/* Weekly goal block: set the goal, see this week's minutes against it. */
+function weeklyGoalHTML(week) {
+  const goal = readWeeklyGoal();
+  const pct = goal > 0 ? Math.min(100, Math.round((week.minutes / goal) * 100)) : 0;
+  const reached = week.minutes >= goal;
+  return `
+      <div class="pt-goal" data-pt-goal data-pt-goal-value="${goal}" aria-label="Weekly minutes goal">
+        <div class="pt-goal-head">
+          <strong>${icon('trophy')} Weekly goal</strong>
+          <span class="pt-goal-text" data-pt-goal-text>${week.minutes} of ${goal} min${reached ? ' · goal reached' : ''}</span>
+        </div>
+        <div class="progress-bar pt-goal-bar" role="progressbar" aria-label="Weekly minutes goal progress" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(week.minutes, goal)}" data-pt-goal-bar><i style="width:${pct}%"></i></div>
+        <span class="pt-goal-pct" data-pt-goal-pct>${pct}% of your weekly goal</span>
+        <div class="pt-goal-set" role="group" aria-label="Pick a weekly minutes goal">
+          ${WEEKLY_GOALS.map((n) => `<button class="nf-chip lib-group-btn${n === goal ? ' is-active' : ''}" type="button" data-pt-goal-set="${n}" aria-pressed="${n === goal}">${n} min</button>`).join('')}
+        </div>
+        <form class="pt-goal-form" data-pt-goal-form novalidate>
+          <label class="pt-goal-label" for="pt-goal-input">Your own goal (minutes)</label>
+          <input class="input input-sm pt-goal-input" id="pt-goal-input" type="number" inputmode="numeric" min="5" max="1000" step="5" value="${goal}" data-pt-goal-input>
+          <button class="btn btn-primary btn-sm" type="submit">${icon('check')} Save goal</button>
+        </form>
+      </div>`;
+}
 
 /* About six minutes for one play. */
 export const MINUTES_PER_PLAY = 6;
@@ -108,6 +155,7 @@ function yourWeekHTML(today = new Date()) {
         <div class="pt-week-stat"><small>Minutes this week</small><strong data-pt-week-minutes>${week.minutes}</strong><span>about ${MINUTES_PER_PLAY} min a play</span></div>
         <div class="pt-week-stat"><small>Top genre this week</small><strong data-pt-week-genre>${genre ? esc(genre.label) : 'No plays yet'}</strong>${genre ? `<span>${genre.count} ${genre.count === 1 ? 'play' : 'plays'}</span>` : '<span>Play a game to see it here</span>'}</div>
       </div>
+      ${weeklyGoalHTML(week)}
     </section>`;
 }
 
@@ -381,5 +429,44 @@ export function playtimeView() {
     ${stats.totalPlays === 0 ? `<div class="inline-note">${icon('info')}<div><strong>No plays saved yet.</strong> Open any game, press Play and then Start in the launcher. Then come back to see your playtime.</div></div>` : ''}
   </div>`;
 
-  return { title: 'Playtime Stats', html };
+  return {
+    title: 'Playtime Stats', html,
+    mount(root) {
+      const onClick = (event) => {
+        const btn = event.target.closest ? event.target.closest('[data-pt-goal-set]') : null;
+        if (!btn) return;
+        event.preventDefault();
+        const n = Number(btn.dataset.ptGoalSet);
+        if (!Number.isFinite(n)) return;
+        if (!writeWeeklyGoal(n)) { toast('Could not save the goal on this device.', { type: 'error', icon: 'alert' }); return; }
+        toast(`Weekly goal set to ${n} minutes.`, { icon: 'check' });
+        refresh({ scroll: false, preserveFocus: false });
+      };
+      const onSubmit = (event) => {
+        const form = event.target.closest ? event.target.closest('[data-pt-goal-form]') : null;
+        if (!form) return;
+        event.preventDefault();
+        const input = form.querySelector('[data-pt-goal-input]');
+        const n = Math.round(Number(input ? input.value : NaN));
+        if (!Number.isFinite(n) || n < 5 || n > 1000) {
+          toast('Pick a goal from 5 to 1000 minutes.', { type: 'error', icon: 'alert' });
+          if (input) { try { input.focus({ preventScroll: true }); } catch (err) { /* ignore */ } }
+          return;
+        }
+        if (!writeWeeklyGoal(n)) { toast('Could not save the goal on this device.', { type: 'error', icon: 'alert' }); return; }
+        toast(`Weekly goal set to ${n} minutes.`, { icon: 'check' });
+        refresh({ scroll: false, preserveFocus: false });
+      };
+      if (root && root.addEventListener) {
+        root.addEventListener('click', onClick);
+        root.addEventListener('submit', onSubmit);
+      }
+      return () => {
+        if (root && root.removeEventListener) {
+          root.removeEventListener('click', onClick);
+          root.removeEventListener('submit', onSubmit);
+        }
+      };
+    },
+  };
 }

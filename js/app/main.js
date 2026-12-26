@@ -35,6 +35,7 @@ import { initOfflineBanner } from './views/offline-banner.js';
 import { shopView, activeFrameId, frameClass } from './views/shop.js';
 import { followingView } from './views/following.js';
 import { customizeHomeView } from './views/home-customize.js';
+import { notesView } from './views/notes.js';
 import { helpView } from './views/help.js';
 import { settingsView } from './views/settings.js';
 import { notificationsLocalView, unreadLocalEvents } from './views/notifications-local.js';
@@ -113,6 +114,7 @@ const routes = [
   { path: '/pulse', name: 'pulse', view: pulseView, title: 'Pulse' },
   { path: '/following', name: 'following', view: followingView, title: 'Following' },
   { path: '/customize', name: 'customize', view: customizeHomeView, title: 'Customize Home' },
+  { path: '/notes', name: 'notes', view: notesView, title: 'Notes' },
   { path: '/play-later', name: 'play-later', view: playLaterView, title: 'Play Later' },
   { path: '/queue', name: 'queue', view: queueView, title: 'Play Queue' },
   { path: '/collections', name: 'collections', view: collectionsView, title: 'Collections' },

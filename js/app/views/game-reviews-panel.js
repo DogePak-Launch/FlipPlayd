@@ -9,39 +9,80 @@ import { GAME_MAP } from '../data/games.js';
 import { readReviews, reviewHelpfulCount } from './game-review.js';
 import { ratingFor } from './game-rating.js';
 import { readProfileName, displayAuthor } from './profile-name.js';
+import { openModal, closeModal } from '../modals.js';
 
 export const REVSORT_KEY = 'flipplayd:revsort:v1';
 
 /* Reported reviews: saved in this browser only, under flipplayd:reports:v1 as a list of
-   review keys (game id plus author). Reported reviews stay hidden behind "Show reported". */
+   { key: "<gameId>::<author>", reason, at: ISO time }. Older saved data holds plain key
+   strings; it still loads and shows an empty reason and date. Reported reviews stay hidden
+   behind "Show reported". Undo report removes one entry again. */
 export const REPORTS_KEY = 'flipplayd:reports:v1';
+export const REPORT_REASONS = [
+  'Bullying or harassment',
+  'Scam or spam',
+  'Inappropriate content',
+  'Breaking community rules',
+  'Something else',
+];
 
 function reviewKey(row) {
   return `${String((row && row.gameId) || '')}::${String((row && row.author) || '')}`;
 }
 
-/* Every reported review key. Bad data gives []. */
-export function readReports() {
+/* Every report as { key, reason, at }, in the order they were saved. Bad data gives []. */
+export function readReportEntries() {
   try {
     const parsed = JSON.parse(window.localStorage.getItem(REPORTS_KEY) || '[]');
     if (!Array.isArray(parsed)) return [];
-    return [...new Set(parsed.filter((k) => typeof k === 'string' && k))];
+    const seen = new Set();
+    const out = [];
+    parsed.forEach((item) => {
+      let entry = null;
+      if (typeof item === 'string' && item) entry = { key: item, reason: '', at: '' };
+      else if (item && typeof item === 'object' && typeof item.key === 'string' && item.key) {
+        entry = {
+          key: item.key,
+          reason: typeof item.reason === 'string' ? item.reason.slice(0, 80) : '',
+          at: typeof item.at === 'string' ? item.at.slice(0, 40) : '',
+        };
+      }
+      if (!entry || seen.has(entry.key)) return;
+      seen.add(entry.key);
+      out.push(entry);
+    });
+    return out;
   } catch (err) {
     return [];
   }
 }
 
-/* Save one reported review key. Returns { ok, already }. */
-export function reportReview(key) {
+function writeReportEntries(list) {
+  try { window.localStorage.setItem(REPORTS_KEY, JSON.stringify(list)); return true; } catch (err) { return false; }
+}
+
+/* Every reported review key. Bad data gives []. */
+export function readReports() {
+  return readReportEntries().map((e) => e.key);
+}
+
+/* Save one reported review key with a reason and the time of the report. Returns { ok, already }. */
+export function reportReview(key, reason = '') {
   if (!key || typeof key !== 'string') return { ok: false, already: false };
-  const list = readReports();
-  if (list.includes(key)) return { ok: true, already: true };
-  try {
-    window.localStorage.setItem(REPORTS_KEY, JSON.stringify([...list, key]));
-    return { ok: true, already: false };
-  } catch (err) {
-    return { ok: false, already: false };
-  }
+  const list = readReportEntries();
+  if (list.some((e) => e.key === key)) return { ok: true, already: true };
+  const cleanReason = typeof reason === 'string' ? reason.slice(0, 80) : '';
+  const ok = writeReportEntries([...list, { key, reason: cleanReason, at: new Date().toISOString() }]);
+  return { ok, already: false };
+}
+
+/* Remove one report, so the review shows up again. Returns { ok, removed }. */
+export function undoReport(key) {
+  if (!key || typeof key !== 'string') return { ok: false, removed: false };
+  const list = readReportEntries();
+  const next = list.filter((e) => e.key !== key);
+  if (next.length === list.length) return { ok: true, removed: false };
+  return { ok: writeReportEntries(next), removed: true };
 }
 
 /* True when a review was written by this player (author is empty, "You" or the profile name). */
@@ -358,6 +399,38 @@ export function mountReviewsPanel(scope, game) {
       input.setSelectionRange(input.value.length, input.value.length);
     } catch (err) { /* ignore */ }
   };
+  /* Ask why the review is reported, then save the report with the reason and the date. */
+  const askReport = (key) => {
+    openModal({
+      eyebrow: 'REVIEWS', title: 'Report this review', size: 'sm',
+      html: `
+        <form class="form-stack" id="gdr-report-form" novalidate>
+          <p class="form-intro">The review stays on this device and sits behind “Show reported”. You can undo the report in Settings.</p>
+          <div class="field-group">
+            <label class="field-label" for="gdr-report-reason">Why are you reporting it?</label>
+            <select class="input" id="gdr-report-reason" name="reason" data-autofocus data-gdr-reason>${REPORT_REASONS.map((r) => `<option>${esc(r)}</option>`).join('')}</select>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-primary" type="submit">${icon('flag')} Report review</button>
+            <button class="btn btn-ghost" type="button" data-modal-close>Cancel</button>
+          </div>
+        </form>`,
+      onMount(body) {
+        const form = body.querySelector('#gdr-report-form');
+        const sel = body.querySelector('[data-gdr-reason]');
+        if (!form) return;
+        form.addEventListener('submit', (event) => {
+          event.preventDefault();
+          const res = reportReview(key, sel ? sel.value : '');
+          if (!res.ok) { setReplyMsg('The report could not be saved here. Please try again.'); return; }
+          closeModal();
+          replyEditing = false;
+          paintList();
+          setReplyMsg('Review reported. Use Show reported to see it again, or undo it in Settings.');
+        });
+      },
+    });
+  };
   const onPanelClick = (event) => {
     const btn = event.target && event.target.closest ? event.target.closest('[data-gdr-reply-open], [data-gdr-reply-edit], [data-gdr-reply-cancel], [data-gdr-reply-save], [data-gdr-reply-delete], [data-gdr-report], [data-gdr-show-reported]') : null;
     if (!btn || !panel.contains(btn)) return;
@@ -367,11 +440,7 @@ export function mountReviewsPanel(scope, game) {
       return;
     }
     if (btn.hasAttribute('data-gdr-report')) {
-      const res = reportReview(btn.dataset.gdrReport || '');
-      if (!res.ok) { setReplyMsg('The report could not be saved here. Please try again.'); return; }
-      replyEditing = false;
-      paintList();
-      setReplyMsg('Review reported. Use Show reported to see it again.');
+      askReport(btn.dataset.gdrReport || '');
       return;
     }
     if (btn.hasAttribute('data-gdr-reply-open') || btn.hasAttribute('data-gdr-reply-edit')) {

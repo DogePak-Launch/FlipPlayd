@@ -17,6 +17,51 @@ import { openTour } from './tour.js';
 import { soundEffectsRowHTML } from './settings-sound.js';
 import { backupPanelHTML, mountBackup } from './backup.js';
 import { resetDataRowHTML, resetSettingsRowHTML, openResetSettingsDialog } from './settings-reset.js';
+import { readReportEntries } from './game-reviews-panel.js';
+import { readReviews } from './game-review.js';
+import { displayAuthor } from './profile-name.js';
+import { GAME_MAP } from '../data/games.js';
+
+function reportDateText(iso) {
+  if (!iso) return '';
+  try {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    const day = d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+    const time = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    return `${day}, ${time}`;
+  } catch (err) {
+    return '';
+  }
+}
+
+/* The "Reported reviews" list: every review you reported, with the reason, the date and Undo. */
+function reportedReviewsHTML() {
+  const entries = readReportEntries();
+  if (!entries.length) {
+    return `<div class="blocked-empty" data-reports-empty>${icon('flag')}<div><strong>No reported reviews.</strong><span>Press “Report” on a review on any game page. It moves here so you can undo the report.</span></div></div>`;
+  }
+  const reviews = readReviews();
+  return `<ul class="set-reports-list" data-reports-list>${entries.map((entry) => {
+    const cut = entry.key.indexOf('::');
+    const gameId = cut >= 0 ? entry.key.slice(0, cut) : entry.key;
+    const author = cut >= 0 ? entry.key.slice(cut + 2) : '';
+    const game = GAME_MAP[gameId] || null;
+    const record = reviews[gameId] && String(reviews[gameId].author || '') === author ? reviews[gameId] : null;
+    const date = reportDateText(entry.at);
+    return `
+      <li class="set-report-row" data-report-row data-report-key="${esc(entry.key)}">
+        <div class="set-report-copy">
+          <strong class="set-report-game">${game ? `<a href="#/game/${esc(game.id)}">${icon('gamepad')} ${esc(game.title)}</a>` : `${icon('gamepad')} ${esc(gameId || 'Unknown game')}`}</strong>
+          <span class="set-report-author">Review by ${esc(displayAuthor(author) || 'Unknown author')}</span>
+          ${record ? `<p class="set-report-text">${esc(record.text)}</p>` : ''}
+          <small class="set-report-meta">${icon('flag')} Reason: <span data-report-reason>${esc(entry.reason || 'Not saved for this report')}</span></small>
+          <small class="set-report-meta">${icon('clock')} <span data-report-date>${esc(date || 'Date not saved for this report')}</span></small>
+        </div>
+        <button class="btn btn-ghost btn-sm set-report-undo" type="button" data-action="undo-report" data-id="${esc(entry.key)}" data-focus-key="undo-report-${esc(entry.key)}">${icon('refresh')} Undo report</button>
+      </li>`;
+  }).join('')}</ul>`;
+}
 
 function switchRow(key, checked, title, desc) {
   return `
@@ -133,6 +178,7 @@ export function settingsView() {
         <a href="#/settings" data-scroll-to="settings-account" class="settings-nav-link">${icon('user')} Account</a>
         <a href="#/settings" data-scroll-to="settings-privacy" class="settings-nav-link">${icon('shield')} Privacy</a>
         <a href="#/settings" data-scroll-to="settings-notifications" class="settings-nav-link">${icon('bell')} Notifications</a>
+        <a href="#/settings" data-scroll-to="settings-reports" class="settings-nav-link">${icon('flag')} Reported reviews</a>
         <a href="#/settings" data-scroll-to="settings-safety" class="settings-nav-link">${icon('shield-check')} Safety &amp; support</a>
         <div class="settings-nav-note">${icon('info')} <span>Settings are stored locally under <code>flipplayd:site:v1</code>.</span></div>
       </nav>
@@ -279,6 +325,13 @@ export function settingsView() {
           <div class="inline-note">${icon('info')}<div><strong>Saved preference only.</strong> Push notifications, email digests and parental summaries need notification delivery services. The updates on the Notifications page are made on this device only.</div></div>
         </section>
 
+        <section class="panel settings-panel" id="settings-reports">
+          <div class="panel-title-row">
+            <div><h2>${icon('flag')} Reported reviews</h2><p class="panel-sub">Reviews you reported on game pages. Each report stays in this browser with its reason and date. Press “Undo report” to show the review again.</p></div>
+          </div>
+          ${reportedReviewsHTML()}
+        </section>
+
         <section class="panel settings-panel" id="settings-safety">
           <div class="panel-title-row">
             <div><h2>${icon('shield-check')} Safety &amp; support</h2><p class="panel-sub">Blocked players, reporting and the rules that keep FlipPlayd friendly.</p></div>
@@ -422,6 +475,8 @@ export const LOCAL_KEYS = [
   'flipplayd:home:v1', 'flipplayd:following:v1', 'flipplayd:shop:v1', 'flipplayd:revsort:v1',
   'flipplayd:notifprefs:v1', 'flipplayd:weeklyquest:v1',
   'flipplayd:notes:v1', 'flipplayd:librarysort:v1',
+  'flipplayd:homerows:v1', 'flipplayd:weeklygoal:v1', 'flipplayd:tagsort:v1', 'flipplayd:colcovers:v1',
+  'flipplayd:librarygroup:v1', 'flipplayd:followtags:v1', 'flipplayd:reports:v1',
 ];
 
 /* Remove all FlipPlayd local data from this browser. Returns the number of keys removed. */
