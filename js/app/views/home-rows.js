@@ -6,6 +6,7 @@
 import { icon, esc } from '../ui.js';
 
 const STORAGE_KEY = 'flipplayd:home:v1';
+const ROWS_KEY = 'flipplayd:homerows:v1';
 const LEGACY_KEY = 'flipplayd:home-hidden:v1';
 
 /* Every Home row that can be moved or hidden, in default page order. */
@@ -64,23 +65,41 @@ function readLegacyHidden() {
   }
 }
 
-/* Saved Home config: { order, hidden }. */
+/* The saved row order from flipplayd:homerows:v1 (a list of row ids), or null when it is missing or bad. */
+function readRowsKey() {
+  try {
+    const raw = window.localStorage.getItem(ROWS_KEY);
+    if (raw === null) return null;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return null;
+    return cleanOrder(parsed);
+  } catch (err) {
+    return null;
+  }
+}
+
+/* Saved Home config: { order, hidden }. The order comes from flipplayd:homerows:v1 when it
+   exists, then from flipplayd:home:v1 (older data), then from the default order. */
 export function readHomeConfig() {
+  const rowsOrder = readRowsKey();
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw !== null) {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        return { order: cleanOrder(parsed.order), hidden: cleanHidden(parsed.hidden) };
+        return { order: rowsOrder || cleanOrder(parsed.order), hidden: cleanHidden(parsed.hidden) };
       }
     }
   } catch (err) { /* fall through to defaults */ }
-  return { order: cleanOrder(null), hidden: readLegacyHidden() };
+  return { order: rowsOrder || cleanOrder(null), hidden: readLegacyHidden() };
 }
 
 function writeHomeConfig(config) {
   const clean = { order: cleanOrder(config && config.order), hidden: cleanHidden(config && config.hidden) };
-  try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(clean)); } catch (err) { /* storage unavailable */ }
+  try {
+    window.localStorage.setItem(ROWS_KEY, JSON.stringify(clean.order));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+  } catch (err) { /* storage unavailable */ }
   return clean;
 }
 

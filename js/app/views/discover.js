@@ -9,7 +9,8 @@ import {
 import { CREATORS, USERS } from '../data/social.js';
 import { TRENDING, searchAll } from '../search.js';
 import { store } from '../store.js';
-import { buildPath } from '../router.js';
+import { buildPath, refresh } from '../router.js';
+import { toast } from '../toast.js';
 import { creatorCardHTML, collectionCardHTML, collectionStripHTML, creatorName } from '../components.js';
 import { usedCategories, discoverBarHTML, mountDiscover, discoverCard, readFilterPatch, saveSearchFilters, readSearchTag } from './discover-filters.js';
 import { tagRowHTML } from './game-tags.js';
@@ -22,7 +23,7 @@ import { trendingSectionHTML } from './discover-trending.js';
 import { collectionProgressHTML, playUnplayedHTML } from './collection-progress.js';
 import { bestRatedSectionHTML, meetsMinRating, MIN_RATING_OPTIONS, readMinRating } from './discover-best.js';
 import { readRatings } from './game-rating.js';
-import { readCustomCollections, customCollectionCardHTML, customCollectionOrderHTML, bindCustomCollectionActions, collectionImportHTML } from './custom-collections.js';
+import { readCustomCollections, getCustomCollection, setCustomCollectionCover, customCollectionCardHTML, customCollectionOrderHTML, bindCustomCollectionActions, collectionImportHTML } from './custom-collections.js';
 import { searchMineToggleHTML, saveSearchMine, mineSectionsHTML } from './search-mine.js';
 import { genreSpotlightBandHTML } from './genre-spotlight.js';
 import { discoverBecauseSection } from './discover-because.js';
@@ -861,6 +862,62 @@ export function collectionsView(ctx) {
 }
 
 /* A collection the player made on this device. Rename and Delete sit in the hero. */
+/* Chosen cover for a built-in collection: flipplayd:colcovers:v1 = { "<collectionId>": "<gameId>" }.
+   Custom collections keep their cover in flipplayd:collections:v1 (custom-collections.js). */
+export const COLCOVERS_KEY = 'flipplayd:colcovers:v1';
+
+function readColCovers() {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(COLCOVERS_KEY) || '{}');
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const out = {};
+    Object.keys(parsed).forEach((id) => {
+      if (typeof parsed[id] === 'string' && parsed[id]) out[id] = parsed[id];
+    });
+    return out;
+  } catch (err) {
+    return {};
+  }
+}
+
+/* The saved cover game for a built-in collection, or the first game when none is picked. */
+export function builtinCollectionCover(colId) {
+  const col = COLLECTION_MAP[colId];
+  const games = col ? listGames(col.games) : [];
+  if (!games.length) return '';
+  const picked = readColCovers()[colId];
+  return games.some((g) => g.id === picked) ? picked : games[0].id;
+}
+
+function setBuiltinCollectionCover(colId, gameId) {
+  const col = COLLECTION_MAP[colId];
+  if (!col || !(col.games || []).includes(gameId)) return { ok: false, saved: true };
+  const map = readColCovers();
+  map[colId] = gameId;
+  try { window.localStorage.setItem(COLCOVERS_KEY, JSON.stringify(map)); return { ok: true, saved: true }; } catch (err) { return { ok: false, saved: false }; }
+}
+
+/* The "Choose cover" row on a collection page: one thumbnail button for each game in it. */
+function coverRowHTML(colId, games, coverId, kind) {
+  if (!games.length) return '';
+  const cover = games.find((g) => g.id === coverId) || games[0];
+  const coverGenre = genreOf(cover.genre);
+  return `
+    <section class="panel panel--flat col-covers" data-col-covers data-col-cover-current="${esc(cover.id)}" aria-labelledby="col-covers-title-${esc(colId)}">
+      <div class="lib-section-head">
+        <h2 id="col-covers-title-${esc(colId)}">${icon('star')} Choose cover <span class="col-cover-current" data-col-cover-label>Cover: ${esc(cover.title)} · ${esc(coverGenre.label)}</span></h2>
+      </div>
+      <p class="col-cover-hint">Pick any game in this collection to be its cover. Your choice is saved on this device.</p>
+      <div class="col-cover-row" role="group" aria-label="Choose cover for this collection">
+        ${games.map((g) => {
+    const sel = g.id === cover.id;
+    const genre = genreOf(g.genre);
+    return `<button class="col-cover-pick${sel ? ' is-selected' : ''}" type="button" data-col-cover-pick="${esc(colId)}" data-col-kind="${esc(kind)}" data-game="${esc(g.id)}" aria-pressed="${sel}" title="Use ${esc(g.title)} as the cover"><span class="col-thumb-art placeholder-art" aria-hidden="true"></span><span class="col-thumb-name">${esc(genre.label)}</span><span class="col-cover-tag">${sel ? `${icon('check')} Cover` : 'Use as cover'}</span></button>`;
+  }).join('')}
+      </div>
+    </section>`;
+}
+
 function customCollectionView(col, state) {
   const games = listGames(col.games);
   const html = `
@@ -881,10 +938,12 @@ function customCollectionView(col, state) {
         <div class="collection-hero-actions">
           ${playUnplayedHTML(col.games, 'btn-lg btn-hero-ghost')}
           <button class="btn btn-primary btn-lg" type="button" data-cc-rename="${esc(col.id)}">${icon('edit')} Rename</button>
+          <button class="btn btn-hero-ghost btn-lg" type="button" data-action="download-collection-card" data-collection-id="${esc(col.id)}" data-col-kind="custom" title="Save a 1200 x 630 PNG card with the name, game count and first 3 games">${icon('share')} Share card</button>
           <button class="btn btn-hero-ghost btn-lg" type="button" data-cc-delete="${esc(col.id)}">${icon('trash')} Delete</button>
         </div>
       </div>
     </section>
+    ${coverRowHTML(col.id, games, col.cover, 'custom')}
     <section class="home-section">
       ${sectionHead(`Games in ${col.name}`, { iconName: 'gamepad', color: '#16b889', count: games.length, subtitle: 'Move games up or down to change the order. Use as cover picks the cover game.' })}
       ${games.length ? customCollectionOrderHTML(col, state) : emptyState({ iconName: 'layers', title: 'This collection has no games yet', desc: 'Use Rename to tick the games you want in this collection.', actions: `<button class="btn btn-primary" type="button" data-cc-rename="${esc(col.id)}">${icon('edit')} Pick games</button>` })}
@@ -913,6 +972,7 @@ export function collectionView(ctx) {
   }
   const games = listGames(col.games);
   const saved = state.collectionsSaved.includes(col.id);
+  const coverId = builtinCollectionCover(col.id);
   const html = `
   <div class="page page--collection" style="--col-accent:${esc(col.accent)}">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#/home">Home</a>${icon('chevron-right')}<a href="#/collections">Collections</a>${icon('chevron-right')}<span aria-current="page">${esc(col.title)}</span></nav>
@@ -931,13 +991,31 @@ export function collectionView(ctx) {
         <div class="collection-hero-actions">
           <button class="btn ${saved ? 'btn-primary' : 'btn-hero-ghost'} btn-lg" type="button" data-action="save-collection" data-id="${esc(col.id)}" aria-pressed="${saved}">${icon(saved ? 'bookmark-fill' : 'bookmark')} ${saved ? 'Saved to your collections' : 'Save collection'}</button>
           <button class="btn btn-hero-ghost btn-lg" type="button" data-action="share-page">${icon('share')} Share</button>
+          <button class="btn btn-hero-ghost btn-lg" type="button" data-action="download-collection-card" data-collection-id="${esc(col.id)}" data-col-kind="builtin" title="Save a 1200 x 630 PNG card with the name, game count and first 3 games">${icon('share')} Share card</button>
         </div>
       </div>
     </section>
+    ${coverRowHTML(col.id, games, coverId, 'builtin')}
     <section class="home-section">
       ${sectionHead(`Experiences in ${col.title}`, { iconName: 'gamepad', color: col.accent, count: games.length, subtitle: 'Open any world for details and reviews.' })}
       ${games.length ? gameGrid(games, state) : emptyState({ iconName: 'layers', title: 'This collection is empty', desc: 'Games will appear here when they are added.', actions: '<a class="btn btn-primary" href="#/games">Browse all games</a>' })}
     </section>
   </div>`;
-  return { title: col.title, html };
+  return {
+    title: col.title, html,
+    mount(root) {
+      const onClick = (event) => {
+        const btn = event.target.closest ? event.target.closest('[data-col-cover-pick][data-col-kind="builtin"]') : null;
+        if (!btn) return;
+        event.preventDefault();
+        const res = setBuiltinCollectionCover(btn.dataset.colCoverPick, btn.dataset.game || '');
+        if (!res.saved) { toast('Could not save the cover on this device.', { type: 'error', icon: 'alert' }); return; }
+        if (!res.ok) return;
+        toast('Cover game saved.', { icon: 'star-fill' });
+        refresh({ scroll: false, preserveFocus: false });
+      };
+      if (root && root.addEventListener) root.addEventListener('click', onClick);
+      return () => { if (root && root.removeEventListener) root.removeEventListener('click', onClick); };
+    },
+  };
 }

@@ -454,6 +454,15 @@ export function bindCustomCollectionActions(root) {
       refresh({ scroll: false, preserveFocus: false });
       return;
     }
+    const pageCover = event.target.closest && event.target.closest('[data-col-cover-pick][data-col-kind="custom"]');
+    if (pageCover) {
+      event.preventDefault();
+      const res = setCustomCollectionCover(pageCover.dataset.colCoverPick, pageCover.dataset.game || '');
+      if (!res.saved || !res.ok) { toast('Could not save the cover on this device.', { type: 'error', icon: 'alert' }); return; }
+      toast('Cover game saved.', { icon: 'star-fill' });
+      refresh({ scroll: false, preserveFocus: false });
+      return;
+    }
     const coverBtn = event.target.closest && event.target.closest('[data-cc-cover]');
     if (coverBtn) {
       event.preventDefault();

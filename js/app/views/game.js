@@ -15,7 +15,7 @@ import { quickStatsHTML, yourStatsHTML, gameQuickStats } from './game-quick-stat
 import { ratingCardHTML, mountRatingCard, readRatings } from './game-rating.js';
 import { reviewCardHTML, mountReviewCard } from './game-review.js';
 import { playLaterButtonHTML, playLaterLabelHTML, readPlayLater } from './play-later.js';
-import { queuePageButtonHTML, isQueued } from './play-queue.js';
+import { queuePageButtonHTML, isQueued, readQueue } from './play-queue.js';
 import { screenshotsStripHTML, mountScreenshots } from './game-screenshots.js';
 import { scoreboardHTML, mountScoreboard } from './game-scoreboard.js';
 import { howToPlayHTML } from './game-how-to-play.js';
@@ -145,6 +145,8 @@ export function gameView(ctx) {
   const related = relatedGames(game);
   const savedForLater = readPlayLater((id) => Boolean(GAME_MAP[id])).includes(game.id);
   const queued = isQueued(game.id);
+  /* The next game in the play queue, not counting this game. Empty when there is no other game. */
+  const nextUpId = readQueue().find((id) => id !== game.id && GAME_MAP[id]) || '';
   const playsCount = Number((readPlays() || {})[game.id]) || 0;
   /* "Compare with another game" opens #/compare with this game and a likely rival picked. */
   const compareOther = (GAMES.find((g) => g.id !== game.id && g.genre === game.genre) || GAMES.find((g) => g.id !== game.id) || {}).id || '';
@@ -179,6 +181,7 @@ export function gameView(ctx) {
 
         <div class="gd-actions">
           <button class="gd-play" type="button" data-action="play-game" data-id="${esc(game.id)}">${icon('play')}<span>${playsCount > 0 ? 'Play again' : 'Play now'}</span></button>
+          ${nextUpId ? `<button class="gd-share gd-play-next" type="button" data-action="play-next" data-id="${esc(game.id)}" title="Open the next game in your play queue and take both out of the queue">${icon('arrow-right')}<span>Play next</span></button>` : ''}
           ${favButtonHTML(game, fav, 'gd-fav--hero')}
           ${followButtonHTML(game, 'gd-follow--hero')}
           ${playLaterButtonHTML(game, savedForLater)}

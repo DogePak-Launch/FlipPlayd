@@ -4,9 +4,52 @@
 // a clear empty state with links to the tags that exist.
 
 import { icon, esc, pageHead, emptyState, gameCard } from '../ui.js';
-import { TAGS, TAG_MAP, gamesByTag, usedTags, tagsOf } from '../data/games.js';
+import { TAGS, TAG_MAP, GAMES, gamesByTag, usedTags, tagsOf } from '../data/games.js';
 import { store } from '../store.js';
 import { toast } from '../toast.js';
+import { readPlays } from './home-most-played.js';
+
+/* Sort for the tag page (#/tag/<tag>): "plays" (Most played), "az" (A to Z) or "newest"
+   (catalog order, since games have no dates). Saved on this device in flipplayd:tagsort:v1. */
+export const TAG_SORT_KEY = 'flipplayd:tagsort:v1';
+export const TAG_SORTS = [
+  { id: 'plays', label: 'Most played' },
+  { id: 'az', label: 'A to Z' },
+  { id: 'newest', label: 'Newest' },
+];
+const TAG_SORT_IDS = TAG_SORTS.map((s) => s.id);
+const CATALOG_ORDER = new Map(GAMES.map((g, i) => [g.id, i]));
+
+export function readTagSort() {
+  try {
+    const raw = String(window.localStorage.getItem(TAG_SORT_KEY) || '').replace(/^"|"$/g, '');
+    return TAG_SORT_IDS.includes(raw) ? raw : 'newest';
+  } catch (err) {
+    return 'newest';
+  }
+}
+
+function writeTagSort(id) {
+  try { window.localStorage.setItem(TAG_SORT_KEY, TAG_SORT_IDS.includes(id) ? id : 'newest'); return true; } catch (err) { return false; }
+}
+
+/* Sort the games on a tag page. Most played uses the saved play counts (high first). */
+export function sortTagGames(games, mode = 'newest') {
+  const byName = (a, b) => String(a.title).localeCompare(String(b.title), undefined, { sensitivity: 'base' }) || String(a.id).localeCompare(String(b.id));
+  const list = games.slice();
+  if (mode === 'az') list.sort(byName);
+  else if (mode === 'plays') {
+    const plays = readPlays() || {};
+    list.sort((a, b) => ((Number(plays[b.id]) || 0) - (Number(plays[a.id]) || 0)) || byName(a, b));
+  } else {
+    list.sort((a, b) => ((CATALOG_ORDER.has(a.id) ? CATALOG_ORDER.get(a.id) : 1e9) - (CATALOG_ORDER.has(b.id) ? CATALOG_ORDER.get(b.id) : 1e9)) || byName(a, b));
+  }
+  return list;
+}
+
+function tagSortHTML(active) {
+  return `<label class="tag-page-sort"><span class="tag-page-sort-label">${icon('sort')} Sort</span><span class="sr-only">Sort games on this tag page</span><select class="input input-select input-sm" data-tag-sort aria-label="Sort games on this tag page">${TAG_SORTS.map((s) => `<option value="${s.id}"${s.id === active ? ' selected' : ''}>${s.label}</option>`).join('')}</select></label>`;
+}
 
 /* Followed tag slugs, newest first. Saved on this device in flipplayd:followtags:v1. */
 export const FOLLOW_TAGS_KEY = 'flipplayd:followtags:v1';
@@ -92,7 +135,8 @@ export function tagRowHTML(active = 'all', opts = {}) {
 export function tagView(ctx) {
   const raw = String((ctx.params && ctx.params.tag) || '').trim().toLowerCase();
   const info = TAG_MAP[raw];
-  const games = info ? gamesByTag(raw) : [];
+  const tagSort = readTagSort();
+  const games = info ? sortTagGames(gamesByTag(raw), tagSort) : [];
   const allTags = TAGS.map((t) => ({ ...t, count: gamesByTag(t.slug).length }));
   const tagLinks = `<div class="tag-page-all" data-tag-page-all>${allTags.map((t) => `<a class="tag-chip${t.slug === raw ? ' is-active' : ''}" href="#/tag/${esc(t.slug)}" data-tag-chip="${esc(t.slug)}"><span class="tag-chip-hash" aria-hidden="true">#</span>${esc(t.label)}<span class="tag-chip-n">${t.count}</span></a>`).join('')}</div>`;
   if (!info) {
@@ -120,7 +164,8 @@ export function tagView(ctx) {
   })}
     <p class="tag-page-count" data-tag-count="${count}"><strong>${count}</strong> ${count === 1 ? 'game' : 'games'} with the tag <span class="tag-chip tag-chip--static"><span class="tag-chip-hash" aria-hidden="true">#</span>${esc(info.label)}</span> <span class="tag-follow-state" data-tag-follow-state>${isFollowedTag(info.slug) ? `${icon('check')} Following` : ''}</span></p>
     ${count
-    ? `<div class="game-grid tag-game-grid" data-tag-grid>${games.map((g) => gameCard(g, store.state)).join('')}</div>`
+    ? `<div class="tag-page-tools">${tagSortHTML(tagSort)}</div>
+       <div class="game-grid tag-game-grid" data-tag-grid>${games.map((g) => gameCard(g, store.state)).join('')}</div>`
     : emptyState({
       iconName: 'tag', title: `No games tagged ${info.label} yet`, heading: 'h2',
       desc: 'No game in the catalog has this tag right now. Try another tag or browse all games.',
@@ -155,8 +200,21 @@ export function tagView(ctx) {
         const info = TAG_MAP[slug];
         toast(res.on ? `You follow #${info ? info.label : slug}. Find it on the Home page.` : `You stopped following #${info ? info.label : slug}.`, { icon: res.on ? 'check' : 'tag' });
       };
+      const sortEl = scope.querySelector('[data-tag-sort]');
+      const gridEl = scope.querySelector('[data-tag-grid]');
+      const onSort = () => {
+        if (!sortEl || !gridEl) return;
+        const next = TAG_SORT_IDS.includes(sortEl.value) ? sortEl.value : 'newest';
+        if (!writeTagSort(next)) { toast('Could not save on this device. Check that this browser lets the site save data.', { type: 'error', icon: 'alert' }); return; }
+        const sorted = sortTagGames(gamesByTag(raw), next);
+        gridEl.innerHTML = sorted.map((g) => gameCard(g, store.state)).join('');
+      };
+      if (sortEl) sortEl.addEventListener('change', onSort);
       scope.addEventListener('click', onClick);
-      return () => scope.removeEventListener('click', onClick);
+      return () => {
+        scope.removeEventListener('click', onClick);
+        if (sortEl) sortEl.removeEventListener('change', onSort);
+      };
     },
   };
 }

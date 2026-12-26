@@ -7,7 +7,7 @@ import { getGame, getPerson, esc, fmtInt, compact, genreOf } from './ui.js';
 import { icon } from './icons.js';
 import { surprisePick } from './views/daily-pick.js';
 import { togglePlayLater, removePlayLater, clearPlayLater, syncPlayLaterButtons } from './views/play-later.js';
-import { addToQueue, removeFromQueue, clearQueue, takeNextFromQueue, isQueued, syncQueueButtons, moveInQueue } from './views/play-queue.js';
+import { addToQueue, removeFromQueue, clearQueue, takeNextFromQueue, isQueued, syncQueueButtons, moveInQueue, readQueue } from './views/play-queue.js';
 import { toggleTheme, getTheme, setTheme, getSkin } from './theme.js';
 import { toggleFollowing, syncFollowButtons } from './views/following.js';
 import { clearLocalData } from './views/settings.js';
@@ -18,6 +18,9 @@ import { openPinModal } from './views/pinned-games.js';
 import { downloadGameCard, downloadShareCard } from './views/game-card.js';
 import { downloadProfileCard } from './views/profile-card.js';
 import { openTour } from './views/tour.js';
+import { undoReport } from './views/game-reviews-panel.js';
+import { downloadCollectionShareCard } from './views/game-card.js';
+import { readCustomCollections } from './views/custom-collections.js';
 import { syncUpNextRow } from './views/home-up-next.js';
 import { ITEM_MAP, BUNDLES } from './data/avatar.js';
 import { GAMES, GAME_MAP, COLLECTION_MAP } from './data/games.js';
@@ -460,6 +463,22 @@ export async function handleAction(action, el, event) {
       if (!next.saved) { toast('Could not save on this device. Check that this browser lets the site save data.', { type: 'error', icon: 'alert' }); return; }
       toast(`Starting ${nextGame.title}. It left your queue.`, { icon: 'play' });
       navigate(`/game/${encodeURIComponent(nextGame.id)}?play=${encodeURIComponent(nextGame.id)}`);
+      break;
+    }
+    /* Game page "Play next": drop this game off the queue, take the next game off the queue and open it. */
+    case 'play-next': {
+      const current = GAME_MAP[id] || null;
+      const fromId = id || '';
+      if (fromId && readQueue().includes(fromId)) {
+        const drop = removeFromQueue(fromId);
+        if (!drop.saved) { toast('Could not save on this device. Check that this browser lets the site save data.', { type: 'error', icon: 'alert' }); return; }
+      }
+      const next = takeNextFromQueue();
+      const nextGame = next.id ? GAME_MAP[next.id] : null;
+      if (!nextGame) { toast('Your play queue is empty.', { icon: 'info' }); rerender({ preserveFocus: false }); break; }
+      if (!next.saved) { toast('Could not save on this device. Check that this browser lets the site save data.', { type: 'error', icon: 'alert' }); return; }
+      toast(current ? `${current.title} left your queue. Next up: ${nextGame.title}.` : `Next up: ${nextGame.title}.`, { icon: 'arrow-right' });
+      navigate(`/game/${encodeURIComponent(nextGame.id)}`);
       break;
     }
     case 'surprise-me': {
@@ -1009,6 +1028,34 @@ export async function handleAction(action, el, event) {
       }).catch(() => {
         toast('The game card could not be saved here. Please try again.', { type: 'error', icon: 'alert' });
       });
+      break;
+    }
+    /* Collection page "Share card": a PNG with the name, game count and first 3 game names. */
+    case 'download-collection-card': {
+      const colId = el.dataset.collectionId || '';
+      const kind = el.dataset.colKind || '';
+      let col = null;
+      if (kind === 'custom') {
+        const custom = readCustomCollections().find((c) => c.id === colId);
+        if (custom) col = { id: custom.id, name: custom.name, games: (custom.games || []).map((gid) => GAME_MAP[gid]).filter(Boolean) };
+      } else {
+        const builtIn = COLLECTION_MAP[colId];
+        if (builtIn) col = { id: builtIn.id, name: builtIn.title, games: (builtIn.games || []).map((gid) => GAME_MAP[gid]).filter(Boolean), accent: builtIn.accent };
+      }
+      if (!col) { toast('That collection card could not be made.', { type: 'error', icon: 'alert' }); break; }
+      downloadCollectionShareCard(col).then((info) => {
+        toast(`Collection card saved: ${info.name} (${info.width} x ${info.height} PNG).`, { icon: 'download' });
+      }).catch(() => {
+        toast('The collection card could not be saved here. Please try again.', { type: 'error', icon: 'alert' });
+      });
+      break;
+    }
+    /* Settings "Reported reviews": remove one report so the review shows again. */
+    case 'undo-report': {
+      const res = undoReport(id || '');
+      if (!res.ok) { toast('Could not save on this device. Check that this browser lets the site save data.', { type: 'error', icon: 'alert' }); return; }
+      toast(res.removed ? 'Report undone. The review shows again.' : 'That report was already gone.', { icon: 'flag' });
+      rerender({ preserveFocus: false });
       break;
     }
     case 'download-share-card': {

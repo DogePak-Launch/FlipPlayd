@@ -6,10 +6,13 @@ import {
 import { GAME_MAP, COLLECTION_MAP, tagsOf } from '../data/games.js';
 import { collectionCardHTML } from '../components.js';
 import { readPlayLater } from './play-later.js';
-import { readCustomCollections } from './custom-collections.js';
+import { readCustomCollections, saveCustomCollection } from './custom-collections.js';
 import { readPlays } from './home-most-played.js';
 import { myNotesHTML } from './game-notes.js';
 import { refresh } from '../router.js';
+import { store } from '../store.js';
+import { toast } from '../toast.js';
+import { openModal, closeModal } from '../modals.js';
 
 /* Sort for the Favorites and Play later rows on #/library, saved in flipplayd:librarysort:v1:
    { favorites: "recent" | "az" | "plays", playLater: "recent" | "az" | "plays" }. */
@@ -278,6 +281,13 @@ export function libraryView(ctx) {
     : `${groupSwitch}${libraryListHTML(entries, libGroup)}`;
 
   const collectionCount = savedCollections.length + customCollections.length;
+  const selectBar = `
+    <div class="lib-select-bar" data-lib-select-bar>
+      <button class="btn btn-ghost btn-sm lib-select-toggle" type="button" data-lib-select-toggle aria-pressed="false">${icon('check')} <span data-lib-select-toggle-label>Select</span></button>
+      <span class="lib-select-count" data-lib-select-count role="status" aria-live="polite" hidden>0 selected</span>
+      <button class="btn btn-primary btn-sm" type="button" data-lib-bulk="collection" disabled>${icon('layers')} Add to collection</button>
+      <button class="btn btn-danger-ghost btn-sm" type="button" data-lib-bulk="unfavorite" disabled>${icon('heart')} Remove from favorites</button>
+    </div>`;
   const html = `
   <div class="page page--library">
     ${pageHead({
@@ -293,6 +303,7 @@ export function libraryView(ctx) {
       <span class="stat-pill">${icon('library')} <strong>${entries.length}</strong> in library</span>
       ${demoTag('Saved on this device')}
     </div>
+    ${selectBar}
     <div class="lib-sections">${savedSections}</div>
     <section class="lib-opened" aria-labelledby="lib-opened-title">
       ${sectionHead('Opened in the launcher', { iconName: 'library', color: '#16b889', count: entries.length, subtitle: 'Games you started, newest first, with their saved progress.' })}
@@ -303,7 +314,105 @@ export function libraryView(ctx) {
   return {
     title: 'My Library', html,
     mount(root) {
+      /* Select mode: checkboxes on the saved game cards, a count and two bulk actions. */
+      const page = root.querySelector('.page--library') || root;
+      const toggleBtn = root.querySelector('[data-lib-select-toggle]');
+      const toggleLabel = root.querySelector('[data-lib-select-toggle-label]');
+      const countEl = root.querySelector('[data-lib-select-count]');
+      const addBtn = root.querySelector('[data-lib-bulk="collection"]');
+      const unfavBtn = root.querySelector('[data-lib-bulk="unfavorite"]');
+      let selecting = false;
+      const picked = new Set();
+      const paint = () => {
+        if (toggleBtn) {
+          toggleBtn.setAttribute('aria-pressed', String(selecting));
+          toggleBtn.classList.toggle('is-active', selecting);
+        }
+        if (toggleLabel) toggleLabel.textContent = selecting ? 'Done' : 'Select';
+        if (countEl) {
+          countEl.hidden = !selecting;
+          countEl.textContent = `${picked.size} selected`;
+        }
+        if (addBtn) addBtn.disabled = picked.size === 0;
+        if (unfavBtn) unfavBtn.disabled = picked.size === 0;
+        root.querySelectorAll('[data-lib-pick]').forEach((box) => { box.checked = picked.has(box.dataset.libPick || ''); });
+        root.querySelectorAll('.lib-sections [data-game-card]').forEach((card) => {
+          card.classList.toggle('is-picked', picked.has(card.dataset.gameCard || ''));
+        });
+      };
+      const addBoxes = () => {
+        root.querySelectorAll('.lib-sections [data-game-card]').forEach((card) => {
+          if (card.querySelector('[data-lib-pick-wrap]')) return;
+          const gameId = card.dataset.gameCard || '';
+          if (!gameId) return;
+          const label = document.createElement('label');
+          label.className = 'lib-pick';
+          label.setAttribute('data-lib-pick-wrap', '');
+          const input = document.createElement('input');
+          input.type = 'checkbox';
+          input.setAttribute('data-lib-pick', gameId);
+          input.setAttribute('aria-label', 'Select this game');
+          const box = document.createElement('span');
+          box.className = 'lib-pick-box';
+          box.setAttribute('aria-hidden', 'true');
+          box.innerHTML = icon('check');
+          label.appendChild(input);
+          label.appendChild(box);
+          card.appendChild(label);
+        });
+      };
+      const removeBoxes = () => { root.querySelectorAll('[data-lib-pick-wrap]').forEach((el) => el.remove()); };
+      const setSelecting = (on) => {
+        selecting = Boolean(on);
+        picked.clear();
+        page.classList.toggle('is-selecting', selecting);
+        if (selecting) addBoxes(); else removeBoxes();
+        paint();
+      };
+      const openAddToCollection = () => {
+        const ids = Array.from(picked);
+        if (!ids.length) return;
+        const customs = readCustomCollections();
+        const body = customs.length
+          ? `<p class="form-intro">${ids.length} selected ${ids.length === 1 ? 'game' : 'games'} will be added to the collection you pick. Games already in it stay once.</p>
+             <div class="lib-add-list" role="group" aria-label="Pick a collection">${customs.map((c) => `<button class="lib-add-col" type="button" data-lib-add-target="${esc(c.id)}">${icon('layers')}<span><strong>${esc(c.name)}</strong><small>${(c.games || []).length} ${(c.games || []).length === 1 ? 'game' : 'games'}</small></span></button>`).join('')}</div>`
+          : `<p class="form-intro">You have no collections you can edit yet. Make one on the Collections page, then come back here.</p>
+             <a class="btn btn-primary" href="#/collections" data-modal-close>${icon('layers')} Open Collections</a>`;
+        openModal({
+          eyebrow: 'MY LIBRARY', title: 'Add to collection', size: 'sm', html: body,
+          onMount(modalBody) {
+            modalBody.querySelectorAll('[data-lib-add-target]').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                const col = readCustomCollections().find((c) => c.id === btn.dataset.libAddTarget);
+                if (!col) { toast('That collection is no longer on this device.', { type: 'error', icon: 'alert' }); return; }
+                const merged = [...(col.games || []), ...ids.filter((gid) => !(col.games || []).includes(gid))];
+                const saved = saveCustomCollection(col.id, col.name, merged, col.cover || '');
+                if (!saved) { toast('Could not save on this device. Check that this browser lets the site save data.', { type: 'error', icon: 'alert' }); return; }
+                closeModal();
+                toast(`${ids.length} ${ids.length === 1 ? 'game' : 'games'} added to “${col.name}”.`, { icon: 'layers' });
+                refresh({ scroll: false, preserveFocus: false });
+              });
+            });
+          },
+        });
+      };
+      const removeFromFavorites = () => {
+        const ids = Array.from(picked);
+        const favs = new Set(store.state.favorites || []);
+        const hit = ids.filter((gid) => favs.has(gid));
+        if (!hit.length) { toast('None of the selected games are in your favorites.', { icon: 'heart' }); return; }
+        store.update((s) => { s.favorites = s.favorites.filter((gid) => !hit.includes(gid)); });
+        toast(`${hit.length} ${hit.length === 1 ? 'game' : 'games'} removed from favorites.`, { icon: 'heart' });
+        refresh({ scroll: false, preserveFocus: false });
+      };
       const onChange = (event) => {
+        const box = event.target.closest ? event.target.closest('[data-lib-pick]') : null;
+        if (box) {
+          const gid = box.dataset.libPick || '';
+          if (box.checked) picked.add(gid); else picked.delete(gid);
+          paint();
+          return;
+        }
         const select = event.target.closest ? event.target.closest('[data-lib-sort]') : null;
         if (!select) return;
         const key = select.dataset.libSort;
@@ -313,6 +422,16 @@ export function libraryView(ctx) {
         if (writeLibSort(next)) refresh({ scroll: false, preserveFocus: false });
       };
       const onClick = (event) => {
+        const toggle = event.target.closest ? event.target.closest('[data-lib-select-toggle]') : null;
+        if (toggle) { event.preventDefault(); setSelecting(!selecting); return; }
+        const bulk = event.target.closest ? event.target.closest('[data-lib-bulk]') : null;
+        if (bulk) {
+          event.preventDefault();
+          if (bulk.disabled) return;
+          if (bulk.dataset.libBulk === 'collection') openAddToCollection();
+          else if (bulk.dataset.libBulk === 'unfavorite') removeFromFavorites();
+          return;
+        }
         const btn = event.target.closest ? event.target.closest('[data-lib-group]') : null;
         if (!btn) return;
         const next = btn.dataset.libGroup;

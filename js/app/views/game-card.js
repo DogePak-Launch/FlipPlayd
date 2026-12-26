@@ -379,3 +379,142 @@ export async function downloadGameCard(game, opts = {}) {
   }, 1500);
   return { name, width: CARD_W, height: CARD_H };
 }
+
+/* Draw the "Share card" for a collection: a light 1200x630 PNG with the collection name,
+   the game count and the first 3 game names. col = { id, name, games: [game, ...] }. */
+export function drawCollectionShareCard(canvas, col, opts = {}) {
+  const ctx = canvas.getContext('2d');
+  const W = CARD_W;
+  const H = CARD_H;
+  canvas.width = W;
+  canvas.height = H;
+  const accent = opts.accent || '#16b889';
+  const list = Array.isArray(col && col.games) ? col.games.filter(Boolean) : [];
+  const name = String((col && col.name) || 'Collection');
+  const count = list.length;
+
+  /* Light background with a soft green glow, like the game share card. */
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#ffffff');
+  bg.addColorStop(0.6, '#f6fcfa');
+  bg.addColorStop(1, '#e9f8f1');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+  const glow = ctx.createRadialGradient(W - 120, 40, 20, W - 120, 40, 520);
+  glow.addColorStop(0, 'rgba(22, 184, 137, 0.22)');
+  glow.addColorStop(1, 'rgba(22, 184, 137, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  /* Top accent bar. */
+  const bar = ctx.createLinearGradient(0, 0, W, 0);
+  bar.addColorStop(0, accent);
+  bar.addColorStop(1, '#b9ff4b');
+  ctx.fillStyle = bar;
+  ctx.fillRect(0, 0, W, 16);
+
+  /* Wordmark. */
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#0c1a2b';
+  ctx.font = "800 38px 'Bricolage Grotesque', Manrope, system-ui, sans-serif";
+  const brand = 'Flip';
+  ctx.fillText(brand, 76, 108);
+  const brandW = ctx.measureText(brand).width;
+  ctx.fillStyle = '#0f9a74';
+  ctx.fillText('Playd', 76 + brandW, 108);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#5b6672';
+  ctx.font = "700 22px Manrope, system-ui, sans-serif";
+  ctx.fillText('COLLECTION CARD', W - 76, 104);
+  ctx.textAlign = 'left';
+
+  /* Eyebrow + collection name, fitted to the card width. */
+  ctx.fillStyle = '#0b7a5c';
+  ctx.font = "800 22px Manrope, system-ui, sans-serif";
+  ctx.fillText('COLLECTION', 76, 180);
+  const maxW = W - 152;
+  const size = fitText(ctx, name, maxW, 88, 800, "'Bricolage Grotesque', Manrope, system-ui, sans-serif");
+  ctx.fillStyle = '#0c1a2b';
+  ctx.font = `800 ${size}px 'Bricolage Grotesque', Manrope, system-ui, sans-serif`;
+  ctx.fillText(name, 76, 286);
+
+  /* Game count pill. */
+  ctx.font = "800 34px Manrope, system-ui, sans-serif";
+  const countLabel = String(count);
+  const cw = ctx.measureText(countLabel).width;
+  ctx.font = "700 22px Manrope, system-ui, sans-serif";
+  const sub = count === 1 ? 'game' : 'games';
+  const sw = ctx.measureText(sub).width;
+  const pw = cw + sw + 64;
+  ctx.fillStyle = '#ffffff';
+  roundRect(ctx, 76, 330, pw, 68, 34);
+  ctx.fill();
+  ctx.strokeStyle = '#c9ead9';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#0b7a5c';
+  ctx.font = "800 34px Manrope, system-ui, sans-serif";
+  ctx.fillText(countLabel, 100, 377);
+  ctx.fillStyle = '#5b6672';
+  ctx.font = "700 22px Manrope, system-ui, sans-serif";
+  ctx.fillText(sub, 100 + cw + 10, 376);
+
+  /* First 3 game names. */
+  ctx.fillStyle = '#5b6672';
+  ctx.font = "700 22px Manrope, system-ui, sans-serif";
+  ctx.fillText(count ? 'First 3 games' : 'No games in this collection yet', 76, 452);
+  const firstThree = list.slice(0, 3);
+  firstThree.forEach((game, i) => {
+    const y = 496 + i * 38;
+    ctx.fillStyle = '#0b7a5c';
+    ctx.font = "800 24px Manrope, system-ui, sans-serif";
+    ctx.fillText(`${i + 1}.`, 76, y);
+    ctx.fillStyle = '#0c1a2b';
+    ctx.font = "700 26px Manrope, system-ui, sans-serif";
+    const gName = String(game.title || 'Untitled');
+    ctx.fillText(gName, 108, y);
+    const nw = ctx.measureText(gName).width;
+    const genre = genreOf(game.genre);
+    ctx.fillStyle = '#6b7783';
+    ctx.font = "600 20px Manrope, system-ui, sans-serif";
+    ctx.fillText(`· ${String(genre.label || game.genre || '')}`, 108 + nw + 12, y - 1);
+  });
+
+  /* Footer. */
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#0f9a74';
+  ctx.font = "800 22px Manrope, system-ui, sans-serif";
+  ctx.fillText('Play on FlipPlayd', W - 76, 592);
+  ctx.textAlign = 'left';
+
+  return canvas;
+}
+
+/* Draw the collection share card and download it as flipplayd-collection-<id>.png. */
+export async function downloadCollectionShareCard(col, opts = {}) {
+  const canvas = document.createElement('canvas');
+  drawCollectionShareCard(canvas, col, opts);
+  const id = String((col && col.id) || 'collection').replace(/[^a-z0-9-]/gi, '') || 'collection';
+  const name = `flipplayd-collection-${id}.png`;
+  const blob = await new Promise((resolve) => {
+    if (canvas.toBlob) canvas.toBlob((b) => resolve(b), 'image/png');
+    else resolve(null);
+  });
+  let url = '';
+  let revoke = false;
+  if (blob) { url = URL.createObjectURL(blob); revoke = true; }
+  else { url = canvas.toDataURL('image/png'); }
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.rel = 'noopener';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  window.setTimeout(() => {
+    try { a.remove(); } catch (err) { /* ignore */ }
+    if (revoke) { try { URL.revokeObjectURL(url); } catch (err) { /* ignore */ } }
+  }, 1500);
+  return { name, width: CARD_W, height: CARD_H };
+}
