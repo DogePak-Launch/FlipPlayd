@@ -31,6 +31,7 @@ import { yourWeekHTML } from './your-week.js';
 import { jumpBackInHTML } from './jump-back-in.js';
 import { statusChipHTML } from './game-status.js';
 import { followedTagsHTML } from './home-followed-tags.js';
+import { yourDataSummaryHTML } from './home-your-data.js';
 
 
 /* The three replica rows. Each card opens a real game (#/game/<id>). Crops are
@@ -321,6 +322,8 @@ export function homeView() {
         ${hiddenBarHTML()}
 
         <div class="home-customize-bar"><a class="btn btn-ghost btn-sm" href="#/customize" data-customize-home>${icon('sliders')} Customize Home</a></div>
+
+        ${yourDataSummaryHTML()}
 
         <span class="sr-only" role="status" data-fp-loading-status>Loading games…</span>
 
