@@ -24,6 +24,7 @@ export function queueView(ctx) {
         </div>
         <div class="pq-bar-actions">
           <button class="btn btn-primary" type="button" data-action="queue-start-next">${icon('play')} Start next</button>
+          <button class="btn btn-ghost" type="button" data-action="queue-save-collection" title="Make a new collection from the games in the queue">${icon('layers')} Save queue as collection</button>
           <button class="btn btn-danger-ghost" type="button" data-action="queue-clear">${icon('trash')} Clear queue</button>
         </div>
       </div>

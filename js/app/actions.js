@@ -20,7 +20,7 @@ import { downloadProfileCard } from './views/profile-card.js';
 import { openTour } from './views/tour.js';
 import { undoReport } from './views/game-reviews-panel.js';
 import { downloadCollectionShareCard } from './views/game-card.js';
-import { readCustomCollections } from './views/custom-collections.js';
+import { readCustomCollections, saveCustomCollection } from './views/custom-collections.js';
 import { syncUpNextRow } from './views/home-up-next.js';
 import { ITEM_MAP, BUNDLES } from './data/avatar.js';
 import { GAMES, GAME_MAP, COLLECTION_MAP } from './data/games.js';
@@ -451,6 +451,27 @@ export async function handleAction(action, el, event) {
           if (!result.saved) { toast('Could not save on this device. Check that this browser lets the site save data.', { type: 'error', icon: 'alert' }); return; }
           toast('Play queue is empty.', { icon: 'list' });
           rerender();
+        },
+      });
+      break;
+    }
+    /* Play queue: "Save queue as collection" asks first, then makes a new collection from the
+       queue (saved in flipplayd:collections:v1) and clears the queue. */
+    case 'queue-save-collection': {
+      const ids = readQueue();
+      const count = ids.length;
+      if (!count) { toast('Your queue is empty. Add a game first.', { icon: 'info' }); rerender(); break; }
+      modals.confirmDialog({
+        eyebrow: 'PLAY QUEUE', title: 'Save the queue as a collection?',
+        message: `This makes a new collection called “Play queue” with ${count === 1 ? 'the game' : `all ${count} games`} in your queue. Then it clears your queue. Favorites, library and other collections stay.`,
+        confirmLabel: 'Save and clear queue', cancelLabel: 'Cancel', iconName: 'layers',
+        onConfirm: () => {
+          const saved = saveCustomCollection('', 'Play queue', ids);
+          if (!saved) { toast('Could not save on this device. Check that this browser lets the site save data.', { type: 'error', icon: 'alert' }); return; }
+          const cleared = clearQueue();
+          if (!cleared.saved) { toast('Could not save on this device. Check that this browser lets the site save data.', { type: 'error', icon: 'alert' }); return; }
+          toast(`“${saved.name}” saved with ${count} ${count === 1 ? 'game' : 'games'}. The queue is empty.`, { icon: 'layers' });
+          rerender({ preserveFocus: false });
         },
       });
       break;
@@ -1048,6 +1069,23 @@ export async function handleAction(action, el, event) {
       }).catch(() => {
         toast('The collection card could not be saved here. Please try again.', { type: 'error', icon: 'alert' });
       });
+      break;
+    }
+    /* Collection page "Copy game list": copies the game names in this collection, one per line. */
+    case 'copy-collection-list': {
+      const colId = el.dataset.collectionId || '';
+      const kind = el.dataset.colKind || '';
+      let ids = [];
+      if (kind === 'custom') {
+        const custom = readCustomCollections().find((c) => c.id === colId);
+        ids = custom ? (custom.games || []) : [];
+      } else {
+        const builtIn = COLLECTION_MAP[colId];
+        ids = builtIn ? (builtIn.games || []) : [];
+      }
+      const names = ids.map((gid) => GAME_MAP[gid]).filter(Boolean).map((game) => game.title);
+      if (!names.length) { toast('This collection has no games to copy yet.', { icon: 'info' }); break; }
+      await copyText(names.join('\n'), 'List copied');
       break;
     }
     /* Settings "Reported reviews": remove one report so the review shows again. */

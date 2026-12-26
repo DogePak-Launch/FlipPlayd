@@ -36,6 +36,7 @@ import { shopView, activeFrameId, frameClass } from './views/shop.js';
 import { followingView } from './views/following.js';
 import { customizeHomeView } from './views/home-customize.js';
 import { notesView } from './views/notes.js';
+import { offlineView } from './views/offline.js';
 import { helpView } from './views/help.js';
 import { settingsView } from './views/settings.js';
 import { notificationsLocalView, unreadLocalEvents } from './views/notifications-local.js';
@@ -115,6 +116,7 @@ const routes = [
   { path: '/following', name: 'following', view: followingView, title: 'Following' },
   { path: '/customize', name: 'customize', view: customizeHomeView, title: 'Customize Home' },
   { path: '/notes', name: 'notes', view: notesView, title: 'Notes' },
+  { path: '/offline', name: 'offline', view: offlineView, title: 'Saved on this device' },
   { path: '/play-later', name: 'play-later', view: playLaterView, title: 'Play Later' },
   { path: '/queue', name: 'queue', view: queueView, title: 'Play Queue' },
   { path: '/collections', name: 'collections', view: collectionsView, title: 'Collections' },
@@ -280,6 +282,7 @@ function shellHTML() {
               <button class="footer-link-btn" type="button" data-action="open-info" data-topic="privacy">Privacy overview</button>
               <button class="footer-link-btn" type="button" data-action="open-info" data-topic="terms">Terms of use</button>
               <a href="#/whats-new">What's new</a>
+              <a href="#/offline">Saved on this device</a>
               <a href="#/help">Help &amp; feedback</a>
               <a href="landing.html">Launch page</a>
             </div>

@@ -238,12 +238,15 @@ export function genrePlays(plays = readPlays()) {
   return { total, top: rows.slice(0, 5), all: rows };
 }
 
-/* The current month as a Monday-first calendar. Each cell is a blank, or a day with
+/* One month as a Monday-first calendar. monthOffset 0 is the month of `today`;
+   -1 is the month before and so on. Positive offsets are clamped to 0, so the
+   calendar never goes past the current month. Each cell is a blank, or a day with
    { day, key, played, isToday, future }. */
-export function monthCalendar(days = readPlayDays(), today = new Date()) {
-  const y = today.getFullYear();
-  const m = today.getMonth();
-  const first = new Date(y, m, 1);
+export function monthCalendar(days = readPlayDays(), today = new Date(), monthOffset = 0) {
+  const off = Math.min(0, Math.trunc(Number(monthOffset) || 0));
+  const first = new Date(today.getFullYear(), today.getMonth() + off, 1);
+  const y = first.getFullYear();
+  const m = first.getMonth();
   const offset = (first.getDay() + 6) % 7; /* Monday = 0 */
   const count = new Date(y, m + 1, 0).getDate();
   const has = new Set(Array.isArray(days) ? days : []);
@@ -256,6 +259,7 @@ export function monthCalendar(days = readPlayDays(), today = new Date()) {
   }
   return {
     title: first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+    offset: off,
     cells,
     played: cells.filter((c) => c.played).length,
   };
@@ -274,12 +278,18 @@ function genreChartHTML() {
     </section>`;
 }
 
-function calendarHTML(today = new Date()) {
-  const cal = monthCalendar(undefined, today);
+function calendarHTML(today = new Date(), monthOffset = 0) {
+  const cal = monthCalendar(undefined, today, monthOffset);
   const heads = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  const atCurrent = cal.offset >= 0;
   return `
-    <section class="panel pt-cal" data-pt-cal aria-labelledby="pt-cal-title">
-      <div class="panel-title-row"><h2 id="pt-cal-title">${icon('calendar')} ${esc(cal.title)}</h2><span class="pt-chart-total" data-pt-cal-played>${cal.played} ${cal.played === 1 ? 'day' : 'days'} with plays</span></div>
+    <section class="panel pt-cal" data-pt-cal data-pt-cal-offset="${cal.offset}" aria-labelledby="pt-cal-title">
+      <div class="pt-cal-nav">
+        <button class="btn btn-ghost btn-sm pt-cal-nav-btn" type="button" data-pt-cal-prev aria-label="Show the previous month">${icon('chevron-left')} Previous month</button>
+        <h2 id="pt-cal-title">${icon('calendar')} ${esc(cal.title)}</h2>
+        <button class="btn btn-ghost btn-sm pt-cal-nav-btn" type="button" data-pt-cal-next aria-label="Show the next month"${atCurrent ? ' disabled aria-disabled="true"' : ''}>Next month ${icon('chevron-right')}</button>
+      </div>
+      <div class="pt-cal-meta"><span class="pt-chart-total" data-pt-cal-played>${cal.played} ${cal.played === 1 ? 'day' : 'days'} with plays</span></div>
       <div class="pt-cal-grid" role="grid" aria-label="Plays in ${esc(cal.title)}">
         ${heads.map((h, i) => `<span class="pt-cal-head" role="columnheader" aria-label="${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i]}">${h}</span>`).join('')}
         ${cal.cells.map((c) => (c.blank
@@ -432,7 +442,31 @@ export function playtimeView() {
   return {
     title: 'Playtime Stats', html,
     mount(root) {
+      /* Calendar month: 0 is the current month. It never goes past the current month. */
+      let calOffset = 0;
+      const paintCalendar = () => {
+        const old = root && root.querySelector ? root.querySelector('[data-pt-cal]') : null;
+        if (!old) return;
+        const wrap = document.createElement('div');
+        wrap.innerHTML = calendarHTML(new Date(), calOffset).trim();
+        const fresh = wrap.firstElementChild;
+        if (fresh) old.replaceWith(fresh);
+      };
       const onClick = (event) => {
+        const calBtn = event.target.closest ? event.target.closest('[data-pt-cal-prev], [data-pt-cal-next]') : null;
+        if (calBtn) {
+          event.preventDefault();
+          if (calBtn.disabled) return;
+          const isPrev = calBtn.hasAttribute('data-pt-cal-prev');
+          const next = Math.min(0, calOffset + (isPrev ? -1 : 1));
+          if (next === calOffset) return;
+          calOffset = next;
+          paintCalendar();
+          const same = root.querySelector(isPrev ? '[data-pt-cal-prev]' : '[data-pt-cal-next]');
+          const target = same && !same.disabled ? same : root.querySelector('[data-pt-cal-prev]');
+          if (target) { try { target.focus({ preventScroll: true }); } catch (err) { /* ignore */ } }
+          return;
+        }
         const btn = event.target.closest ? event.target.closest('[data-pt-goal-set]') : null;
         if (!btn) return;
         event.preventDefault();
