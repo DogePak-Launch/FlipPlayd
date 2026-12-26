@@ -7852,6 +7852,9 @@ html[data-theme="dark"] .ft-count { color: #a9b6c4; }
 
 /* 9) Library group switch (Flat / By genre / By tag). */
 .lib-group-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.lib-section .lib-group-switch { margin: 0 0 10px; }
+.lib-card-group + .lib-card-group { margin-top: 10px; }
+.lib-card-group .lib-group-title { margin-top: 0; }
 .lib-group { margin-bottom: 14px; }
 .lib-group:last-child { margin-bottom: 0; }
 .lib-group-title { display: flex; align-items: baseline; gap: 8px; margin: 0 2px 7px; font-size: 0.92rem; font-weight: 800; color: #18202c; }
