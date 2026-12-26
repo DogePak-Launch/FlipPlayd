@@ -584,7 +584,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Info, account and Studio modals
+     Info, account and legal modals
      ------------------------------------------------------------------------ */
   function openInfoModal(key) {
     const info = INFO_CONTENT[key];
@@ -687,7 +687,7 @@
   $$('[data-download-app]').forEach((btn) => btn.addEventListener('click', handleDownloadClick));
 
   /* ------------------------------------------------------------------------
-     FlipPlayd Studio concept editor
+     Landing page concept editor
      ------------------------------------------------------------------------ */
   function initEditor() {
     const editor = $('#editor');

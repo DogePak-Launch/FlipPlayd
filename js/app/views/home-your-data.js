@@ -1,17 +1,18 @@
 // FlipPlayd — "Your data" summary card on Home.
 // Real counts from the data saved in this browser: plays, games played, notes,
-// reviews, collections and badges. It links to Settings and to Your history.
+// tips, reviews, collections and badges. It links to Settings and to Your history.
 // The card stays hidden for a brand-new visitor with 0 plays. Read-only.
 
 import { icon, esc } from '../ui.js';
 import { GAME_MAP } from '../data/games.js';
 import { readPlays } from './home-most-played.js';
 import { readNotes } from './game-notes.js';
+import { readTipCount } from './game-tips.js';
 import { readReviews } from './game-review.js';
 import { readCustomCollections } from './custom-collections.js';
 import { readUnlocked } from './badge-engine.js';
 
-/* The six numbers, all from saved data. */
+/* The seven numbers, all from saved data. */
 export function yourDataCounts() {
   const plays = readPlays() || {};
   const totalPlays = Object.values(plays).reduce((sum, n) => sum + (Number.isFinite(n) && n > 0 ? n : 0), 0);
@@ -20,6 +21,7 @@ export function yourDataCounts() {
     plays: totalPlays,
     games: gamesPlayed,
     notes: Object.keys(readNotes()).length,
+    tips: readTipCount(),
     reviews: Object.keys(readReviews()).length,
     collections: readCustomCollections().length,
     badges: Object.keys(readUnlocked()).length,
@@ -34,6 +36,7 @@ export function yourDataSummaryHTML() {
     { key: 'plays', label: 'Plays', value: c.plays, iconName: 'play', href: '#/playtime' },
     { key: 'games', label: 'Games played', value: c.games, iconName: 'gamepad', href: '#/playtime' },
     { key: 'notes', label: 'Notes', value: c.notes, iconName: 'edit', href: '#/notes' },
+    { key: 'tips', label: 'Tips', value: c.tips, iconName: 'sparkles', href: '#/notes' },
     { key: 'reviews', label: 'Reviews', value: c.reviews, iconName: 'message', href: '#/reviews' },
     { key: 'collections', label: 'Collections', value: c.collections, iconName: 'layers', href: '#/collections' },
     { key: 'badges', label: 'Badges', value: c.badges, iconName: 'trophy', href: '#/achievements' },
