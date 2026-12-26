@@ -19,6 +19,10 @@ import { backupPanelHTML, mountBackup } from './backup.js';
 import { resetDataRowHTML, resetSettingsRowHTML, openResetSettingsDialog } from './settings-reset.js';
 import { readReportEntries } from './game-reviews-panel.js';
 import { readReviews } from './game-review.js';
+import { readPlays } from './home-most-played.js';
+import { readNotes } from './game-notes.js';
+import { readCustomCollections } from './custom-collections.js';
+import { readUnlocked } from './badge-engine.js';
 import { displayAuthor } from './profile-name.js';
 import { GAME_MAP } from '../data/games.js';
 
@@ -139,6 +143,33 @@ function themeRow(theme) {
   </div>`;
 }
 
+/* The "Your data" card: real counts from the data saved in this browser. Every card
+   opens the page that holds that data. */
+function yourDataHTML() {
+  const plays = readPlays() || {};
+  const totalPlays = Object.values(plays).reduce((sum, n) => sum + (Number.isFinite(n) && n > 0 ? n : 0), 0);
+  const gamesPlayed = Object.keys(plays).filter((id) => GAME_MAP[id] && Number(plays[id]) > 0).length;
+  const cards = [
+    { key: 'plays', label: 'Plays', value: totalPlays, iconName: 'play', href: '#/playtime', link: 'Playtime Stats', note: 'Every game you started' },
+    { key: 'games', label: 'Games played', value: gamesPlayed, iconName: 'gamepad', href: '#/playtime', link: 'Playtime Stats', note: 'Different games you played' },
+    { key: 'notes', label: 'Notes', value: Object.keys(readNotes()).length, iconName: 'edit', href: '#/notes', link: 'Notes', note: 'Notes saved on game pages' },
+    { key: 'reviews', label: 'Reviews', value: Object.keys(readReviews()).length, iconName: 'message', href: '#/reviews', link: 'My reviews', note: 'Reviews you wrote' },
+    { key: 'collections', label: 'Collections', value: readCustomCollections().length, iconName: 'layers', href: '#/collections', link: 'Collections', note: 'Collections you made' },
+    { key: 'badges', label: 'Badges', value: Object.keys(readUnlocked()).length, iconName: 'trophy', href: '#/achievements', link: 'Achievements', note: 'Badges you earned' },
+  ];
+  return `
+        <section class="panel settings-panel" id="settings-yourdata">
+          <div class="panel-title-row">
+            <div><h2>${icon('chart')} Your data</h2><p class="panel-sub">Real counts from the data saved in this browser. Open a card to go to its page.</p></div>
+            <a class="btn btn-ghost btn-sm" href="#/offline">${icon('download')} Saved on this device</a>
+          </div>
+          <div class="your-data-grid" data-your-data>
+            ${cards.map((c) => `<a class="your-data-card" href="${c.href}" data-your-data-card="${c.key}"><span class="your-data-icon" aria-hidden="true">${icon(c.iconName)}</span><small>${esc(c.label)}</small><strong data-your-data-value="${c.key}">${c.value}</strong><span class="your-data-note">${esc(c.note)}</span><span class="your-data-link">Open ${esc(c.link)} ${icon('arrow-right')}</span></a>`).join('')}
+          </div>
+          <p class="section-fineprint">${icon('info')} Plays and games played come from your saved play counts. Notes, reviews and collections stay on this device. Badges are the ones you earned in Achievements.</p>
+        </section>`;
+}
+
 export function settingsView() {
   const state = store.state;
   const s = state.settings;
@@ -172,6 +203,7 @@ export function settingsView() {
       <nav class="settings-nav panel" aria-label="Settings sections">
         <a href="#/settings" data-scroll-to="settings-appearance" class="settings-nav-link is-active" aria-current="true">${icon('palette')} Theme &amp; motion</a>
         <a href="#/settings" data-scroll-to="settings-shortcuts" class="settings-nav-link">${icon('zap')} Keyboard shortcuts</a>
+        <a href="#/settings" data-scroll-to="settings-yourdata" class="settings-nav-link">${icon('chart')} Your data</a>
         <a href="#/settings" data-scroll-to="settings-data" class="settings-nav-link">${icon('download')} Progress &amp; data</a>
         <a href="#/settings" data-scroll-to="settings-backup" class="settings-nav-link">${icon('download')} Backup &amp; restore</a>
         <a href="#/settings" data-scroll-to="settings-tour" class="settings-nav-link">${icon('compass')} Tour</a>
@@ -179,6 +211,7 @@ export function settingsView() {
         <a href="#/settings" data-scroll-to="settings-privacy" class="settings-nav-link">${icon('shield')} Privacy</a>
         <a href="#/settings" data-scroll-to="settings-notifications" class="settings-nav-link">${icon('bell')} Notifications</a>
         <a href="#/settings" data-scroll-to="settings-reports" class="settings-nav-link">${icon('flag')} Reported reviews</a>
+        <a href="#/offline" class="settings-nav-link">${icon('download')} Saved on this device</a>
         <a href="#/settings" data-scroll-to="settings-safety" class="settings-nav-link">${icon('shield-check')} Safety &amp; support</a>
         <div class="settings-nav-note">${icon('info')} <span>Settings are stored locally under <code>flipplayd:site:v1</code>.</span></div>
       </nav>
@@ -219,6 +252,8 @@ export function settingsView() {
           </div>
           ${keyboardShortcutsHTML()}
         </section>
+
+        ${yourDataHTML()}
 
         <section class="panel settings-panel" id="settings-data">
           <div class="panel-title-row">

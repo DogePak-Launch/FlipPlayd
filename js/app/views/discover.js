@@ -135,6 +135,37 @@ export function discoverRowsHTML(state = store.state) {
     <p class="dsc-row-meta" data-dsc-row-meta>${esc(newest.length ? `${newest.length} new this week` : 'Nothing new yet')} · ${gems.length} hidden gems</p>`;
 }
 
+/* "Your collections" row on Discover: the collections the player made on this device.
+   Returns '' when there are none, so the row stays hidden. */
+function yourCollectionsRowHTML() {
+  const customs = readCustomCollections();
+  if (!customs.length) return '';
+  return `
+    <section class="home-section dsc-your-cols" data-discover-collections aria-labelledby="dsc-your-cols-title">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <h2 id="dsc-your-cols-title"><span class="section-head-icon" style="--sh-color:#16b889">${icon('user')}</span>Your collections<span class="section-count">${customs.length}</span></h2>
+          <p>Collections you made. They stay on this device.</p>
+        </div>
+        <a class="see-all" href="#/collections">All collections ${icon('arrow-right')}</a>
+      </div>
+      <div class="your-col-row" data-your-collections-grid>
+        ${customs.map((c) => {
+    const count = (c.games || []).length;
+    return `
+        <article class="panel your-col-card" data-your-col-card="${esc(c.id)}">
+          <span class="your-col-art placeholder-art" aria-hidden="true">${icon('layers')}</span>
+          <div class="your-col-copy">
+            <h3>${esc(c.name)}</h3>
+            <p>${count} ${count === 1 ? 'game' : 'games'}</p>
+          </div>
+          <a class="btn btn-primary btn-sm your-col-open" href="#/collection/${esc(c.id)}">Open ${icon('arrow-right')}</a>
+        </article>`;
+  }).join('')}
+      </div>
+    </section>`;
+}
+
 export function discoverView(ctx) {
   const state = ctx.state;
   const seed = state.rotationSeed || 0;
@@ -148,7 +179,9 @@ export function discoverView(ctx) {
     title: 'Find something unforgettable.',
     desc: 'Fresh picks, underrated worlds and a daily rotation that gives every experience a turn in the spotlight.',
     actions: `<a class="btn btn-ghost" href="#/compare">${icon('sliders')} Compare games</a><button class="btn btn-ghost" type="button" data-dsc-copy-link aria-label="Copy filters link" title="Copy a link that opens Discover with the filters in use now"><span data-icon>${icon('link')}</span><span class="dsc-copy-label">Copy filters link</span></button><button class="btn btn-primary" type="button" data-action="surprise-me" data-surprise-current>${icon('sparkles')} Surprise me</button>`,
-  })}
+      })}
+
+    ${yourCollectionsRowHTML()}
 
     <section class="home-section dsc-section" id="discover-games" aria-labelledby="discover-games-title">
       <div class="dsc-sec-head">
@@ -938,6 +971,7 @@ function customCollectionView(col, state) {
         <div class="collection-hero-actions">
           ${playUnplayedHTML(col.games, 'btn-lg btn-hero-ghost')}
           <button class="btn btn-primary btn-lg" type="button" data-cc-rename="${esc(col.id)}">${icon('edit')} Rename</button>
+          <button class="btn btn-hero-ghost btn-lg" type="button" data-action="copy-collection-list" data-collection-id="${esc(col.id)}" data-col-kind="custom" title="Copy the names of the games in this collection, one per line">${icon('copy')} Copy game list</button>
           <button class="btn btn-hero-ghost btn-lg" type="button" data-action="download-collection-card" data-collection-id="${esc(col.id)}" data-col-kind="custom" title="Save a 1200 x 630 PNG card with the name, game count and first 3 games">${icon('share')} Share card</button>
           <button class="btn btn-hero-ghost btn-lg" type="button" data-cc-delete="${esc(col.id)}">${icon('trash')} Delete</button>
         </div>
@@ -991,6 +1025,7 @@ export function collectionView(ctx) {
         <div class="collection-hero-actions">
           <button class="btn ${saved ? 'btn-primary' : 'btn-hero-ghost'} btn-lg" type="button" data-action="save-collection" data-id="${esc(col.id)}" aria-pressed="${saved}">${icon(saved ? 'bookmark-fill' : 'bookmark')} ${saved ? 'Saved to your collections' : 'Save collection'}</button>
           <button class="btn btn-hero-ghost btn-lg" type="button" data-action="share-page">${icon('share')} Share</button>
+          <button class="btn btn-hero-ghost btn-lg" type="button" data-action="copy-collection-list" data-collection-id="${esc(col.id)}" data-col-kind="builtin" title="Copy the names of the games in this collection, one per line">${icon('copy')} Copy game list</button>
           <button class="btn btn-hero-ghost btn-lg" type="button" data-action="download-collection-card" data-collection-id="${esc(col.id)}" data-col-kind="builtin" title="Save a 1200 x 630 PNG card with the name, game count and first 3 games">${icon('share')} Share card</button>
         </div>
       </div>

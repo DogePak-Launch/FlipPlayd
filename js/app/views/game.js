@@ -193,8 +193,6 @@ export function gameView(ctx) {
           <button class="gd-copy" type="button" data-gd-copy>${icon('link')}<span data-gd-copy-label>Copy link</span></button>
           <button class="gd-share gd-card-btn" type="button" data-action="download-game-card" data-game-id="${esc(game.id)}" data-plays="${Number(gameQuickStats(game.id).plays) || 0}" title="Save a 1200 x 630 PNG card with the title">${icon('download')}<span>Download game card</span></button>
           <button class="gd-share gd-share-card-btn" type="button" data-action="download-share-card" data-game-id="${esc(game.id)}" data-plays="${playsCount}" data-rating="${Number((readRatings() || {})[game.id]) || 0}" title="Save a PNG share card with the name, tags, your plays and your rating">${icon('share')}<span>Share card</span></button>
-          ${typeof navigator !== 'undefined' && typeof navigator.share === 'function'
-    ? `<button class="gd-share" type="button" data-gd-web-share>${icon('share')}<span>Share</span></button>` : ''}
         </div>
         <div class="gd-copy-fallback" data-gd-copy-fallback hidden><label for="gd-copy-input-${esc(game.id)}">Copy the link by hand:</label><input id="gd-copy-input-${esc(game.id)}" type="text" readonly value="${esc(shareUrl(game.id))}" data-gd-copy-input></div>
         <div class="gd-status" data-gd-status>
@@ -360,7 +358,6 @@ export function gameView(ctx) {
       const copyLabel = scope.querySelector('[data-gd-copy-label]');
       const copyBox = scope.querySelector('[data-gd-copy-fallback]');
       const copyInput = scope.querySelector('[data-gd-copy-input]');
-      const webShareBtn = scope.querySelector('[data-gd-web-share]');
       const gameLink = () => `${window.location.href.split('#')[0]}#/game/${game.id}`;
       let copyTimer = null;
       const onCopy = async () => {
@@ -386,11 +383,7 @@ export function gameView(ctx) {
           try { copyInput.focus({ preventScroll: true }); copyInput.select(); copyInput.setSelectionRange(0, url.length); } catch (err) { /* ignore */ }
         }
       };
-      const onWebShare = async () => {
-        try { await navigator.share({ title: game.title, text: `${game.title} on FlipPlayd`, url: gameLink() }); } catch (err) { /* the player closed the share sheet */ }
-      };
       if (copyBtn) copyBtn.addEventListener('click', onCopy);
-      if (webShareBtn) webShareBtn.addEventListener('click', onWebShare);
 
       /* Shared play links: ?play=<id> (from a Home card button) and ?open=<key> (from any other
          Play button). They open the demo launcher for this game and clean the address bar. */
@@ -420,7 +413,6 @@ export function gameView(ctx) {
         if (colBtn) colBtn.removeEventListener('click', onAddCollection);
         if (shuffleBtn) shuffleBtn.removeEventListener('click', onShuffle);
         if (copyBtn) copyBtn.removeEventListener('click', onCopy);
-        if (webShareBtn) webShareBtn.removeEventListener('click', onWebShare);
         window.clearTimeout(copyTimer);
         stopTabs();
         stopRating();
