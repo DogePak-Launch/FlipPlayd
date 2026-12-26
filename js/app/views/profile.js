@@ -23,7 +23,7 @@ import { mountProfileExtras } from './profile-extras.js';
 import { readPlays } from './home-most-played.js';
 import { pinnedRowHTML } from './pinned-games.js';
 import {
-  badgeShelfHTML, favoriteGamesRowHTML, copyLinkButtonHTML, mountCopyProfileLink,
+  badgeShelfHTML, favoriteGamesRowHTML, copyLinkButtonHTML, mountCopyProfileLink, recentBadgesStripHTML,
 } from './profile-upgrade.js';
 
 function journeyAchievements(user, state, isMe) {
@@ -259,6 +259,7 @@ export function profileView(ctx) {
         <div><span class="profile-stat-icon">${icon('trophy')}</span><strong>${earnedCount} achievements</strong><small>Player Journey badges</small></div>
       </div>
     </section>
+    ${isMe ? recentBadgesStripHTML() : ''}
     ${isMe ? badgeShowcaseHTML(state) : ''}
     ${isMe ? profileStatsHTML() : ''}
     ${isMe ? pinnedRowHTML() : ''}

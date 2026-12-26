@@ -36,7 +36,7 @@
       title: 'Play, create and connect — all in one place.',
       body: [
         'FlipPlayd is an original user-generated gaming platform in development. The idea is simple: make it easy to discover great games, build your own worlds, and play with friends.',
-        'This site is the first public look at FlipPlayd. It introduces the planned platform, our visual world and a set of concept games. The FlipPlayd web app can be installed from this site today. FlipPlayd Studio, store apps and player accounts are features we are building — not services you can use yet.'
+        'This site is the first public look at FlipPlayd. It introduces the planned platform, our visual world and a set of concept games. The FlipPlayd web app can be installed from this site today. Store apps and player accounts are features we are building — not services you can use yet.'
       ],
       note: '<strong>Pre-launch showcase.</strong> Game titles and player counts are placeholder entries and may change.'
     },
@@ -49,7 +49,7 @@
       list: [
         '<strong>Trailer and sound:</strong> the official trailer is stored inside this site and plays offline.',
         '<strong>Favorites:</strong> saved only in this browser on this device.',
-        '<strong>Install the app:</strong> FlipPlayd can be installed from your browser and works offline. FlipPlayd Studio and store apps are still in development.'
+        '<strong>Install the app:</strong> FlipPlayd can be installed from your browser and works offline. Store apps are still in development.'
       ],
       note: 'Support contact details will be published here before accounts go live.'
     },
@@ -74,7 +74,7 @@
       ],
       list: [
         'Game titles, artwork, player counts and descriptions are placeholder entries, not live products.',
-        'FlipPlayd Studio and player accounts are planned features marked Coming Soon. The FlipPlayd web app can be installed from this site; separate Windows, iPad, iPhone and Chromebook apps are still in development.',
+        'Player accounts are planned features marked Coming Soon. The FlipPlayd web app can be installed from this site; separate Windows, iPad, iPhone and Chromebook apps are still in development.',
         'No purchases or online services are offered through this site. Installing the web app stores its files in your browser so it can open offline.',
         'FlipPlayd names, logos and original artwork belong to FlipPlayd and may not be reused without permission.'
       ],

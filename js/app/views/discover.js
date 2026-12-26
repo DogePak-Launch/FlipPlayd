@@ -27,6 +27,8 @@ import { readCustomCollections, getCustomCollection, setCustomCollectionCover, c
 import { searchMineToggleHTML, saveSearchMine, mineSectionsHTML } from './search-mine.js';
 import { genreSpotlightBandHTML } from './genre-spotlight.js';
 import { discoverBecauseSection } from './discover-because.js';
+import { discoverFollowTagsSection } from './discover-follow-tags.js';
+import { printListHTML, printButtonHTML, mountCollectionPrint } from './collection-print.js';
 import { trendingTagsHTML, newForYouSection } from './discover-new-for-you.js';
 
 const byName = (a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id);
@@ -203,6 +205,8 @@ export function discoverView(ctx) {
     ${bestRatedSectionHTML(state)}
 
     ${discoverBecauseSection(getRecent(), state)}
+
+    ${discoverFollowTagsSection(state)}
 
     ${newForYouSection(state)}
 
@@ -972,6 +976,7 @@ function customCollectionView(col, state) {
           ${playUnplayedHTML(col.games, 'btn-lg btn-hero-ghost')}
           <button class="btn btn-primary btn-lg" type="button" data-cc-rename="${esc(col.id)}">${icon('edit')} Rename</button>
           <button class="btn btn-hero-ghost btn-lg" type="button" data-action="copy-collection-list" data-collection-id="${esc(col.id)}" data-col-kind="custom" title="Copy the names of the games in this collection, one per line">${icon('copy')} Copy game list</button>
+          ${printButtonHTML()}
           <button class="btn btn-hero-ghost btn-lg" type="button" data-action="download-collection-card" data-collection-id="${esc(col.id)}" data-col-kind="custom" title="Save a 1200 x 630 PNG card with the name, game count and first 3 games">${icon('share')} Share card</button>
           <button class="btn btn-hero-ghost btn-lg" type="button" data-cc-delete="${esc(col.id)}">${icon('trash')} Delete</button>
         </div>
@@ -982,8 +987,19 @@ function customCollectionView(col, state) {
       ${sectionHead(`Games in ${col.name}`, { iconName: 'gamepad', color: '#16b889', count: games.length, subtitle: 'Move games up or down to change the order. Use as cover picks the cover game.' })}
       ${games.length ? customCollectionOrderHTML(col, state) : emptyState({ iconName: 'layers', title: 'This collection has no games yet', desc: 'Use Rename to tick the games you want in this collection.', actions: `<button class="btn btn-primary" type="button" data-cc-rename="${esc(col.id)}">${icon('edit')} Pick games</button>` })}
     </section>
+    ${printListHTML(col.name, games)}
   </div>`;
-  return { title: col.name, html, mount(root) { return bindCustomCollectionActions(root); } };
+  return {
+    title: col.name, html,
+    mount(root) {
+      const stopActions = bindCustomCollectionActions(root);
+      const stopPrint = mountCollectionPrint(root);
+      return () => {
+        if (typeof stopActions === 'function') stopActions();
+        if (typeof stopPrint === 'function') stopPrint();
+      };
+    },
+  };
 }
 
 export function collectionView(ctx) {
@@ -1026,6 +1042,7 @@ export function collectionView(ctx) {
           <button class="btn ${saved ? 'btn-primary' : 'btn-hero-ghost'} btn-lg" type="button" data-action="save-collection" data-id="${esc(col.id)}" aria-pressed="${saved}">${icon(saved ? 'bookmark-fill' : 'bookmark')} ${saved ? 'Saved to your collections' : 'Save collection'}</button>
           <button class="btn btn-hero-ghost btn-lg" type="button" data-action="share-page">${icon('share')} Share</button>
           <button class="btn btn-hero-ghost btn-lg" type="button" data-action="copy-collection-list" data-collection-id="${esc(col.id)}" data-col-kind="builtin" title="Copy the names of the games in this collection, one per line">${icon('copy')} Copy game list</button>
+          ${printButtonHTML()}
           <button class="btn btn-hero-ghost btn-lg" type="button" data-action="download-collection-card" data-collection-id="${esc(col.id)}" data-col-kind="builtin" title="Save a 1200 x 630 PNG card with the name, game count and first 3 games">${icon('share')} Share card</button>
         </div>
       </div>
@@ -1035,10 +1052,12 @@ export function collectionView(ctx) {
       ${sectionHead(`Experiences in ${col.title}`, { iconName: 'gamepad', color: col.accent, count: games.length, subtitle: 'Open any world for details and reviews.' })}
       ${games.length ? gameGrid(games, state) : emptyState({ iconName: 'layers', title: 'This collection is empty', desc: 'Games will appear here when they are added.', actions: '<a class="btn btn-primary" href="#/games">Browse all games</a>' })}
     </section>
+    ${printListHTML(col.title, games)}
   </div>`;
   return {
     title: col.title, html,
     mount(root) {
+      const stopPrint = mountCollectionPrint(root);
       const onClick = (event) => {
         const btn = event.target.closest ? event.target.closest('[data-col-cover-pick][data-col-kind="builtin"]') : null;
         if (!btn) return;
@@ -1050,7 +1069,10 @@ export function collectionView(ctx) {
         refresh({ scroll: false, preserveFocus: false });
       };
       if (root && root.addEventListener) root.addEventListener('click', onClick);
-      return () => { if (root && root.removeEventListener) root.removeEventListener('click', onClick); };
+      return () => {
+        if (root && root.removeEventListener) root.removeEventListener('click', onClick);
+        if (typeof stopPrint === 'function') stopPrint();
+      };
     },
   };
 }

@@ -206,12 +206,27 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
+  /* Save the time the offline copy was written. The Offline page shows it as
+     "Page list last saved". It is set only when this site has a saved cache. */
+  var OFFLINE_SAVED_KEY = 'flipplayd:offlinesaved:v1';
+  function markOfflineSaved() {
+    try {
+      if (!('caches' in window) || !window.caches || typeof window.caches.keys !== 'function') return;
+      window.caches.keys().then(function (keys) {
+        var hasMine = (keys || []).some(function (key) { return String(key).indexOf('flipplayd-offline-') === 0; });
+        if (!hasMine) return;
+        try { window.localStorage.setItem(OFFLINE_SAVED_KEY, new Date().toISOString()); } catch (e) { /* ignore */ }
+      }).catch(function () { /* ignore */ });
+    } catch (error) { /* ignore */ }
+  }
+
   var swRequested = false;
   function registerServiceWorker() {
     if (swRequested || !('serviceWorker' in navigator)) return;
     swRequested = true;
     // updateViaCache 'none': always look for a new sw.js on the network, never from the HTTP cache.
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (registration) {
+      markOfflineSaved();
       // Ask for a fresh sw.js now, on every load, so a new release shows on the next visit.
       if (registration && registration.update) { try { registration.update(); } catch (e) { /* ignore */ } }
       // When a new service worker installs, tell it to take over at once (skipWaiting + clients.claim).
@@ -237,6 +252,9 @@
   if ('serviceWorker' in navigator) {
     if (document.readyState === 'complete') registerServiceWorker();
     else window.addEventListener('load', registerServiceWorker, { once: true });
+    if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+      navigator.serviceWorker.ready.then(markOfflineSaved).catch(function () { /* ignore */ });
+    }
   }
 
   window.FlipPlaydPWA = {

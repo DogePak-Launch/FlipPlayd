@@ -3,9 +3,33 @@
 // the number of games saved in the library and a short note on how offline works.
 // Every number comes from saved data in this browser. Nothing is sent anywhere.
 
-import { icon, esc, pageHead } from '../ui.js';
+import { icon, esc, pageHead, fmtDate, timeShort } from '../ui.js';
 import { store } from '../store.js';
 import { GAME_MAP } from '../data/games.js';
+
+/* The time the saved copy of the pages was last written down, as an ISO date.
+   js/pwa.js saves it after the service worker caches the site files. */
+export const OFFLINE_SAVED_KEY = 'flipplayd:offlinesaved:v1';
+export const OFFLINE_CACHE_PREFIX = 'flipplayd-offline-';
+
+function readSavedAt() {
+  try {
+    const raw = window.localStorage.getItem(OFFLINE_SAVED_KEY);
+    if (!raw) return '';
+    const d = new Date(raw);
+    return Number.isNaN(d.getTime()) ? '' : raw;
+  } catch (err) {
+    return '';
+  }
+}
+
+/* "Last saved: 26 Dec 2026, 10:15" or "Not saved yet on this device." */
+export function savedAtText(iso = readSavedAt()) {
+  if (!iso) return 'Page list not saved yet on this device.';
+  const date = fmtDate(iso);
+  const time = timeShort(iso);
+  return date ? `Page list last saved: ${date}${time ? `, ${time}` : ''}.` : 'Page list not saved yet on this device.';
+}
 
 /* Pages that open from the saved site files. The app pages share one saved copy of
    index.html, the styles and the scripts (see STATIC_FILES in sw.js). The launch page
@@ -43,13 +67,14 @@ function statusHTML() {
 export function offlineView() {
   const libCount = savedLibraryCount();
   const offlineNow = typeof navigator !== 'undefined' && navigator.onLine === false;
+  const savedAt = savedAtText();
   const html = `
   <div class="page page--offline">
     ${pageHead({
     eyebrow: `${icon('download')} SAVED ON THIS DEVICE`,
     title: 'Saved on this device.',
     desc: 'What FlipPlayd keeps on this device for offline use, and what it needs the internet for.',
-    actions: `<a class="btn btn-ghost" href="#/settings">${icon('settings')} Settings</a><a class="btn btn-primary" href="#/library">${icon('library')} My Library</a>`,
+    actions: `<button class="btn btn-primary" type="button" data-offline-check-updates>${icon('refresh')} Check for updates</button><a class="btn btn-ghost" href="#/settings">${icon('settings')} Settings</a><a class="btn btn-ghost" href="#/library">${icon('library')} My Library</a>`,
   })}
     <section class="panel offline-status-panel${offlineNow ? ' is-offline' : ''}" data-offline-status-panel data-offline-now="${offlineNow ? 'offline' : 'online'}" aria-labelledby="offline-status-title">
       <span class="offline-status-dot" aria-hidden="true"></span>
@@ -59,6 +84,8 @@ export function offlineView() {
       <section class="panel offline-pages-panel" data-offline-pages-panel aria-labelledby="offline-pages-title">
         <div class="panel-title-row"><h2 id="offline-pages-title">${icon('list')} Pages kept for offline use</h2><span class="pt-chart-total">${OFFLINE_PAGES.length} pages</span></div>
         <p class="offline-pages-hint">These pages open from the files the browser saved on your last visit while online.</p>
+        <p class="offline-saved-at" data-offline-saved-at>${icon('clock')} <span>${esc(savedAt)}</span></p>
+        <p class="offline-check-msg" data-offline-check-msg role="status" aria-live="polite"></p>
         <ul class="offline-pages" data-offline-pages>
           ${OFFLINE_PAGES.map((p) => `
           <li class="offline-page-row" data-offline-page="${esc(p.id)}">
@@ -98,9 +125,34 @@ export function offlineView() {
         const copy = panel.querySelector('.offline-status-copy');
         if (copy) copy.innerHTML = statusHTML();
       };
+      /* Check for updates: remove this site's saved copy, then reload the page so the
+         browser fetches fresh files and saves them again. Other site caches stay. */
+      const checkMsg = root.querySelector('[data-offline-check-msg]');
+      const onCheck = async (event) => {
+        const btn = event.target && event.target.closest ? event.target.closest('[data-offline-check-updates]') : null;
+        if (!btn) return;
+        event.preventDefault();
+        btn.disabled = true;
+        btn.setAttribute('aria-disabled', 'true');
+        if (checkMsg) checkMsg.textContent = 'Clearing the saved copy…';
+        let removed = 0;
+        try {
+          if (typeof caches !== 'undefined' && caches && typeof caches.keys === 'function') {
+            const keys = await caches.keys();
+            const mine = keys.filter((k) => String(k).indexOf(OFFLINE_CACHE_PREFIX) === 0);
+            await Promise.all(mine.map((k) => caches.delete(k)));
+            removed = mine.length;
+          }
+        } catch (err) { /* the reload still fetches fresh files */ }
+        try { window.localStorage.removeItem(OFFLINE_SAVED_KEY); } catch (err) { /* ignore */ }
+        if (checkMsg) checkMsg.textContent = removed ? 'Saved copy cleared. Reloading…' : 'Reloading…';
+        window.location.reload();
+      };
+      if (root && root.addEventListener) root.addEventListener('click', onCheck);
       window.addEventListener('online', apply);
       window.addEventListener('offline', apply);
       return () => {
+        if (root && root.removeEventListener) root.removeEventListener('click', onCheck);
         window.removeEventListener('online', apply);
         window.removeEventListener('offline', apply);
       };

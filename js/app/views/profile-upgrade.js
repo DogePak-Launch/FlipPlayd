@@ -4,10 +4,11 @@
 // 3) "Copy profile link" button: copies https://dogepak-launch.github.io/FlipPlayd/index.html#/profile/me
 // Read-only: it never changes saved data.
 
-import { icon, esc, compact, genreOf, myRatingBadge } from '../ui.js';
+import { icon, esc, compact, genreOf, myRatingBadge, fmtDate } from '../ui.js';
 import { GAME_MAP } from '../data/games.js';
 import { profileBadgeState } from './profile-achievements.js';
 import { journeyBadgeState } from './achievements.js';
+import { readUnlocked, REAL_BADGES } from './badge-engine.js';
 import { copyToClipboard } from './saved.js';
 import { toast } from '../toast.js';
 
@@ -20,6 +21,27 @@ export function earnedShelfBadges(state) {
   const profile = profileBadgeState(state).badges.filter((b) => b.earned).map((b) => ({ id: b.id, name: b.name, desc: b.hint, icon: b.icon }));
   const seen = new Set();
   return [...journey, ...profile].filter((b) => (seen.has(b.id) ? false : (seen.add(b.id), true)));
+}
+
+/* The "Recent badges" strip: the last 4 earned badges with their dates, newest first.
+   Returns '' when no badge is earned yet. */
+export function recentBadgesStripHTML() {
+  const unlocked = readUnlocked();
+  const earned = REAL_BADGES
+    .map((b, index) => ({ id: b.id, name: b.name, how: b.how, icon: b.icon, index, date: unlocked[b.id] || '' }))
+    .filter((b) => b.date)
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)) || a.index - b.index)
+    .slice(0, 4);
+  if (!earned.length) return '';
+  return `
+    <section class="panel profile-panel pup-recent-badges" data-recent-badges aria-labelledby="profile-recent-badges-title">
+      <div class="panel-title-row">
+        <h2 id="profile-recent-badges-title">${icon('trophy')} Recent badges <span class="nh-count">${earned.length}</span></h2>
+        <a class="see-all" href="#/achievements">All achievements ${icon('arrow-right')}</a>
+      </div>
+      <ul class="rb-strip">${earned.map((b) => `<li class="rb-item" data-recent-badge="${esc(b.id)}" title="${esc(b.how)}"><span class="rb-icon" aria-hidden="true">${icon(b.icon)}</span><strong class="rb-name">${esc(b.name)}</strong><small class="rb-date" data-recent-badge-date>${esc(fmtDate(b.date))}</small></li>`).join('')}</ul>
+      <p class="section-fineprint">${icon('info')} Your last ${earned.length} earned ${earned.length === 1 ? 'badge' : 'badges'}, newest first. Open All achievements to see every badge.</p>
+    </section>`;
 }
 
 /* The badge shelf: earned achievements only. Shows a short note when none are earned yet. */

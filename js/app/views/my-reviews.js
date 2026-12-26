@@ -8,6 +8,7 @@ import { esc, icon, pageHead, fmtDate, plural } from '../ui.js';
 import { syncFromStorage } from '../store.js';
 import { GAME_MAP } from '../data/games.js';
 import { readReviews, setReview, REVIEW_MAX, isReviewHelpful } from './game-review.js';
+import { readReplies } from './game-reviews-panel.js';
 import { store } from '../store.js';
 import { readRatings, starsText } from './game-rating.js';
 import { displayAuthor } from './profile-name.js';
@@ -36,6 +37,14 @@ function dateText(iso) {
   return `Written ${fmtDate(iso)}`;
 }
 
+/* Your saved reply for this game, under the review, with the game name and a link to the game page. */
+function replyHTML(e) {
+  const reply = readReplies()[e.id];
+  if (!reply) return '';
+  const when = reply.at ? ` · ${fmtDate(reply.at)}` : '';
+  return `<div class="mr-reply" data-review-reply><p class="mr-reply-label">${icon('message')} Your reply on <a class="mr-reply-game" href="#/game/${esc(e.game.id)}" data-review-reply-game>${esc(e.game.title)}</a><span class="mr-reply-date">${esc(when)}</span></p><p class="mr-reply-text" data-review-reply-text>${esc(reply.text)}</p></div>`;
+}
+
 function cardHTML(e, index) {
   const title = starsText(e.stars);
   const helped = isReviewHelpful(e.id);
@@ -47,6 +56,7 @@ function cardHTML(e, index) {
           <span class="mr-meta">${starsHTML(e.stars, title)}${e.stars ? `<span class="mr-stars-text">${esc(title)}</span>` : '<span class="mr-stars-text">Not rated</span>'}<span class="mr-dot" aria-hidden="true">·</span><span class="mr-author" data-review-author>${esc(e.author)}</span><span class="mr-dot" aria-hidden="true">·</span><time datetime="${esc(e.at)}">${esc(dateText(e.at))}</time></span>
         </div>
         <p class="mr-text" data-review-text>${esc(e.text)}</p>
+        ${replyHTML(e)}
         <form class="mr-edit" data-review-edit-form hidden>
           <label class="sr-only" for="mr-edit-${esc(e.id)}">Edit your review for ${esc(e.game.title)}</label>
           <textarea class="input gr-textarea" id="mr-edit-${esc(e.id)}" rows="3" maxlength="${REVIEW_MAX}" data-review-edit-input>${esc(e.text)}</textarea>

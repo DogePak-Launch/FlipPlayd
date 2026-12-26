@@ -55,7 +55,7 @@
     {
       "name": "Discover games",
       "short_name": "Discover",
-      "description": "Browse demo games in Discover",
+      "description": "Browse games in Discover",
       "url": "./index.html#/discover",
       "icons": [
         {
