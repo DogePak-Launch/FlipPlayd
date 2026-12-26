@@ -332,6 +332,12 @@ export function notificationsLocalView() {
 
   const chips = NOTIF_FILTERS.map((f) => `<button class="nf-chip${filter === f.id ? ' is-active' : ''}" type="button" data-notif-filter="${f.id}" aria-pressed="${filter === f.id ? 'true' : 'false'}">${icon(f.icon)}<span>${esc(f.label)}</span><span class="nf-count">${counts[f.id]}</span></button>`).join('');
 
+  const todayKey = dayKey();
+  const isTodayAt = (at) => {
+    const d = new Date(at);
+    return !Number.isNaN(d.getTime()) && dayKey(d) === todayKey;
+  };
+
   const savedRows = saved.filter((n) => filter === 'all' || n.group === filter).map((n) => {
     const inner = `
         <span class="loc-icon" aria-hidden="true">${icon(filterIcon(n.type))}</span>
@@ -343,9 +349,11 @@ export function notificationsLocalView() {
         <span class="loc-dot${n.read ? ' is-read' : ''}" aria-hidden="true"></span>`;
     const cls = `notification-row loc-row${n.read ? '' : ' is-unread'}`;
     const label = `${esc(n.text)}${n.read ? '' : ' (unread)'}`;
-    if (n.link) return `<a class="${cls}" href="${esc(n.link)}" data-notif-open="${esc(n.id)}" aria-label="${label}">${inner}</a>`;
-    return `<button class="${cls}" type="button" data-notif-open="${esc(n.id)}" aria-label="${label}">${inner}</button>`;
-  }).join('');
+    const rowHtml = n.link
+      ? `<a class="${cls}" href="${esc(n.link)}" data-notif-open="${esc(n.id)}" aria-label="${label}">${inner}</a>`
+      : `<button class="${cls}" type="button" data-notif-open="${esc(n.id)}" aria-label="${label}">${inner}</button>`;
+    return { html: rowHtml, today: isTodayAt(n.at) };
+  });
 
   const localRows = local.filter((e) => filter === 'all' || e.group === filter).map((e) => {
     const kind = KINDS[e.kind];
@@ -359,15 +367,23 @@ export function notificationsLocalView() {
         <span class="loc-dot${e.read ? ' is-read' : ''}" aria-hidden="true"></span>`;
     const cls = `notification-row loc-row${e.read ? '' : ' is-unread'}`;
     const label = `${esc(kind.label)}: ${esc(e.text)}${e.read ? '' : ' (unread)'}`;
-    if (e.href) return `<a class="${cls}" href="${esc(e.href)}" data-local-open="${esc(e.id)}" aria-label="${label}">${inner}</a>`;
-    return `<button class="${cls}" type="button" data-local-open="${esc(e.id)}" aria-label="${label}">${inner}</button>`;
-  }).join('');
+    const rowHtml = e.href
+      ? `<a class="${cls}" href="${esc(e.href)}" data-local-open="${esc(e.id)}" aria-label="${label}">${inner}</a>`
+      : `<button class="${cls}" type="button" data-local-open="${esc(e.id)}" aria-label="${label}">${inner}</button>`;
+    return { html: rowHtml, today: eventTime(e.at).startsWith('Today') };
+  });
 
-  const rows = localRows + savedRows;
+  const allRows = [...localRows, ...savedRows];
+  const todayRows = allRows.filter((r) => r.today).map((r) => r.html);
+  const earlierRows = allRows.filter((r) => !r.today).map((r) => r.html);
+  const rows = todayRows.join('') + earlierRows.join('');
   const filterLabelText = filter === 'all' ? '' : (NOTIF_FILTERS.find((f) => f.id === filter) || {}).label || '';
   const emptyFilter = filter !== 'all';
   const listHTML = rows
-    ? `<div class="notification-list panel panel--flat loc-list" data-notif-list>${rows}</div>`
+    ? `<div class="notification-list panel panel--flat loc-list" data-notif-list>
+        ${todayRows.length ? `<h3 class="loc-group-title" data-notif-group="today">${icon('clock')} Today</h3><div class="loc-group" data-notif-today>${todayRows.join('')}</div>` : ''}
+        ${earlierRows.length ? `<h3 class="loc-group-title" data-notif-group="earlier">${icon('calendar')} Earlier</h3><div class="loc-group" data-notif-earlier>${earlierRows.join('')}</div>` : ''}
+      </div>`
     : `<div class="empty-state" data-notif-empty>
         <span class="empty-icon">${icon('bell')}</span>
         <h2>${emptyFilter ? `No ${esc(filterLabelText.toLowerCase())} notifications.` : 'Nothing new yet.'}</h2>
@@ -381,7 +397,7 @@ export function notificationsLocalView() {
       eyebrow: `${icon('bell')} NOTIFICATIONS`,
       title: 'What happened here.',
       desc: 'Short updates from this device and your feed: new quests, friends in games, rewards and likes on your reviews. Saved in this browser.',
-      actions: `<button class="btn btn-primary" type="button" data-local-mark-all data-action="mark-all-local-read" ${unread ? '' : 'disabled'}>${icon('check')} Mark all read</button><button class="btn btn-ghost btn-danger-ghost" type="button" data-notif-clear ${counts.all ? '' : 'disabled'}>${icon('trash')} Clear all</button>`,
+      actions: `<button class="btn btn-primary" type="button" data-local-mark-all data-action="mark-all-local-read" ${unread ? '' : 'disabled'}>${icon('check')} Mark all as read</button><button class="btn btn-ghost btn-danger-ghost" type="button" data-notif-clear ${counts.all ? '' : 'disabled'}>${icon('trash')} Clear all</button>`,
     })}
     <div class="stat-pills">
       <span class="stat-pill">${icon('bell')} <strong data-local-unread>${unread}</strong> unread</span>
@@ -397,15 +413,8 @@ export function notificationsLocalView() {
   return {
     title: 'Notifications', html,
     mount(root) {
-      /* Opening the page clears the unread count on the bell: every notification is
-         marked read once. The page is drawn again, so the rows and the count match. */
-      const anyLocalUnread = unreadLocalEvents() > 0;
-      const anySavedUnread = (store.state.notifications || []).some((n) => !n.read);
-      if (anyLocalUnread || anySavedUnread) {
-        markLocalEventsRead();
-        store.update((st) => { (st.notifications || []).forEach((n) => { n.read = true; }); }, { silent: true });
-        refresh({ scroll: false });
-      }
+      /* Opening the page keeps the unread rows until the player presses "Mark all as read"
+         or opens one row. */
       const onMarkAll = (event) => {
         if (!event.target.closest('[data-local-mark-all]')) return;
         markLocalEventsRead();

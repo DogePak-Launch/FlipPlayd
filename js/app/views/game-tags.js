@@ -6,6 +6,55 @@
 import { icon, esc, pageHead, emptyState, gameCard } from '../ui.js';
 import { TAGS, TAG_MAP, gamesByTag, usedTags, tagsOf } from '../data/games.js';
 import { store } from '../store.js';
+import { toast } from '../toast.js';
+
+/* Followed tag slugs, newest first. Saved on this device in flipplayd:followtags:v1. */
+export const FOLLOW_TAGS_KEY = 'flipplayd:followtags:v1';
+
+function cleanTagList(value) {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set();
+  const out = [];
+  value.forEach((slug) => {
+    if (typeof slug === 'string' && TAG_MAP[slug] && !seen.has(slug)) { seen.add(slug); out.push(slug); }
+  });
+  return out;
+}
+
+/* Followed tag slugs, newest first. Never throws. */
+export function readFollowedTags() {
+  try {
+    return cleanTagList(JSON.parse(window.localStorage.getItem(FOLLOW_TAGS_KEY) || '[]'));
+  } catch (err) {
+    return [];
+  }
+}
+
+export function isFollowedTag(slug) {
+  return Boolean(slug) && readFollowedTags().includes(slug);
+}
+
+/* Add or remove one tag from the follow list. Returns { on, saved }. */
+export function toggleFollowTag(slug) {
+  if (!TAG_MAP[slug]) return { on: false, saved: false };
+  const list = readFollowedTags();
+  const on = !list.includes(slug);
+  const next = on ? [slug, ...list.filter((x) => x !== slug)] : list.filter((x) => x !== slug);
+  try {
+    window.localStorage.setItem(FOLLOW_TAGS_KEY, JSON.stringify(next));
+    return { on, saved: true };
+  } catch (err) {
+    return { on, saved: false };
+  }
+}
+
+/* Follow / Following button for a tag page. */
+export function tagFollowButtonHTML(slug) {
+  const info = TAG_MAP[slug];
+  if (!info) return '';
+  const on = isFollowedTag(slug);
+  return `<button class="btn tag-follow-btn ${on ? 'btn-primary is-active' : 'btn-ghost'}" type="button" data-follow-tag="${esc(slug)}" aria-pressed="${on}" aria-label="${on ? 'Stop following' : 'Follow'} tag ${esc(info.label)}">${icon(on ? 'check' : 'plus')}<span data-follow-tag-label>${on ? 'Following' : 'Follow'}</span></button>`;
+}
 
 /* A small clickable tag chip. Clicking it opens the tag page. */
 export function tagChipHTML(tag, opts = {}) {
@@ -67,9 +116,9 @@ export function tagView(ctx) {
     eyebrow: `TAG · #${esc(info.slug)}`,
     title: `#${esc(info.label)} games`,
     desc: `${countText}. ${count ? 'Open a game to see its page, or pick another tag below.' : 'No game has this tag yet.'}`,
-    actions: `<a class="btn btn-ghost" href="#/search">${icon('search')} Search games</a><a class="btn btn-ghost" href="#/games">${icon('gamepad')} All games</a>`,
+    actions: `${tagFollowButtonHTML(info.slug)}<a class="btn btn-ghost" href="#/search">${icon('search')} Search games</a><a class="btn btn-ghost" href="#/games">${icon('gamepad')} All games</a>`,
   })}
-    <p class="tag-page-count" data-tag-count="${count}"><strong>${count}</strong> ${count === 1 ? 'game' : 'games'} with the tag <span class="tag-chip tag-chip--static"><span class="tag-chip-hash" aria-hidden="true">#</span>${esc(info.label)}</span></p>
+    <p class="tag-page-count" data-tag-count="${count}"><strong>${count}</strong> ${count === 1 ? 'game' : 'games'} with the tag <span class="tag-chip tag-chip--static"><span class="tag-chip-hash" aria-hidden="true">#</span>${esc(info.label)}</span> <span class="tag-follow-state" data-tag-follow-state>${isFollowedTag(info.slug) ? `${icon('check')} Following` : ''}</span></p>
     ${count
     ? `<div class="game-grid tag-game-grid" data-tag-grid>${games.map((g) => gameCard(g, store.state)).join('')}</div>`
     : emptyState({
@@ -82,5 +131,32 @@ export function tagView(ctx) {
       ${tagLinks}
     </section>
   </div>`;
-  return { title: `#${info.label} games`, html };
+  return {
+    title: `#${info.label} games`, html,
+    mount(root) {
+      const scope = root && root.querySelector ? root : document;
+      const onClick = (event) => {
+        const btn = event.target.closest ? event.target.closest('[data-follow-tag]') : null;
+        if (!btn) return;
+        event.preventDefault();
+        const slug = btn.dataset.followTag;
+        const res = toggleFollowTag(slug);
+        if (!res.saved) { toast('Could not save on this device. Check that this browser lets the site save data.', { type: 'error', icon: 'alert' }); return; }
+        const label = btn.querySelector('[data-follow-tag-label]');
+        const svg = btn.querySelector('svg');
+        if (svg) svg.outerHTML = icon(res.on ? 'check' : 'plus');
+        if (label) label.textContent = res.on ? 'Following' : 'Follow';
+        btn.classList.toggle('btn-primary', res.on);
+        btn.classList.toggle('btn-ghost', !res.on);
+        btn.classList.toggle('is-active', res.on);
+        btn.setAttribute('aria-pressed', String(res.on));
+        const state = scope.querySelector('[data-tag-follow-state]');
+        if (state) state.innerHTML = res.on ? `${icon('check')} Following` : '';
+        const info = TAG_MAP[slug];
+        toast(res.on ? `You follow #${info ? info.label : slug}. Find it on the Home page.` : `You stopped following #${info ? info.label : slug}.`, { icon: res.on ? 'check' : 'tag' });
+      };
+      scope.addEventListener('click', onClick);
+      return () => scope.removeEventListener('click', onClick);
+    },
+  };
 }

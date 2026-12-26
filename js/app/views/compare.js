@@ -1,7 +1,8 @@
 // FlipPlayd — Compare games (#/compare).
-// Two game pickers side by side and a small table: genre, your plays, your rating,
+// Three game pickers side by side and a small table: genre, your plays, your rating,
 // average rating, in your queue and in your favorites. The table is read from data
-// already saved in this browser. The two picks stay in the address (#/compare?a=..&b=..).
+// already saved in this browser. The picks stay in the address (#/compare?a=..&b=..&c=..).
+// On a narrow screen the table scrolls sideways inside its own box, not the page.
 
 import { icon, esc, pageHead, genreOf } from '../ui.js';
 import { GAMES, GAME_MAP } from '../data/games.js';
@@ -42,11 +43,14 @@ function averageRatingText(game) {
   return 'Not rated yet';
 }
 
-/* The table rows for two games. */
-export function compareTableHTML(aId, bId) {
+/* The table rows for two or three games. */
+export function compareTableHTML(aId, bId, cId = '') {
   const a = GAME_MAP[aId];
   const b = GAME_MAP[bId];
+  const c = GAME_MAP[cId] || null;
   if (!a || !b) return '';
+  const ids = c ? [aId, bId, cId] : [aId, bId];
+  const sides = ['a', 'b', 'c'];
   const plays = readPlays();
   const ratings = readRatings();
   const queue = readQueue();
@@ -59,8 +63,7 @@ export function compareTableHTML(aId, bId) {
     queue: queue.includes(id) ? 'Yes' : 'No',
     favorites: favorites.includes(id) ? 'Yes' : 'No',
   });
-  const colA = cell(aId);
-  const colB = cell(bId);
+  const cols = ids.map(cell);
   const rows = [
     ['Genre', 'genre'],
     ['Your plays', 'plays'],
@@ -70,20 +73,18 @@ export function compareTableHTML(aId, bId) {
     ['In your favorites', 'favorites'],
   ];
   return `
-        <table class="cmp-table" data-cmp-table>
+        <table class="cmp-table cmp-table--${ids.length}" data-cmp-table>
           <thead>
             <tr>
               <th scope="col"><span class="sr-only">Measure</span></th>
-              <th scope="col" data-cmp-head="a"><a href="#/game/${esc(aId)}">${esc(compareOptionLabel(a))}</a></th>
-              <th scope="col" data-cmp-head="b"><a href="#/game/${esc(bId)}">${esc(compareOptionLabel(b))}</a></th>
+              ${ids.map((id, i) => `<th scope="col" data-cmp-head="${sides[i]}"><a href="#/game/${esc(id)}">${esc(compareOptionLabel(GAME_MAP[id]))}</a></th>`).join('')}
             </tr>
           </thead>
           <tbody>
             ${rows.map(([label, key]) => `
             <tr data-cmp-row="${key}">
               <th scope="row">${esc(label)}</th>
-              <td data-cmp-a>${esc(colA[key])}</td>
-              <td data-cmp-b>${esc(colB[key])}</td>
+              ${cols.map((col, i) => `<td data-cmp-${sides[i]}>${esc(col[key])}</td>`).join('')}
             </tr>`).join('')}
           </tbody>
         </table>`;
@@ -94,25 +95,30 @@ function pickFrom(ctx, key, fallback) {
   return GAME_MAP[raw] ? raw : fallback;
 }
 
+function thirdFallback(aId, bId) {
+  return (GAMES.find((g) => g.id !== aId && g.id !== bId) || GAMES[2] || GAMES[0]).id;
+}
+
 export function compareView(ctx) {
   const aId = pickFrom(ctx, 'a', GAMES[0].id);
   const fallbackB = (GAMES.find((g) => g.id !== aId) || GAMES[1] || GAMES[0]).id;
   const bId = pickFrom(ctx, 'b', fallbackB);
+  const cId = pickFrom(ctx, 'c', thirdFallback(aId, bId));
   const html = `
   <div class="page page--compare">
     ${pageHead({
     eyebrow: 'COMPARE',
-    title: 'Compare two games.',
-    desc: 'Pick two games and see your plays, your rating and other facts from this browser side by side. Nothing is sent to a server.',
+    title: 'Compare three games.',
+    desc: 'Pick up to three games and see your plays, your rating and other facts from this browser side by side. Nothing is sent to a server.',
     actions: `<a class="btn btn-ghost" href="#/discover">${icon('compass')} Open Discover</a>`,
   })}
-    <section class="panel cmp-panel" aria-label="Compare two games">
+    <section class="panel cmp-panel" aria-label="Compare games">
       <div class="cmp-pickers">
         ${pickerHTML('a', 'First game', aId)}
-        <span class="cmp-vs" aria-hidden="true">VS</span>
         ${pickerHTML('b', 'Second game', bId)}
+        ${pickerHTML('c', 'Third game', cId)}
       </div>
-      <div class="cmp-table-wrap" data-cmp-wrap>${compareTableHTML(aId, bId)}</div>
+      <div class="cmp-table-wrap" data-cmp-wrap>${compareTableHTML(aId, bId, cId)}</div>
     </section>
   </div>`;
 
@@ -120,30 +126,37 @@ export function compareView(ctx) {
     title: 'Compare games', html,
     mount(root) {
       const scope = root && root.querySelector ? root : document;
-      const selA = scope.querySelector('[data-cmp-pick="a"]');
-      const selB = scope.querySelector('[data-cmp-pick="b"]');
+      const sel = {
+        a: scope.querySelector('[data-cmp-pick="a"]'),
+        b: scope.querySelector('[data-cmp-pick="b"]'),
+        c: scope.querySelector('[data-cmp-pick="c"]'),
+      };
       const wrap = scope.querySelector('[data-cmp-wrap]');
-      if (!selA || !selB || !wrap) return null;
+      if (!sel.a || !sel.b || !sel.c || !wrap) return null;
       const update = () => {
-        const a = GAME_MAP[selA.value] ? selA.value : GAMES[0].id;
-        const b = GAME_MAP[selB.value] ? selB.value : ((GAMES.find((g) => g.id !== a) || GAMES[0]).id);
-        wrap.innerHTML = compareTableHTML(a, b);
-        const openA = scope.querySelector('[data-cmp-open="a"]');
-        const openB = scope.querySelector('[data-cmp-open="b"]');
-        if (openA) openA.setAttribute('href', `#/game/${a}`);
-        if (openB) openB.setAttribute('href', `#/game/${b}`);
+        const a = GAME_MAP[sel.a.value] ? sel.a.value : GAMES[0].id;
+        const b = GAME_MAP[sel.b.value] ? sel.b.value : ((GAMES.find((g) => g.id !== a) || GAMES[0]).id);
+        const c = GAME_MAP[sel.c.value] ? sel.c.value : thirdFallback(a, b);
+        wrap.innerHTML = compareTableHTML(a, b, c);
+        ['a', 'b', 'c'].forEach((side) => {
+          const open = scope.querySelector(`[data-cmp-open="${side}"]`);
+          if (open) open.setAttribute('href', `#/game/${sel[side].value || ''}`);
+        });
         try {
           const params = new URLSearchParams();
           params.set('a', a);
           params.set('b', b);
+          params.set('c', c);
           window.history.replaceState(window.history.state, '', `#/compare?${params.toString()}`);
         } catch (err) { /* ignore */ }
       };
-      selA.addEventListener('change', update);
-      selB.addEventListener('change', update);
+      sel.a.addEventListener('change', update);
+      sel.b.addEventListener('change', update);
+      sel.c.addEventListener('change', update);
       return () => {
-        selA.removeEventListener('change', update);
-        selB.removeEventListener('change', update);
+        sel.a.removeEventListener('change', update);
+        sel.b.removeEventListener('change', update);
+        sel.c.removeEventListener('change', update);
       };
     },
   };

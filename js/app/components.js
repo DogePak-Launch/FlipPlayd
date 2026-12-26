@@ -2,7 +2,7 @@
 
 import { icon } from './icons.js';
 import {
-  esc, avatarHTML, getPerson, getCreator, compact, fmtInt, timeAgo, starsHTML, helpfulCount,
+  esc, avatarHTML, getPerson, getCreator, compact, fmtInt, timeAgo, starsHTML, helpfulCount, genreOf,
 } from './ui.js';
 import { GAMES } from './data/games.js';
 import { collectionProgressHTML } from './views/collection-progress.js';
@@ -43,6 +43,50 @@ export function creatorCardHTML(creator, state) {
       <div class="creator-card-actions">
         <a class="btn btn-ghost btn-sm" href="#/creators/${esc(creator.id)}">View profile</a>
         <button class="btn ${followed ? 'btn-ghost' : 'btn-primary'} btn-sm" type="button" data-action="follow-creator" data-id="${esc(creator.id)}" aria-pressed="${followed}">${icon(followed ? 'check' : 'plus')} ${followed ? 'Following' : 'Follow'}</button>
+      </div>
+    </div>
+  </article>`;
+}
+
+/* One small game thumbnail for a collection strip. */
+function stripThumbHTML(game) {
+  if (!game) return '';
+  const genre = genreOf(game.genre);
+  return `<a class="col-thumb" href="#/game/${esc(game.id)}" aria-label="Open ${esc(game.title)}" title="${esc(game.title)}"><span class="col-thumb-art placeholder-art" aria-hidden="true"></span><span class="col-thumb-name">${esc(genre.label)}</span></a>`;
+}
+
+/* A featured collection as one wide strip (used on #/collections): cover and name on
+   the left, game thumbnails in the middle, Play all and Open on the right. */
+export function collectionStripHTML(col, state) {
+  if (!col) return '';
+  const saved = state.collectionsSaved.includes(col.id);
+  const games = (col.games || []).map((id) => GAMES.find((g) => g.id === id)).filter(Boolean);
+  return `
+  <article class="collection-card col-strip" style="--col-accent:${esc(col.accent || '#7c6cff')}" data-collection-strip="${esc(col.id)}">
+    <div class="col-strip-main">
+      <a class="col-strip-cover" href="#/collection/${esc(col.id)}" aria-label="Open collection ${esc(col.title)}">
+        ${col.image ? `<img src="${esc(col.image)}" alt="" loading="lazy" decoding="async">` : '<span class="collection-cover-art placeholder-art" aria-hidden="true"></span>'}
+        <span class="collection-shade"></span>
+        <span class="collection-tag">${icon('sparkles')} ${esc(col.tag)}</span>
+      </a>
+      <div class="col-strip-info">
+        <div class="collection-title-row">
+          <h3><a href="#/collection/${esc(col.id)}">${esc(col.title)}</a></h3>
+          ${saved ? `<span class="saved-flag" title="Saved collection">${icon('bookmark-fill')} Saved</span>` : ''}
+        </div>
+        <p>${esc(col.description)}</p>
+        <div class="collection-meta">
+          <span>${icon('layers')} ${col.games.length} experiences</span>
+          <span>${icon('bookmark')} ${compact(col.saves)} saves</span>
+        </div>
+        ${collectionProgressHTML(col.games)}
+      </div>
+      <div class="col-strip-thumbs" role="group" aria-label="Games in ${esc(col.title)}">
+        ${games.map(stripThumbHTML).join('')}
+      </div>
+      <div class="col-strip-actions">
+        <button class="btn btn-primary btn-sm" type="button" data-action="play-collection" data-collection-id="${esc(col.id)}" data-games="${esc((col.games || []).join(','))}" title="Add every game in this collection to your play queue">${icon('play')} Play all</button>
+        <a class="btn btn-ghost btn-sm" href="#/collection/${esc(col.id)}">${icon('arrow-up-right')} Open</a>
       </div>
     </div>
   </article>`;

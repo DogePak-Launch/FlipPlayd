@@ -114,6 +114,18 @@ export function setCustomCollectionCover(id, gameId) {
   return { ok, saved: ok };
 }
 
+/* Move one custom collection row one place up (-1) or down (1) on #/collections.
+   The order is saved in flipplayd:collections:v1. */
+export function moveCustomCollection(id, dir) {
+  const list = readCustomCollections();
+  const i = list.findIndex((c) => c.id === id);
+  const j = i + (Number(dir) < 0 ? -1 : 1);
+  if (i < 0 || j < 0 || j >= list.length) return { moved: false, saved: true };
+  [list[i], list[j]] = [list[j], list[i]];
+  const ok = writeCustomCollections(list);
+  return { moved: ok, saved: ok };
+}
+
 export function deleteCustomCollection(id) {
   const list = readCustomCollections();
   const next = list.filter((c) => c.id !== id);
@@ -200,39 +212,62 @@ function showShareCode(card, code) {
   box.hidden = false;
 }
 
-/* A card in the same shape as the built-in collection cards. */
-export function customCollectionCardHTML(col) {
+/* One small game thumbnail for a collection strip. */
+export function collectionThumbHTML(game, opts = {}) {
+  if (!game) return '';
+  const genre = genreOf(game.genre);
+  if (opts.button) {
+    return `<button class="col-thumb${opts.selected ? ' is-selected' : ''}" type="button" data-cc-thumb-select="${esc(game.id)}" aria-pressed="${opts.selected ? 'true' : 'false'}" title="Pick ${esc(genre.label)} as the cover"><span class="col-thumb-art placeholder-art" aria-hidden="true"></span><span class="col-thumb-name">${esc(genre.label)}</span></button>`;
+  }
+  return `<a class="col-thumb" href="#/game/${esc(game.id)}" aria-label="Open ${esc(game.title)}" title="${esc(game.title)}"><span class="col-thumb-art placeholder-art" aria-hidden="true"></span><span class="col-thumb-name">${esc(genre.label)}</span></a>`;
+}
+
+/* A custom collection as one wide strip: cover and name on the left, game thumbnails in
+   the middle, and Move up / Move down / Use as cover / Open on the right. The extra
+   actions (Play all, Share, Rename, Delete) sit in a small row under the strip. */
+export function customCollectionCardHTML(col, opts = {}) {
   if (!col) return '';
   const accent = ACCENTS[col.games.length % ACCENTS.length];
-  const cover = (col.cover && col.games.includes(col.cover) ? GAME_MAP[col.cover] : (col.games || []).map((id) => GAME_MAP[id]).filter(Boolean)[0]) || null;
+  const games = (col.games || []).map((id) => GAME_MAP[id]).filter(Boolean);
+  const cover = games.find((g) => g.id === col.cover) || games[0] || null;
   const coverGenre = cover ? genreOf(cover.genre) : null;
+  const index = Number.isFinite(opts.index) ? opts.index : 0;
+  const total = Number.isFinite(opts.total) ? opts.total : 1;
   return `
-  <article class="collection-card cc-card" style="--col-accent:${accent}" data-custom-collection="${esc(col.id)}" data-cover-game="${esc(cover ? cover.id : '')}">
-    <a class="collection-cover" href="#/collection/${esc(col.id)}" aria-label="Open collection ${esc(col.name)}">
-      <span class="collection-cover-art placeholder-art${cover ? ' cc-cover-game' : ''}" aria-hidden="true">${cover ? `<span class="cc-cover-badge">${icon(coverGenre.icon)} ${esc(coverGenre.label)}</span><span class="cc-cover-name">${esc(cover.title)}</span>` : ''}</span>
-      <span class="collection-shade"></span>
-      <span class="collection-tag">${icon('user')} My collection${cover ? ` · cover: ${esc(coverGenre.label)}` : ''}</span>
-      <span class="collection-arrow">${icon('arrow-up-right')}</span>
-    </a>
-    <div class="collection-body">
-      <div class="collection-title-row">
+  <article class="collection-card col-strip cc-card" style="--col-accent:${accent}" data-custom-collection="${esc(col.id)}" data-cover-game="${esc(cover ? cover.id : '')}">
+    <div class="col-strip-main">
+      <a class="col-strip-cover" href="#/collection/${esc(col.id)}" aria-label="Open collection ${esc(col.name)}">
+        <span class="collection-cover-art placeholder-art${cover ? ' cc-cover-game' : ''}" aria-hidden="true">${cover ? `<span class="cc-cover-badge">${icon(coverGenre.icon)} ${esc(coverGenre.label)}</span>` : ''}</span>
+        <span class="collection-shade"></span>
+        <span class="collection-tag">${icon('user')} My collection${cover ? ` · cover: ${esc(coverGenre.label)}` : ''}</span>
+      </a>
+      <div class="col-strip-info">
         <h3><a href="#/collection/${esc(col.id)}">${esc(col.name)}</a></h3>
+        <p>${col.games.length ? `Saved on this device. ${fmtInt(col.games.length)} ${col.games.length === 1 ? 'game' : 'games'} in this collection.` : 'Saved on this device. No games picked yet — use Rename to add some.'}</p>
+        <div class="collection-meta">
+          <span>${icon('layers')} ${col.games.length} ${col.games.length === 1 ? 'game' : 'games'}</span>
+          <span>${icon('pin')} On this device</span>
+        </div>
+        ${collectionProgressHTML(col.games)}
       </div>
-      <p>${col.games.length ? `Saved on this device. ${fmtInt(col.games.length)} ${col.games.length === 1 ? 'game' : 'games'} in this collection.` : 'Saved on this device. No games picked yet — use Rename to add some.'}</p>
-      ${collectionProgressHTML(col.games)}
-      <div class="collection-meta">
-        <span>${icon('layers')} ${col.games.length} ${col.games.length === 1 ? 'game' : 'games'}</span>
-        <span>${icon('pin')} On this device</span>
+      <div class="col-strip-thumbs" role="group" aria-label="Games in ${esc(col.name)}">
+        ${games.length ? games.map((g) => collectionThumbHTML(g, { button: true, selected: cover && g.id === cover.id })).join('') : '<span class="col-strip-nogames">No games yet</span>'}
       </div>
-      <div class="cc-actions">
-        <button class="btn btn-primary btn-sm" type="button" data-action="play-collection" data-collection-id="${esc(col.id)}" data-games="${esc((col.games || []).join(','))}" title="Add every game in this collection to your play queue">${icon('play')} Play all</button>
-        ${playUnplayedHTML(col.games)}
-        <button class="btn btn-ghost btn-sm cc-share" type="button" data-cc-share="${esc(col.id)}">${icon('share')} Share</button>
-        <button class="btn btn-ghost btn-sm" type="button" data-cc-rename="${esc(col.id)}">${icon('edit')} Rename</button>
-        <button class="btn btn-ghost btn-sm cc-delete" type="button" data-cc-delete="${esc(col.id)}">${icon('trash')} Delete</button>
+      <div class="col-strip-actions">
+        <button class="btn btn-ghost btn-sm cc-move" type="button" data-cc-row-up="${esc(col.id)}" aria-label="Move ${esc(col.name)} up" title="Move up"${index <= 0 ? ' disabled' : ''}>${icon('arrow-up')} Move up</button>
+        <button class="btn btn-ghost btn-sm cc-move" type="button" data-cc-row-down="${esc(col.id)}" aria-label="Move ${esc(col.name)} down" title="Move down"${index >= total - 1 ? ' disabled' : ''}>${icon('arrow-down')} Move down</button>
+        <button class="btn btn-ghost btn-sm cc-cover-btn" type="button" data-cc-cover-apply="${esc(col.id)}"${games.length ? '' : ' disabled'}>${icon('star')} Use as cover</button>
+        <a class="btn btn-primary btn-sm" href="#/collection/${esc(col.id)}">${icon('arrow-up-right')} Open</a>
       </div>
-      <p class="cc-share-msg" data-cc-share-msg role="status" aria-live="polite" hidden></p>
     </div>
+    <div class="cc-actions col-strip-extra">
+      <button class="btn btn-primary btn-sm" type="button" data-action="play-collection" data-collection-id="${esc(col.id)}" data-games="${esc((col.games || []).join(','))}" title="Add every game in this collection to your play queue">${icon('play')} Play all</button>
+      ${playUnplayedHTML(col.games)}
+      <button class="btn btn-ghost btn-sm cc-share" type="button" data-cc-share="${esc(col.id)}">${icon('share')} Share</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-cc-rename="${esc(col.id)}">${icon('edit')} Rename</button>
+      <button class="btn btn-ghost btn-sm cc-delete" type="button" data-cc-delete="${esc(col.id)}">${icon('trash')} Delete</button>
+    </div>
+    <p class="cc-share-msg" data-cc-share-msg role="status" aria-live="polite" hidden></p>
   </article>`;
 }
 
@@ -368,6 +403,44 @@ export function bindCustomCollectionActions(root) {
     } catch (err) { /* ignore */ }
   }
   const onClick = (event) => {
+    const rowMove = event.target.closest && event.target.closest('[data-cc-row-up], [data-cc-row-down]');
+    if (rowMove) {
+      event.preventDefault();
+      const colId = rowMove.dataset.ccRowUp || rowMove.dataset.ccRowDown;
+      const dir = rowMove.hasAttribute('data-cc-row-up') ? -1 : 1;
+      const res = moveCustomCollection(colId, dir);
+      if (!res.saved) { toast('Could not save on this device. Check that this browser lets the site save data.', { type: 'error', icon: 'alert' }); return; }
+      if (!res.moved) return;
+      toast('Collection order saved.', { icon: 'check' });
+      refresh({ scroll: false, preserveFocus: false });
+      return;
+    }
+    const thumb = event.target.closest && event.target.closest('[data-cc-thumb-select]');
+    if (thumb) {
+      event.preventDefault();
+      const row = thumb.closest('[data-custom-collection]');
+      if (row) {
+        row.querySelectorAll('[data-cc-thumb-select]').forEach((b) => {
+          const on = b === thumb;
+          b.classList.toggle('is-selected', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+      }
+      return;
+    }
+    const coverApply = event.target.closest && event.target.closest('[data-cc-cover-apply]');
+    if (coverApply) {
+      event.preventDefault();
+      const row = coverApply.closest('[data-custom-collection]');
+      const picked = row ? row.querySelector('[data-cc-thumb-select][aria-pressed="true"]') : null;
+      const gameId = picked ? picked.dataset.ccThumbSelect : '';
+      if (!gameId) { toast('Pick a game thumbnail first, then press Use as cover.', { icon: 'star' }); return; }
+      const res = setCustomCollectionCover(coverApply.dataset.ccCoverApply, gameId);
+      if (!res.saved || !res.ok) { toast('Could not save the cover on this device.', { type: 'error', icon: 'alert' }); return; }
+      toast('Cover game saved.', { icon: 'star-fill' });
+      refresh({ scroll: false, preserveFocus: false });
+      return;
+    }
     const move = event.target.closest && event.target.closest('[data-cc-up], [data-cc-down]');
     if (move) {
       event.preventDefault();

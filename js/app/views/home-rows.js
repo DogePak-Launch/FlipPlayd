@@ -29,6 +29,7 @@ export const HOME_ROWS = [
   { id: 'upnext', label: 'Up next' },
   { id: 'mostp', label: 'Your most played' },
   { id: 'favorites', label: 'Favorites' },
+  { id: 'followtags', label: 'Tags you follow' },
 ];
 const ROW_IDS = HOME_ROWS.map((r) => r.id);
 

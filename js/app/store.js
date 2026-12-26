@@ -56,9 +56,9 @@ export function storageHasUnknownFields() {
   try {
     const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || 'null');
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return false;
-    /* "reports" is the only field with no slot of its own: the report forms keep the
-       reports in the saved data only. It is not a reason to reload the page. */
-    return Object.keys(parsed).some((key) => key !== 'reports' && !(key in state));
+    /* "reports" and "playLog" have no slot of their own: the report forms and the play
+       history keep their data in the saved data only. They are not a reason to reload the page. */
+    return Object.keys(parsed).some((key) => key !== 'reports' && key !== 'playLog' && !(key in state));
   } catch (err) { return false; }
 }
 
