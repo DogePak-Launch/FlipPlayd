@@ -24,6 +24,7 @@ import { readNotes } from './game-notes.js';
 import { readCustomCollections } from './custom-collections.js';
 import { readUnlocked } from './badge-engine.js';
 import { displayAuthor } from './profile-name.js';
+import { OFFLINE_PAGES, offlinePageUrl, offlinePageUrls } from './offline.js';
 import { GAME_MAP } from '../data/games.js';
 
 function reportDateText(iso) {
@@ -170,6 +171,25 @@ function yourDataHTML() {
         </section>`;
 }
 
+/* The "Saved pages" card: the same offline page list as #/offline, with a copy button.
+   Copy puts one full web address on each line. */
+function savedPagesHTML() {
+  const count = OFFLINE_PAGES.length;
+  return `
+        <section class="panel settings-panel" id="settings-savedpages" data-settings-savedpages>
+          <div class="panel-title-row">
+            <div><h2>${icon('download')} Saved pages</h2><p class="panel-sub">The ${count} ${count === 1 ? 'page' : 'pages'} FlipPlayd saves on this device for offline use. Copy the list, or open Saved on this device for details.</p></div>
+            <a class="btn btn-ghost btn-sm" href="#/offline" data-settings-offline-link>${icon('external')} Saved on this device</a>
+          </div>
+          <ul class="set-pages-list" data-settings-pages>${OFFLINE_PAGES.map((p) => `<li class="set-pages-row" data-settings-page="${esc(p.id)}"><span class="set-pages-name">${icon(p.iconName)} ${esc(p.label)}</span><code class="set-pages-url">${esc(offlinePageUrl(p))}</code></li>`).join('')}</ul>
+          <div class="set-pages-actions">
+            <button class="btn btn-primary btn-sm" type="button" data-settings-copy-pages>${icon('copy')} Copy page list</button>
+            <span class="set-pages-msg" data-settings-pages-msg role="status" aria-live="polite"></span>
+          </div>
+          <p class="section-fineprint">${icon('info')} The copied list holds one web address per line, in the order shown above.</p>
+        </section>`;
+}
+
 export function settingsView() {
   const state = store.state;
   const s = state.settings;
@@ -204,6 +224,7 @@ export function settingsView() {
         <a href="#/settings" data-scroll-to="settings-appearance" class="settings-nav-link is-active" aria-current="true">${icon('palette')} Theme &amp; motion</a>
         <a href="#/settings" data-scroll-to="settings-shortcuts" class="settings-nav-link">${icon('zap')} Keyboard shortcuts</a>
         <a href="#/settings" data-scroll-to="settings-yourdata" class="settings-nav-link">${icon('chart')} Your data</a>
+        <a href="#/settings" data-scroll-to="settings-savedpages" class="settings-nav-link">${icon('download')} Saved pages</a>
         <a href="#/settings" data-scroll-to="settings-data" class="settings-nav-link">${icon('download')} Progress &amp; data</a>
         <a href="#/settings" data-scroll-to="settings-backup" class="settings-nav-link">${icon('download')} Backup &amp; restore</a>
         <a href="#/settings" data-scroll-to="settings-tour" class="settings-nav-link">${icon('compass')} Tour</a>
@@ -254,6 +275,8 @@ export function settingsView() {
         </section>
 
         ${yourDataHTML()}
+
+        ${savedPagesHTML()}
 
         <section class="panel settings-panel" id="settings-data">
           <div class="panel-title-row">
@@ -478,6 +501,21 @@ export function settingsView() {
       };
       if (box) box.addEventListener('click', onBoxClick);
 
+      /* ---- Saved pages: copy the offline page URLs, one per line ---- */
+      const onCopyPages = async (event) => {
+        const btn = event.target.closest ? event.target.closest('[data-settings-copy-pages]') : null;
+        if (!btn) return;
+        event.preventDefault();
+        const msg = root.querySelector('[data-settings-pages-msg]');
+        const ok = await copyToClipboard(offlinePageUrls().join('\n'));
+        if (msg) {
+          msg.textContent = ok ? 'List copied' : 'The copy was blocked. Select the list and copy it.';
+          msg.classList.toggle('is-bad', !ok);
+        }
+        toast(ok ? 'Page list copied.' : 'Select the list and copy it.', { icon: ok ? 'copy' : 'alert' });
+      };
+      root.addEventListener('click', onCopyPages);
+
       /* ---- Backup & restore: save code, .json download and restore from code ---- */
       const stopBackup = mountBackup(root);
 
@@ -498,6 +536,7 @@ export function settingsView() {
         if (typeof stopBackup === 'function') stopBackup();
         root.removeEventListener('click', onTourClick);
         root.removeEventListener('click', onResetClick);
+        root.removeEventListener('click', onCopyPages);
       };
     },
   };

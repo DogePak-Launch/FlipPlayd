@@ -8159,7 +8159,7 @@ html[data-theme="dark"] .mr-reply-text { color: #dbe5ef; }
 
 /* 4) Home: "Your data" summary card. */
 .hd-section { margin-top: 14px; }
-.hd-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+.hd-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
 .hd-card { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 10px 12px; border: 1px solid #dfeae5; border-radius: 14px; background: #f7fbf9; text-decoration: none; color: #18202c; transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease; }
 .hd-card:hover { border-color: #16b889; background: #eefaf5; transform: translateY(-1px); }
 .hd-card:focus-visible { outline: 2px solid #16b889; outline-offset: 2px; }
@@ -8191,7 +8191,7 @@ html[data-theme="dark"] .offline-check-msg { color: #7fe7c4; }
   body { background: #ffffff !important; color: #000000 !important; }
   body * { visibility: hidden !important; }
   .col-print-list, .col-print-list * { visibility: visible !important; }
-  .col-print-list { display: block !important; position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 0 8mm; background: #ffffff; color: #000000; font-family: Arial, Helvetica, sans-serif; }
+  .col-print-list { display: block !important; position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 0 8mm; background: #ffffff; color: #000000; font-family: inherit; }
   .col-print-list h1 { margin: 0 0 4px; font-size: 22pt; line-height: 1.15; color: #000000; }
   .col-print-list p { margin: 0 0 14px; font-size: 10pt; color: #333333; }
   .col-print-list ol { margin: 0; padding-left: 20px; }
@@ -8199,4 +8199,62 @@ html[data-theme="dark"] .offline-check-msg { color: #7fe7c4; }
   .col-print-list li strong { display: block; font-size: 12pt; color: #000000; }
   .col-print-genre { display: block; font-size: 10pt; color: #333333; }
   .col-print-list li a { display: block; font-size: 9pt; color: #0b5a44; word-break: break-all; }
+}
+
+/* ==========================================================================
+   Pack 20261226f
+   ========================================================================== */
+
+/* 1. My reviews: sort chips and game filter */
+.mr-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 2px 0 0; }
+.mr-sort { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mr-control-label { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 800; color: #3a4652; white-space: nowrap; }
+.mr-control-label .icon { width: 14px; height: 14px; color: #0b7a5c; }
+.mr-filter { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.mr-filter select { width: auto; max-width: 100%; min-width: 150px; }
+.mr-sort-btn { white-space: nowrap; }
+
+/* 3. Discover: recently played tags */
+.dsc-rt-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.dsc-rt-chip { text-decoration: none; }
+
+/* 4. Settings: saved pages card */
+.set-pages-list { list-style: none; margin: 8px 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.set-pages-row { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; padding: 8px 12px; border: 1px solid #dfeae5; border-radius: 12px; background: #f7fbf9; }
+.set-pages-name { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 800; color: #18202c; }
+.set-pages-name .icon { width: 15px; height: 15px; color: #0b7a5c; }
+.set-pages-url { min-width: 0; max-width: 100%; font-family: inherit; font-size: 0.78rem; font-weight: 600; line-height: 1.4; color: #4c5a66; overflow-wrap: anywhere; }
+.set-pages-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.set-pages-msg { font-size: 0.82rem; font-weight: 800; color: #0b7a5c; }
+.set-pages-msg.is-bad { color: #c0392b; }
+
+/* 6. Playtime: This month line */
+.pt-month-line { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin: 8px 0 10px; padding: 8px 12px; border: 1px solid #dfeae5; border-radius: 12px; background: #f7fbf9; font-size: 0.82rem; font-weight: 700; color: #26313c; }
+.pt-month-line .icon { flex: none; width: 15px; height: 15px; color: #0b7a5c; }
+.pt-month-line strong { color: #18202c; font-weight: 800; }
+.pt-month-sep { color: #9aa6b2; }
+
+/* 5. Collection print view: name and date line */
+.col-print-meta { font-size: 12pt; }
+@media print { .col-print-list p.col-print-meta { font-size: 12pt; } }
+
+/* Dark variants */
+html[data-theme="dark"] .mr-control-label,
+html[data-theme="dark"] .pt-month-line { color: #dbe5ef; }
+html[data-theme="dark"] .mr-control-label .icon,
+html[data-theme="dark"] .pt-month-line .icon,
+html[data-theme="dark"] .set-pages-name .icon { color: #7be0c0; }
+html[data-theme="dark"] .pt-month-line strong,
+html[data-theme="dark"] .set-pages-name { color: #f1f5f9; }
+html[data-theme="dark"] .pt-month-line,
+html[data-theme="dark"] .set-pages-row { background: #101b2c; border-color: #223247; }
+html[data-theme="dark"] .set-pages-url { color: #a9b6c4; }
+html[data-theme="dark"] .set-pages-msg { color: #7be0c0; }
+
+@media (max-width: 560px) {
+  .mr-controls { align-items: flex-start; }
+  .mr-filter { width: 100%; }
+  .mr-filter select { flex: 1 1 auto; width: 100%; min-width: 0; }
+  .set-pages-row { align-items: flex-start; flex-direction: column; }
+  .pt-month-line { padding: 8px 10px; }
 }

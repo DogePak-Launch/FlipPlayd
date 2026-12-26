@@ -28,6 +28,7 @@ import { searchMineToggleHTML, saveSearchMine, mineSectionsHTML } from './search
 import { genreSpotlightBandHTML } from './genre-spotlight.js';
 import { discoverBecauseSection } from './discover-because.js';
 import { discoverFollowTagsSection } from './discover-follow-tags.js';
+import { discoverRecentTagsSection } from './discover-recent-tags.js';
 import { printListHTML, printButtonHTML, mountCollectionPrint } from './collection-print.js';
 import { trendingTagsHTML, newForYouSection } from './discover-new-for-you.js';
 
@@ -207,6 +208,8 @@ export function discoverView(ctx) {
     ${discoverBecauseSection(getRecent(), state)}
 
     ${discoverFollowTagsSection(state)}
+
+    ${discoverRecentTagsSection()}
 
     ${newForYouSection(state)}
 

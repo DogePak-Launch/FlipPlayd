@@ -4,11 +4,11 @@
 // A count sits at the top. With no reviews, an empty state links to Discover.
 // Reviews and ratings are saved with the same helpers the game page uses.
 
-import { esc, icon, pageHead, fmtDate, plural } from '../ui.js';
+import { esc, icon, pageHead, fmtDate, plural, genreOf } from '../ui.js';
 import { syncFromStorage } from '../store.js';
 import { GAME_MAP } from '../data/games.js';
 import { readReviews, setReview, REVIEW_MAX, isReviewHelpful } from './game-review.js';
-import { readReplies } from './game-reviews-panel.js';
+import { readReplies, revSortFor, setRevSort } from './game-reviews-panel.js';
 import { store } from '../store.js';
 import { readRatings, starsText } from './game-rating.js';
 import { displayAuthor } from './profile-name.js';
@@ -22,6 +22,61 @@ export function myReviewEntries() {
     .filter((id) => GAME_MAP[id])
     .map((id) => ({ id, game: GAME_MAP[id], text: reviews[id].text, at: reviews[id].at || '', author: displayAuthor(reviews[id].author), stars: ratings[id] || 0 }))
     .reverse();
+}
+
+/* Sort chips on this page. The choice is saved in the same key the game page uses,
+   flipplayd:revsort:v1, under the page id "my-reviews" (game ids stay unchanged). */
+export const MY_REVIEWS_SORT_ID = 'my-reviews';
+const MR_SORTS = [
+  { id: 'newest', label: 'Newest' },
+  { id: 'rating', label: 'Highest rated' },
+  { id: 'helpful', label: 'Most helpful' },
+];
+const MR_SORT_IDS = MR_SORTS.map((s) => s.id);
+
+export function readMyReviewsSort() {
+  const id = revSortFor(MY_REVIEWS_SORT_ID);
+  return MR_SORT_IDS.includes(id) ? id : 'newest';
+}
+
+/* Newest first, highest stars first, or most helpful first. Equal values keep newest first. */
+function sortEntries(entries, sort = 'newest') {
+  const list = entries.slice();
+  const time = (e) => { const t = Date.parse(e.at); return Number.isFinite(t) ? t : 0; };
+  if (sort === 'rating') list.sort((a, b) => (b.stars - a.stars) || (time(b) - time(a)));
+  else if (sort === 'helpful') list.sort((a, b) => ((isReviewHelpful(b.id) ? 1 : 0) - (isReviewHelpful(a.id) ? 1 : 0)) || (time(b) - time(a)));
+  else list.sort((a, b) => time(b) - time(a));
+  return list;
+}
+
+/* Games that have a saved review, in list order. The genre label tells same-name games apart. */
+function reviewedGames(entries) {
+  const seen = new Set();
+  const out = [];
+  entries.forEach((e) => {
+    if (seen.has(e.id)) return;
+    seen.add(e.id);
+    out.push({ id: e.id, label: `${e.game.title} · ${genreOf(e.game.genre).label}` });
+  });
+  return out;
+}
+
+/* Sort chips and a game filter that lists only the games you reviewed. */
+function controlsHTML(entries, sort, gameId) {
+  const games = reviewedGames(entries);
+  return `
+    <div class="mr-controls" data-review-controls>
+      <div class="mr-sort" role="group" aria-label="Sort your reviews">
+        <span class="mr-control-label">${icon('sort')} Sort</span>
+        ${MR_SORTS.map((s) => `<button class="chip chip-sm sbar-cat mr-sort-btn${s.id === sort ? ' is-active' : ''}" type="button" data-review-sort="${s.id}" aria-pressed="${s.id === sort}">${esc(s.label)}</button>`).join('')}
+      </div>
+      <label class="mr-filter"><span class="mr-control-label">${icon('gamepad')} Game</span><span class="sr-only">Show reviews for one game</span>
+        <select class="input input-select input-sm" data-review-game-filter aria-label="Show reviews for one game">
+          <option value="all"${gameId === 'all' ? ' selected' : ''}>All reviewed games</option>
+          ${games.map((g) => `<option value="${esc(g.id)}"${gameId === g.id ? ' selected' : ''}>${esc(g.label)}</option>`).join('')}
+        </select>
+      </label>
+    </div>`;
 }
 
 function starsHTML(stars, title) {
@@ -88,6 +143,8 @@ export function reviewsView() {
     desc: 'Every rating and review you left, saved in this browser. Edit or delete any of them here.',
     actions: `<a class="btn btn-ghost" href="#/discover">${icon('compass')} Discover games</a>`,
   });
+  const pageSort = readMyReviewsSort();
+  const sortedEntries = sortEntries(entries, pageSort);
   const countHTML = `<p class="mr-count-line" data-review-count-line>${icon('message')} <strong data-review-count>${count}</strong> ${count === 1 ? 'review' : 'reviews'} written · ${plural(count, 'game', 'games')} reviewed</p>`;
   const listWrap = (list, n) => (n
     ? `<ul class="mr-list" data-review-list>${list.map(cardHTML).join('')}</ul>`
@@ -100,8 +157,9 @@ export function reviewsView() {
   const html = `
   <div class="page page--mr">
     ${head}
+    <div data-review-controls-wrap>${count ? controlsHTML(sortedEntries, pageSort, 'all') : ''}</div>
     <div data-review-count-wrap>${countHTML}</div>
-    <div data-review-list-wrap>${listWrap(entries, count)}</div>
+    <div data-review-list-wrap>${listWrap(sortedEntries, count)}</div>
   </div>`;
 
   return {
@@ -110,12 +168,43 @@ export function reviewsView() {
     mount(root) {
       const countWrap = root && root.querySelector('[data-review-count-wrap]');
       const listWrapEl = root && root.querySelector('[data-review-list-wrap]');
+      const controlsWrapEl = root && root.querySelector('[data-review-controls-wrap]');
       if (!countWrap || !listWrapEl) return undefined;
+      let gameFilter = 'all';
       const paint = () => {
-        const list = myReviewEntries();
-        countWrap.innerHTML = `<p class="mr-count-line" data-review-count-line>${icon('message')} <strong data-review-count>${list.length}</strong> ${list.length === 1 ? 'review' : 'reviews'} written · ${plural(list.length, 'game', 'games')} reviewed</p>`;
-        listWrapEl.innerHTML = listWrap(list, list.length);
+        const all = myReviewEntries();
+        const games = reviewedGames(all);
+        if (gameFilter !== 'all' && !games.some((g) => g.id === gameFilter)) gameFilter = 'all';
+        const sort = readMyReviewsSort();
+        const shown = sortEntries(gameFilter === 'all' ? all : all.filter((e) => e.id === gameFilter), sort);
+        if (controlsWrapEl) controlsWrapEl.innerHTML = all.length ? controlsHTML(all, sort, gameFilter) : '';
+        const activeGame = gameFilter === 'all' ? null : games.find((g) => g.id === gameFilter);
+        const note = activeGame ? ` · showing ${shown.length} for ${esc(activeGame.label)}` : '';
+        countWrap.innerHTML = `<p class="mr-count-line" data-review-count-line>${icon('message')} <strong data-review-count>${all.length}</strong> ${all.length === 1 ? 'review' : 'reviews'} written · ${plural(all.length, 'game', 'games')} reviewed<span data-review-filter-note>${note}</span></p>`;
+        listWrapEl.innerHTML = listWrap(shown, shown.length);
       };
+      const onControlsClick = (event) => {
+        const btn = event.target && event.target.closest ? event.target.closest('[data-review-sort]') : null;
+        if (!btn) return;
+        const next = btn.dataset.reviewSort;
+        if (!MR_SORT_IDS.includes(next)) return;
+        setRevSort(MY_REVIEWS_SORT_ID, next);
+        paint();
+        const again = controlsWrapEl && controlsWrapEl.querySelector('[data-review-sort].is-active');
+        if (again) try { again.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+      };
+      const onControlsChange = (event) => {
+        const sel = event.target && event.target.closest ? event.target.closest('[data-review-game-filter]') : null;
+        if (!sel) return;
+        gameFilter = sel.value || 'all';
+        paint();
+        const again = controlsWrapEl && controlsWrapEl.querySelector('[data-review-game-filter]');
+        if (again) try { again.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+      };
+      if (controlsWrapEl) {
+        controlsWrapEl.addEventListener('click', onControlsClick);
+        controlsWrapEl.addEventListener('change', onControlsChange);
+      }
       const onEdit = (card) => {
         const id = card.dataset.review;
         const entry = myReviewEntries().find((e) => e.id === id);
@@ -229,6 +318,10 @@ export function reviewsView() {
         listWrapEl.removeEventListener('click', onClick);
         listWrapEl.removeEventListener('input', onInput);
         listWrapEl.removeEventListener('submit', onSubmit);
+        if (controlsWrapEl) {
+          controlsWrapEl.removeEventListener('click', onControlsClick);
+          controlsWrapEl.removeEventListener('change', onControlsChange);
+        }
       };
     },
   };

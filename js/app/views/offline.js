@@ -34,7 +34,7 @@ export function savedAtText(iso = readSavedAt()) {
 /* Pages that open from the saved site files. The app pages share one saved copy of
    index.html, the styles and the scripts (see STATIC_FILES in sw.js). The launch page
    and the offline page are saved as their own files. */
-const OFFLINE_PAGES = [
+export const OFFLINE_PAGES = [
   { id: 'home', label: 'Home', href: '#/home', iconName: 'home', note: 'The home page, your rows and quick links.' },
   { id: 'discover', label: 'Discover', href: '#/discover', iconName: 'compass', note: 'Browse and search every game.' },
   { id: 'games', label: 'All games', href: '#/games', iconName: 'gamepad', note: 'The full game list.' },
@@ -50,6 +50,17 @@ const OFFLINE_PAGES = [
   { id: 'landing', label: 'Launch page', href: 'landing.html', iconName: 'sparkles', note: 'The public welcome page.' },
   { id: 'offline-page', label: 'Offline page', href: 'offline.html', iconName: 'alert', note: 'The page your browser shows when a page cannot load.' },
 ];
+
+/* The full web address of one page in the offline list, for example "https://site/index.html#/home". */
+export function offlinePageUrl(page, base) {
+  const href = page && page.href ? String(page.href) : '';
+  try { return new URL(href, base || window.location.href).href; } catch (err) { return href; }
+}
+
+/* The full web address of every page in the offline list, in list order. */
+export function offlinePageUrls(base) {
+  return OFFLINE_PAGES.map((p) => offlinePageUrl(p, base));
+}
 
 /* Games saved in the library on this device. Unknown ids are skipped. */
 export function savedLibraryCount(state = store.state) {

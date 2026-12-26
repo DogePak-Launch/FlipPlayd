@@ -290,6 +290,7 @@ function calendarHTML(today = new Date(), monthOffset = 0) {
         <button class="btn btn-ghost btn-sm pt-cal-nav-btn" type="button" data-pt-cal-next aria-label="Show the next month"${atCurrent ? ' disabled aria-disabled="true"' : ''}>Next month ${icon('chevron-right')}</button>
       </div>
       <div class="pt-cal-meta"><span class="pt-chart-total" data-pt-cal-played>${cal.played} ${cal.played === 1 ? 'day' : 'days'} with plays</span></div>
+      ${monthLineHTML(today)}
       <div class="pt-cal-grid" role="grid" aria-label="Plays in ${esc(cal.title)}">
         ${heads.map((h, i) => `<span class="pt-cal-head" role="columnheader" aria-label="${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i]}">${h}</span>`).join('')}
         ${cal.cells.map((c) => (c.blank
@@ -299,6 +300,38 @@ function calendarHTML(today = new Date(), monthOffset = 0) {
       <div class="pt-cal-legend" aria-hidden="true"><span><i class="pt-cal-swatch is-played"></i> Day with plays</span><span><i class="pt-cal-swatch is-today"></i> Today</span></div>
       <p class="section-fineprint">${icon('info')} Days with plays come from the play days saved in this browser.</p>
     </section>`;
+}
+
+/* This month: plays, different games and minutes for the month of `today` (local time).
+   Plays and games come from the play log. A play day with no log entry still counts as
+   one play, the same way the rest of this page counts plays. */
+export function monthStats(today = new Date(), log = readPlayLog(), days = readPlayDays()) {
+  const prefix = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+  let plays = 0;
+  const games = new Set();
+  const logDays = new Set();
+  Object.keys(log || {}).forEach((gameId) => {
+    if (!GAME_MAP[gameId]) return;
+    const list = Array.isArray(log[gameId]) ? log[gameId] : [];
+    list.forEach((entry) => {
+      const key = String((entry && entry.d) || '');
+      if (!key.startsWith(prefix)) return;
+      plays += 1;
+      games.add(gameId);
+      logDays.add(key);
+    });
+  });
+  (Array.isArray(days) ? days : []).forEach((key) => {
+    const k = String(key || '');
+    if (k.startsWith(prefix) && !logDays.has(k)) plays += 1;
+  });
+  return { key: prefix, plays, games: games.size, minutes: plays * MINUTES_PER_PLAY };
+}
+
+/* The "This month" summary line, shown above the calendar grid. */
+function monthLineHTML(today = new Date()) {
+  const m = monthStats(today);
+  return `<p class="pt-month-line" data-pt-month="${esc(m.key)}">${icon('calendar')} <strong>This month</strong><span class="pt-month-sep" aria-hidden="true">·</span><span data-pt-month-plays>${m.plays} ${m.plays === 1 ? 'play' : 'plays'}</span><span class="pt-month-sep" aria-hidden="true">·</span><span data-pt-month-games>${m.games} ${m.games === 1 ? 'game' : 'games'}</span><span class="pt-month-sep" aria-hidden="true">·</span><span data-pt-month-minutes>${m.minutes} ${m.minutes === 1 ? 'minute' : 'minutes'}</span></p>`;
 }
 
 /* "1 ha 12 min", "45 min", "0 min". */
