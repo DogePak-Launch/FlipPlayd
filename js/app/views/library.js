@@ -188,8 +188,46 @@ export function continueView(ctx) {
   return { title: 'Continue Playing', html };
 }
 
-/* One saved group (Favorites, Play later or a collection): a count and a row of game cards. */
-function savedRowSection(id, title, href, games, state, emptyText, sortKey = '', sortValue = '') {
+/* The Flat / By genre / By tag switch. Every copy shares the same saved choice. */
+function libGroupSwitchHTML(active, label = 'Group library games') {
+  return `<div class="lib-group-switch" role="group" aria-label="${esc(label)}" data-lib-group-switch>${LIB_GROUPS.map((g) => `<button class="nf-chip lib-group-btn${g.id === active ? ' is-active' : ''}" type="button" data-lib-group="${g.id}" aria-pressed="${g.id === active}">${esc(g.label)}</button>`).join('')}</div>`;
+}
+
+/* The heading key for one game in By genre or By tag mode. */
+function gameGroupKey(game, group) {
+  if (group === 'genre') return genreOf(game.genre).label;
+  if (group === 'tag') {
+    const tag = tagsOf(game)[0];
+    return tag ? `#${tag.label}` : 'No tag';
+  }
+  return '';
+}
+
+/* Game cards under small headings for By genre / By tag, or one plain row for Flat. */
+function savedGamesHTML(games, state, group, title) {
+  const card = (g) => `<div class="lib-item" role="listitem">${gameCard(g, state)}</div>`;
+  if (group !== 'genre' && group !== 'tag') {
+    return `<div class="lib-row" role="list" aria-label="${esc(title)} games">${games.map(card).join('')}</div>`;
+  }
+  const buckets = new Map();
+  games.forEach((g) => {
+    const key = gameGroupKey(g, group);
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(g);
+  });
+  const keys = Array.from(buckets.keys()).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  return keys.map((key) => {
+    const rows = buckets.get(key);
+    return `<div class="lib-card-group" data-lib-card-group="${esc(key)}">
+      <h3 class="lib-group-title">${esc(key)} <span class="lib-group-count">${rows.length} ${rows.length === 1 ? 'game' : 'games'}</span></h3>
+      <div class="lib-row" role="list" aria-label="${esc(title)}: ${esc(key)} games">${rows.map(card).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+/* One saved group (Favorites, Play later or a collection): a count, the group switch,
+   the Sort menu, and the game cards (flat or grouped by genre / tag). */
+function savedRowSection(id, title, href, games, state, emptyText, sortKey = '', sortValue = '', group = 'flat') {
   const count = games.length;
   return `
     <section class="lib-section panel panel--flat" data-lib-section="${esc(id)}" aria-labelledby="lib-title-${esc(id)}">
@@ -201,7 +239,7 @@ function savedRowSection(id, title, href, games, state, emptyText, sortKey = '',
         </div>
       </div>
       ${count
-    ? `<div class="lib-row" role="list" aria-label="${esc(title)} games">${games.map((g) => `<div class="lib-item" role="listitem">${gameCard(g, state)}</div>`).join('')}</div>`
+    ? `${libGroupSwitchHTML(group, `Group ${title} games`)}${savedGamesHTML(games, state, group, title)}`
     : `<p class="lib-empty">${icon('info')} <span>${esc(emptyText)}</span></p>`}
     </section>`;
 }
@@ -222,15 +260,15 @@ export function libraryView(ctx) {
   const favoritesSorted = sortRowGames(favorites, libSort.favorites);
   const laterSorted = sortRowGames(later, libSort.playLater);
 
+  const libGroup = readLibGroup();
   const savedSections = [
-    savedRowSection('favorites', 'Favorites', '#/favorites', favoritesSorted, state, 'No favorites yet. Tap the heart on a game card to save it here.', 'favorites', libSort.favorites),
-    savedRowSection('play-later', 'Play later', '#/play-later', laterSorted, state, 'Nothing saved for later yet. Press “Save for later” on a game page.', 'playLater', libSort.playLater),
-    ...savedCollections.map((col) => savedRowSection(`col-${col.id}`, col.title, `#/collection/${col.id}`, (col.games || []).map((id) => GAME_MAP[id]).filter(Boolean), state, 'This collection has no games yet.')),
-    ...customCollections.map((col) => savedRowSection(`cc-${col.id}`, col.name, `#/collection/${col.id}`, (col.games || []).map((id) => GAME_MAP[id]).filter(Boolean), state, 'This collection has no games yet.')),
+    savedRowSection('favorites', 'Favorites', '#/favorites', favoritesSorted, state, 'No favorites yet. Tap the heart on a game card to save it here.', 'favorites', libSort.favorites, libGroup),
+    savedRowSection('play-later', 'Play later', '#/play-later', laterSorted, state, 'Nothing saved for later yet. Press “Save for later” on a game page.', 'playLater', libSort.playLater, libGroup),
+    ...savedCollections.map((col) => savedRowSection(`col-${col.id}`, col.title, `#/collection/${col.id}`, (col.games || []).map((id) => GAME_MAP[id]).filter(Boolean), state, 'This collection has no games yet.', '', '', libGroup)),
+    ...customCollections.map((col) => savedRowSection(`cc-${col.id}`, col.name, `#/collection/${col.id}`, (col.games || []).map((id) => GAME_MAP[id]).filter(Boolean), state, 'This collection has no games yet.', '', '', libGroup)),
   ].join('');
 
-  const libGroup = readLibGroup();
-  const groupSwitch = `<div class="lib-group-switch" role="group" aria-label="Group library games" data-lib-group-switch>${LIB_GROUPS.map((g) => `<button class="nf-chip lib-group-btn${g.id === libGroup ? ' is-active' : ''}" type="button" data-lib-group="${g.id}" aria-pressed="${g.id === libGroup}">${esc(g.label)}</button>`).join('')}</div>`;
+  const groupSwitch = libGroupSwitchHTML(libGroup);
   const body = !entries.length
     ? emptyState({
       iconName: 'library', title: 'Your library is waiting',
